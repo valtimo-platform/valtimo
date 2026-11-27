@@ -17,6 +17,7 @@
 package com.ritense.valtimo.contract.conditions
 
 import tools.jackson.core.type.TypeReference
+import com.ritense.valtimo.contract.json.rebuildWith
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.exc.MismatchedInputException
 import tools.jackson.databind.module.SimpleModule
@@ -28,9 +29,9 @@ import org.junit.jupiter.api.assertThrows
 
 class ConditionNodeDeserializerTest {
 
-    private val mapper: ObjectMapper = MapperSingleton.get().copy().registerModule(
-        SimpleModule().addDeserializer(ConditionNode::class.java, ConditionNodeDeserializer())
-    )
+    private val mapper: ObjectMapper = MapperSingleton.get().rebuildWith {
+        addModule(SimpleModule().addDeserializer(ConditionNode::class.java, ConditionNodeDeserializer()))
+    }
 
     private fun readNode(json: String): ConditionNode = mapper.readValue(json, ConditionNode::class.java)
 

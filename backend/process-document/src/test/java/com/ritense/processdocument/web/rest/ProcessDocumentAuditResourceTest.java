@@ -17,6 +17,7 @@
 package com.ritense.processdocument.web.rest;
 
 import static com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -47,7 +48,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -126,10 +127,9 @@ public class ProcessDocumentAuditResourceTest extends BaseTest {
         );
     }
 
-    private MappingJacksonHttpMessageConverter jacksonMessageConverter() {
+    private JacksonJsonHttpMessageConverter jacksonMessageConverter() {
         ObjectMapper objectMapper = MapperSingleton.INSTANCE.get();
-        MappingJacksonHttpMessageConverter converter = new MappingJacksonHttpMessageConverter();
-        converter.setObjectMapper(objectMapper);
+        JacksonJsonHttpMessageConverter converter = JacksonHttp.converter(objectMapper);
         return converter;
     }
 

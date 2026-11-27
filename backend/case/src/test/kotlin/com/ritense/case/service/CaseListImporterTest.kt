@@ -17,6 +17,7 @@
 package com.ritense.case.service
 
 import tools.jackson.databind.jsontype.NamedType
+import com.ritense.valtimo.contract.json.rebuildWith
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case.web.rest.dto.CaseListColumnDto
 import com.ritense.importer.ImportRequest
@@ -70,7 +71,7 @@ class CaseListImporterTest(
         whenever(resourcePatternResolver.getResource(any()))
             .thenReturn(ByteArrayResource(schemaJson.toByteArray()))
 
-        val objectMapper = jacksonObjectMapper().apply {
+        val objectMapper = jacksonObjectMapper().rebuildWith {
             registerSubtypes(
                 NamedType(EmptyDisplayTypeParameter::class.java, "text"),
                 NamedType(DateFormatDisplayTypeParameter::class.java, "date"),

@@ -16,7 +16,8 @@
 
 package com.ritense.processlink.domain
 
-import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.exporter.manifest.ArtifactDependency
 import com.ritense.exporter.manifest.DependencyType
 import com.ritense.exporter.manifest.ResolvableValue
@@ -33,19 +34,7 @@ import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import java.util.UUID
 
-class TestProcessLinkMapper(
-    objectMapper: ObjectMapper
-) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            TestProcessLinkCreateRequestDto::class.java,
-            TestProcessLinkDeployDto::class.java,
-            TestProcessLinkExportResponseDto::class.java,
-            TestProcessLinkResponseDto::class.java,
-            TestProcessLinkUpdateRequestDto::class.java
-        )
-    }
+class TestProcessLinkMapper : ProcessLinkMapper {
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE_TEST
 
@@ -135,6 +124,15 @@ class TestProcessLinkMapper(
     override fun getImporterType() = PROCESS_LINK_TYPE_TEST
 
     companion object {
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("TestProcessLinkMapper").registerSubtypes(
+            TestProcessLinkCreateRequestDto::class.java,
+            TestProcessLinkDeployDto::class.java,
+            TestProcessLinkExportResponseDto::class.java,
+            TestProcessLinkResponseDto::class.java,
+            TestProcessLinkUpdateRequestDto::class.java,
+        )
+
         const val TEST_DEPENDENCY_KEY = "test-plugin"
     }
 }

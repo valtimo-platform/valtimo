@@ -17,6 +17,7 @@
 package com.ritense.zaakdetails.service
 
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonSchemaDocument
@@ -64,7 +65,7 @@ class CaseZaakdetailsInspectionServiceTest {
     private lateinit var pluginService: PluginService
     private lateinit var zaakInstanceLinkService: ZaakInstanceLinkService
 
-    private val objectMapper: ObjectMapper = ObjectMapper().findAndRegisterModules()
+    private val objectMapper: ObjectMapper = JsonMapper.builder().findAndAddModules().build()
 
     private lateinit var service: CaseZaakdetailsInspectionService
     private lateinit var document: JsonSchemaDocument

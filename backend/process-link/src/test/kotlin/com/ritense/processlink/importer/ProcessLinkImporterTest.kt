@@ -17,6 +17,7 @@
 package com.ritense.processlink.importer
 
 import com.fasterxml.jackson.annotation.JsonTypeName
+import com.ritense.valtimo.contract.json.rebuildWith
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.importer.ImportContext.Companion.runImporter
 import com.ritense.importer.ImportRequest
@@ -77,8 +78,8 @@ class ProcessLinkImporterTest {
 
     private lateinit var importer: ProcessLinkImporter
 
-    private val objectMapper = MapperSingleton.get().also {
-        it.registerSubtypes(TestProcessLinkDeployDto::class.java)
+    private val objectMapper = MapperSingleton.get().rebuildWith {
+        registerSubtypes(TestProcessLinkDeployDto::class.java)
     }
 
     @BeforeEach

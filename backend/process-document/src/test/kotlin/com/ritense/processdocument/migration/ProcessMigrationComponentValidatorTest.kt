@@ -17,7 +17,7 @@
 package com.ritense.processdocument.migration
 
 import tools.jackson.databind.ObjectMapper
-import tools.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.BlueprintType
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
@@ -30,7 +30,7 @@ import org.mockito.kotlin.whenever
 
 class ProcessMigrationComponentValidatorTest {
 
-    private val objectMapper = ObjectMapper().registerKotlinModule()
+    private val objectMapper = jacksonObjectMapper()
     private lateinit var activityValidator: ProcessMigrationActivityValidator
     private lateinit var validator: ProcessMigrationComponentValidator
 

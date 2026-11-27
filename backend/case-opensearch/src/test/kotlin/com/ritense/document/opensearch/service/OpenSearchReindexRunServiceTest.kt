@@ -17,6 +17,7 @@
 package com.ritense.document.opensearch.service
 
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.document.opensearch.OpenSearchProperties
 import com.ritense.document.opensearch.domain.OpenSearchReindexRun
 import com.ritense.document.opensearch.domain.ReindexRunStatus
@@ -43,7 +44,7 @@ import java.util.UUID
 class OpenSearchReindexRunServiceTest {
 
     private val repository: OpenSearchReindexRunRepository = mock()
-    private val objectMapper: ObjectMapper = ObjectMapper().findAndRegisterModules()
+    private val objectMapper: ObjectMapper = JsonMapper.builder().findAndAddModules().build()
     private val properties = OpenSearchProperties()
     private val entityManager: EntityManager = mock()
     private lateinit var service: OpenSearchReindexRunService

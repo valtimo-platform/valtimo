@@ -36,7 +36,7 @@ import org.springframework.data.web.PageableHandlerMethodArgumentResolver
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.ByteArrayHttpMessageConverter
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers
@@ -55,11 +55,11 @@ class CaseInstanceResourceTest {
         service = mock()
         exporter = mock()
         resource = CaseInstanceResource(service, exporter)
-        MappingJacksonHttpMessageConverter(MapperSingleton.get())
+        JacksonHttp.converter(MapperSingleton.get())
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
             .setMessageConverters(
-                MappingJacksonHttpMessageConverter(MapperSingleton.get()),
+                JacksonHttp.converter(MapperSingleton.get()),
                 ByteArrayHttpMessageConverter()
             )
             .build()

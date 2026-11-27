@@ -17,6 +17,7 @@
 package com.ritense.verzoek
 
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.BaseIntegrationTest
 import com.ritense.notificatiesapiauthentication.NotificatiesApiAuthenticationPlugin
 import com.ritense.plugin.domain.PluginConfiguration
@@ -171,7 +172,7 @@ internal class VerzoekPluginFactoryIntTest : BaseIntegrationTest() {
     private fun createPluginConfiguration(pluginDefinitionKey: String, pluginProperties: String): PluginConfiguration {
         return pluginService.createPluginConfiguration(
             "my-configuration-$pluginDefinitionKey-${pluginProperties.hashCode()}",
-            objectMapper.readTree(pluginProperties).deepCopy(),
+            objectMapper.readTree(pluginProperties).deepCopy() as ObjectNode,
             pluginDefinitionKey
         )
     }

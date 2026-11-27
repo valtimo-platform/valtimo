@@ -17,6 +17,7 @@
 package com.ritense.documentenapi.client
 
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import tools.jackson.module.kotlin.KotlinModule
 import tools.jackson.module.kotlin.readValue
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,9 +27,7 @@ import java.time.ZoneOffset
 
 internal class CreateDocumentResultTest {
 
-    private val objectMapper = ObjectMapper()
-        .registerModule(KotlinModule.Builder().build())
-        .registerModule(JavaTimeModule())
+    private val objectMapper = jacksonObjectMapper()
 
     @Test
     fun `should deserialize beginRegistratie with offset`() {

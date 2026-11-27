@@ -17,8 +17,8 @@
 package com.ritense.externalplugin.autodeployment
 
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import tools.jackson.databind.node.ObjectNode
-import tools.jackson.module.kotlin.registerKotlinModule
 import com.ritense.case_.domain.definition.CaseDefinition
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.externalplugin.domain.EventQueueMode
@@ -55,7 +55,7 @@ import java.util.Optional
 import java.util.UUID
 
 class ExternalPluginImporterTest {
-    private val objectMapper = ObjectMapper().registerKotlinModule()
+    private val objectMapper = jacksonObjectMapper()
 
     private val hostId = UUID.fromString("11111111-1111-1111-1111-111111111111")
     private val configurationId = UUID.fromString("22222222-2222-2222-2222-222222222222")

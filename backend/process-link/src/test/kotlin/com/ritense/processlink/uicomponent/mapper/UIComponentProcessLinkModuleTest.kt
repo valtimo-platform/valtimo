@@ -1,6 +1,6 @@
 package com.ritense.processlink.uicomponent.mapper
 
-import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonMapperBuilder
 import tools.jackson.module.kotlin.readValue
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath
 import com.ritense.processlink.autodeployment.ProcessLinkDeployDto
@@ -22,7 +22,7 @@ import java.util.UUID
 
 
 class UIComponentProcessLinkModuleTest {
-    private val objectMapper = jacksonObjectMapper().registerModules(UIComponentProcessLinkModule())
+    private val objectMapper = jacksonMapperBuilder().addModule(UIComponentProcessLinkModule()).build()
 
     @Test
     fun `should deserialize UIComponentProcessLinkCreateRequestDto`() {

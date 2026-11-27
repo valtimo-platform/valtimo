@@ -67,7 +67,6 @@ class ExternalPluginProcessLinkMapperTest {
         definitionRepository = mock()
         processLinkRepository = mock()
         mapper = ExternalPluginProcessLinkMapper(
-            ObjectMapper(),
             configurationRepository,
             definitionRepository,
             processLinkRepository,

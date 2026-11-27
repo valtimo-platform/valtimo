@@ -17,7 +17,7 @@
 package com.ritense.search.exporter
 
 import tools.jackson.databind.ObjectMapper
-import tools.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.exporter.request.DocumentDefinitionExportRequest
 import com.ritense.search.domain.DataType
 import com.ritense.search.domain.FieldType
@@ -41,7 +41,7 @@ class SearchFieldExporterTest {
 
     @BeforeEach
     fun setUp() {
-        objectMapper = ObjectMapper().registerKotlinModule()
+        objectMapper = jacksonObjectMapper()
         searchFieldService = mock()
 
         testExporter = TestSearchFieldExporter(

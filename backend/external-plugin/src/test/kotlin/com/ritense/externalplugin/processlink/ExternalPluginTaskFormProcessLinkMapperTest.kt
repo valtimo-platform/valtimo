@@ -63,7 +63,7 @@ class ExternalPluginTaskFormProcessLinkMapperTest {
         configurationRepository = mock()
         definitionRepository = mock()
         processLinkRepository = mock()
-        mapper = ExternalPluginTaskFormProcessLinkMapper(ObjectMapper(), configurationRepository, definitionRepository, processLinkRepository)
+        mapper = ExternalPluginTaskFormProcessLinkMapper(configurationRepository, definitionRepository, processLinkRepository)
 
         val configuration = ExternalPluginConfiguration(
             id = configId,

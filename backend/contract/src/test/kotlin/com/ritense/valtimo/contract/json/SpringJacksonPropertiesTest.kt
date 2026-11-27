@@ -22,10 +22,10 @@ import tools.jackson.databind.SerializationFeature
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration
-import org.springframework.boot.jackson2.autoconfigure.Jackson2AutoConfiguration
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration
 import org.springframework.test.web.servlet.get
@@ -39,23 +39,22 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-@Suppress("DEPRECATION")
 class SpringJacksonPropertiesTest {
 
     private lateinit var originalMapper: ObjectMapper
 
     private val contextRunner = WebApplicationContextRunner()
+        .withInitializer { context ->
+            JacksonDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.environment, SpringApplication())
+        }
         .withConfiguration(
             AutoConfigurations.of(
                 JacksonAutoConfiguration::class.java,
-                Jackson2AutoConfiguration::class.java,
-                SpringJacksonPropertiesAutoConfiguration::class.java,
                 HttpMessageConvertersAutoConfiguration::class.java,
                 WebMvcAutoConfiguration::class.java,
             )
         )
         .withUserConfiguration(MapperSingletonAutoConfiguration::class.java, DateController::class.java)
-        .withPropertyValues("spring.http.converters.preferred-json-mapper=jackson2")
 
     @BeforeEach
     fun saveMapperSingleton() {
@@ -68,7 +67,7 @@ class SpringJacksonPropertiesTest {
     }
 
     @Test
-    fun `should apply spring jackson properties to the Jackson 2 mapper`() {
+    fun `should apply spring jackson properties to the context mapper`() {
         contextRunner
             .withPropertyValues(
                 "spring.jackson.date-format=yyyy-MM-dd HH:mm",
@@ -80,7 +79,7 @@ class SpringJacksonPropertiesTest {
                 val mapper = context.getBean(ObjectMapper::class.java)
 
                 assertSame(mapper, MapperSingleton.get())
-                assertEquals(TimeZone.getTimeZone("GMT+02:00"), mapper.serializationConfig.timeZone)
+                assertEquals(TimeZone.getTimeZone("GMT+02:00"), mapper.serializationConfig().timeZone)
                 assertTrue(mapper.isEnabled(SerializationFeature.INDENT_OUTPUT))
                 assertFalse(mapper.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES))
                 assertEquals("\"1970-01-01 02:00\"", mapper.writeValueAsString(Date(0)))
@@ -105,15 +104,13 @@ class SpringJacksonPropertiesTest {
     }
 
     @Test
-    fun `should prefer spring jackson2 properties over spring jackson properties`() {
-        contextRunner
-            .withPropertyValues(
-                "spring.jackson.serialization.indent-output=true",
-                "spring.jackson2.serialization.indent-output=false",
-            )
-            .run { context ->
-                assertFalse(context.getBean(ObjectMapper::class.java).isEnabled(SerializationFeature.INDENT_OUTPUT))
-            }
+    fun `should keep Jackson 2 defaults unless set otherwise`() {
+        contextRunner.run { context ->
+            val mapper = context.getBean(ObjectMapper::class.java)
+
+            assertTrue(mapper.isEnabled(SerializationFeature.FAIL_ON_EMPTY_BEANS))
+            assertFalse(mapper.isEnabled(DeserializationFeature.FAIL_ON_TRAILING_TOKENS))
+        }
     }
 
     @RestController

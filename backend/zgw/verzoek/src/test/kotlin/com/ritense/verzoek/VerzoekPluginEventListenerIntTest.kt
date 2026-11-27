@@ -17,6 +17,7 @@
 package com.ritense.verzoek
 
 import tools.jackson.core.JsonPointer
+import tools.jackson.databind.node.ObjectNode
 import tools.jackson.databind.ObjectMapper
 import com.ritense.BaseIntegrationTest
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
@@ -550,7 +551,7 @@ internal class VerzoekPluginEventListenerIntTest : BaseIntegrationTest() {
     private fun createPluginConfiguration(pluginDefinitionKey: String, pluginProperties: String): PluginConfiguration {
         return pluginService.createPluginConfiguration(
             "my-configuration-$pluginDefinitionKey-${pluginProperties.hashCode()}",
-            objectMapper.readTree(pluginProperties).deepCopy(),
+            objectMapper.readTree(pluginProperties).deepCopy() as ObjectNode,
             pluginDefinitionKey
         )
     }

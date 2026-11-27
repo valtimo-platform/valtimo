@@ -17,7 +17,7 @@
 package com.ritense.notificatiesapi
 
 import tools.jackson.databind.ObjectMapper
-import tools.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.notificatiesapi.config.NotificatiesApiProcessingProperties
 import com.ritense.notificatiesapi.domain.NotificatiesApiInboundEvent
 import com.ritense.notificatiesapi.domain.NotificatiesApiInboundEventStatus
@@ -49,9 +49,7 @@ class NotificatiesApiInboundEventRepositoryIT : BaseIntegrationTest() {
 
     @BeforeEach
     fun setUp() {
-        objectMapper = ObjectMapper()
-            .registerKotlinModule()
-            .registerModule(JavaTimeModule())
+        objectMapper = jacksonObjectMapper()
         processingProperties = NotificatiesApiProcessingProperties().apply {
             batchSize = 5
             initialRetries = 2

@@ -22,7 +22,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.whenever
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -59,7 +59,7 @@ class FormViewModelResourceTest(
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)
             .setControllerAdvice(exceptionTranslator)
-            .setMessageConverters(MappingJacksonHttpMessageConverter(objectMapper))
+            .setMessageConverters(JacksonHttp.converter(objectMapper))
             .alwaysDo<StandaloneMockMvcBuilder>(MockMvcResultHandlers.print())
             .build()
     }

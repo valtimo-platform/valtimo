@@ -62,7 +62,7 @@ class ValtimoExportServiceTest {
 
         val dependencies = artifact.path("dependencies")
         // Sorted by type (PLUGIN before BUILDING_BLOCK), then key.
-        assertThat(dependencies.map { it.path("type").asText() })
+        assertThat(dependencies.values().map { it.path("type").asText() })
             .containsExactly("PLUGIN", "BUILDING_BLOCK")
         assertThat(dependencies[0].path("key").asText()).isEqualTo("openzaak")
         assertThat(dependencies[0].path("title").asText()).isEqualTo("OpenZaak Plugin")
@@ -79,7 +79,7 @@ class ValtimoExportServiceTest {
         val manifest = service.export(RootArtifactRequest()).manifest()
 
         val dependencyKeys = manifest.path("artifacts").first().path("dependencies")
-            .map { if (it.path("key").isString) it.path("key").asText() else it.path("key").path("\$ref").asText() }
+            .values().map { if (it.path("key").isString) it.path("key").asText() else it.path("key").path("\$ref").asText() }
         assertThat(dependencyKeys).doesNotContain("ignored-root-dependency")
     }
 
@@ -95,7 +95,7 @@ class ValtimoExportServiceTest {
         val manifest = service.export(RootArtifactRequest()).manifest()
 
         val dependencyKeys = manifest.path("artifacts").single().path("dependencies")
-            .map { it.path("key").asText() }
+            .values().map { it.path("key").asText() }
         assertThat(dependencyKeys).contains("co-root-plugin")
         assertThat(dependencyKeys).doesNotContain("ignored-root-dependency")
     }

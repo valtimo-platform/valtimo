@@ -17,6 +17,7 @@
 package com.ritense.document.domain.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
 import tools.jackson.databind.ObjectMapper;
 import com.ritense.valtimo.contract.case_.CaseDefinitionId;
@@ -27,20 +28,20 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
-import org.springframework.boot.test.json.Jackson2Tester;
+import org.springframework.boot.test.json.JacksonTester;
 import org.springframework.boot.test.json.JsonContent;
 import org.springframework.boot.test.json.ObjectContent;
 
 class JsonSchemaDocumentDefinitionIdJsonSerializingTest {
 
     private static final String DEFINITION_STRING = "aDefinition";
-    private Jackson2Tester<JsonSchemaDocumentDefinitionId> jacksonTester;
+    private JacksonTester<JsonSchemaDocumentDefinitionId> jacksonTester;
     private static final String JSON_STRING_VALUE = "{\"name\":\"aDefinition\",\"blueprintId\":{\"blueprintType\":\"CASE\",\"blueprintKey\":\"key\",\"blueprintVersionTag\":\"1.0.0\"}}";
 
     @BeforeEach
     void setUp() {
         ObjectMapper objectMapper = MapperSingleton.INSTANCE.get();
-        Jackson2Tester.initFields(this, objectMapper);
+        JacksonTester.initFields(this, (JsonMapper) objectMapper);
     }
 
     @Test

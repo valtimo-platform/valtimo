@@ -16,11 +16,9 @@
 
 package com.ritense.valtimo.contract.web.rest.error
 
-import tools.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
 import tools.jackson.databind.json.JsonMapper
 
 class ProblemResponseJsonTest {
@@ -33,14 +31,7 @@ class ProblemResponseJsonTest {
     )
 
     @Test
-    fun `should write a problem with Jackson 2 without stack trace or cause`() {
-        val json = readTree(Jackson2ObjectMapperBuilder.json().build<ObjectMapper>().writeValueAsString(ProblemResponse.of(problem.body)))
-
-        assertThat(json.propertyNames().asSequence().toList()).containsExactlyInAnyOrder(*PROBLEM_FIELDS)
-    }
-
-    @Test
-    fun `should write a problem with Jackson 3 without stack trace or cause`() {
+    fun `should write a problem without stack trace or cause`() {
         val json = readTree(JsonMapper.builder().build().writeValueAsString(ProblemResponse.of(problem.body)))
 
         assertThat(json.propertyNames().asSequence().toList()).containsExactlyInAnyOrder(*PROBLEM_FIELDS)
@@ -55,7 +46,7 @@ class ProblemResponseJsonTest {
         assertThat(json.toString()).isEqualTo("""{"status":400}""")
     }
 
-    private fun readTree(json: String) = ObjectMapper().readTree(json)
+    private fun readTree(json: String) = JsonMapper().readTree(json)
 
     companion object {
         private val PROBLEM_FIELDS = arrayOf("type", "title", "status", "message", "params", "entityName", "errorKey")

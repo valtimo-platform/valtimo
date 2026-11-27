@@ -34,7 +34,7 @@ class MapperSingletonTest {
 
     @Test
     fun `default mapper should register service-loaded modules except Scala`() {
-        val moduleIds = MapperSingleton.createDefault().registeredModuleIds.map { it.toString() }
+        val moduleIds = MapperSingleton.createDefault().registeredModules().map { it.javaClass.name }
 
         assertTrue(moduleIds.any { it.contains("KotlinModule") }, moduleIds.toString())
         assertFalse(moduleIds.any { it.contains("scala", ignoreCase = true) }, moduleIds.toString())

@@ -17,6 +17,7 @@
 package com.ritense.objectenapi.web.rest
 
 import tools.jackson.databind.JsonNode
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.document.domain.impl.JsonSchemaDocument
@@ -43,7 +44,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -407,9 +408,8 @@ internal class ZaakObjectResourceTest {
             .andExpect(status().isBadRequest)
     }
 
-    private fun jacksonMessageConverter(): MappingJacksonHttpMessageConverter {
-        val converter = MappingJacksonHttpMessageConverter()
-        converter.objectMapper = MapperSingleton.get()
+    private fun jacksonMessageConverter(): JacksonJsonHttpMessageConverter {
+        val converter = JacksonHttp.converter(MapperSingleton.get())
         return converter
     }
 

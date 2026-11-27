@@ -17,6 +17,7 @@
 package com.ritense.valtimo.contract.json
 
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import tools.jackson.databind.annotation.JsonDeserialize
 import tools.jackson.module.kotlin.KotlinModule
 import tools.jackson.module.kotlin.readValue
@@ -28,8 +29,7 @@ import java.time.ZoneOffset
 
 class Iso8601DeserializerTest {
 
-    private val objectMapper = ObjectMapper()
-        .registerModule(KotlinModule.Builder().build())
+    private val objectMapper = jacksonObjectMapper()
 
     @Test
     fun `should deserialize offset datetime`() {

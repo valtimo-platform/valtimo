@@ -17,6 +17,7 @@
 package com.ritense.klantinteractiesapi.client
 
 import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
 import tools.jackson.databind.jsontype.NamedType
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath
 import com.ritense.klantinteractiesapi.KlantinteractiesApiAuthentication
@@ -51,7 +52,7 @@ class KlantinteractiesApiClientTest {
 
     @BeforeAll
     fun setUp() {
-        objectMapper = MapperSingleton.get().copy().apply {
+        objectMapper = MapperSingleton.get().rebuildWith {
             this.registerSubtypes(NamedType(PersoonPartijIndentificatie::class.java))
         }
 

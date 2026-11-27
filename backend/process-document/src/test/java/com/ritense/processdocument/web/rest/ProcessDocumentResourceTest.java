@@ -85,7 +85,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -138,7 +138,7 @@ class ProcessDocumentResourceTest extends BaseTest {
 
         mockMvc = MockMvcBuilders.standaloneSetup(processDocumentResource)
             .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(new MappingJacksonHttpMessageConverter(MapperSingleton.INSTANCE.get()))
+            .setMessageConverters(JacksonHttp.converter(MapperSingleton.INSTANCE.get()))
             .setValidator(validator)
             .build();
 

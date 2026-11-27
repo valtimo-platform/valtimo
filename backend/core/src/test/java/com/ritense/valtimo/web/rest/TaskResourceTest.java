@@ -17,6 +17,7 @@
 package com.ritense.valtimo.web.rest;
 
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -54,7 +55,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -96,8 +97,7 @@ class TaskResourceTest {
         dueDate = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
         dueDateRequest = new SetDueDateRequest(dueDate);
 
-        MappingJacksonHttpMessageConverter converter = new MappingJacksonHttpMessageConverter();
-        converter.setObjectMapper(objectMapper);
+        JacksonJsonHttpMessageConverter converter = JacksonHttp.converter(objectMapper);
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
 

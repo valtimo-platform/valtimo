@@ -120,7 +120,7 @@ class StartableItemExporterTest(
         val result = exporter.export(StartableItemExportRequest(caseDefinitionId))
 
         val exportedJson = objectMapper.readTree(result.exportFiles.first().content)
-        assertThat(exportedJson.map { it.get("key").asText() })
+        assertThat(exportedJson.values().map { it.get("key").asText() })
             .containsExactly("b", "c", "a")
     }
 }

@@ -17,6 +17,7 @@
 package com.ritense.audit.domain.event;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
 import tools.jackson.databind.ObjectMapper;
 import com.ritense.audit.AbstractTestHelper;
@@ -29,14 +30,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
-import org.springframework.boot.test.json.Jackson2Tester;
+import org.springframework.boot.test.json.JacksonTester;
 import org.springframework.boot.test.json.JsonContent;
 import org.springframework.boot.test.json.ObjectContent;
 
 public class TaskCompletedJsonSerializingTest extends AbstractTestHelper {
 
     private static final String dateString = "2019-03-18T14:17:11.639";
-    private Jackson2Tester<TaskCompletedEvent> jacksonTester;
+    private JacksonTester<TaskCompletedEvent> jacksonTester;
     private final String id = "edb1a672-4ba1-4e79-a5ee-b9658c55fe52";
     private String jsonString;
 
@@ -44,7 +45,7 @@ public class TaskCompletedJsonSerializingTest extends AbstractTestHelper {
 
     @BeforeEach
     public void setUp() throws IOException {
-        Jackson2Tester.initFields(this, objectMapper);
+        JacksonTester.initFields(this, (JsonMapper) objectMapper);
         jsonString = TestHelper.getResourceAsString("json/event/TaskCompletedEvent.json");
     }
 

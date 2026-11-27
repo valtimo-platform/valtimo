@@ -49,7 +49,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -81,8 +81,7 @@ class CaseDefinitionGroupManagementResourceTest {
         resource = CaseDefinitionGroupManagementResource(groupService, caseDefinitionService, exportService, importService)
 
         val mapper = MapperSingleton.get()
-        val converter = MappingJacksonHttpMessageConverter()
-        converter.objectMapper = mapper
+        val converter = JacksonHttp.converter(mapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)

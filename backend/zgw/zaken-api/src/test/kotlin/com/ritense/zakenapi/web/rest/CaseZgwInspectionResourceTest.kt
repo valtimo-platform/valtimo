@@ -17,6 +17,7 @@
 package com.ritense.zakenapi.web.rest
 
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.AuthorizationRequest
 import com.ritense.authorization.request.EntityAuthorizationRequest
@@ -68,7 +69,7 @@ class CaseZgwInspectionResourceTest {
     private lateinit var zaakInstanceLinkService: ZaakInstanceLinkService
     private lateinit var pluginService: PluginService
 
-    private val objectMapper: ObjectMapper = ObjectMapper().findAndRegisterModules()
+    private val objectMapper: ObjectMapper = JsonMapper.builder().findAndAddModules().build()
 
     private lateinit var resource: CaseZgwInspectionResource
 

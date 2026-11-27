@@ -72,7 +72,6 @@ class PluginProcessLinkMapperTest {
     @BeforeEach
     fun before() {
         mapper = PluginProcessLinkMapper(
-            jacksonObjectMapper(),
             pluginConfigurationRepository,
             pluginProcessLinkRepository,
             pluginDefinitionRepository,

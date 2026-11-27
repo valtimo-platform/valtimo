@@ -17,6 +17,7 @@
 package com.ritense.case.web.rest
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.ritense.valtimo.contract.json.rebuildWith
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.convertValue
 import com.ritense.BaseTest
@@ -48,7 +49,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -96,8 +97,7 @@ class CaseDefinitionResourceTest : BaseTest() {
         )
 
         mapper = MapperSingleton.get()
-        val converter = MappingJacksonHttpMessageConverter()
-        converter.objectMapper = mapper
+        val converter = JacksonHttp.converter(mapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)
@@ -239,7 +239,9 @@ class CaseDefinitionResourceTest : BaseTest() {
     }
 
     private fun withoutNulls(dto: CaseSettingsDto): String =
-        mapper.copy().setSerializationInclusion(JsonInclude.Include.NON_NULL).writeValueAsString(dto)
+        mapper.rebuildWith {
+            changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
+        }.writeValueAsString(dto)
 
     private fun patchSettings(id: CaseDefinitionId, body: String) {
         mockMvc

@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.processlink
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.rebuildWith
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
 import tools.jackson.databind.node.StringNode
@@ -51,7 +52,9 @@ import java.util.UUID
  */
 class ExternalPluginProcessLinkExportImportRoundTripTest {
 
-    private val objectMapper = MapperSingleton.get()
+    private val objectMapper = MapperSingleton.get().rebuildWith {
+        addModule(ExternalPluginProcessLinkMapper.jacksonModule())
+    }
     private lateinit var configurationRepository: ExternalPluginConfigurationRepository
     private lateinit var definitionRepository: ExternalPluginDefinitionRepository
     private lateinit var mapper: ExternalPluginProcessLinkMapper
@@ -66,7 +69,6 @@ class ExternalPluginProcessLinkExportImportRoundTripTest {
         configurationRepository = mock()
         definitionRepository = mock()
         mapper = ExternalPluginProcessLinkMapper(
-            objectMapper,
             configurationRepository,
             definitionRepository,
             mock<ExternalPluginProcessLinkRepository>(),

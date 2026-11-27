@@ -119,7 +119,7 @@ class ExternalPluginContractServiceTest {
         assertThat(body.firstValue.get("caller").get("pluginId").asText()).isEqualTo("pdca")
         assertThat(body.firstValue.get("caller").get("configurationId").asText()).isEqualTo(caller.id.toString())
         assertThat(body.firstValue.get("payload").get("resource").asText()).isEqualTo("plan")
-        assertThat(body.firstValue.get("chain").map { it.asText() }).containsExactly(caller.id.toString())
+        assertThat(body.firstValue.get("chain").values().map { it.asText() }).containsExactly(caller.id.toString())
         assertThat(body.firstValue.has("jobId")).isFalse()
         assertThat(body.firstValue.has("documentId")).isFalse()
     }
@@ -206,7 +206,7 @@ class ExternalPluginContractServiceTest {
 
         val body = argumentCaptor<ObjectNode>()
         verify(hostClient).invokeContract(any(), any(), any(), any(), any(), body.capture(), any(), any())
-        assertThat(body.firstValue.get("chain").map { it.asText() }).containsExactly(upstream.toString(), caller.id.toString())
+        assertThat(body.firstValue.get("chain").values().map { it.asText() }).containsExactly(upstream.toString(), caller.id.toString())
     }
 
     @Test

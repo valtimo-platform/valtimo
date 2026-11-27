@@ -59,6 +59,7 @@ object JacksonHttp {
             .toTypedArray()
 
     @JvmStatic
+    @JvmOverloads
     fun converter(objectMapper: ObjectMapper = MapperSingleton.get()) =
         JacksonJsonHttpMessageConverter(objectMapper as JsonMapper)
 }

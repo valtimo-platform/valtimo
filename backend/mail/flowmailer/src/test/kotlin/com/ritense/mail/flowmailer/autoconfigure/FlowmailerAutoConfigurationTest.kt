@@ -17,6 +17,7 @@
 package com.ritense.mail.flowmailer.autoconfigure
 
 import tools.jackson.databind.ObjectMapper
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.junit.jupiter.api.Test
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration
@@ -25,7 +26,7 @@ import org.springframework.boot.jackson2.autoconfigure.Jackson2AutoConfiguration
 import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.web.client.RestTemplate
 import kotlin.test.assertIs
 import kotlin.test.assertSame
@@ -56,8 +57,8 @@ class FlowmailerAutoConfigurationTest {
             val jsonConverter = context.getBean(RestTemplate::class.java).messageConverters
                 .first { it.canWrite(Map::class.java, MediaType.APPLICATION_JSON) }
 
-            assertIs<MappingJacksonHttpMessageConverter>(jsonConverter)
-            assertSame(context.getBean(ObjectMapper::class.java), jsonConverter.objectMapper)
+            assertIs<JacksonJsonHttpMessageConverter>(jsonConverter)
+            assertSame(context.getBean(ObjectMapper::class.java), jsonConverter.mapper)
         }
     }
 }

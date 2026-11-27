@@ -17,6 +17,7 @@
 package com.ritense.valtimo.jackson
 
 import tools.jackson.module.kotlin.jacksonMapperBuilder
+import tools.jackson.databind.module.SimpleModule
 import tools.jackson.module.kotlin.readValue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -62,7 +63,7 @@ class ZonedLocalDateTimeDeserializerTest {
         private const val DATETIME_STRING = "2024-02-15T14:39:54.746"
         private val LOCAL_DATE_TIME = LocalDateTime.of(2024, 2, 15, 14, 39, 54, 746 * 1000000)
         private val mapper = jacksonMapperBuilder()
-            .addModule(JavaTimeModule().addDeserializer(LocalDateTime::class.java, ZonedLocalDateTimeDeserializer()))
+            .addModule(SimpleModule().addDeserializer(LocalDateTime::class.java, ZonedLocalDateTimeDeserializer()))
             .build()
     }
 }

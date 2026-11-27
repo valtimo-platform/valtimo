@@ -17,7 +17,7 @@
 package com.ritense.team.importer
 
 import tools.jackson.databind.ObjectMapper
-import tools.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.importer.ImportRequest
 import com.ritense.team.domain.Team
@@ -30,7 +30,7 @@ import org.mockito.kotlin.whenever
 
 class TeamImporterTest {
 
-    private val objectMapper = ObjectMapper().registerKotlinModule()
+    private val objectMapper = jacksonObjectMapper()
     private val teamManagementService: TeamManagementService = mock()
     private val teamImporter = TeamImporter(objectMapper, teamManagementService)
 

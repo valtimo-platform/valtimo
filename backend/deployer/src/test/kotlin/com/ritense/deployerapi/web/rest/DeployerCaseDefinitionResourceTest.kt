@@ -44,7 +44,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.converter.ByteArrayHttpMessageConverter
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -317,8 +317,7 @@ class DeployerCaseDefinitionResourceTest {
     }
 
     private fun buildMockMvc(vararg leadingFilters: Filter): MockMvc {
-        val converter = MappingJacksonHttpMessageConverter()
-        converter.objectMapper = MapperSingleton.get()
+        val converter = JacksonHttp.converter(MapperSingleton.get())
 
         return MockMvcBuilders
             .standaloneSetup(

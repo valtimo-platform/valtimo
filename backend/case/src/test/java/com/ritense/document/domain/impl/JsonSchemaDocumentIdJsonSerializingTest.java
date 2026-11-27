@@ -17,6 +17,7 @@
 package com.ritense.document.domain.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
 import tools.jackson.databind.ObjectMapper;
 import com.ritense.valtimo.contract.json.MapperSingleton;
@@ -26,7 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
-import org.springframework.boot.test.json.Jackson2Tester;
+import org.springframework.boot.test.json.JacksonTester;
 import org.springframework.boot.test.json.JsonContent;
 import org.springframework.boot.test.json.ObjectContent;
 
@@ -35,12 +36,12 @@ public class JsonSchemaDocumentIdJsonSerializingTest {
     private static final String UUID_STRING = "4bd8f762-0f83-42a6-8640-741b3f848752";
     private static final String JSON_STRING_VALUE = "\"4bd8f762-0f83-42a6-8640-741b3f848752\"";
 
-    private Jackson2Tester<JsonSchemaDocumentId> jacksonTester;
+    private JacksonTester<JsonSchemaDocumentId> jacksonTester;
 
     @BeforeEach
     public void setUp() {
         ObjectMapper objectMapper = MapperSingleton.INSTANCE.get();
-        Jackson2Tester.initFields(this, objectMapper);
+        JacksonTester.initFields(this, (JsonMapper) objectMapper);
     }
 
     @Test

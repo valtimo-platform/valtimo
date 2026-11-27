@@ -394,7 +394,7 @@ class ExternalPluginContractIntTest @Autowired constructor(
         )
 
         assertThat(response.status).isEqualTo(200)
-        val providers = json(response).map { it.get("configurationId").asText() }
+        val providers = json(response).values().map { it.get("configurationId").asText() }
         assertThat(providers).contains(provider.id.toString())
         assertThat(providers).doesNotContain(requester.id.toString(), outsider.id.toString())
     }

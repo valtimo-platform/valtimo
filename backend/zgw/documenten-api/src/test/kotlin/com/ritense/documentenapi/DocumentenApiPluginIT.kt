@@ -78,7 +78,6 @@ internal class DocumentenApiPluginIT @Autowired constructor(
 
     @BeforeEach
     internal fun setUp() {
-        objectMapper.addMixIn(DocumentInformatieObject::class.java, DocumentInformatieObjectMixin::class.java)
 
         server = MockWebServer()
         setupMockDocumentenApiServer()

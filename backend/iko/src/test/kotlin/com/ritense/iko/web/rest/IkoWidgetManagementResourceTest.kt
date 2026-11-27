@@ -17,6 +17,7 @@
 package com.ritense.iko.web.rest
 
 import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.iko.service.IkoWidgetService
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
 import com.ritense.valtimo.contract.json.MapperSingleton
@@ -32,7 +33,7 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -55,7 +56,7 @@ internal class IkoWidgetManagementResourceTest {
 
     @BeforeEach
     fun init() {
-        objectMapper = MapperSingleton.get().copy().apply {
+        objectMapper = MapperSingleton.get().rebuildWith {
             this.registerSubtypes(FieldsWidget::class.java)
             this.registerSubtypes(FieldsWidgetDto::class.java)
             this.registerSubtypes(DividerWidget::class.java)
@@ -66,7 +67,7 @@ internal class IkoWidgetManagementResourceTest {
         resource = IkoWidgetManagementResource(service)
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJacksonHttpMessageConverter(objectMapper))
+            .setMessageConverters(JacksonHttp.converter(objectMapper))
             .setValidator(LocalValidatorFactoryBean().apply { afterPropertiesSet() })
             .build()
     }

@@ -17,6 +17,7 @@
 package com.ritense.processlink.web.rest
 
 import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.processlink.domain.TestProcessLinkMapper
 import com.ritense.processlink.exception.ProcessLinkNotFoundException
 import com.ritense.processlink.mapper.ProcessLinkMapper
@@ -37,7 +38,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
@@ -56,14 +57,13 @@ internal class ProcessLinkTaskResourceTest {
 
     @BeforeEach
     fun init() {
-        objectMapper = MapperSingleton.get()
+        objectMapper = MapperSingleton.get().rebuildWith { addModule(TestProcessLinkMapper.jacksonModule()) }
         processLinkActivityService = mock()
         userTaskOpenedStatusService = mock()
-        processLinkMappers = listOf(TestProcessLinkMapper(objectMapper))
+        processLinkMappers = listOf(TestProcessLinkMapper())
         processLinkTaskResource = ProcessLinkTaskResource(processLinkActivityService, userTaskOpenedStatusService)
 
-        val mappingJacksonHttpMessageConverter = MappingJacksonHttpMessageConverter()
-        mappingJacksonHttpMessageConverter.objectMapper = objectMapper
+        val mappingJacksonHttpMessageConverter = JacksonHttp.converter(objectMapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(processLinkTaskResource)

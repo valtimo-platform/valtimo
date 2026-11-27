@@ -469,7 +469,7 @@ class ProcessMigrationComponentSuggesterTest {
 
     /** (source, target) of every suggested row, target null where the suggester left it blank. */
     private fun suggestedPairs(): List<Pair<String, String?>> =
-        objectMapper.valueToTree<JsonNode>(suggester.suggest(source, target)).map { node ->
+        objectMapper.valueToTree<JsonNode>(suggester.suggest(source, target)).values().map { node ->
             node.get("sourceProcessDefinitionKey").asText() to
                 node.get("targetProcessDefinitionKey")?.takeIf { it.isString }?.asText()
         }
@@ -482,7 +482,7 @@ class ProcessMigrationComponentSuggesterTest {
         objectMapper.valueToTree<JsonNode>(
             suggester.suggestForBuildingBlockEntry(entrySource, entryTarget, running)
         )
-            .map { node ->
+            .values().map { node ->
                 node.get("sourceProcessDefinitionKey").asText() to
                     node.get("targetProcessDefinitionKey")?.takeIf { it.isString }?.asText()
             }

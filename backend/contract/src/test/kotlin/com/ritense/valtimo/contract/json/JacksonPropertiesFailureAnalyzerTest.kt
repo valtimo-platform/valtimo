@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2026 Ritense BV, the Netherlands.
+ * Copyright 2015-2024 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,64 +16,48 @@
 
 package com.ritense.valtimo.contract.json
 
-import tools.jackson.databind.ObjectMapper
-import tools.jackson.databind.SerializationFeature
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.diagnostics.FailureAnalyzer
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration
-import org.springframework.boot.jackson2.autoconfigure.Jackson2AutoConfiguration
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import java.util.Properties
 
 class JacksonPropertiesFailureAnalyzerTest {
 
-    private lateinit var originalMapper: ObjectMapper
-
     private val contextRunner = ApplicationContextRunner()
-        .withConfiguration(
-            AutoConfigurations.of(
-                JacksonAutoConfiguration::class.java,
-                Jackson2AutoConfiguration::class.java,
-                SpringJacksonPropertiesAutoConfiguration::class.java,
-            )
-        )
-        .withUserConfiguration(MapperSingletonAutoConfiguration::class.java)
-
-    @BeforeEach
-    fun saveMapperSingleton() {
-        originalMapper = MapperSingleton.get()
-    }
-
-    @AfterEach
-    fun restoreMapperSingleton() {
-        MapperSingleton.set(originalMapper)
-    }
+        .withConfiguration(AutoConfigurations.of(JacksonAutoConfiguration::class.java))
 
     @Test
-    fun `should tell to move a Jackson 2 feature key to spring jackson2`() {
+    fun `should name the new key of a feature Jackson 3 moved`() {
         contextRunner
             .withPropertyValues("spring.jackson.serialization.write-dates-as-timestamps=false")
             .run { context ->
                 val analysis = checkNotNull(JacksonPropertiesFailureAnalyzer().analyze(checkNotNull(context.startupFailure)))
 
                 assertThat(analysis.description).contains("spring.jackson.serialization.write-dates-as-timestamps")
-                assertThat(analysis.action).contains("spring.jackson2.serialization.write-dates-as-timestamps")
+                assertThat(analysis.action).contains("spring.jackson.datatype.datetime.write-dates-as-timestamps")
             }
     }
 
     @Test
-    fun `should start and apply the key under spring jackson2`() {
+    fun `should say when Jackson 3 dropped a feature`() {
         contextRunner
-            .withPropertyValues("spring.jackson2.serialization.write-dates-as-timestamps=true")
+            .withPropertyValues("spring.jackson.mapper.use-std-bean-naming=true")
             .run { context ->
-                assertThat(context.startupFailure).isNull()
-                assertThat(context.getBean(ObjectMapper::class.java).isEnabled(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS))
-                    .isTrue()
+                val analysis = checkNotNull(JacksonPropertiesFailureAnalyzer().analyze(checkNotNull(context.startupFailure)))
+
+                assertThat(analysis.description).contains("spring.jackson.mapper.use-std-bean-naming")
+                assertThat(analysis.action).contains("doesn't have this feature")
             }
+    }
+
+    @Test
+    fun `should start with the moved key`() {
+        contextRunner
+            .withPropertyValues("spring.jackson.datatype.datetime.write-dates-as-timestamps=false")
+            .run { context -> assertThat(context.startupFailure).isNull() }
     }
 
     @Test

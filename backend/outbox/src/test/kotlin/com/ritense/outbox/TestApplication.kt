@@ -37,7 +37,7 @@ class TestApplication {
         @Bean
         @ConditionalOnMissingBean(ObjectMapper::class)
         fun objectMapper(): ObjectMapper {
-            return jacksonObjectMapper().registerModule(JavaTimeModule())
+            return jacksonObjectMapper()
         }
     }
 

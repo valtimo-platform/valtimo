@@ -149,7 +149,7 @@ public class JsonPatchServiceTest {
         final ObjectNode addArrayOperation = JsonNodeFactory.instance.objectNode();
         addArrayOperation.put("op", "add");
         addArrayOperation.put("path", "/favorites");
-        addArrayOperation.put("value", JsonNodeFactory.instance.arrayNode());
+        addArrayOperation.set("value", JsonNodeFactory.instance.arrayNode());
         patches.add(addArrayOperation);
 
         final ObjectNode addOperation = JsonNodeFactory.instance.objectNode();

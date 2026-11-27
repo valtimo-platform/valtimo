@@ -47,7 +47,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.http.converter.ByteArrayHttpMessageConverter
 import org.springframework.http.converter.StringHttpMessageConverter
-import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -111,8 +111,7 @@ internal class ProcessDefinitionManagementResourceTest {
             assembler,
         )
 
-        val mappingJacksonHttpMessageConverter = MappingJacksonHttpMessageConverter()
-        mappingJacksonHttpMessageConverter.objectMapper = objectMapper
+        val mappingJacksonHttpMessageConverter = JacksonHttp.converter(objectMapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)

@@ -377,7 +377,7 @@ internal class ObjectManagementFacadeTest {
     @Test
     fun shouldCreateObject() {
         val objectName = "myObject"
-        val data: JsonNode = JsonNodeFactory(false).objectNode()
+        val data: JsonNode = JsonNodeFactory.instance.objectNode()
 
         val objectenApiPlugin = mock<ObjectenApiPlugin>()
         val objecttypenApiPlugin = mock<ObjecttypenApiPlugin>()
@@ -415,8 +415,8 @@ internal class ObjectManagementFacadeTest {
     fun shouldUpdateObject() {
         val objectName = "myObject"
         val objectUuid = UUID.randomUUID()
-        val data: JsonNode = JsonNodeFactory(false).objectNode()
-        val updateData: JsonNode = JsonNodeFactory(false).objectNode().put("test", "test")
+        val data: JsonNode = JsonNodeFactory.instance.objectNode()
+        val updateData: JsonNode = JsonNodeFactory.instance.objectNode().put("test", "test")
 
         val objectenApiPlugin = mock<ObjectenApiPlugin>()
         val objecttypenApiPlugin = mock<ObjecttypenApiPlugin>()
@@ -463,7 +463,7 @@ internal class ObjectManagementFacadeTest {
     @Test
     fun shouldDeleteObject() {
         val objectName = "myObject"
-        val data: JsonNode = JsonNodeFactory(false).objectNode()
+        val data: JsonNode = JsonNodeFactory.instance.objectNode()
 
         val objectenApiPlugin = mock<ObjectenApiPlugin>()
         val objecttypenApiPlugin = mock<ObjecttypenApiPlugin>()
