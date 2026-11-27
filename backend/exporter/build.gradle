@@ -37,8 +37,7 @@ dependencies {
     implementation project(":backend:contract")
 
     implementation "org.springframework.boot:spring-boot-starter"
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-kotlin"
     implementation "io.github.oshai:kotlin-logging:$kotlinLoggingVersion"
 
     testImplementation project(":backend:test-utils-common")

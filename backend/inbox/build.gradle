@@ -28,12 +28,11 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter"
     implementation("org.springframework.security:spring-security-core")
 
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-kotlin"
     implementation "io.github.oshai:kotlin-logging:$kotlinLoggingVersion"
 
     implementation "io.cloudevents:cloudevents-core:$cloudEventsCoreVersion"
-    implementation "io.cloudevents:cloudevents-json-jackson:$cloudEventsCoreVersion"
+    implementation "io.cloudevents:cloudevents-json-jackson3:$cloudEventsCoreVersion"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation(project(":backend:test-utils-common")) {

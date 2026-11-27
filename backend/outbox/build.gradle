@@ -42,12 +42,11 @@ dependencies {
 
     implementation "org.liquibase:liquibase-core"
     implementation "org.liquibase.ext:liquibase-hibernate7:${liquibaseHibernate7Version}"
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-kotlin"
     implementation "io.github.oshai:kotlin-logging:$kotlinLoggingVersion"
 
     implementation "io.cloudevents:cloudevents-core:$cloudEventsCoreVersion"
-    implementation "io.cloudevents:cloudevents-json-jackson:$cloudEventsCoreVersion"
+    implementation "io.cloudevents:cloudevents-json-jackson3:$cloudEventsCoreVersion"
 
     implementation "io.github.resilience4j:resilience4j-circuitbreaker:${resilience4jVersion}"
 

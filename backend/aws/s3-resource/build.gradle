@@ -46,7 +46,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-autoconfigure"
     implementation "org.hibernate.orm:hibernate-core"
     implementation "org.hibernate.orm:hibernate-envers"
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
+    implementation "tools.jackson.module:jackson-module-kotlin"
     implementation "io.github.oshai:kotlin-logging:${kotlinLoggingVersion}"
 
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"

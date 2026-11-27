@@ -21,7 +21,7 @@ dependencies {
     }
     compileOnly project(":backend:outbox")
     compileOnly "io.cloudevents:cloudevents-core:$cloudEventsCoreVersion"
-    compileOnly "io.cloudevents:cloudevents-json-jackson:$cloudEventsCoreVersion"
+    compileOnly "io.cloudevents:cloudevents-json-jackson3:$cloudEventsCoreVersion"
 
     api "org.springframework.security:spring-security-core"
     api "org.springframework.boot:spring-boot"
@@ -36,10 +36,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springframework.boot:spring-boot-starter-validation"
 
-    implementation "com.fasterxml.jackson.module:jackson-module-blackbird"
-    implementation "com.fasterxml.jackson.module:jackson-module-parameter-names"
-    implementation "com.fasterxml.jackson.module:jackson-module-jaxb-annotations"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-blackbird"
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
     implementation "org.jetbrains.kotlin:kotlin-reflect"

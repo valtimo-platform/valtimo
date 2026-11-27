@@ -55,8 +55,8 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-security-oauth2-resource-server"
 
     implementation "io.github.oshai:kotlin-logging:${kotlinLoggingVersion}"
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
-    implementation "com.networknt:json-schema-validator:1.5.6"
+    implementation "tools.jackson.module:jackson-module-kotlin"
+    implementation "com.networknt:json-schema-validator:${networkntJsonSchemaValidatorVersion}"
     implementation "net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"

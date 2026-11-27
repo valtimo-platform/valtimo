@@ -47,7 +47,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-security"
 
     implementation "io.github.oshai:kotlin-logging:${kotlinLoggingVersion}"
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
+    implementation "tools.jackson.module:jackson-module-kotlin"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.mockito.kotlin:mockito-kotlin:${mockitoKotlinVersion}"

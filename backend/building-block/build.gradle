@@ -72,10 +72,7 @@ dependencies {
     implementation "org.springframework.integration:spring-integration-core"
 
     implementation "com.fasterxml.jackson.core:jackson-annotations"
-    implementation "com.fasterxml.jackson.module:jackson-module-blackbird"
-    implementation "com.fasterxml.jackson.module:jackson-module-parameter-names"
-    implementation "com.fasterxml.jackson.module:jackson-module-jaxb-annotations"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-blackbird"
 
     implementation "org.springframework.boot:spring-boot-autoconfigure"
 
@@ -86,7 +83,7 @@ dependencies {
     implementation "com.github.erosb:everit-json-schema:${everitJsonSchemaVersion}"
     implementation "io.github.vishwakarma:zjsonpatch:${zjsonpatchVersion}"
     implementation "com.jayway.jsonpath:json-path"
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
+    implementation "tools.jackson.module:jackson-module-kotlin"
 
     implementation "org.hibernate.orm:hibernate-core"
 

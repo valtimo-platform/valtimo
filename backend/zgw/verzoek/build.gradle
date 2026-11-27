@@ -50,7 +50,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
     implementation "org.springframework.boot:spring-boot-starter-webmvc"
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
+    implementation "tools.jackson.module:jackson-module-kotlin"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
 
     testImplementation project(":backend:core")
@@ -62,7 +62,7 @@ dependencies {
     testImplementation "com.squareup.okhttp3:okhttp:${okhttpVersion}"
     testImplementation "org.springframework.boot:spring-boot-starter-data-jpa"
     testImplementation "org.springframework.boot:spring-boot-starter-test"
-    testImplementation "com.fasterxml.jackson.module:jackson-module-kotlin"
+    testImplementation "tools.jackson.module:jackson-module-kotlin"
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.mockito.kotlin:mockito-kotlin:${mockitoKotlinVersion}"
     testImplementation "org.mockito:mockito-core"

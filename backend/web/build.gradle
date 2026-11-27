@@ -32,11 +32,8 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springframework.boot:spring-boot-starter-validation"
 
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
-    implementation "com.fasterxml.jackson.module:jackson-module-blackbird"
-    implementation "com.fasterxml.jackson.module:jackson-module-parameter-names"
-    implementation "com.fasterxml.jackson.module:jackson-module-jaxb-annotations"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-kotlin"
+    implementation "tools.jackson.module:jackson-module-blackbird"
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
     implementation "org.jetbrains.kotlin:kotlin-reflect"
@@ -54,7 +51,6 @@ dependencies {
 
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-api:${springDocVersion}"
     // springdoc 3 reads models with Jackson 3 and only applies Kotlin nullability and naming with its Kotlin module
-    runtimeOnly "tools.jackson.module:jackson-module-kotlin"
 
 
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
