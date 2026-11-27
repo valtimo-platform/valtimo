@@ -16,7 +16,7 @@
 
 package com.ritense.outbox.golden
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.outbox.BaseIntegrationTest
 import com.ritense.outbox.OutboxService
 import com.ritense.outbox.domain.BaseEvent

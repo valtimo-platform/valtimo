@@ -16,8 +16,8 @@
 
 package com.ritense.exporter
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.exporter.manifest.ArtifactDependency
 import com.ritense.exporter.manifest.ArtifactManifestEntry
 import com.ritense.exporter.manifest.ArtifactType
@@ -79,7 +79,7 @@ class ValtimoExportServiceTest {
         val manifest = service.export(RootArtifactRequest()).manifest()
 
         val dependencyKeys = manifest.path("artifacts").first().path("dependencies")
-            .map { if (it.path("key").isTextual) it.path("key").asText() else it.path("key").path("\$ref").asText() }
+            .map { if (it.path("key").isString) it.path("key").asText() else it.path("key").path("\$ref").asText() }
         assertThat(dependencyKeys).doesNotContain("ignored-root-dependency")
     }
 

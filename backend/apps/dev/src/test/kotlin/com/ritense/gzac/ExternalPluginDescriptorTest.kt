@@ -16,8 +16,8 @@
 
 package com.ritense.gzac
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.registerKotlinModule
 import com.ritense.externalplugin.autodeployment.ExternalPluginDeploymentDto
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

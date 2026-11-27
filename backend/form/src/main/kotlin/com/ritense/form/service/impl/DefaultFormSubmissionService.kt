@@ -16,12 +16,12 @@
 
 package com.ritense.form.service.impl
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.AuthorizationResourceContext
@@ -298,7 +298,7 @@ class DefaultFormSubmissionService(
     private fun getFormValue(field: ObjectNode, formData: JsonNode): Any? {
         return FormIoFormDefinition.getKey(field).getOrNull()?.let { inputKey ->
             val jsonPointer = JsonPointer.compile("/${inputKey.replace('.', '/')}")
-            if (field.at(FormIoFormDefinition.PROPERTIES_CONTAINER_POINTER).isTextual) {
+            if (field.at(FormIoFormDefinition.PROPERTIES_CONTAINER_POINTER).isString) {
                 consumeValue(formData, jsonPointer)
             } else {
                 convertNodeValue(formData.at(jsonPointer))

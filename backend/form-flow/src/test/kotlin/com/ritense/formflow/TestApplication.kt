@@ -16,7 +16,7 @@
 
 package com.ritense.formflow
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.formflow.json.MapperSingleton
 import com.ritense.resource.service.ResourceService
 import org.springframework.boot.autoconfigure.SpringBootApplication

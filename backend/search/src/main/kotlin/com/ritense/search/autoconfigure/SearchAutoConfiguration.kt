@@ -16,8 +16,8 @@
 
 package com.ritense.search.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.jsontype.NamedType
 import com.ritense.search.ObjectMapperConfigurer
 import com.ritense.search.autodeployment.SearchListColumnDefinitionDeploymentService
 import com.ritense.search.domain.BooleanDisplayTypeParameter

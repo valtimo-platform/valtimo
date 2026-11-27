@@ -16,8 +16,8 @@
 
 package com.ritense.case_.service
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case_.domain.tab.CaseWidgetTab
 import com.ritense.case_.domain.tab.CaseWidgetTabWidget
 import com.ritense.case_.repository.CaseWidgetTabRepository

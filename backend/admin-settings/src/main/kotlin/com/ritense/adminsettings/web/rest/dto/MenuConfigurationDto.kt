@@ -16,7 +16,7 @@
 
 package com.ritense.adminsettings.web.rest.dto
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 /**
  * Carries the menu structure as opaque JSON — the backend stores and returns it verbatim and never

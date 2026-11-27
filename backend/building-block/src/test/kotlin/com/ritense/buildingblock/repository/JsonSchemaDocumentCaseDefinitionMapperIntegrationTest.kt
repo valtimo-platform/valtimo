@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.repository
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationEntityMapperResult
 import com.ritense.buildingblock.BaseIntegrationTest

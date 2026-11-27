@@ -15,7 +15,7 @@
  */
 package com.ritense.case_.configuration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.case.repository.CaseTabRepository
 import com.ritense.case.service.CaseDefinitionService

@@ -16,7 +16,7 @@
 
 package com.ritense.zgw
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.zgw.ClientTools.Companion.optionalQueryParam
 import com.ritense.zgw.domain.ZgwErrorResponse
 import com.ritense.zgw.exceptions.ClientErrorException

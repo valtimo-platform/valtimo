@@ -16,7 +16,7 @@
 
 package com.ritense.authorization.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.deployment.PermissionDto
 import com.ritense.authorization.permission.PermissionRepository
 import com.ritense.exporter.ExportFile

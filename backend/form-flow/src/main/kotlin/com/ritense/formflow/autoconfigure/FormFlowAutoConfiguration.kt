@@ -16,8 +16,8 @@
 
 package com.ritense.formflow.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.jsontype.NamedType
 import com.ritense.document.service.DocumentService
 import com.ritense.form.service.PrefillFormService
 import com.ritense.form.service.impl.FormIoFormDefinitionService

@@ -16,7 +16,7 @@
 
 package com.ritense.processlink.uicomponent.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.processlink.uicomponent.mapper.UIComponentProcessLinkMapper
 import com.ritense.processlink.uicomponent.mapper.UIComponentProcessLinkModule
 import com.ritense.processlink.uicomponent.service.UIComponentProcessLinkActivityHandler

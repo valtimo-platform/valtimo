@@ -16,7 +16,7 @@
 
 package com.ritense.localization.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.localization.repository.LocalizationRepository
 import com.ritense.localization.security.config.LocalizationHttpSecurityConfigurer
 import com.ritense.localization.service.LocalizationService

@@ -16,7 +16,7 @@
 
 package com.ritense.form.mapper
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.request.ExportRequest
 import com.ritense.exporter.request.FormDefinitionExportRequest
 import com.ritense.exporter.request.GlobalFormDefinitionExportRequest

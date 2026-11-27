@@ -16,8 +16,8 @@
 
 package com.ritense.document.domain.impl;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * @deprecated Replaced by {@link com.ritense.valtimo.contract.json.MapperSingleton }

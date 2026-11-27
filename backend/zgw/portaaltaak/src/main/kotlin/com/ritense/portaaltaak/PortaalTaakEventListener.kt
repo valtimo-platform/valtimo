@@ -16,11 +16,11 @@
 
 package com.ritense.portaaltaak
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
+import tools.jackson.core.JsonPointer
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.notificatiesapi.event.NotificatiesApiNotificationReceivedEvent
@@ -189,7 +189,7 @@ open class PortaalTaakEventListener(
             val documentUrlNode = verzondenData.at(JsonPointer.valueOf(documentPathNode.textValue()))
             if (!documentUrlNode.isMissingNode && !documentUrlNode.isNull) {
                 try {
-                    if (documentUrlNode.isTextual) {
+                    if (documentUrlNode.isString) {
                         documentenUris.add(documentUrlNode.textValue())
                     } else if (documentUrlNode.isArray) {
                         documentUrlNode.forEach { documentenUris.add(it.textValue()) }

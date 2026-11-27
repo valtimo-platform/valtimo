@@ -16,7 +16,7 @@
 
 package com.ritense.formviewmodel.validation
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 object FormIOFormPropertiesExtractor {
     fun extractProperties(formDefinition: JsonNode): List<String> {

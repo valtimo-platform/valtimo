@@ -16,7 +16,7 @@
 
 package com.ritense.dashboard.domain
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.valtimo.contract.repository.UriAttributeConverter
 import jakarta.persistence.Column
 import jakarta.persistence.Convert

@@ -1,6 +1,6 @@
 package com.ritense.exact.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exact.client.endpoints.ExchangeTokenEndpoint
 import com.ritense.exact.client.endpoints.RefreshAccessTokenEndpoint
 import com.ritense.exact.plugin.ExactPlugin

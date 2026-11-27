@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.processlink.mapper
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.exporter.manifest.DependencyType
 import com.ritense.exporter.manifest.StringValue
 import com.ritense.plugin.domain.PluginConfiguration

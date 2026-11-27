@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.domain.EventQueueMode
 import com.ritense.externalplugin.security.ExternalPluginHmacSigner
 import com.ritense.testutilscommon.http.Jackson2Http

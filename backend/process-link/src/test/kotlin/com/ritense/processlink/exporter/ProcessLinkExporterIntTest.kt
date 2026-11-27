@@ -16,8 +16,8 @@
 
 package com.ritense.processlink.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.exporter.request.ProcessDefinitionExportRequest
 import com.ritense.processlink.BaseIntegrationTest

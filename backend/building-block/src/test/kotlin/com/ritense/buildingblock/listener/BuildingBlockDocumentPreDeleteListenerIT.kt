@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.listener
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.JsonNodeFactory
 import com.ritense.authorization.AuthorizationContext
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinition

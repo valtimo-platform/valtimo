@@ -18,7 +18,7 @@ package com.ritense.document.domain.diff;
 
 import static com.ritense.document.domain.diff.JsonDifferenceFlag.defaultDiffFlags;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.flipkart.zjsonpatch.DiffFlags;
 import com.flipkart.zjsonpatch.JsonDiff;
 import java.util.EnumSet;

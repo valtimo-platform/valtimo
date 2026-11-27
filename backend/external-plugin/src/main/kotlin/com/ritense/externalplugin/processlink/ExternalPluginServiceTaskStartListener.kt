@@ -16,9 +16,9 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
@@ -150,7 +150,7 @@ class ExternalPluginServiceTaskStartListener(
         val action = actions.firstOrNull { it.get("key")?.asText() == actionKey } ?: return emptyList()
         val outputs = action.get("outputs") ?: return emptyList()
         if (!outputs.isArray) return emptyList()
-        return outputs.mapNotNull { if (it.isTextual) it.asText() else null }
+        return outputs.mapNotNull { if (it.isString) it.asText() else null }
     }
 
     /**
@@ -255,11 +255,11 @@ class ExternalPluginServiceTaskStartListener(
     private fun resolveActionProperties(execution: DelegateExecution, processLink: ExternalPluginProcessLink): ObjectNode {
         val rawProperties = processLink.actionProperties ?: objectMapper.createObjectNode()
         val keysToResolve = mutableListOf<String>()
-        rawProperties.fields().forEachRemaining { (_, value) ->
+        rawProperties.properties().forEachRemaining { (_, value) ->
             // Only send values through the resolver when a resolver factory actually supports the
             // prefix. A literal that merely contains a colon (e.g. "https://example.com") is passed
             // through untouched instead of tripping the resolver on an unknown prefix.
-            if (value.isTextual && valueResolverService.supportsValue(value.asText())) {
+            if (value.isString && valueResolverService.supportsValue(value.asText())) {
                 keysToResolve += value.asText()
             }
         }
@@ -270,8 +270,8 @@ class ExternalPluginServiceTaskStartListener(
         }
 
         val output = objectMapper.createObjectNode()
-        rawProperties.fields().forEachRemaining { (key, value) ->
-            if (value.isTextual && resolved.containsKey(value.asText())) {
+        rawProperties.properties().forEachRemaining { (key, value) ->
+            if (value.isString && resolved.containsKey(value.asText())) {
                 output.set<JsonNode>(key, objectMapper.valueToTree(resolved[value.asText()]))
             } else {
                 output.set<JsonNode>(key, value)
@@ -309,7 +309,7 @@ class ExternalPluginServiceTaskStartListener(
     private fun applySuccess(execution: DelegateExecution, processLink: ExternalPluginProcessLink, body: JsonNode?) {
         val variables = body?.get("variables")
         if (variables != null && variables.isObject) {
-            variables.fields().forEachRemaining { (key, value) ->
+            variables.properties().forEachRemaining { (key, value) ->
                 execution.setVariable(key, objectMapper.treeToValue(value, Any::class.java))
             }
         }

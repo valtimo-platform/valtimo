@@ -16,10 +16,10 @@
 
 package com.ritense.processdocument.service
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JsonPointer
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
@@ -185,7 +185,7 @@ class DocumentDelegateService(
         } else if (jsonNode.isValueNode || jsonNode.isContainerNode) {
             try {
                 return objectMapper.treeToValue(jsonNode, Any::class.java)
-            } catch (e: JsonProcessingException) {
+            } catch (e: JacksonException) {
                 logger.error("Could not transform JsonNode of type \"" + jsonNode.nodeType + "\"", e)
             }
         } else {

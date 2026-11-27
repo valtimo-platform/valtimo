@@ -16,7 +16,7 @@
 
 package com.ritense.form.domain
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.form.event.IntermediateSubmissionChangedEvent
 import com.ritense.form.event.IntermediateSubmissionCreatedEvent
 import com.ritense.outbox.domain.BaseEvent

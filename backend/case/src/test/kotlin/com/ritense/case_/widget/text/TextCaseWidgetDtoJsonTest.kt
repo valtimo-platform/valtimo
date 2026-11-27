@@ -1,6 +1,6 @@
 package com.ritense.case_.widget.text
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.jsontype.NamedType
 import com.ritense.case_.rest.dto.CaseWidgetTabWidgetDto
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.widget.domain.NavigateToWidgetAction

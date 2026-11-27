@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.documentenapi.deployment.ZgwDocumentListColumn
 import com.ritense.documentenapi.repository.DocumentenApiColumnRepository
 import com.ritense.exporter.ExportFile

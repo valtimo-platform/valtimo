@@ -27,7 +27,7 @@ class ConfigurationIssueSseEventMapper : SseEventMapper {
     override fun map(event: ValtimoEvent): BaseSseEvent? {
         return when (event.type) {
             ConfigurationIssueUpdated.TYPE -> {
-                val result = event.result as? com.fasterxml.jackson.databind.node.ObjectNode
+                val result = event.result as? tools.jackson.databind.node.ObjectNode
                 val caseDefinitionKey = result?.get("caseDefinitionKey")?.asText()
                     ?: event.resultId
                     ?: return null

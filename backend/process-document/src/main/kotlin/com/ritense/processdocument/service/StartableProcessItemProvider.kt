@@ -16,7 +16,7 @@
 
 package com.ritense.processdocument.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.AuthorizationResourceContext
 import com.ritense.authorization.request.RelatedEntityAuthorizationRequest

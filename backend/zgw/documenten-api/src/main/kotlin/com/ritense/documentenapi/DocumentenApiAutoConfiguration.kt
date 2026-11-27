@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.deployment.ResourceTypeRename
 import com.ritense.case_.service.ActiveCaseDefinitionService

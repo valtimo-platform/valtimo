@@ -16,7 +16,7 @@
 
 package com.ritense.dashboard.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.dashboard.datasource.WidgetDataSourceResolver
 import com.ritense.dashboard.deployment.DashboardDeployer

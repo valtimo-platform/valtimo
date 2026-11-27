@@ -16,7 +16,7 @@
 
 package com.ritense.adminsettings.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.plugin.MenuPagePluginUsage
 import com.ritense.valtimo.contract.plugin.MenuPagePluginUsageFinder
@@ -61,8 +61,8 @@ class MenuConfigurationPluginUsageFinder(
             if (nodeConfigurationId != configurationId) continue
             usages += MenuPagePluginUsage(
                 configurationId = nodeConfigurationId,
-                title = node.get(TITLE_FIELD)?.takeIf { it.isTextual }?.asText(),
-                bundleKey = node.get(BUNDLE_KEY_FIELD)?.takeIf { it.isTextual }?.asText(),
+                title = node.get(TITLE_FIELD)?.takeIf { it.isString }?.asText(),
+                bundleKey = node.get(BUNDLE_KEY_FIELD)?.takeIf { it.isString }?.asText(),
             )
         }
         return usages
@@ -82,7 +82,7 @@ class MenuConfigurationPluginUsageFinder(
      * to break deleting an unrelated configuration.
      */
     private fun parseConfigurationIdOrNull(node: JsonNode): UUID? {
-        val raw = node.get(CONFIGURATION_ID_FIELD)?.takeIf { it.isTextual }?.asText()
+        val raw = node.get(CONFIGURATION_ID_FIELD)?.takeIf { it.isString }?.asText()
         if (raw.isNullOrBlank()) {
             logger.warn { "Skipping '$PLUGIN_PAGE_KIND' menu node without a '$CONFIGURATION_ID_FIELD'" }
             return null

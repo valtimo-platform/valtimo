@@ -16,7 +16,7 @@
 
 package com.ritense.zaakdetails.documentobjectenapisync
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.event.DocumentCreatedEvent
 import com.ritense.document.domain.event.DocumentModifiedEvent

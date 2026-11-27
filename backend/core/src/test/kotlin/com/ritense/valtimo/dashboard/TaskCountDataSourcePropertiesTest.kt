@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.dashboard
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.conditions.AndConditionGroup
 import com.ritense.valtimo.contract.conditions.Condition
 import com.ritense.valtimo.contract.conditions.OrConditionGroup

@@ -18,8 +18,8 @@ package com.ritense.mail.service;
 
 import static com.ritense.mail.domain.webhook.SyncEventEnum.BLACKLIST;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.mail.config.MandrillProperties;
 import com.ritense.mail.domain.webhook.MandrillMessageEvent;
 import com.ritense.mail.domain.webhook.MandrillSyncEvent;

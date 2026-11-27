@@ -16,8 +16,8 @@
 
 package com.ritense.externalplugin.service.schema
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.service.schema.ExternalPluginSchemaValidator.Compiled
 import com.ritense.externalplugin.service.schema.ExternalPluginSchemaValidator.Outcome
 import org.assertj.core.api.Assertions.assertThat

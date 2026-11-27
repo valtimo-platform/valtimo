@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.buildingblock.domain.migration.RemoveBuildingBlockInstruction
 
 /** Checks that every `removeBuildingBlock` entry names the version it dissolves. Reads raw JSON: parsing an entry without one fails inside Jackson, which reaches the editor as a 500 rather than a 400. */

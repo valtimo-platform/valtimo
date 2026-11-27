@@ -19,8 +19,8 @@ package com.ritense.externalplugin.service
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.client.ExternalPluginHostClient.HostConfigurationSummary
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
@@ -885,7 +885,7 @@ class ExternalPluginDiscoveryServiceTest {
 
     private fun manifestWithCapabilities(vararg capabilities: String) = objectMapper.readTree(
         """{"permissions": {"capabilities": [${capabilities.joinToString(",") { "\"$it\"" }}]}}"""
-    ) as com.fasterxml.jackson.databind.node.ObjectNode
+    ) as tools.jackson.databind.node.ObjectNode
 
     @Test
     fun `a failing package installer does not count against the host's health`() {

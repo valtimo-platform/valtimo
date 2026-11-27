@@ -16,16 +16,16 @@
 
 package com.ritense.valtimo.contract.json.serializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 import java.io.IOException;
 import org.springframework.data.domain.Sort;
 
-public class SortSerializer extends JsonSerializer<Sort> {
+public class SortSerializer extends ValueSerializer<Sort> {
 
     @Override
-    public void serialize(Sort sort, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws
+    public void serialize(Sort sort, JsonGenerator jsonGenerator, SerializationContext serializerProvider) throws
         IOException {
         jsonGenerator.writeStartArray();
         for (Sort.Order order : sort) {

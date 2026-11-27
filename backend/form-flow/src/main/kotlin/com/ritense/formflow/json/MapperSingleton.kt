@@ -16,8 +16,8 @@
 
 package com.ritense.formflow.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer
 import com.ritense.valtimo.contract.json.JacksonModules
 import org.springframework.boot.jackson2.autoconfigure.Jackson2ObjectMapperBuilderCustomizer
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder

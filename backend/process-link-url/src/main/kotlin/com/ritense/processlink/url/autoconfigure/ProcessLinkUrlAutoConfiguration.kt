@@ -17,7 +17,7 @@
 
 package com.ritense.processlink.url.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.document.service.impl.JsonSchemaDocumentService
 import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionService

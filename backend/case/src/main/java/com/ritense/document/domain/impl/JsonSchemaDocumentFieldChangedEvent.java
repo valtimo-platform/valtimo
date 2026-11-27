@@ -17,7 +17,7 @@
 package com.ritense.document.domain.impl;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.ritense.document.domain.event.DocumentFieldChangedEvent;
 
 public class JsonSchemaDocumentFieldChangedEvent implements DocumentFieldChangedEvent {

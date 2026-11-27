@@ -16,8 +16,8 @@
 
 package com.ritense.externalplugin.autodeployment
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.domain.ExternalPluginHost
 import com.ritense.externalplugin.service.ExternalPluginHostService
 import com.ritense.externalplugin.service.ExternalPluginPackageInstaller

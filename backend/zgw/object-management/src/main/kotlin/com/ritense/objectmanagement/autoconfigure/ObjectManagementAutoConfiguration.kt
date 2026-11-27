@@ -16,7 +16,7 @@
 
 package com.ritense.objectmanagement.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.objectmanagement.authorization.ObjectManagementActionProvider
 import com.ritense.objectmanagement.authorization.ObjectManagementSpecificationFactory

@@ -16,10 +16,10 @@
 
 package com.ritense.exporter.manifest
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.ser.std.StdSerializer
 
 /**
  * A value in the export manifest that is either a literal [StringValue] or a [RefValue] pointing to a
@@ -46,12 +46,12 @@ data class StringValue(val value: String) : ResolvableValue
 data class RefValue(val ref: String) : ResolvableValue
 
 class ResolvableValueSerializer : StdSerializer<ResolvableValue>(ResolvableValue::class.java) {
-    override fun serialize(value: ResolvableValue, gen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: ResolvableValue, gen: JsonGenerator, provider: SerializationContext) {
         when (value) {
             is StringValue -> gen.writeString(value.value)
             is RefValue -> {
                 gen.writeStartObject()
-                gen.writeStringField("\$ref", value.ref)
+                gen.writeStringProperty("\$ref", value.ref)
                 gen.writeEndObject()
             }
         }

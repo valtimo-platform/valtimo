@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.event
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.outbox.domain.BaseEvent
 
 class FormFlowStepCompleted(formFlowStepInstanceId: String, formFlowStepInstanceResult: ObjectNode) : BaseEvent(

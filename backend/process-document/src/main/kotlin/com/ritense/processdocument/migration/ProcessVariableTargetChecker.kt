@@ -16,7 +16,7 @@
 
 package com.ritense.processdocument.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 /** Refuses a `setProcessVariables` target that is not a process variable. Read off the raw JSON so the nested copies inside a building-block entry are checked by the same rule as the top-level section — `doc:` is the one that matters, because it succeeds, writing into the case document from a control labelled "target variable", and says nothing. */
 object ProcessVariableTargetChecker {
@@ -29,11 +29,11 @@ object ProcessVariableTargetChecker {
             ?.filter { it.isObject }
             ?.flatMap { instruction ->
                 val sourceKey = instruction.get(ProcessMigrationTargetChecker.SOURCE_KEY)
-                    ?.takeIf { it.isTextual }?.asText() ?: "?"
+                    ?.takeIf { it.isString }?.asText() ?: "?"
                 instruction.get("setProcessVariables")
                     ?.filter { it.isObject }
                     ?.mapNotNull { patch ->
-                        patch.get("target")?.takeIf { it.isTextual }?.asText()
+                        patch.get("target")?.takeIf { it.isString }?.asText()
                             ?.let { describeIfNotProcessVariable(it, sourceKey) }
                     }
                     .orEmpty()

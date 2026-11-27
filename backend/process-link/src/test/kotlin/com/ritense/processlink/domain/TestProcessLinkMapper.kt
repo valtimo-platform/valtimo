@@ -16,7 +16,7 @@
 
 package com.ritense.processlink.domain
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.manifest.ArtifactDependency
 import com.ritense.exporter.manifest.DependencyType
 import com.ritense.exporter.manifest.ResolvableValue

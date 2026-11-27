@@ -16,9 +16,9 @@
 
 package com.ritense.formflow.expression.spel
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.formflow.json.MapperSingleton
 import org.springframework.expression.EvaluationContext
 import org.springframework.integration.json.JsonPropertyAccessor

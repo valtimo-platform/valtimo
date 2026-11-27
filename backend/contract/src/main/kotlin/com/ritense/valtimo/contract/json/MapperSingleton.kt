@@ -16,8 +16,8 @@
 
 package com.ritense.valtimo.contract.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer
 import com.ritense.valtimo.contract.json.serializer.PageSerializer
 import com.ritense.valtimo.contract.json.serializer.SortOrderSerializer
 import com.ritense.valtimo.contract.json.serializer.SortSerializer

@@ -15,7 +15,7 @@
  */
 package com.ritense.valtimo.test.golden
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.outbox.CloudEventFactory
 import com.ritense.outbox.UserProvider
 import com.ritense.outbox.domain.BaseEvent

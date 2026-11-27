@@ -16,9 +16,9 @@
 
 package com.ritense.externalplugin.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.compatibility.CompatibilityResult
@@ -793,9 +793,9 @@ class ExternalPluginManagementResource(
             put("code", PLUGIN_VERSION_EXISTS_CODE)
             put("error", hostBody.get("error")?.asText() ?: "Plugin version already exists")
             hostBody.get("message")?.asText()?.let { put("message", it) }
-            hostBody.get("currentContentHash")?.takeIf { it.isTextual }
+            hostBody.get("currentContentHash")?.takeIf { it.isString }
                 ?.let { put("currentContentHash", it.asText()) }
-            hostBody.get("uploadedContentHash")?.takeIf { it.isTextual }
+            hostBody.get("uploadedContentHash")?.takeIf { it.isString }
                 ?.let { put("uploadedContentHash", it.asText()) }
             manifest?.get("pluginId")?.asText()?.let { put("pluginId", it) }
             manifest?.get("version")?.asText()?.let { put("version", it) }

@@ -16,17 +16,17 @@
 
 package com.ritense.objectenapi.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeType.ARRAY
-import com.fasterxml.jackson.databind.node.JsonNodeType.BINARY
-import com.fasterxml.jackson.databind.node.JsonNodeType.BOOLEAN
-import com.fasterxml.jackson.databind.node.JsonNodeType.MISSING
-import com.fasterxml.jackson.databind.node.JsonNodeType.NULL
-import com.fasterxml.jackson.databind.node.JsonNodeType.NUMBER
-import com.fasterxml.jackson.databind.node.JsonNodeType.OBJECT
-import com.fasterxml.jackson.databind.node.JsonNodeType.POJO
-import com.fasterxml.jackson.databind.node.JsonNodeType.STRING
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeType.ARRAY
+import tools.jackson.databind.node.JsonNodeType.BINARY
+import tools.jackson.databind.node.JsonNodeType.BOOLEAN
+import tools.jackson.databind.node.JsonNodeType.MISSING
+import tools.jackson.databind.node.JsonNodeType.NULL
+import tools.jackson.databind.node.JsonNodeType.NUMBER
+import tools.jackson.databind.node.JsonNodeType.OBJECT
+import tools.jackson.databind.node.JsonNodeType.POJO
+import tools.jackson.databind.node.JsonNodeType.STRING
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.objectenapi.service.ZaakObjectConstants.Companion.ZAAKOBJECT_PREFIX
 import com.ritense.valtimo.contract.form.DataResolvingContext

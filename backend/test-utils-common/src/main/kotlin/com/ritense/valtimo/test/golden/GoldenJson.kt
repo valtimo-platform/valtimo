@@ -16,13 +16,13 @@
 
 package com.ritense.valtimo.test.golden
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import org.skyscreamer.jsonassert.JSONAssert
 import org.skyscreamer.jsonassert.JSONCompareMode
 import java.nio.file.Files
@@ -131,7 +131,7 @@ object GoldenJson {
         unorderedPaths: List<List<String>>,
     ): JsonNode {
         if (ignorePaths.any { matches(it, path) }) {
-            return TextNode("<ignored:${node.nodeType.name.lowercase()}>")
+            return StringNode("<ignored:${node.nodeType.name.lowercase()}>")
         }
         return when (node) {
             is ObjectNode -> {
@@ -157,7 +157,7 @@ object GoldenJson {
                 }
                 JsonNodeFactory.instance.arrayNode().addAll(sorted)
             }
-            is TextNode -> TextNode(normalizeText(node.textValue()))
+            is StringNode -> StringNode(normalizeText(node.textValue()))
             else -> node
         }
     }
@@ -167,8 +167,8 @@ object GoldenJson {
 
     private fun reportKeyOrder(expected: JsonNode, actual: JsonNode, path: String, label: String) {
         if (expected is ObjectNode && actual is ObjectNode) {
-            val expectedKeys = expected.fieldNames().asSequence().toList()
-            val actualKeys = actual.fieldNames().asSequence().toList()
+            val expectedKeys = expected.propertyNames().asSequence().toList()
+            val actualKeys = actual.propertyNames().asSequence().toList()
             if (expectedKeys.toSet() == actualKeys.toSet() && expectedKeys != actualKeys) {
                 println("[golden] key order changed in $label at '${path.ifEmpty { "/" }}': $expectedKeys -> $actualKeys")
             }

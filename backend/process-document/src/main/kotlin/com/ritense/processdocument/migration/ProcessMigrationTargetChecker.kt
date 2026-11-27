@@ -16,7 +16,7 @@
 
 package com.ritense.processdocument.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 /** Finds `processMigration` instructions naming no target or no source, on the raw JSON before deserialization — either end left null fails Jackson and answers 500 for the likeliest hand-edit mistakes. Blank counts as none. */
 object ProcessMigrationTargetChecker {
@@ -28,7 +28,7 @@ object ProcessMigrationTargetChecker {
     fun sourcesWithoutTarget(component: JsonNode?): List<String> =
         component
             ?.filter { instruction -> instruction.isObject && !instruction.namesATarget() }
-            ?.map { instruction -> instruction.get(SOURCE_KEY)?.takeIf { it.isTextual }?.asText() ?: "?" }
+            ?.map { instruction -> instruction.get(SOURCE_KEY)?.takeIf { it.isString }?.asText() ?: "?" }
             .orEmpty()
 
     /** Why a missing target stops the save, said in both directions — deleting the row is the correct way to say "not decided yet". */
@@ -46,7 +46,7 @@ object ProcessMigrationTargetChecker {
     fun targetsWithoutSource(component: JsonNode?): List<String> =
         component
             ?.filter { instruction -> instruction.isObject && !instruction.namesASource() }
-            ?.map { instruction -> instruction.get(TARGET_KEY)?.takeIf { it.isTextual }?.asText() ?: "?" }
+            ?.map { instruction -> instruction.get(TARGET_KEY)?.takeIf { it.isString }?.asText() ?: "?" }
             .orEmpty()
 
     /** Why a missing source stops the save. The mirror of [describe] — without it there is nothing to migrate *from*. */
@@ -61,8 +61,8 @@ object ProcessMigrationTargetChecker {
     }
 
     private fun JsonNode.namesATarget(): Boolean =
-        get(TARGET_KEY)?.takeIf { it.isTextual }?.asText()?.isNotBlank() == true
+        get(TARGET_KEY)?.takeIf { it.isString }?.asText()?.isNotBlank() == true
 
     private fun JsonNode.namesASource(): Boolean =
-        get(SOURCE_KEY)?.takeIf { it.isTextual }?.asText()?.isNotBlank() == true
+        get(SOURCE_KEY)?.takeIf { it.isString }?.asText()?.isNotBlank() == true
 }

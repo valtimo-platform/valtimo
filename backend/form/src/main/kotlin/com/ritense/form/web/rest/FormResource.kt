@@ -16,7 +16,7 @@
 
 package com.ritense.form.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.service.DocumentService
 import com.ritense.form.service.FormDefinitionService

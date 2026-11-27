@@ -15,7 +15,7 @@
  */
 package com.ritense.valtimo.contract.hibernate
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import org.hibernate.type.format.AbstractJsonFormatMapper
 import java.lang.reflect.Type
 

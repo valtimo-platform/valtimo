@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.domain
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import java.time.Duration
 
 /** Reads the contract keys of a manifest: `permissions.contracts` (consumer) and `provides` (provider). */
@@ -103,14 +103,14 @@ object ExternalPluginManifestContracts {
         return translations.properties().mapNotNull { (language, bucket) ->
             if (!bucket.isObject) return@mapNotNull null
             val entries = bucket.properties()
-                .filter { (key, value) -> key.startsWith(prefix) && value.isTextual }
+                .filter { (key, value) -> key.startsWith(prefix) && value.isString }
                 .associate { (key, value) -> key to value.asText() }
             if (entries.isEmpty()) null else language to entries
         }.toMap()
     }
 
     private fun declaredContract(node: JsonNode): DeclaredContract? = when {
-        node.isTextual -> node.asText().trim().takeIf { it.isNotEmpty() }?.let { DeclaredContract(it, null) }
+        node.isString -> node.asText().trim().takeIf { it.isNotEmpty() }?.let { DeclaredContract(it, null) }
         node.isObject -> node.get("contract")?.textOrNull()?.trim()?.takeIf { it.isNotEmpty() }?.let { contract ->
             val operations = node.get("operations")?.takeIf { it.isArray }
                 ?.mapNotNull { it.textOrNull()?.trim()?.takeIf(String::isNotEmpty) }?.distinct()
@@ -123,7 +123,7 @@ object ExternalPluginManifestContracts {
         val key = node.get("key")?.asText()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val mode = node.get("mode")?.textOrNull()?.takeIf { it == MODE_JOB } ?: MODE_SYNC
         val outputs = node.get("outputs")?.takeIf { it.isArray }
-            ?.mapNotNull { if (it.isTextual) it.asText() else null }.orEmpty()
+            ?.mapNotNull { if (it.isString) it.asText() else null }.orEmpty()
         return Operation(
             key = key,
             title = node.get("title")?.textOrNull(),

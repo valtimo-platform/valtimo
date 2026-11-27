@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.autoconfiguration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.valtimo.operaton.authorization.OperatonExecutionProcessDefinitionMapper
 import com.ritense.valtimo.operaton.authorization.OperatonExecutionSpecificationFactory

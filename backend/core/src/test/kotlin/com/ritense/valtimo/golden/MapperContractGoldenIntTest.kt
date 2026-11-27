@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.golden
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.BaseIntegrationTest
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valtimo.test.golden.GoldenJson

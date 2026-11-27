@@ -16,8 +16,8 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case.web.rest.dto.CaseListColumnDto
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.ValtimoImportTypes.Companion.CASE_LIST

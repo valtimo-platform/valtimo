@@ -18,7 +18,7 @@ package com.ritense.document.domain.impl.relation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.document.domain.impl.JsonSchemaDocumentId;
 import com.ritense.document.domain.relation.DocumentRelationType;
 import com.ritense.valtimo.contract.json.MapperSingleton;

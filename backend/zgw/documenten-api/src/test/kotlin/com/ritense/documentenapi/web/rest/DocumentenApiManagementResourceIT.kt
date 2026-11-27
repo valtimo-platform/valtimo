@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.documentenapi.BaseIntegrationTest
 import com.ritense.documentenapi.domain.DocumentenApiColumn

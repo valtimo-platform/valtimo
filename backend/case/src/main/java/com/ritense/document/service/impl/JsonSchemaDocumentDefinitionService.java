@@ -29,7 +29,7 @@ import static com.ritense.document.service.JsonSchemaDocumentDefinitionActionPro
 import static com.ritense.logging.LoggingContextKt.withLoggingContext;
 import static com.ritense.valtimo.contract.utils.AssertionConcern.assertArgumentNotNull;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.jayway.jsonpath.InvalidPathException;
 import com.jayway.jsonpath.internal.path.ArrayPathToken;
 import com.jayway.jsonpath.internal.path.CompiledPath;

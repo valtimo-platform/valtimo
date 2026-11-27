@@ -20,7 +20,7 @@ import static com.ritense.valtimo.contract.utils.AssertionConcern.assertArgument
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.ritense.document.domain.DocumentContent;
 import com.ritense.document.domain.DocumentDefinition;
 import com.ritense.document.domain.impl.event.JsonSchemaDocumentDefinitionDeployedEvent;

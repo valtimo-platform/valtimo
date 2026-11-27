@@ -16,7 +16,7 @@
 
 package com.ritense.iko.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.case_.service.CaseWidgetService
 import com.ritense.exporter.ExportService

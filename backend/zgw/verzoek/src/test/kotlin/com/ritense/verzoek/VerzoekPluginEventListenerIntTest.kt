@@ -16,8 +16,8 @@
 
 package com.ritense.verzoek
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.ObjectMapper
 import com.ritense.BaseIntegrationTest
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.service.DocumentService

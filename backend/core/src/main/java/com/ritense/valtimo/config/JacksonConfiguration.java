@@ -16,10 +16,8 @@
 
 package com.ritense.valtimo.config;
 
-import com.fasterxml.jackson.datatype.hibernate7.Hibernate7Module;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.module.blackbird.BlackbirdModule;
+import tools.jackson.datatype.hibernate7.Hibernate7Module;
+import tools.jackson.module.blackbird.BlackbirdModule;
 import com.ritense.valtimo.contract.json.MapperSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;

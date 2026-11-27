@@ -16,7 +16,7 @@
 
 package com.ritense.iko.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.iko.exception.IkoServerException
 import com.ritense.iko.service.IkoWidgetService
 import com.ritense.valtimo.contract.json.MapperSingleton

@@ -16,8 +16,8 @@
 
 package com.ritense.valtimo.contract.json
 
-import com.fasterxml.jackson.databind.Module
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.ObjectMapper
 
 object JacksonModules {
 
@@ -26,6 +26,6 @@ object JacksonModules {
      * classpath, and it reads untyped JSON arrays and objects into Scala collections.
      */
     @JvmStatic
-    fun findModules(): List<Module> =
-        ObjectMapper.findModules().filterNot { it.javaClass.name.startsWith("com.fasterxml.jackson.module.scala.") }
+    fun findModules(): List<JacksonModule> =
+        ObjectMapper.findModules().filterNot { it.javaClass.name.startsWith("tools.jackson.module.scala.") }
 }

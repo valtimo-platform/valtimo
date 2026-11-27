@@ -16,7 +16,7 @@
 
 package com.ritense.team.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.team.authorization.TeamSpecificationFactory
 import com.ritense.team.exporter.TeamExporter

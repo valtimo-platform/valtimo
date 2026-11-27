@@ -16,10 +16,10 @@
 
 package com.ritense.plugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.logging.LoggableResource
 import com.ritense.logging.withLoggingContext
 import com.ritense.plugin.PluginFactory
@@ -223,7 +223,7 @@ class PluginService(
 
     private fun resolveProperties(properties: ObjectNode?): ObjectNode {
         val result = objectMapper.createObjectNode()
-        properties?.fields()?.forEachRemaining {
+        properties?.properties()?.forEachRemaining {
             result.replace(it.key, resolveValue(it.value))
         }
         return result
@@ -235,7 +235,7 @@ class PluginService(
                 return resolveProperties(node)
             } else if (node.isArray) {
                 return objectMapper.createArrayNode().addAll(node.map { resolveValue(it) })
-            } else if (node.isTextual) {
+            } else if (node.isString) {
                 var value = node.textValue()
                 Regex("\\$\\{([^\\}]+)\\}").findAll(value)
                     .map { it.groupValues }
@@ -249,7 +249,7 @@ class PluginService(
                             ?: throw IllegalStateException("Failed to find environment variable: '$name'")
                         value = value.replace(placeholder, resolvedValue)
                     }
-                return TextNode(value)
+                return StringNode(value)
             }
         }
         return node
@@ -672,7 +672,7 @@ class PluginService(
         }.mapNotNull { param ->
             param to actionProperties.get(param.name)
         }.toMap()
-            .filterValues { it != null && it.isTextual }
+            .filterValues { it != null && it.isString }
             .mapValues {
                 it.value.textValue()
             }.run {
@@ -714,7 +714,7 @@ class PluginService(
             }.mapNotNull { param ->
                 param to actionProperties.get(param.name)
             }.toMap()
-                .filterValues { it != null && it.isTextual }
+                .filterValues { it != null && it.isString }
                 .mapValues {
                     it.value.textValue()
                 }.run {
@@ -764,7 +764,7 @@ class PluginService(
         resolvedValueMap: Map<String, Any?>
     ): Map<Parameter, Any> {
         return paramValues.mapValues { (param, value) ->
-            if (value.isTextual) {
+            if (value.isString) {
                 if (resolvedValueMap.containsKey(value.textValue())) {
                     objectMapper.convertValue(
                         resolvedValueMap[value.textValue()],
@@ -838,7 +838,7 @@ class PluginService(
             val propertyNode = properties[pluginProperty.fieldName]
 
             val propertyIsNull = propertyNode == null || propertyNode.isMissingNode || propertyNode.isNull
-            val propertyIsEmpty = propertyNode is TextNode && propertyNode.textValue() == ""
+            val propertyIsEmpty = propertyNode is StringNode && propertyNode.textValue() == ""
             if ((propertyIsNull || propertyIsEmpty) && pluginProperty.required) {
                 errors.add(PluginPropertyRequiredException(pluginProperty.fieldName, pluginDefinition.title))
             } else {

@@ -16,11 +16,11 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.Importer
 import com.ritense.importer.ValtimoImportTypes.Companion.BUILDING_BLOCK_PROCESS_DEFINITION
@@ -74,11 +74,11 @@ class BuildingBlockProcessLinkImporter(
 
                 node.set<ObjectNode>(
                     "referenceType",
-                    TextNode.valueOf(PluginConfigurationReferenceType.BUILDING_BLOCK.name)
+                    StringNode.valueOf(PluginConfigurationReferenceType.BUILDING_BLOCK.name)
                 )
                 node.remove("pluginConfigurationId")
 
-                node.set<ObjectNode>("processDefinitionId", TextNode.valueOf(processDefinitionId))
+                node.set<ObjectNode>("processDefinitionId", StringNode.valueOf(processDefinitionId))
 
                 val deployDto = objectMapper.treeToValue<ProcessLinkDeployDto>(node)
                 val mapper = processLinkService.getProcessLinkMapper(deployDto.processLinkType)

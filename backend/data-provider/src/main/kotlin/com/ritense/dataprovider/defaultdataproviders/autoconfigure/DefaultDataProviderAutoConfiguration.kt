@@ -16,7 +16,7 @@
 
 package com.ritense.dataprovider.defaultdataproviders.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.dataprovider.autoconfigure.DataProviderAutoConfiguration
 import com.ritense.dataprovider.defaultdataproviders.providers.dropdown.DropdownDatabaseDataProvider
 import com.ritense.dataprovider.defaultdataproviders.providers.dropdown.DropdownJsonFileDataProvider

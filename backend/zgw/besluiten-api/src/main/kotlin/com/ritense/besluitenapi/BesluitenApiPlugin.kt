@@ -16,7 +16,7 @@
 
 package com.ritense.besluitenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.besluitenapi.client.Besluit
 import com.ritense.besluitenapi.client.BesluitNotFoundException
 import com.ritense.besluitenapi.client.BesluitenApiClient

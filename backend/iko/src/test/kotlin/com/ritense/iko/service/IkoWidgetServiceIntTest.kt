@@ -16,7 +16,7 @@
 
 package com.ritense.iko.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.iko.BaseIntegrationTest
 import com.ritense.iko.client.IkoClient

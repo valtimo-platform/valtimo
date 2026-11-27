@@ -16,8 +16,8 @@
 
 package com.ritense.authorization.autoconfigure
 
-import com.fasterxml.jackson.databind.Module
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationEntityMapper
 import com.ritense.authorization.AuthorizationResourceTypeResolver
 import com.ritense.authorization.AuthorizationService
@@ -106,7 +106,7 @@ class AuthorizationAutoConfiguration(
     }
 
     @Bean
-    fun permissionConditionTypeModule(): Module {
+    fun permissionConditionTypeModule(): JacksonModule {
         return PermissionConditionTypeModule()
     }
 

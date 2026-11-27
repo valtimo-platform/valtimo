@@ -1,6 +1,6 @@
 package com.ritense.exact.plugin
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.exact.client.endpoints.ExactGetRequest
 import com.ritense.exact.client.endpoints.ExactPostRequest
 import com.ritense.exact.client.endpoints.ExactPutRequest

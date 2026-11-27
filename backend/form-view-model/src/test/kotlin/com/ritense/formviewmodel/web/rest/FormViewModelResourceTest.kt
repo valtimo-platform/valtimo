@@ -1,6 +1,6 @@
 package com.ritense.formviewmodel.web.rest
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.formviewmodel.BaseTest
 import com.ritense.formviewmodel.error.FormException
 import com.ritense.formviewmodel.service.FormViewModelService

@@ -16,9 +16,9 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.client.ExternalPluginHostClient.HostConfigurationSummary
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
@@ -480,11 +480,11 @@ class ExternalPluginDiscoveryService(
     }
 
     private fun canonicalJson(node: JsonNode): String = when {
-        // Field names go through TextNode so they are JSON-escaped like every scalar value —
+        // Field names go through StringNode so they are JSON-escaped like every scalar value —
         // unescaped, two structurally different manifests could canonicalise to the same string
         // and share a pin, letting a manifest change slip past re-acceptance.
-        node.isObject -> node.fieldNames().asSequence().sorted().joinToString(",", "{", "}") { field ->
-            TextNode.valueOf(field).toString() + ":" + canonicalJson(node.get(field))
+        node.isObject -> node.propertyNames().asSequence().sorted().joinToString(",", "{", "}") { field ->
+            StringNode.valueOf(field).toString() + ":" + canonicalJson(node.get(field))
         }
 
         node.isArray -> node.joinToString(",", "[", "]") { canonicalJson(it) }
@@ -513,7 +513,7 @@ class ExternalPluginDiscoveryService(
         val translations = manifest.path("translations")
         if (!translations.isObject) return null
         translations.path("en").path(key).asText("").takeIf { it.isNotBlank() }?.let { return it }
-        val firstLocale = translations.fields().asSequence().firstOrNull()?.value ?: return null
+        val firstLocale = translations.properties().asSequence().firstOrNull()?.value ?: return null
         return firstLocale.path(key).asText("").takeIf { it.isNotBlank() }
     }
 

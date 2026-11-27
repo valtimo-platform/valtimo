@@ -16,7 +16,7 @@
 
 package com.ritense.case.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.service.StartableItemManagementService
 import com.ritense.case.web.rest.dto.ManagementStartableItemDto
 import com.ritense.case.web.rest.dto.StartableItemDto

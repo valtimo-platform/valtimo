@@ -16,7 +16,7 @@
 
 package com.ritense.inbox.golden
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.inbox.BaseIntegrationTest
 import com.ritense.inbox.TestEventHandler
 import com.ritense.valtimo.test.golden.GoldenJson

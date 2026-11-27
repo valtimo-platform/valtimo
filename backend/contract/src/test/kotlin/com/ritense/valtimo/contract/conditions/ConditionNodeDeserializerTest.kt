@@ -16,10 +16,10 @@
 
 package com.ritense.valtimo.contract.conditions
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.exc.MismatchedInputException
-import com.fasterxml.jackson.databind.module.SimpleModule
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.exc.MismatchedInputException
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valtimo.contract.repository.ExpressionOperator
 import org.assertj.core.api.Assertions.assertThat
@@ -173,7 +173,7 @@ class ConditionNodeDeserializerTest {
         val json = mapper.writeValueAsString(condition)
         val tree = mapper.readTree(json)
 
-        assertThat(tree.fieldNames().asSequence().toList())
+        assertThat(tree.propertyNames().asSequence().toList())
             .containsExactlyInAnyOrder("path", "operator", "value")
         assertThat(tree.get("path").asText()).isEqualTo("task:name")
         assertThat(tree.get("operator").asText()).isEqualTo("==")

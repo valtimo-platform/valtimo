@@ -17,7 +17,7 @@
 package com.ritense.valtimo.contract.conditions
 
 import com.fasterxml.jackson.annotation.JsonAlias
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.annotation.JsonDeserialize
 import com.ritense.valtimo.contract.dashboard.ConditionSpelEvaluationContext
 import com.ritense.valtimo.contract.repository.ExpressionOperator
 import jakarta.persistence.criteria.CriteriaBuilder

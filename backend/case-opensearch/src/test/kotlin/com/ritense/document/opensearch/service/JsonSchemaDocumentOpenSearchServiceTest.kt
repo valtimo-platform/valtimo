@@ -16,7 +16,7 @@
 
 package com.ritense.document.opensearch.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.Action
 import com.ritense.authorization.AuthorizationService
 import com.ritense.case_.domain.definition.CaseDefinition

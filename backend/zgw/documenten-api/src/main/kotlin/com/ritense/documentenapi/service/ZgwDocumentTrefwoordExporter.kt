@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.documentenapi.domain.ZgwDocumentTrefwoord
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter

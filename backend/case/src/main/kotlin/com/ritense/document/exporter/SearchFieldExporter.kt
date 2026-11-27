@@ -16,7 +16,7 @@
 
 package com.ritense.document.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.document.domain.search.SearchConfigurationDto
 import com.ritense.document.service.SearchFieldService
 import com.ritense.exporter.ExportFile

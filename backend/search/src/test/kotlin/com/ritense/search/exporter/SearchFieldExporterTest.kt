@@ -16,8 +16,8 @@
 
 package com.ritense.search.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.registerKotlinModule
 import com.ritense.exporter.request.DocumentDefinitionExportRequest
 import com.ritense.search.domain.DataType
 import com.ritense.search.domain.FieldType

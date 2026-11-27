@@ -16,8 +16,8 @@
 
 package com.ritense.smartdocuments.client
 
-import com.fasterxml.jackson.core.JsonFactory
-import com.fasterxml.jackson.dataformat.xml.XmlMapper
+import tools.jackson.core.json.JsonFactory
+import tools.jackson.dataformat.xml.XmlMapper
 import com.ritense.resource.service.TemporaryResourceStorageService
 import com.ritense.smartdocuments.config.SmartDocumentsAuthentication
 import com.ritense.smartdocuments.domain.DocumentFormatOption

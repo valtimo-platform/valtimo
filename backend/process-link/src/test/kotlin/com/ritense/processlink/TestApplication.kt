@@ -16,7 +16,7 @@
 
 package com.ritense.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.processlink.domain.AnotherTestImporter
 import com.ritense.processlink.domain.AnotherTestProcessLinkMapper
 import com.ritense.processlink.domain.AnotherTestSupportedProcessLinksHandler

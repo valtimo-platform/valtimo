@@ -16,7 +16,7 @@
 
 package com.ritense.outbox
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.outbox.domain.BaseEvent
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

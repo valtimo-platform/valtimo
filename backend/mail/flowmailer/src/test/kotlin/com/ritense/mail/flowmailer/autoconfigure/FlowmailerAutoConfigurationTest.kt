@@ -16,7 +16,7 @@
 
 package com.ritense.mail.flowmailer.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import org.junit.jupiter.api.Test
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration

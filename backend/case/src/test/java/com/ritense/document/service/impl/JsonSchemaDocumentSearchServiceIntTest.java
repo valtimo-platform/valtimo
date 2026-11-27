@@ -32,9 +32,9 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.BaseIntegrationTest;
 import com.ritense.document.domain.Document;
 import com.ritense.valtimo.contract.blueprint.BlueprintType;
@@ -1594,7 +1594,7 @@ class JsonSchemaDocumentSearchServiceIntTest extends BaseIntegrationTest {
 
     @Test
     @WithMockUser(username = USERNAME, authorities = FULL_ACCESS_ROLE)
-    void shouldEmitOutboxEventWhenListing() throws JsonProcessingException {
+    void shouldEmitOutboxEventWhenListing() throws JacksonException {
         documentRepository.deleteAllInBatch();
 
         var documents = Stream.of("Alpaccalaan", "Baarnseweg", "Comeniuslaan").map(street ->

@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.repository.CaseTabRepository
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.case_.repository.CaseExternalPluginTabRepository

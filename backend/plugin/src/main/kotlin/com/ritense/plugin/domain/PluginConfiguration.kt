@@ -16,10 +16,10 @@
 
 package com.ritense.plugin.domain
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.plugin.service.EncryptionService
 import com.ritense.plugin.service.PluginConfigurationEntityListener
 import jakarta.persistence.Column
@@ -79,7 +79,7 @@ class PluginConfiguration(
     fun updateProperties(propertiesForUpdate: ObjectNode) {
         val definedFieldNames = pluginDefinition.properties.map { it.fieldName }.toSet()
 
-        properties?.fieldNames()?.asSequence()?.toList()?.forEach { existingKey ->
+        properties?.propertyNames()?.asSequence()?.toList()?.forEach { existingKey ->
             if (existingKey !in definedFieldNames) {
                 properties?.remove(existingKey)
             }
@@ -131,7 +131,7 @@ class PluginConfiguration(
     private fun encryptProperty(property: JsonNode): JsonNode {
         val serializedValue = objectMapper!!.writeValueAsString(property)
         val encryptedValue = encryptionService!!.encrypt(serializedValue)
-        return TextNode(encryptedValue)
+        return StringNode(encryptedValue)
     }
 
     private fun decryptProperty(property: JsonNode): JsonNode {
@@ -150,6 +150,6 @@ class PluginConfiguration(
 
     private fun nodeIsEmpty(node: JsonNode?): Boolean {
         return node == null || node.isNull ||
-            (node is TextNode && node.textValue() == "")
+            (node is StringNode && node.textValue() == "")
     }
 }

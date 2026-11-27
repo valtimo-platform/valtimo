@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
@@ -225,7 +225,7 @@ class ExternalPluginProcessLinkMapperTest {
         assertThat(processLink.actionResultMappings).hasSize(1)
     }
 
-    private fun manifestWithActionOutputs(actionKey: String, outputs: List<String>): com.fasterxml.jackson.databind.node.ObjectNode {
+    private fun manifestWithActionOutputs(actionKey: String, outputs: List<String>): tools.jackson.databind.node.ObjectNode {
         val objectMapper = ObjectMapper()
         val manifest = objectMapper.createObjectNode()
         val actions = manifest.putArray("actions")

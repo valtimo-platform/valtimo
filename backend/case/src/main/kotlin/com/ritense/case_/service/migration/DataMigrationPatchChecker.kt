@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 /** What is wrong with a `dataMigration` patch, read off the raw JSON. Shared, because a building-block entry carries its own copies of this section and they reach no other validator. */
 object DataMigrationPatchChecker {
@@ -26,7 +26,7 @@ object DataMigrationPatchChecker {
         component
             ?.filter { it.isObject }
             ?.flatMap { patch ->
-                val target = patch.get("target")?.takeIf { it.isTextual }?.asText().orEmpty()
+                val target = patch.get("target")?.takeIf { it.isString }?.asText().orEmpty()
                 listOfNotNull(
                     describeUnresolvableTarget(target, knownPrefixes),
                     describeSourceAndValue(patch, target),

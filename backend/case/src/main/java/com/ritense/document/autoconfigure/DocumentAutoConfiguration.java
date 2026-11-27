@@ -16,7 +16,7 @@
 
 package com.ritense.document.autoconfigure;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.document.config.DocumentProperties;
 import com.ritense.document.config.DocumentSpringContextHelper;

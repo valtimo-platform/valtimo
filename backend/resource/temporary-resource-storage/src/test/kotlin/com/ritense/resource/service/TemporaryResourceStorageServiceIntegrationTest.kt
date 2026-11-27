@@ -16,7 +16,7 @@
 
 package com.ritense.resource.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.resource.BaseIntegrationTest
 import com.ritense.resource.domain.MetadataType
 import com.ritense.valtimo.contract.upload.MimeTypeDeniedException

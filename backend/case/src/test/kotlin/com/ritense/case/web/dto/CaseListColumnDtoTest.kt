@@ -16,8 +16,8 @@
 
 package com.ritense.case.web.dto
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.module.kotlin.readValue
 import com.ritense.case.web.rest.dto.CaseListColumnDto
 import com.ritense.search.domain.DateFormatDisplayTypeParameter
 import com.ritense.search.domain.DisplayType

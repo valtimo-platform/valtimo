@@ -16,7 +16,7 @@
 
 package com.ritense.authorization.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.role.RoleRepository
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter

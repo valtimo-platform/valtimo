@@ -16,7 +16,7 @@
 
 package com.ritense.processlink.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportService
 import com.ritense.exporter.request.GlobalProcessDefinitionExportRequest
 import com.ritense.importer.ImportService

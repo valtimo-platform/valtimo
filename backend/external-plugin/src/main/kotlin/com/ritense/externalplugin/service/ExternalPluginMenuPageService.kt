@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
 import com.ritense.externalplugin.repository.ExternalPluginConfigurationRepository
 import com.ritense.externalplugin.repository.ExternalPluginDefinitionRepository
@@ -76,8 +76,8 @@ class ExternalPluginMenuPageService(
     private fun resolveTitleTranslations(translations: JsonNode?, titleKey: String?): Map<String, String> {
         if (translations == null || !translations.isObject || titleKey.isNullOrBlank()) return emptyMap()
         val result = linkedMapOf<String, String>()
-        translations.fields().forEach { (locale, bucket) ->
-            bucket.get(titleKey)?.takeIf { it.isTextual }?.let { result[locale] = it.asText() }
+        translations.properties().forEach { (locale, bucket) ->
+            bucket.get(titleKey)?.takeIf { it.isString }?.let { result[locale] = it.asText() }
         }
         return result
     }

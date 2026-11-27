@@ -16,7 +16,7 @@
 
 package com.ritense.processdocument.listener
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinition
 import com.ritense.buildingblock.domain.instance.BuildingBlockInstance
@@ -380,7 +380,7 @@ class CaseAssigneeListenerIntTest : BaseIntegrationTest() {
                     "house",
                     "house",
                     "1.0.0",
-                    com.fasterxml.jackson.databind.ObjectMapper().readTree("""{"street": "bbStreet", "houseNumber": 3}""")
+                    tools.jackson.databind.ObjectMapper().readTree("""{"street": "bbStreet", "houseNumber": 3}""")
                 )
             ).resultingDocument().orElseThrow()
         }

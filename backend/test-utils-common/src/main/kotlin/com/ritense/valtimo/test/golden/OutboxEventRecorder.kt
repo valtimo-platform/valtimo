@@ -16,9 +16,9 @@
 
 package com.ritense.valtimo.test.golden
 
-import com.fasterxml.jackson.databind.MapperFeature
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.databind.json.JsonMapper
+import tools.jackson.databind.MapperFeature
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.outbox.CloudEventFactory
 import com.ritense.outbox.OutboxService
 import com.ritense.outbox.domain.BaseEvent

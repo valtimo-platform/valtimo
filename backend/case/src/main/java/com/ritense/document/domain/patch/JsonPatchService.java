@@ -19,7 +19,7 @@ package com.ritense.document.domain.patch;
 import static com.ritense.document.domain.patch.JsonPatchFilterFlag.defaultPatchFlags;
 import static com.ritense.document.domain.patch.JsonPatchFlag.defaultCompatibilityFlags;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.flipkart.zjsonpatch.JsonPatch;
 import java.util.EnumSet;
 

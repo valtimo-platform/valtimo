@@ -16,7 +16,7 @@
 
 package com.ritense.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.manifest.ArtifactDependency
 import com.ritense.exporter.manifest.ArtifactManifestEntry
 import com.ritense.exporter.manifest.ExportManifest

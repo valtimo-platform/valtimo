@@ -1,6 +1,6 @@
 package com.ritense.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.manifest.ExportManifest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

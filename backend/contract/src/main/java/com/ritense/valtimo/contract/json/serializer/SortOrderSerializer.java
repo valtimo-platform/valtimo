@@ -16,22 +16,22 @@
 
 package com.ritense.valtimo.contract.json.serializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 import java.io.IOException;
 import org.springframework.data.domain.Sort;
 
-public class SortOrderSerializer extends JsonSerializer<Sort.Order> {
+public class SortOrderSerializer extends ValueSerializer<Sort.Order> {
 
     @Override
-    public void serialize(Sort.Order order, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws
+    public void serialize(Sort.Order order, JsonGenerator jsonGenerator, SerializationContext serializerProvider) throws
         IOException {
         jsonGenerator.writeStartObject();
-        jsonGenerator.writeStringField("property", order.getProperty());
-        jsonGenerator.writeStringField("direction", order.getDirection().name());
-        jsonGenerator.writeBooleanField("ignoreCase", order.isIgnoreCase());
-        jsonGenerator.writeStringField("nullHandling", order.getNullHandling().name());
+        jsonGenerator.writeStringProperty("property", order.getProperty());
+        jsonGenerator.writeStringProperty("direction", order.getDirection().name());
+        jsonGenerator.writeBooleanProperty("ignoreCase", order.isIgnoreCase());
+        jsonGenerator.writeStringProperty("nullHandling", order.getNullHandling().name());
         jsonGenerator.writeEndObject();
     }
 

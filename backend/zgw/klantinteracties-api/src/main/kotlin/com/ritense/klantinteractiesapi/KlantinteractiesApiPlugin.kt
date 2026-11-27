@@ -16,7 +16,7 @@
 
 package com.ritense.klantinteractiesapi
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.klantinteractiesapi.client.KlantinteractiesApiClient
 import com.ritense.klantinteractiesapi.client.dto.CreatePartijIdentificatorLink
 import com.ritense.klantinteractiesapi.client.dto.CreatePartijRequest

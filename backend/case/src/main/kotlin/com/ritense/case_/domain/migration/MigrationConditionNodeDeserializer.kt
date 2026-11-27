@@ -16,13 +16,13 @@
 
 package com.ritense.case_.domain.migration
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.JsonNode
 
 /** Reads a [MigrationConditionNode] from the shape of the JSON rather than a type discriminator, so plan files — and rows deployed before grouping existed — stay readable and unchanged. */
-class MigrationConditionNodeDeserializer : JsonDeserializer<MigrationConditionNode>() {
+class MigrationConditionNodeDeserializer : ValueDeserializer<MigrationConditionNode>() {
 
     override fun deserialize(parser: JsonParser, context: DeserializationContext): MigrationConditionNode {
         val node = parser.readValueAsTree<JsonNode>()

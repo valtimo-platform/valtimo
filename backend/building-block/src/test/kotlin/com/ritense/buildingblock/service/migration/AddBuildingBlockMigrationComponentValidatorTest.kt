@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.registerKotlinModule
 import com.ritense.buildingblock.service.migration.LinkedBuildingBlockVersionResolver.LinkOrigin
 import com.ritense.buildingblock.service.migration.LinkedBuildingBlockVersionResolver.LinkedBuildingBlock
 import com.ritense.processdocument.migration.ProcessDefinitionBlueprintResolver

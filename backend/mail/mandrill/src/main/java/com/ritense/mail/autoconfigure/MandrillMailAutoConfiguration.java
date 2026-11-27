@@ -16,7 +16,7 @@
 
 package com.ritense.mail.autoconfigure;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.mail.MailDispatcher;
 import com.ritense.mail.config.MandrillProperties;
 import com.ritense.mail.service.BlacklistService;

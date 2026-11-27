@@ -16,7 +16,7 @@
 
 package com.ritense.adminsettings.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.adminsettings.importer.AdminSettingsAccentColorsImporter
 import com.ritense.adminsettings.importer.AdminSettingsFeatureToggleImporter
 import com.ritense.adminsettings.importer.AdminSettingsLogoImporter

@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.domain.CaseTabType
 import com.ritense.case.service.CaseTabService
 import com.ritense.case_.rest.dto.CaseWidgetTabDto

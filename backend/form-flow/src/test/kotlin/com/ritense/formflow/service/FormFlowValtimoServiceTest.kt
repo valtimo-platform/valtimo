@@ -85,7 +85,7 @@ internal class FormFlowValtimoServiceTest {
         assertEquals("b", result.at("/address/street").asText())
     }
 
-    private fun verifiedNested(service: FormFlowValtimoService): com.fasterxml.jackson.databind.JsonNode {
+    private fun verifiedNested(service: FormFlowValtimoService): tools.jackson.databind.JsonNode {
         val formFlowInstance = mock<FormFlowInstance>(defaultAnswer = RETURNS_DEEP_STUBS)
         whenever(formFlowInstance.getCurrentStep().definition.type.properties)
             .thenReturn(FormStepTypeProperties("my-form"))

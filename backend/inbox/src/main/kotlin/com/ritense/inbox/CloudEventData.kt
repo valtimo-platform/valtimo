@@ -16,7 +16,7 @@
 
 package com.ritense.inbox
 
-import com.fasterxml.jackson.databind.node.ContainerNode
+import tools.jackson.databind.node.ContainerNode
 
 data class CloudEventData(
     val userId: String,

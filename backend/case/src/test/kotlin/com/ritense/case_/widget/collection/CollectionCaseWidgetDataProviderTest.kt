@@ -1,7 +1,7 @@
 package com.ritense.case_.widget.collection
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.case.domain.CaseTabId
 import com.ritense.case_.domain.tab.CaseWidgetTab
 import com.ritense.case_.domain.tab.CaseWidgetTabWidgetId
@@ -166,8 +166,8 @@ class CollectionCaseWidgetDataProviderTest(
         val documentId = UUID.randomUUID()
         val collection = listOf(
             mapOf(
-                "firstName" to TextNode.valueOf("John"),
-                "lastName" to TextNode.valueOf("Doe"),
+                "firstName" to StringNode.valueOf("John"),
+                "lastName" to StringNode.valueOf("Doe"),
             )
         )
         mockCollection(documentId, widget, collection)

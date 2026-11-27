@@ -17,12 +17,12 @@
 package com.ritense.valtimo.test.golden
 
 import com.fasterxml.jackson.annotation.JsonView
-import com.fasterxml.jackson.databind.JavaType
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.MissingNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JavaType
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.MissingNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import org.semver4j.Semver
 import org.springframework.data.domain.PageImpl
@@ -275,7 +275,7 @@ object MapperContract {
         "booleanValue" to { it.booleanValue() },
         "asBoolean" to { it.asBoolean() },
         "asBoolean(true)" to { it.asBoolean(true) },
-        "isTextual" to { it.isTextual },
+        "isTextual" to { it.isString },
         "isNumber" to { it.isNumber },
         "isNull" to { it.isNull },
         "isMissingNode" to { it.isMissingNode },

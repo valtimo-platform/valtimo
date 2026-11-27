@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.contract.web.rest.error
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
@@ -36,14 +36,14 @@ class ProblemResponseJsonTest {
     fun `should write a problem with Jackson 2 without stack trace or cause`() {
         val json = readTree(Jackson2ObjectMapperBuilder.json().build<ObjectMapper>().writeValueAsString(ProblemResponse.of(problem.body)))
 
-        assertThat(json.fieldNames().asSequence().toList()).containsExactlyInAnyOrder(*PROBLEM_FIELDS)
+        assertThat(json.propertyNames().asSequence().toList()).containsExactlyInAnyOrder(*PROBLEM_FIELDS)
     }
 
     @Test
     fun `should write a problem with Jackson 3 without stack trace or cause`() {
         val json = readTree(JsonMapper.builder().build().writeValueAsString(ProblemResponse.of(problem.body)))
 
-        assertThat(json.fieldNames().asSequence().toList()).containsExactlyInAnyOrder(*PROBLEM_FIELDS)
+        assertThat(json.propertyNames().asSequence().toList()).containsExactlyInAnyOrder(*PROBLEM_FIELDS)
     }
 
     @Test

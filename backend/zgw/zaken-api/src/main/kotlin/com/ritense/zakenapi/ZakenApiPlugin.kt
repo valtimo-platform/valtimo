@@ -16,13 +16,13 @@
 
 package com.ritense.zakenapi
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.convertValue
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.convertValue
+import tools.jackson.module.kotlin.readValue
 import com.ritense.catalogiapi.CatalogiApiPlugin
 import com.ritense.logging.withLoggingContext
 import com.ritense.plugin.annotation.Plugin
@@ -1431,12 +1431,12 @@ class ZakenApiPlugin(
     private fun resolveProperties(node: JsonNode, execution: DelegateExecution) {
         when (node) {
             is ObjectNode -> {
-                val fields = node.fieldNames()
+                val fields = node.propertyNames()
                 while (fields.hasNext()) {
                     val field = fields.next()
                     val child = node[field]
                     when {
-                        child.isTextual -> node.replace(field, resolveValueToNode(child, execution))
+                        child.isString -> node.replace(field, resolveValueToNode(child, execution))
                         else -> resolveProperties(child, execution)
                     }
                 }
@@ -1446,7 +1446,7 @@ class ZakenApiPlugin(
                 for (i in 0 until node.size()) {
                     val child = node[i]
                     when {
-                        child.isTextual -> node.set(i, resolveValueToNode(child, execution))
+                        child.isString -> node.set(i, resolveValueToNode(child, execution))
                         else -> resolveProperties(child, execution)
                     }
                 }
@@ -1464,7 +1464,7 @@ class ZakenApiPlugin(
             setOf(child.asText())
         )
         val resolvedValue: JsonNode = if (resolvedValues[child.textValue()] != null) {
-            TextNode(resolvedValues[child.textValue()].toString())
+            StringNode(resolvedValues[child.textValue()].toString())
         } else {
             child
         }

@@ -14,35 +14,35 @@
  * limitations under the License.
  */
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
 import com.ritense.valtimo.contract.annotation.AllOpen
 import com.ritense.widget.page.ResolvedPage
 
 @AllOpen
-class ResolvedPageSerializer : JsonSerializer<ResolvedPage<*>>() {
+class ResolvedPageSerializer : ValueSerializer<ResolvedPage<*>>() {
 
     override fun serialize(
         page: ResolvedPage<*>,
         jsonGenerator: JsonGenerator,
-        serializerProvider: SerializerProvider
+        serializerProvider: SerializationContext
     ) {
         jsonGenerator.writeStartObject()
-        jsonGenerator.writeFieldName("content")
+        jsonGenerator.writeName("content")
         serializerProvider.defaultSerializeValue(page.content, jsonGenerator)
 
-        jsonGenerator.writeBooleanField("first", page.first)
-        jsonGenerator.writeBooleanField("last", page.last)
-        jsonGenerator.writeNumberField("totalPages", page.totalPages)
-        jsonGenerator.writeNumberField("totalElements", page.totalElements)
-        jsonGenerator.writeNumberField("numberOfElements", page.numberOfElements)
+        jsonGenerator.writeBooleanProperty("first", page.first)
+        jsonGenerator.writeBooleanProperty("last", page.last)
+        jsonGenerator.writeNumberProperty("totalPages", page.totalPages)
+        jsonGenerator.writeNumberProperty("totalElements", page.totalElements)
+        jsonGenerator.writeNumberProperty("numberOfElements", page.numberOfElements)
 
-        jsonGenerator.writeNumberField("size", page.size)
-        jsonGenerator.writeNumberField("number", page.number)
-        jsonGenerator.writeObjectField("resolved", page.resolved)
+        jsonGenerator.writeNumberProperty("size", page.size)
+        jsonGenerator.writeNumberProperty("number", page.number)
+        jsonGenerator.writePOJOProperty("resolved", page.resolved)
 
-        jsonGenerator.writeFieldName("sort")
+        jsonGenerator.writeName("sort")
         serializerProvider.defaultSerializeValue(page.sort, jsonGenerator)
 
         jsonGenerator.writeEndObject()

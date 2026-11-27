@@ -16,9 +16,9 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.domain.ExternalPluginCapability
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
@@ -341,8 +341,8 @@ class ExternalPluginConfigurationService(
         val secretFields = propertyEncryptor.secretFieldNames(definition.configSchema)
         val unchangedSecretFields = secretFields.filter { field ->
             val incoming = properties.get(field)
-            val omitted = incoming == null || incoming.isNull || (incoming.isTextual && incoming.asText().isEmpty())
-            omitted && config.properties?.get(field)?.isTextual == true
+            val omitted = incoming == null || incoming.isNull || (incoming.isString && incoming.asText().isEmpty())
+            omitted && config.properties?.get(field)?.isString == true
         }
 
         val validationCopy = properties.deepCopy()

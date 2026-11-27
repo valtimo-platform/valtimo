@@ -17,14 +17,14 @@
 package com.ritense.case_.domain.migration
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.annotation.JsonSerialize
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -46,14 +46,14 @@ data class MigrationTriggers(
 )
 
 /** ISO-8601 instant, truncated to seconds so an export is stable and readable. */
-class ScheduledAtDateSerializer : JsonSerializer<Instant>() {
-    override fun serialize(value: Instant, gen: JsonGenerator, serializers: SerializerProvider) {
+class ScheduledAtDateSerializer : ValueSerializer<Instant>() {
+    override fun serialize(value: Instant, gen: JsonGenerator, serializers: SerializationContext) {
         gen.writeString(DateTimeFormatter.ISO_INSTANT.format(value.truncatedTo(ChronoUnit.SECONDS)))
     }
 }
 
 /** Offset-bearing, or naive as UTC — fixed, since `systemDefault()` changes on ApplicationReadyEvent. */
-class ScheduledAtDateDeserializer : JsonDeserializer<Instant?>() {
+class ScheduledAtDateDeserializer : ValueDeserializer<Instant?>() {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Instant? {
         if (p.currentToken?.isNumeric == true) return Instant.ofEpochMilli(p.longValue)
         val value = p.valueAsString?.trim()

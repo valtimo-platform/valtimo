@@ -15,9 +15,9 @@
  */
 package com.ritense.valtimo.test.golden
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.StringNode
 import org.springframework.test.web.servlet.MvcResult
 
 /**
@@ -42,7 +42,7 @@ object GoldenMvc {
         val body = if (text.isBlank()) {
             mapper.nullNode()
         } else {
-            runCatching { mapper.readTree(text) }.getOrElse { TextNode(text) }
+            runCatching { mapper.readTree(text) }.getOrElse { StringNode(text) }
         }
         val envelope = mapper.createObjectNode()
             .put("status", response.status)

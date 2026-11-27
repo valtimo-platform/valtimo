@@ -16,7 +16,7 @@
 
 package com.ritense.form.web.rest.dto
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.form.domain.FormSpringContextHelper
 import com.ritense.valtimo.contract.authentication.UserManagementService

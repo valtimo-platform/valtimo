@@ -16,7 +16,7 @@
 
 package com.ritense.processdocument.autoconfigure;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.case_.service.ActiveCaseDefinitionService;
 import com.ritense.document.config.DocumentProperties;

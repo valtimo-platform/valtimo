@@ -17,8 +17,8 @@
 
 package com.ritense.valtimo.contract.hibernate
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.testutilscommon.junit.extension.LiquibaseRunnerExtension
 import com.ritense.valtimo.contract.BaseIntegrationTest
 import com.ritense.valtimo.contract.config.LiquibaseMasterChangeLogLocation

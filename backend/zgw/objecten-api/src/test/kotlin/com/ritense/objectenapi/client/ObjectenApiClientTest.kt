@@ -16,10 +16,10 @@
 
 package com.ritense.objectenapi.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.IntNode
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.IntNode
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.readValue
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasNoJsonPath
 import com.ritense.authorization.AuthorizationService
@@ -157,7 +157,7 @@ internal class ObjectenApiClientTest {
         assertEquals(URI("http://example.com"), result.type)
         assertEquals(0, result.record.index)
         assertEquals(32767, result.record.typeVersion)
-        assertEquals("henk", (result.record.data?.get("property1") as TextNode).asText())
+        assertEquals("henk", (result.record.data?.get("property1") as StringNode).asText())
         assertEquals(123, (result.record.data?.get("property2") as IntNode).asInt())
         assertEquals(2, result.record.data?.size())
         assertEquals("string", result.record.geometry?.type)
@@ -218,7 +218,7 @@ internal class ObjectenApiClientTest {
 
         assertEquals(0, result.index)
         assertEquals(32767, result.typeVersion)
-        assertEquals("henk", (result.data?.get("property1") as TextNode).asText())
+        assertEquals("henk", (result.data?.get("property1") as StringNode).asText())
         assertEquals(123, (result.data?.get("property2") as IntNode).asInt())
         assertEquals(2, result.data?.size())
         assertEquals("string", result.geometry?.type)
@@ -393,7 +393,7 @@ internal class ObjectenApiClientTest {
         assertEquals(URI("http://example.com"), result.results[0].type)
         assertEquals(0, result.results[0].record.index)
         assertEquals(32767, result.results[0].record.typeVersion)
-        assertEquals("henk", (result.results[0].record.data?.get("property1") as TextNode).asText())
+        assertEquals("henk", (result.results[0].record.data?.get("property1") as StringNode).asText())
         assertEquals(123, (result.results[0].record.data?.get("property2") as IntNode).asInt())
         assertEquals(2, result.results[0].record.data?.size())
         assertEquals("string", result.results[0].record.geometry?.type)
@@ -911,7 +911,7 @@ internal class ObjectenApiClientTest {
         assertEquals(URI("http://example.com"), result.type)
         assertEquals(0, result.record.index)
         assertEquals(32767, result.record.typeVersion)
-        assertEquals("henk", (result.record.data?.get("property1") as TextNode).asText())
+        assertEquals("henk", (result.record.data?.get("property1") as StringNode).asText())
         assertEquals(123, (result.record.data?.get("property2") as IntNode).asInt())
         assertEquals(2, result.record.data?.size())
         assertEquals("string", result.record.geometry?.type)

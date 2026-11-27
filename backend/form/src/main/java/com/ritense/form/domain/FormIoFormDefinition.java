@@ -21,13 +21,13 @@ import static com.ritense.valtimo.contract.utils.AssertionConcern.assertArgument
 import static com.ritense.valtimo.contract.utils.AssertionConcern.assertStateTrue;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.JsonNodeType;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.JsonNodeType;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import com.ritense.document.domain.patch.JsonPatchService;
 import com.ritense.form.autoconfigure.FormAutoConfiguration;
 import com.ritense.form.domain.event.FormRegisteredEvent;
@@ -364,7 +364,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
                 PROPERTY_ATTRIBUTES) : MapperSingleton.INSTANCE.get().createObjectNode();
 
             inputNode.putIfAbsent(PROPERTY_ATTRIBUTES, attributes);
-            attributes.putIfAbsent(PROPERTY_TESTID, new TextNode(name + "-" + inputNode.get(PROPERTY_KEY).asText()));
+            attributes.putIfAbsent(PROPERTY_TESTID, new StringNode(name + "-" + inputNode.get(PROPERTY_KEY).asText()));
         });
     }
 
@@ -726,7 +726,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
             return values;
         } else if (nodeType == JsonNodeType.OBJECT) {
             Map<String, Object> values = new HashMap<>();
-            node.fields().forEachRemaining(entry -> values.put(entry.getKey(), extractNodeValue(entry.getValue())));
+            node.properties().forEachRemaining(entry -> values.put(entry.getKey(), extractNodeValue(entry.getValue())));
             return values;
         } else {
             logger.warn("Submitted form field value to be stored in process variables is of an unsupported type");
@@ -759,17 +759,17 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
 
     public static Optional<String> getSourceKey(JsonNode jsonNode) {
         JsonNode sourceKeyNode = jsonNode.at(SOURCE_KEY_POINTER);
-        return Optional.ofNullable(sourceKeyNode.isTextual() ? sourceKeyNode.textValue() : null);
+        return Optional.ofNullable(sourceKeyNode.isString() ? sourceKeyNode.textValue() : null);
     }
 
     public static Optional<String> getTargetKey(JsonNode jsonNode) {
         JsonNode sourceKeyNode = jsonNode.at(TARGET_KEY_POINTER);
-        return Optional.ofNullable(sourceKeyNode.isTextual() ? sourceKeyNode.textValue() : null);
+        return Optional.ofNullable(sourceKeyNode.isString() ? sourceKeyNode.textValue() : null);
     }
 
     public static Optional<String> getKey(JsonNode jsonNode) {
         JsonNode keyNode = jsonNode.path(PROPERTY_KEY);
-        return Optional.ofNullable(keyNode.isTextual() ? keyNode.textValue() : null);
+        return Optional.ofNullable(keyNode.isString() ? keyNode.textValue() : null);
     }
 
     private static JsonPointer toJsonPointer(String path) {

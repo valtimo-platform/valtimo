@@ -16,8 +16,8 @@
 
 package com.ritense.zakenapi.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationService
 import com.ritense.outbox.OutboxService
 import com.ritense.outbox.domain.BaseEvent

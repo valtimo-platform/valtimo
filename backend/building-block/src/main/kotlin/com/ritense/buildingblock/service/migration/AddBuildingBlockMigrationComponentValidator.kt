@@ -16,9 +16,9 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.buildingblock.domain.migration.AddBuildingBlockInstruction
 import com.ritense.case_.service.migration.DataMigrationComponentValidator
 import com.ritense.case_.service.migration.DataMigrationPatchChecker
@@ -57,7 +57,7 @@ class AddBuildingBlockMigrationComponentValidator(
     /** Every nested instruction naming no target, said in terms of its entry. No `Available:` list — resolving the block's processes needs a lookup this check runs before. */
     private fun nestedInstructionsWithoutTarget(component: JsonNode): List<String> =
         component.filter { it.isObject }.flatMap { entry ->
-            val block = entry.get("buildingBlockKey")?.takeIf { it.isTextual }?.asText() ?: "?"
+            val block = entry.get("buildingBlockKey")?.takeIf { it.isString }?.asText() ?: "?"
             ProcessMigrationTargetChecker.sourcesWithoutTarget(entry.get("processMigration"))
                 .map { sourceKey -> "adds building block '$block': ${ProcessMigrationTargetChecker.describe(sourceKey)}" } +
                 ProcessMigrationTargetChecker.targetsWithoutSource(entry.get("processMigration"))

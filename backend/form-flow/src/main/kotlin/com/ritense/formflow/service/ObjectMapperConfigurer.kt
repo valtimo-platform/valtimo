@@ -16,8 +16,8 @@
 
 package com.ritense.formflow.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.jsontype.NamedType
 import com.ritense.formflow.domain.definition.configuration.step.StepTypeProperties
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.boot.context.event.ApplicationStartedEvent

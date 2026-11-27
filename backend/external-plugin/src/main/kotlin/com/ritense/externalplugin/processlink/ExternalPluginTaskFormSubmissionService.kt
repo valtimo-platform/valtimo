@@ -16,9 +16,9 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
@@ -211,7 +211,7 @@ class ExternalPluginTaskFormSubmissionService(
     private fun categorize(submission: JsonNode): Categorized {
         val processVariables = mutableMapOf<String, Any>()
         val valueResolverValues = mutableMapOf<String, Any?>()
-        submission.fields().forEach { (key, valueNode) ->
+        submission.properties().forEach { (key, valueNode) ->
             val value: Any? = if (valueNode.isNull) null else objectMapper.treeToValue(valueNode, Any::class.java)
             when {
                 key.startsWith("$PV_PREFIX$DELIMITER") -> value?.let { processVariables[key.substringAfter(DELIMITER)] = it }
@@ -285,10 +285,10 @@ class ExternalPluginTaskFormSubmissionService(
      */
     private fun normalizeHookOutput(body: JsonNode?): ObjectNode {
         val normalized = objectMapper.createObjectNode()
-        body?.get("variables")?.takeIf { it.isObject }?.fields()?.forEach { (key, value) ->
+        body?.get("variables")?.takeIf { it.isObject }?.properties()?.forEach { (key, value) ->
             normalized.set<JsonNode>("$PV_PREFIX$DELIMITER$key", value)
         }
-        body?.get("documentContent")?.takeIf { it.isObject }?.fields()?.forEach { (path, value) ->
+        body?.get("documentContent")?.takeIf { it.isObject }?.properties()?.forEach { (path, value) ->
             val pointer = if (path.startsWith("/")) path else "/$path"
             normalized.set<JsonNode>("$DOC_PREFIX$DELIMITER$pointer", value)
         }
@@ -297,7 +297,7 @@ class ExternalPluginTaskFormSubmissionService(
 
     private fun hookRejection(body: JsonNode?): ExternalPluginTaskFormSubmissionResult {
         val fieldErrors = body?.get("fieldErrors")?.takeIf { it.isObject }
-            ?.let { node -> node.fields().asSequence().associate { (k, v) -> k to v.asText() } }
+            ?.let { node -> node.properties().asSequence().associate { (k, v) -> k to v.asText() } }
             ?: emptyMap()
         val message = (body?.get("errorMessage") ?: body?.get("message"))?.asText()
         val errors = buildList {

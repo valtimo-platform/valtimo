@@ -16,8 +16,8 @@
 
 package com.ritense.klantinteractiesapi.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.jsontype.NamedType
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath
 import com.ritense.klantinteractiesapi.KlantinteractiesApiAuthentication
 import com.ritense.klantinteractiesapi.client.dto.CreatePartijIdentificatorLink
