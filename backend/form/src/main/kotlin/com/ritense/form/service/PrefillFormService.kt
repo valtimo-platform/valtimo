@@ -262,7 +262,7 @@ class PrefillFormService(
                 val propertyName = field[FormIoFormDefinition.PROPERTY_KEY].textOrNull()
                 if (container.contains("/{indexOf")) {
                     val indexValueJsonPointer = getIndexValueJsonPointer(container)
-                    val id = placeholders.at(indexValueJsonPointer).stringValue()
+                    val id = placeholders.at(indexValueJsonPointer).textOrNull()
                     val arrayPointer = JsonPointer.compile(container.substringBefore("/{"))
                     if (source.at(arrayPointer) is ArrayNode) {
                         val list = source.at(arrayPointer) as ArrayNode //get sources array
@@ -384,7 +384,7 @@ class PrefillFormService(
                     JsonPointer.valueOf("/$propertyName")
                 if (container.contains("/{indexOf")) {
                     val indexValueJsonPointer = getIndexValueJsonPointer(container)
-                    val id = placeholders.at(indexValueJsonPointer).stringValue()
+                    val id = placeholders.at(indexValueJsonPointer).textOrNull()
                     val arrayPointer = JsonPointer.compile(container.substringBefore("/{"))
                     if (source.at(arrayPointer) is ArrayNode) {
                         val list = source.at(arrayPointer) as ArrayNode //get sources array
@@ -421,7 +421,7 @@ class PrefillFormService(
 
     private fun getIndexValueJsonPointer(container: String) = container.substringAfter("(").substringBefore(")")
 
-    private fun lookupIndexForIdValue(list: ArrayNode, id: String) =
+    private fun lookupIndexForIdValue(list: ArrayNode, id: String?) =
         list.indexOfFirst { item -> item[ID_KEY].textOrNull().equals(id, ignoreCase = true) }.toString()
 
     private fun buildMetaDataObject(document: Document): ObjectNode {

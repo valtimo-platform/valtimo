@@ -39,7 +39,7 @@ class ChangelogDeployer(
 ) {
     // Create new objectmapper only used for md5 checksum sanitization to prevent config changes from impacting checksum
     private val objectMapper: ObjectMapper = JsonMapper
-        .builder()
+        .builderWithJackson2Defaults()
         .configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true)
         .configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true)
         .nodeFactory(SortingNodeFactory())
