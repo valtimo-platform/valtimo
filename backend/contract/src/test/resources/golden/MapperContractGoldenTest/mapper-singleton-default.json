@@ -1,0 +1,200 @@
+{
+  "serialize" : {
+    "date" : "<ignored:string>",
+    "local-date" : "\"2024-01-02\"",
+    "local-date-time" : "\"2024-01-02T03:04:05.678Z\"",
+    "local-date-time-whole-seconds" : "\"2024-01-02T03:04:05.000Z\"",
+    "local-time" : "\"03:04:05.678\"",
+    "zoned-date-time" : "\"2024-01-02T03:04:05.678+01:00\"",
+    "zoned-date-time-utc" : "\"2024-01-02T03:04:05.678Z\"",
+    "offset-date-time" : "\"2024-01-02T03:04:05.678+02:00\"",
+    "instant" : "\"2024-01-02T03:04:05.678Z\"",
+    "duration" : "5400.000000000",
+    "period" : "\"P3D\"",
+    "optional" : "\"x\"",
+    "optional-empty" : "null",
+    "null" : "null",
+    "map-with-null" : {
+      "a" : null,
+      "b" : 1
+    },
+    "map-with-enum-and-date-keys" : {
+      "RED" : "r",
+      "<date:dddd-dd-dd>" : "d"
+    },
+    "empty-bean" : { },
+    "enum" : "\"RED\"",
+    "kotlin-data-class" : {
+      "name" : "Ann",
+      "age" : 42,
+      "nickname" : null,
+      "tags" : [ ]
+    },
+    "java-bean" : {
+      "count" : 0,
+      "label" : null
+    },
+    "dates-in-bean" : {
+      "localDateTime" : "<date:dddd-dd-ddTdd:dd:dd.dddZ>",
+      "zonedDateTime" : "<date:dddd-dd-ddTdd:dd:dd.ddd+dd:dd>",
+      "date" : "<ignored:string>",
+      "localDate" : "<date:dddd-dd-dd>",
+      "missing" : null
+    },
+    "big-decimal" : "1.10",
+    "big-decimal-exponent" : "1E+3",
+    "big-integer" : "123456789012345678901234567890",
+    "double" : "1.0",
+    "float" : "0.1",
+    "long" : "9223372036854775807",
+    "byte-array" : "\"AQID\"",
+    "char" : "\"c\"",
+    "uuid" : "\"<uuid>\"",
+    "uri" : "\"https://example.com/a?b=c\"",
+    "locale" : "\"nl_NL\"",
+    "page" : {
+      "content" : [ "a", "b" ],
+      "first" : true,
+      "last" : false,
+      "totalPages" : 3,
+      "totalElements" : 5,
+      "numberOfElements" : 2,
+      "size" : 2,
+      "number" : 0,
+      "sort" : [ {
+        "property" : "name",
+        "direction" : "ASC",
+        "ignoreCase" : false,
+        "nullHandling" : "NATIVE"
+      } ]
+    },
+    "sort" : [ {
+      "property" : "createdOn",
+      "direction" : "DESC",
+      "ignoreCase" : false,
+      "nullHandling" : "NATIVE"
+    }, {
+      "property" : "name",
+      "direction" : "ASC",
+      "ignoreCase" : true,
+      "nullHandling" : "NATIVE"
+    } ],
+    "sort-unsorted" : [ ],
+    "semver" : {
+      "major" : 1,
+      "minor" : 2,
+      "patch" : 3,
+      "preRelease" : [ "beta" ],
+      "build" : [ "build" ],
+      "version" : "1.2.3-beta+build",
+      "stable" : false
+    },
+    "building-block-id" : {
+      "key" : "bb",
+      "versionTag" : "1.2.3-beta+build",
+      "tagPrefix" : "BB:",
+      "idKey" : "bb"
+    },
+    "json-node" : {
+      "a" : [ 1, 2.5, "x", null, true ],
+      "b" : {
+        "c" : "d"
+      }
+    },
+    "pair" : {
+      "first" : "a",
+      "second" : 1
+    },
+    "view-bean-without-view" : {
+      "shown" : "shown",
+      "hidden" : "hidden"
+    },
+    "view-bean-with-view" : {
+      "shown" : "shown"
+    }
+  },
+  "deserialize" : {
+    "date-iso-millis-z" : "<ignored:string>",
+    "date-iso-offset" : "rejected: InvalidFormatException",
+    "date-iso-no-millis" : "rejected: InvalidFormatException",
+    "date-plain" : "rejected: InvalidFormatException",
+    "date-number" : "Date(2024-01-02T03:04:05.678Z)",
+    "local-date" : "LocalDate(2024-01-02)",
+    "local-date-from-date-time" : "LocalDate(2024-01-02)",
+    "local-date-empty-string" : "null",
+    "local-date-time" : "LocalDateTime(2024-01-02T03:04:05.678)",
+    "local-date-time-z" : "LocalDateTime(2024-01-02T03:04:05.678)",
+    "local-date-time-array" : "LocalDateTime(2024-01-02T03:04:05)",
+    "local-time" : "LocalTime(03:04:05)",
+    "zoned-date-time-region" : "ZonedDateTime(2024-01-02T02:04:05.678Z)",
+    "zoned-date-time-z" : "ZonedDateTime(2024-01-02T03:04:05.678Z)",
+    "offset-date-time" : "OffsetDateTime(2024-01-02T01:04:05Z)",
+    "instant" : "Instant(2024-01-02T03:04:05.678Z)",
+    "instant-seconds-fraction" : "Instant(2024-01-02T03:04:05.678Z)",
+    "instant-millis" : "Instant(+55972-10-29T20:14:38Z)",
+    "duration" : "Duration(PT1H30M)",
+    "duration-number" : "Duration(PT1M30S)",
+    "optional" : "Optional(String(x))",
+    "optional-null" : "Optional(null)",
+    "person" : "ContractPerson(ContractPerson(name=Ann, age=42, nickname=null, tags=[]))",
+    "person-unknown-property" : "ContractPerson(ContractPerson(name=Ann, age=42, nickname=null, tags=[]))",
+    "person-missing-required" : "rejected: KotlinInvalidNullException",
+    "person-null-required" : "rejected: KotlinInvalidNullException",
+    "person-null-with-default" : "ContractPerson(ContractPerson(name=Ann, age=0, nickname=null, tags=[]))",
+    "person-null-list" : "rejected: KotlinInvalidNullException",
+    "person-trailing-object" : "ContractPerson(ContractPerson(name=Ann, age=42, nickname=null, tags=[]))",
+    "person-trailing-garbage" : "ContractPerson(ContractPerson(name=Ann, age=42, nickname=null, tags=[]))",
+    "person-single-value-as-list" : "rejected: MismatchedInputException",
+    "person-empty-string" : "rejected: InvalidFormatException",
+    "person-number-as-string" : "ContractPerson(ContractPerson(name=Ann, age=7, nickname=null, tags=[]))",
+    "person-float-as-int" : "ContractPerson(ContractPerson(name=Ann, age=7, nickname=null, tags=[]))",
+    "person-duplicate-key" : "ContractPerson(ContractPerson(name=Bob, age=42, nickname=null, tags=[]))",
+    "person-in-array" : "rejected: MismatchedInputException",
+    "person-number-as-name" : "ContractPerson(ContractPerson(name=42, age=42, nickname=null, tags=[]))",
+    "counter-null-primitive" : "ContractCounter(ContractCounter(count=0, label=null))",
+    "counter-number-as-string" : "ContractCounter(ContractCounter(count=3, label=null))",
+    "counter-boolean-as-int" : "rejected: MismatchedInputException",
+    "counter-unknown-property" : "ContractCounter(ContractCounter(count=1, label=null))",
+    "empty-bean" : "ContractEmptyBean(ContractEmptyBean)",
+    "enum" : "ContractColor(GREEN)",
+    "enum-lowercase" : "rejected: InvalidFormatException",
+    "enum-unknown" : "rejected: InvalidFormatException",
+    "enum-empty-string" : "rejected: InvalidFormatException",
+    "enum-index" : "ContractColor(GREEN)",
+    "int-from-string" : "Integer(42)",
+    "int-from-null" : "Integer(0)",
+    "int-from-float" : "Integer(1)",
+    "int-overflow" : "rejected: InputCoercionException",
+    "integer-from-empty-string" : "null",
+    "integer-from-boolean" : "rejected: MismatchedInputException",
+    "boolean-from-string" : "Boolean(true)",
+    "boolean-from-int" : "Boolean(true)",
+    "double-from-string" : "Double(1.5)",
+    "string-from-number" : "String(42)",
+    "string-from-boolean" : "String(true)",
+    "string-from-object" : "rejected: MismatchedInputException",
+    "string-from-array" : "rejected: MismatchedInputException",
+    "big-decimal" : "BigDecimal(1.10)",
+    "list-single-value" : "rejected: MismatchedInputException",
+    "list-null-element" : "[String(a), null]",
+    "map" : "{String(a)=Integer(1), String(b)=null}",
+    "map-number-types" : "{String(i)=Integer(1), String(l)=Long(3000000000), String(d)=Double(1.5), String(b)=BigInteger(12345678901234567890)}",
+    "untyped-object" : "{String(a)=[Integer(1), {String(b)=Integer(2)}]}",
+    "building-block-id" : "BuildingBlockDefinitionId(bb:1.2.3)",
+    "json-node-from-null" : "NULL(null)",
+    "object-node-from-array" : "rejected: MismatchedInputException",
+    "convert-value-person" : "ContractPerson(ContractPerson(name=Ann, age=7, nickname=null, tags=[]))"
+  },
+  "readTree" : {
+    "empty" : "MISSING()",
+    "blank" : "MISSING()",
+    "null" : "NULL(null)",
+    "trailing-object" : "OBJECT({\"a\":1})",
+    "trailing-garbage" : "ARRAY([1])",
+    "duplicate-key" : "OBJECT({\"a\":2})",
+    "decimal" : "NUMBER/DOUBLE(1.1)",
+    "big-integer" : "NUMBER/BIG_INTEGER(12345678901234567890)",
+    "long" : "NUMBER/LONG(3000000000)",
+    "string" : "STRING(\"text\")"
+  }
+}
