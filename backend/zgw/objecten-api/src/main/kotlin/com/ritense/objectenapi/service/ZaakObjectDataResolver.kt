@@ -20,6 +20,7 @@ import tools.jackson.databind.JsonNode
 import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.valtimo.contract.json.asLongLenient
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.POJONode
 import tools.jackson.databind.node.JsonNodeType.ARRAY
 import tools.jackson.databind.node.JsonNodeType.BINARY
 import tools.jackson.databind.node.JsonNodeType.BOOLEAN
@@ -81,7 +82,7 @@ class ZaakObjectDataResolver(
             NULL -> null
             NUMBER -> node.asLongLenient()
             OBJECT -> node
-            POJO -> node
+            POJO -> (node as POJONode).pojo as? ByteArray ?: node
             STRING -> node.textOrNull()
             else -> null
         }
