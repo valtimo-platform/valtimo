@@ -1,0 +1,107 @@
+/*
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
+ *
+ * Licensed under EUPL, Version 1.2 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Guards against falling back to Jackson 2, and against a Jackson 3 trap the compiler doesn't catch.
+
+def jackson2Pattern = ~/com\.fasterxml\.jackson\.(core|databind|module|datatype|dataformat)\./
+// Keycloak's admin client is built on Jackson 2
+def jackson2Allowed = [
+    "keycloak-iam/src/main/java/com/valtimo/keycloak/service/KeycloakService.java",
+    // reads 13.x process variables by class name
+    "contract/src/main/kotlin/com/ritense/valtimo/contract/json/LegacyJsonNodes.kt",
+]
+
+def checkNoJackson2 = tasks.register("checkNoJackson2") {
+    group = "verification"
+    description = "Fails when main code uses Jackson 2 databind, core or modules."
+    def sources = fileTree("src/main") { include "**/*.kt", "**/*.java" }
+    inputs.files(sources)
+    def backendDir = rootProject.file("backend")
+    doLast {
+        def offenders = sources.files.findAll { file ->
+            def path = backendDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            !jackson2Allowed.contains(path) && file.text =~ jackson2Pattern
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("Main code uses Jackson 2. Use tools.jackson instead:\n  " +
+                offenders.collect { it.path }.sort().join("\n  "))
+        }
+    }
+}
+
+// JsonNode.map is a Jackson 3 member that maps the node itself. Kotlin picks it over Iterable.map, so
+// `arrayNode.map { ... }` compiles and returns the wrong thing. Valtimo never means the member.
+def jsonNodeClasses = [
+    "JsonNode", "node/ArrayNode", "node/ObjectNode", "node/ContainerNode", "node/BaseJsonNode", "node/ValueNode",
+    "node/StringNode", "node/NumericNode",
+].collect { "tools/jackson/databind/" + it } as Set
+
+def callsJsonNodeMap = { File classFile ->
+    def input = new DataInputStream(new BufferedInputStream(new FileInputStream(classFile)))
+    try {
+        if ((input.readInt() & 0xFFFFFFFFL) != 0xCAFEBABEL) return false
+        input.readUnsignedShort()
+        input.readUnsignedShort()
+        int count = input.readUnsignedShort()
+        def utf8 = new String[count]
+        def classes = new int[count]
+        def refs = []
+        def nameAndTypes = new int[count]
+        for (int i = 1; i < count; i++) {
+            int tag = input.readUnsignedByte()
+            switch (tag) {
+                case 1: utf8[i] = input.readUTF(); break
+                case 3: case 4: input.readInt(); break
+                case 5: case 6: input.readLong(); i++; break
+                case 7: classes[i] = input.readUnsignedShort(); break
+                case 8: case 16: case 19: case 20: input.readUnsignedShort(); break
+                case 9: input.readUnsignedShort(); input.readUnsignedShort(); break
+                case 10: case 11: refs << [input.readUnsignedShort(), input.readUnsignedShort()]; break
+                case 12: nameAndTypes[i] = input.readUnsignedShort(); input.readUnsignedShort(); break
+                case 15: input.readUnsignedByte(); input.readUnsignedShort(); break
+                case 17: case 18: input.readUnsignedShort(); input.readUnsignedShort(); break
+                default: throw new GradleException("Unknown constant pool tag $tag in $classFile")
+            }
+        }
+        refs.any { ref ->
+            utf8[nameAndTypes[ref[1]]] == "map" && jsonNodeClasses.contains(utf8[classes[ref[0]]])
+        }
+    } finally {
+        input.close()
+    }
+}
+
+def checkNoJsonNodeMap = tasks.register("checkNoJsonNodeMap") {
+    group = "verification"
+    description = "Fails when compiled code calls JsonNode.map."
+    dependsOn "classes", "testClasses"
+    def classDirs = files(
+        sourceSets.main.output.classesDirs,
+        sourceSets.test.output.classesDirs,
+    )
+    inputs.files(classDirs)
+    doLast {
+        def offenders = classDirs.asFileTree.matching { include "**/*.class" }.files.findAll { callsJsonNodeMap(it) }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("JsonNode.map maps the node itself; use values().map { } for its elements:\n  " +
+                offenders.collect { it.path }.sort().join("\n  "))
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn checkNoJackson2, checkNoJsonNodeMap
+}

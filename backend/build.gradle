@@ -189,6 +189,7 @@ subprojects { subproject ->
         apply plugin: "org.owasp.dependencycheck"
 
         apply from: "${rootProject.projectDir}/backend/gradle/test.gradle"
+        apply from: "${rootProject.projectDir}/backend/gradle/jackson3-checks.gradle"
 
         tasks.register("allDeps", DependencyReportTask) {}
         tasks.register("allDepInsight", DependencyInsightReportTask) {
