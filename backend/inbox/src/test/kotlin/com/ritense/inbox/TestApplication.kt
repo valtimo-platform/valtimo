@@ -17,7 +17,8 @@
 package com.ritense.inbox
 
 import tools.jackson.databind.ObjectMapper
-import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.jacksonMapperBuilder
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.runApplication
@@ -48,9 +49,9 @@ class TestApplication {
         }
 
         @Bean
-        @ConditionalOnMissingBean(ObjectMapper::class)
-        fun objectMapper(): ObjectMapper {
-            return jacksonObjectMapper()
+        @ConditionalOnMissingBean(JsonMapper::class)
+        fun objectMapper(): JsonMapper {
+            return jacksonMapperBuilder().configureForJackson2().build()
         }
     }
 }
