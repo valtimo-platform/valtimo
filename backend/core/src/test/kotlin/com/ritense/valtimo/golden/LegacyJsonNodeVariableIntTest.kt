@@ -17,8 +17,9 @@
 package com.ritense.valtimo.golden
 
 import tools.jackson.databind.ObjectMapper
-import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.JsonNode
 import com.ritense.valtimo.BaseIntegrationTest
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -26,7 +27,6 @@ import org.operaton.bpm.engine.ProcessEngineConfiguration
 import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl
 import org.operaton.bpm.engine.variable.Variables
-import org.operaton.bpm.engine.variable.value.ObjectValue
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.transaction.annotation.Transactional
 import java.nio.file.Files
@@ -34,7 +34,7 @@ import java.nio.file.Paths
 
 /**
  * BesluitenApiPlugin and ExactPlugin store JsonNode results as Java-serialized process variables. The fixture holds
- * variables written by the Boot 3.5 baseline, so installations upgrading from 13.x keep reading them.
+ * variables written by the Boot 3.5 baseline; they read back as Jackson 2 nodes, which Valtimo converts.
  */
 @Transactional
 class LegacyJsonNodeVariableIntTest : BaseIntegrationTest() {
@@ -57,49 +57,31 @@ class LegacyJsonNodeVariableIntTest : BaseIntegrationTest() {
 
     @Test
     fun `JSON node variables written by the baseline read back`() {
-        if (System.getenv("VALTIMO_GOLDEN_UPDATE") == "true") {
-            record()
-        }
         val fixture = objectMapper.readTree(Files.readString(FIXTURE))
         assertThat(fixture.size()).isEqualTo(CASES.size)
 
         withJavaSerialization {
             fixture.forEach { variable ->
-                val name = variable.get("name").textValue()
+                val name = variable.get("name").stringValue()
                 val processInstanceId = runtimeService.startProcessInstanceByKey(
                     PROCESS_KEY,
                     mapOf(
-                        name to Variables.serializedObjectValue(variable.get("valueSerialized").textValue())
-                            .serializationDataFormat(variable.get("serializationDataFormat").textValue())
-                            .objectTypeName(variable.get("objectTypeName").textValue())
+                        name to Variables.serializedObjectValue(variable.get("valueSerialized").stringValue())
+                            .serializationDataFormat(variable.get("serializationDataFormat").stringValue())
+                            .objectTypeName(variable.get("objectTypeName").stringValue())
                             .create()
                     )
                 ).id
 
                 val value = runtimeService.getVariable(processInstanceId, name)
+                val expected = objectMapper.readTree(variable.get("json").stringValue())
 
-                assertThat(value).describedAs(name).isEqualTo(objectMapper.readTree(variable.get("json").textValue()))
+                assertThat(LegacyJsonNodes.isJackson2Node(value)).describedAs(name).isTrue()
+                assertThat(LegacyJsonNodes.toJackson3(value)).describedAs(name).isEqualTo(expected)
+                assertThat(objectMapper.valueToTree<JsonNode>(mapOf(name to value)).get(name)).describedAs(name)
+                    .isEqualTo(expected)
             }
         }
-    }
-
-    private fun record() {
-        val fixture = JsonNodeFactory.instance.arrayNode()
-        CASES.forEach { (name, json) ->
-            val processInstanceId = runtimeService.startProcessInstanceByKey(
-                PROCESS_KEY,
-                mapOf(name to objectMapper.readTree(json))
-            ).id
-            val stored = checkNotNull(runtimeService.getVariableTyped<ObjectValue>(processInstanceId, name, false))
-            fixture.addObject()
-                .put("name", name)
-                .put("json", json)
-                .put("objectTypeName", stored.objectTypeName)
-                .put("serializationDataFormat", stored.serializationDataFormat)
-                .put("valueSerialized", stored.valueSerialized)
-        }
-        Files.createDirectories(FIXTURE.parent)
-        Files.writeString(FIXTURE, objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(fixture) + "\n")
     }
 
     private fun withJavaSerialization(block: () -> Unit) {

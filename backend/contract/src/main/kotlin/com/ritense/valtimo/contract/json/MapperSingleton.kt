@@ -56,6 +56,7 @@ object MapperSingleton {
                 // Jackson 2 wrote nl_NL; Jackson 3 writes the language tag nl-NL
                 .addSerializer(Locale::class.java, ToStringSerializer.instance)
         )
+        builder.addModule(LegacyJsonNodes.module())
     }
 
     private var mapper: ObjectMapper
