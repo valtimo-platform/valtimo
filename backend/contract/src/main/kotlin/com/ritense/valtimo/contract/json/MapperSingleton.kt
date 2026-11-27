@@ -29,9 +29,11 @@ import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.ser.std.ToStringSerializer
 import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 object MapperSingleton {
 
@@ -46,6 +48,8 @@ object MapperSingleton {
                 .addSerializer(Page::class.java, PageSerializer())
                 .addSerializer(Sort::class.java, SortSerializer())
                 .addSerializer(Sort.Order::class.java, SortOrderSerializer())
+                // Jackson 2 wrote nl_NL; Jackson 3 writes the language tag nl-NL
+                .addSerializer(Locale::class.java, ToStringSerializer.instance)
         )
     }
 
