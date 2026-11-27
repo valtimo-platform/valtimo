@@ -17,6 +17,7 @@
 package com.ritense.mail.service;
 
 import static com.ritense.mail.domain.webhook.SyncEventEnum.BLACKLIST;
+import com.ritense.valtimo.contract.json.JsonNodes;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -76,7 +77,7 @@ public class WebhookService {
             if (node.has("event")) {
                 MandrillMessageEvent messageEvent = objectMapper.treeToValue(node, MandrillMessageEvent.class);
                 events.addMessageEvent(messageEvent);
-            } else if (node.has("type") && node.get("type").asText().equals(BLACKLIST.name())) {
+            } else if (node.has("type") && JsonNodes.asTextLenient(node.get("type")).equals(BLACKLIST.name())) {
                 MandrillSyncEvent syncEvent = objectMapper.treeToValue(node, MandrillSyncEvent.class);
                 events.addSyncEvent(syncEvent);
             }

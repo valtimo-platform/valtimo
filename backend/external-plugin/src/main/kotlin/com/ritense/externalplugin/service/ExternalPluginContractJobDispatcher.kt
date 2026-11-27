@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.externalplugin.client.ExternalPluginHostClient
@@ -344,7 +345,7 @@ class ExternalPluginContractJobDispatcher(
             hostSecret = encryptionService.decrypt(target.host.secret),
             correlationId = job.id.toString(),
         )
-        val status = response.body?.get("status")?.textValue()
+        val status = response.body?.get("status")?.textOrNull()
         if (response.status in 200..299 && status != ExternalPluginContractService.STATUS_ERROR) {
             if (status == STATUS_IGNORED) {
                 logger.warn {
@@ -355,8 +356,8 @@ class ExternalPluginContractJobDispatcher(
             return ReplyAttempt.Delivered
         }
         val detail = (response.body?.get("errorMessage") ?: response.body?.get("error") ?: response.body?.get("message"))
-            ?.textValue()
-        val code = response.body?.get("errorCode")?.textValue()
+            ?.textOrNull()
+        val code = response.body?.get("errorCode")?.textOrNull()
         val error = "Requester answered ${response.status}" + listOfNotNull(code, detail).joinToString(": ").let {
             if (it.isEmpty()) "" else " ($it)"
         }

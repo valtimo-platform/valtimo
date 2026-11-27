@@ -17,6 +17,7 @@
 package com.ritense.plugin
 
 import tools.jackson.databind.JavaType
+import com.ritense.valtimo.contract.json.textOrNull
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import com.ritense.plugin.annotation.Plugin
@@ -115,7 +116,7 @@ abstract class PluginFactory<T : Any>(
             || propertyType.isAnnotationPresent(PluginCategory::class.java)
         ) {
             val pluginConfigurationId =
-                PluginConfigurationId.existingId(UUID.fromString(configuredProperty.textValue()))
+                PluginConfigurationId.existingId(UUID.fromString(configuredProperty.textOrNull()))
 
             pluginService.createInstance(pluginConfigurationId)
         } else if (propertyType.typeParameters.isNotEmpty()) {

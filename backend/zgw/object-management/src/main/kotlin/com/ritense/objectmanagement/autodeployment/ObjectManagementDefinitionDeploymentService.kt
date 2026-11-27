@@ -16,6 +16,8 @@
 package com.ritense.objectmanagement.autodeployment
 
 import tools.jackson.core.JacksonException
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asBooleanLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import tools.jackson.module.kotlin.readValue
@@ -59,8 +61,8 @@ class ObjectManagementDefinitionDeploymentService(
             try {
                 val propertyValues = objectManagementNode.properties().map { it.key }.associateWith { key ->
                     getEnvVariableOrYamlPropertyOrDirectValue(
-                        objectManagementNode[key].asText()
-                            ?: objectManagementNode[key].asBoolean().toString()
+                        objectManagementNode[key].asTextLenient()
+                            ?: objectManagementNode[key].asBooleanLenient().toString()
                     )
                 }
                 val objectManagement = objectMapper.readValue<ObjectManagement>(

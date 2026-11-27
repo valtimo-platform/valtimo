@@ -17,6 +17,7 @@
 package com.ritense.document.opensearch.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 
 /**
  * Extracts all leaf values from a [JsonNode] as a single space-separated string.
@@ -34,6 +35,6 @@ private fun collectLeaves(node: JsonNode, out: MutableList<String>) {
     when {
         node.isObject -> node.properties().forEach { (_, v) -> collectLeaves(v, out) }
         node.isArray -> node.forEach { collectLeaves(it, out) }
-        !node.isNull && !node.isMissingNode -> out.add(node.asText())
+        !node.isNull && !node.isMissingNode -> out.add(node.asTextLenient())
     }
 }

@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.client
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.EventQueueMode
@@ -107,14 +108,14 @@ class ExternalPluginHostClient(
         }
         return entries.map { entry ->
             val configurationId = entry.get("configurationId")
-                ?.takeIf { it.isString }?.asText()?.takeIf { it.isNotBlank() }
+                ?.takeIf { it.isString }?.asTextLenient()?.takeIf { it.isNotBlank() }
                 ?: throw IllegalStateException(
                     "Plugin host at $baseUrl returned a configuration listing entry without a configurationId"
                 )
             // Entries from a host that predates ownership (or rows pushed by an older GZAC) carry
             // no ownerId — they parse fine and are simply unowned, never reconciliation candidates.
             val ownerId = entry.get("ownerId")
-                ?.takeIf { it.isString }?.asText()?.takeIf { it.isNotBlank() }
+                ?.takeIf { it.isString }?.asTextLenient()?.takeIf { it.isNotBlank() }
             HostConfigurationSummary(configurationId, ownerId)
         }
     }

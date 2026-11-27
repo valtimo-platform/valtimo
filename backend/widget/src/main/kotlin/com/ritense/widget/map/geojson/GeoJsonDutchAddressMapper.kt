@@ -17,6 +17,8 @@
 package com.ritense.widget.map.geojson
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.valtimo.contract.annotation.AllOpen
 import com.ritense.widget.pdok.client.DutchAddress
 import com.ritense.widget.pdok.client.PdokLocatieserverClient
@@ -87,14 +89,14 @@ class GeoJsonDutchAddressMapper(
     private fun JsonNode.textOrNull(field: String): String? {
         val value = this[field] ?: return null
         if (!value.isString) return null
-        return value.textValue()?.trim()?.takeUnless { it.isEmpty() }
+        return value.textOrNull()?.trim()?.takeUnless { it.isEmpty() }
     }
 
     private fun JsonNode.numberOrTextOrNull(field: String): String? {
         val value = this[field] ?: return null
         return when {
-            value.isNumber -> value.asText()
-            value.isString -> value.textValue()?.trim()?.takeUnless { it.isEmpty() }
+            value.isNumber -> value.asTextLenient()
+            value.isString -> value.textOrNull()?.trim()?.takeUnless { it.isEmpty() }
             else -> null
         }
     }

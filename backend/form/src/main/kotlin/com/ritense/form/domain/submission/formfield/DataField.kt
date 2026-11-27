@@ -17,6 +17,9 @@
 package com.ritense.form.domain.submission.formfield
 
 import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.booleanValueLenient
+import com.ritense.valtimo.contract.json.textOrNull
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.document.domain.Document
@@ -30,11 +33,11 @@ data class DataField(
 ) : FormField(value, pointer, applicationEventPublisher) {
 
     override fun preProcess(document: Document?) {
-        logger.debug { "processing DataField[$pointer:${value.asText()}]" }
+        logger.debug { "processing DataField[$pointer:${value.asTextLenient()}]" }
     }
 
     override fun postProcess(document: Document?) {
-        logger.debug { "postProcess DataField[$pointer:${value.asText()}]" }
+        logger.debug { "postProcess DataField[$pointer:${value.asTextLenient()}]" }
     }
 
     companion object {
@@ -42,8 +45,8 @@ data class DataField(
 
         fun isDataFieldComponent(jsonNode: ObjectNode): Boolean {
             return (jsonNode.has("type")
-                    && !jsonNode["type"].textValue().equals("button", ignoreCase = true)
-                    && jsonNode.has("input") && jsonNode["input"].booleanValue()
+                    && !jsonNode["type"].textOrNull().equals("button", ignoreCase = true)
+                    && jsonNode.has("input") && jsonNode["input"].booleanValueLenient()
                     && jsonNode.has(PROPERTY_KEY))
         }
     }

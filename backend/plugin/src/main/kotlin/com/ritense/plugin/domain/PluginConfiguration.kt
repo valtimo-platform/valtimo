@@ -17,6 +17,7 @@
 package com.ritense.plugin.domain
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import tools.jackson.databind.node.StringNode
@@ -135,7 +136,7 @@ class PluginConfiguration(
     }
 
     private fun decryptProperty(property: JsonNode): JsonNode {
-        val serializedValue = property.textValue()
+        val serializedValue = property.stringValue()
         val decryptedValue = encryptionService!!.decrypt(serializedValue)
         return objectMapper!!.readTree(decryptedValue)
     }
@@ -150,6 +151,6 @@ class PluginConfiguration(
 
     private fun nodeIsEmpty(node: JsonNode?): Boolean {
         return node == null || node.isNull ||
-            (node is StringNode && node.textValue() == "")
+            (node is StringNode && node.textOrNull() == "")
     }
 }

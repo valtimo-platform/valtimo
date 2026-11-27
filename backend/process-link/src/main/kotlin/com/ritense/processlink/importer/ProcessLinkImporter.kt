@@ -17,6 +17,7 @@
 package com.ritense.processlink.importer
 
 import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
 import tools.jackson.databind.node.StringNode
@@ -88,7 +89,7 @@ open class ProcessLinkImporter(
                 node.set("processDefinitionId", StringNode.valueOf(processDefinitionId))
             }
 
-            val processLinkType = node.path("processLinkType").asText(null)
+            val processLinkType = node.path("processLinkType").asTextLenient(null)
                 ?: throw IllegalStateException(
                     "Error while processing file ${request.fileName}. Item at index $index has no 'processLinkType'!"
                 )

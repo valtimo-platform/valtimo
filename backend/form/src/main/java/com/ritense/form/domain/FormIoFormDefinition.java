@@ -17,6 +17,7 @@
 package com.ritense.form.domain;
 
 import static com.ritense.valtimo.contract.utils.AssertionConcern.assertArgumentLength;
+import com.ritense.valtimo.contract.json.JsonNodes;
 import static com.ritense.valtimo.contract.utils.AssertionConcern.assertArgumentNotNull;
 import static com.ritense.valtimo.contract.utils.AssertionConcern.assertStateTrue;
 
@@ -89,13 +90,13 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
     public static final String TARGET_KEY_POINTER = "/properties/targetKey";
 
     public static final Predicate<JsonNode> HAS_PREFILL_ENABLED = objectNode ->
-        !objectNode.has(PREFILL_KEY) || objectNode.get(PREFILL_KEY).asBoolean();
+        !objectNode.has(PREFILL_KEY) || JsonNodes.asBooleanLenient(objectNode.get(PREFILL_KEY));
 
     public static final Predicate<JsonNode> NOT_IGNORED = objectNode ->
         !(
             FormAutoConfiguration.isIgnoreDisabledFields()
                 && objectNode.has(DISABLED_KEY)
-                && objectNode.get(DISABLED_KEY).asBoolean()
+                && JsonNodes.asBooleanLenient(objectNode.get(DISABLED_KEY))
         );
 
     public static final Set<String> DISPLAY_ONLY_COMPONENT_TYPES = Set.of("valtimo-mail-preview");
@@ -103,7 +104,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
     public static final Predicate<JsonNode> SUBMITTABLE = objectNode ->
         !(
             objectNode.has(TYPE_KEY)
-                && DISPLAY_ONLY_COMPONENT_TYPES.contains(objectNode.get(TYPE_KEY).asText())
+                && DISPLAY_ONLY_COMPONENT_TYPES.contains(JsonNodes.asTextLenient(objectNode.get(TYPE_KEY)))
         );
 
     // TODO: Do we want to remove the UUID and instead have a composite ID of formDefinition and caseDefinitionId?
@@ -364,7 +365,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
                 PROPERTY_ATTRIBUTES) : MapperSingleton.INSTANCE.get().createObjectNode();
 
             inputNode.putIfAbsent(PROPERTY_ATTRIBUTES, attributes);
-            attributes.putIfAbsent(PROPERTY_TESTID, new StringNode(name + "-" + inputNode.get(PROPERTY_KEY).asText()));
+            attributes.putIfAbsent(PROPERTY_TESTID, new StringNode(name + "-" + JsonNodes.asTextLenient(inputNode.get(PROPERTY_KEY))));
         });
     }
 
@@ -423,7 +424,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
         }
         if (definitionNode.isObject() && definitionNode.has(TYPE_KEY)) {
             final var key = getKey(definitionNode);
-            if (key.isPresent() && DISPLAY_ONLY_COMPONENT_TYPES.contains(definitionNode.get(TYPE_KEY).asText())) {
+            if (key.isPresent() && DISPLAY_ONLY_COMPONENT_TYPES.contains(JsonNodes.asTextLenient(definitionNode.get(TYPE_KEY)))) {
                 scopes.forEach(scope -> removeValueAtPath(scope, key.get()));
                 return;
             }
@@ -515,7 +516,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
         final var documentJsonPointer = getDocumentContentVarStatic(field);
         if (documentJsonPointer.isPresent()) {
             var docPath = documentJsonPointer.get().getName();
-            var containerPath = field.at(PROPERTIES_CONTAINER_POINTER).textValue();
+            var containerPath = JsonNodes.textOrNull(field.at(PROPERTIES_CONTAINER_POINTER));
             if (containerPath != null && !containerPath.isEmpty()) {
                 docPath = containerPath + docPath.substring(1);
             }
@@ -692,7 +693,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
 
     private static List<ArrayNode> getComponentsWithInputs(JsonNode formDefinition) {
         if (formDefinition.has(TYPE_KEY)) {
-            final var type = formDefinition.get(TYPE_KEY).textValue();
+            final var type = JsonNodes.textOrNull(formDefinition.get(TYPE_KEY));
             if (type.equals("editgrid") || type.equals("datagrid")) {
                 return Collections.emptyList();
             }
@@ -736,24 +737,24 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
 
     private static boolean isButtonTypeComponent(JsonNode jsonNode) {
         return jsonNode.has("type")
-            && jsonNode.get("type").textValue().equalsIgnoreCase("button");
+            && JsonNodes.textOrNull(jsonNode.get("type")).equalsIgnoreCase("button");
     }
 
     public static boolean isInputComponent(JsonNode jsonNode) {
         return jsonNode.has("input")
-            && jsonNode.get("input").booleanValue()
+            && JsonNodes.booleanValueLenient(jsonNode.get("input"))
             && jsonNode.has(PROPERTY_KEY);
     }
 
     private static boolean isTextFieldComponent(JsonNode jsonNode) {
         return jsonNode.has("type")
-            && jsonNode.get("type").textValue().equalsIgnoreCase("textfield")
+            && JsonNodes.textOrNull(jsonNode.get("type")).equalsIgnoreCase("textfield")
             && jsonNode.has(PROPERTY_KEY);
     }
 
     private static boolean isHiddenFieldComponent(JsonNode jsonNode) {
         return jsonNode.has("type")
-            && jsonNode.get("type").textValue().equalsIgnoreCase("hidden")
+            && JsonNodes.textOrNull(jsonNode.get("type")).equalsIgnoreCase("hidden")
             && jsonNode.has(PROPERTY_KEY);
     }
 

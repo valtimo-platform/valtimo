@@ -17,6 +17,8 @@
 package com.ritense.verzoek
 
 import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.textOrNull
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
@@ -93,7 +95,7 @@ class VerzoekPluginEventListener(
         }
         val verzoekPlugin = pluginService.createInstance(VerzoekPlugin::class.java) { properties ->
             properties["verzoekProperties"]
-                .any { it["objectManagementId"].textValue() == objectManagement.id.toString() }
+                .any { it["objectManagementId"].textOrNull() == objectManagement.id.toString() }
         }
         if (verzoekPlugin == null) {
             logger.debug { "VerzoekPlugin is ignoring Notificaties API event: No VerzoekPlugin found that uses ObjectManagement: '${objectManagement.title}'" }
@@ -107,7 +109,7 @@ class VerzoekPluginEventListener(
         val caseDefinitionIdAndVerzoekProperties =
             getCaseDefinitionIdAndVerzoekProperties(verzoekPlugin, verzoekObjectData, event)
         if (caseDefinitionIdAndVerzoekProperties == null) {
-            val verzoekType = verzoekObjectData["type"]?.textValue()
+            val verzoekType = verzoekObjectData["type"]?.textOrNull()
             logger.debug { "VerzoekPlugin is ignoring Notificaties API event: No verzoek plugin found for type '${verzoekType}'" }
             return
         }
@@ -118,9 +120,9 @@ class VerzoekPluginEventListener(
             val document = createDocument(caseDefinitionId, verzoekProperty, verzoekObject)
             withLoggingContext(JsonSchemaDocument::class, document.id()) {
                 val zaakTypeUrl = zaaktypeUrlProvider.getZaaktypeUrl(document.definitionId().caseDefinitionId())
-                val initiatorType = if (verzoekObjectData.hasNonNull("kvk") && verzoekObjectData["kvk"].asText().isNotBlank()) {
+                val initiatorType = if (verzoekObjectData.hasNonNull("kvk") && verzoekObjectData["kvk"].asTextLenient().isNotBlank()) {
                     "kvk"
-                } else if (verzoekObjectData.hasNonNull("bsn") && verzoekObjectData["bsn"].asText().isNotBlank()) {
+                } else if (verzoekObjectData.hasNonNull("bsn") && verzoekObjectData["bsn"].asTextLenient().isNotBlank()) {
                     "bsn"
                 } else {
                     null
@@ -138,7 +140,7 @@ class VerzoekPluginEventListener(
                     "processDefinitionKey" to verzoekProperty.processDefinitionKey,
                     "documentUrls" to getDocumentUrls(verzoekObjectData)
                 )
-                initiatorType?.let { verzoekVariables["initiatorValue"] = verzoekObjectData[it].textValue() }
+                initiatorType?.let { verzoekVariables["initiatorValue"] = verzoekObjectData[it].textOrNull() }
 
                 addVerzoekVariablesToProcessVariable(verzoekProperty, verzoekObject, verzoekVariables)
 
@@ -167,12 +169,12 @@ class VerzoekPluginEventListener(
         val documentList = arrayListOf<String>()
 
         verzoekObjectData["pdf_url"]?.let {
-            documentList.add(it.textValue())
+            it.textOrNull()?.let(documentList::add)
         }
         verzoekObjectData["attachments"]?.let {
             if (it.isArray) {
                 it.toList().forEach { child ->
-                    documentList.add(child.textValue())
+                    child.textOrNull()?.let(documentList::add)
                 }
             }
         }
@@ -197,7 +199,7 @@ class VerzoekPluginEventListener(
         verzoekObjectData: JsonNode,
         event: NotificatiesApiNotificationReceivedEvent
     ): Pair<CaseDefinitionId, VerzoekProperties>? {
-        val verzoekType = verzoekObjectData["type"]?.textValue()
+        val verzoekType = verzoekObjectData["type"]?.textOrNull()
         val verzoekTypeProperties = verzoekPlugin.verzoekProperties
             .filter { props -> props.type.equals(verzoekType, true) }
             .groupBy { props -> props.caseDefinitionKey to props.caseDefinitionVersionTag?.toString() }
@@ -338,7 +340,7 @@ class VerzoekPluginEventListener(
                     } else if (verzoekDataItem.isValueNode || verzoekDataItem.isArray || verzoekDataItem.isObject) {
                         verzoekVariables[key] = objectMapper.treeToValue(verzoekDataItem, Object::class.java)
                     } else {
-                        verzoekVariables[key] = verzoekDataItem.asText()
+                        verzoekVariables[key] = verzoekDataItem.asTextLenient()
                     }
                 }
             logger.debug { "Verzoek variables added to process successfully for verzoek of type '${verzoekTypeProperties.type}'" }

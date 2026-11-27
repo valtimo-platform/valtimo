@@ -17,6 +17,7 @@
 package com.ritense.case_.service.migration
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
@@ -93,7 +94,7 @@ class MigrationSuggestionService(
     private fun dropBlankRowsAnEntryHijacks(plan: ObjectNode, target: BlueprintId) {
         val hijacked = (plan.get(ADD_BUILDING_BLOCK) as? ArrayNode)
             ?.flatMap { entry -> (entry.get(PROCESS_MIGRATION) as? ArrayNode)?.toList().orEmpty() }
-            ?.mapNotNull { row -> row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asText() }
+            ?.mapNotNull { row -> row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asTextLenient() }
             ?.toSet()
             .orEmpty()
         val rows = plan.get(PROCESS_MIGRATION) as? ArrayNode
@@ -103,7 +104,7 @@ class MigrationSuggestionService(
 
         val kept = objectMapper.createArrayNode()
         rows.forEach { row ->
-            val source = row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asText()
+            val source = row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asTextLenient()
             val hasTarget = row.get(TARGET_PROCESS_KEY)?.takeUnless { it.isNull } != null
             if (!hasTarget && source in hijacked) {
                 logger.info {
@@ -143,9 +144,9 @@ class MigrationSuggestionService(
     /** The blueprint version [plan] declares as its source, or null when it declares none or an unparseable one. */
     private fun declaredSourceOf(target: BlueprintId, plan: JsonNode): BlueprintId? {
         val source = plan.get("source")?.takeUnless { it.isNull } ?: return null
-        val versionTag = source.get("versionTag")?.asText()?.takeUnless { it.isBlank() } ?: return null
+        val versionTag = source.get("versionTag")?.asTextLenient()?.takeUnless { it.isBlank() } ?: return null
         val version = Semver.parse(versionTag) ?: return null
-        val key = source.get("key")?.asText()?.takeUnless { it.isBlank() } ?: target.getIdKey()
+        val key = source.get("key")?.asTextLenient()?.takeUnless { it.isBlank() } ?: target.getIdKey()
         return BlueprintMigrationId.blueprintIdOf(target.blueprintType(), key, version)
     }
 

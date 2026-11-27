@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asBooleanLenient
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 /**
@@ -69,7 +70,7 @@ object PluginSchemaChangeWarnings {
     private fun secretFieldNames(schema: JsonNode?): Set<String> {
         val schemaProperties = schema?.get("properties") ?: return emptySet()
         return schemaProperties.properties().asSequence()
-            .filter { (_, fieldSchema) -> fieldSchema.get("x-secret")?.asBoolean(false) == true }
+            .filter { (_, fieldSchema) -> fieldSchema.get("x-secret")?.asBooleanLenient(false) == true }
             .map { (field, _) -> field }
             .toSet()
     }

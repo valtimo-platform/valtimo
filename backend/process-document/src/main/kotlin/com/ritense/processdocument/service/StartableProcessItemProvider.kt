@@ -17,6 +17,7 @@
 package com.ritense.processdocument.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.AuthorizationResourceContext
 import com.ritense.authorization.request.RelatedEntityAuthorizationRequest
@@ -67,7 +68,7 @@ class StartableProcessItemProvider(
     }
 
     override fun createItem(caseDefinitionId: CaseDefinitionId, properties: JsonNode): StartableItemDto {
-        val processDefinitionId = properties.get("processDefinitionId")?.asText()
+        val processDefinitionId = properties.get("processDefinitionId")?.asTextLenient()
             ?: throw IllegalArgumentException("processDefinitionId is required")
 
         val pdcd = processDefinitionCaseDefinitionRepository
@@ -103,7 +104,7 @@ class StartableProcessItemProvider(
         versionTag: String?,
         properties: JsonNode
     ): StartableItemDto {
-        val processDefinitionId = properties.get("processDefinitionId")?.asText()
+        val processDefinitionId = properties.get("processDefinitionId")?.asTextLenient()
             ?: throw IllegalArgumentException("processDefinitionId is required")
 
         val pdcd = processDefinitionCaseDefinitionRepository

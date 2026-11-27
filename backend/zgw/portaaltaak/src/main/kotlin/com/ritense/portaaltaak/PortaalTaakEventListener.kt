@@ -17,6 +17,7 @@
 package com.ritense.portaaltaak
 
 import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.textOrNull
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
@@ -79,7 +80,7 @@ open class PortaalTaakEventListener(
                 }
 
         pluginService.findPluginConfiguration(PortaaltaakPlugin::class.java) { properties: JsonNode ->
-            properties.get("objectManagementConfigurationId").textValue().equals(objectManagement.id.toString())
+            properties.get("objectManagementConfigurationId").textOrNull().equals(objectManagement.id.toString())
         }?.let {
             logger.debug { "Completing portaaltaak using plugin configuration with id '${it.id}'" }
 
@@ -186,13 +187,13 @@ open class PortaalTaakEventListener(
         }
         val documentenUris = mutableListOf<String>()
         for (documentPathNode in documentPathsNode) {
-            val documentUrlNode = verzondenData.at(JsonPointer.valueOf(documentPathNode.textValue()))
+            val documentUrlNode = verzondenData.at(JsonPointer.valueOf(documentPathNode.textOrNull()))
             if (!documentUrlNode.isMissingNode && !documentUrlNode.isNull) {
                 try {
                     if (documentUrlNode.isString) {
-                        documentenUris.add(documentUrlNode.textValue())
+                        documentenUris.add(documentUrlNode.stringValue())
                     } else if (documentUrlNode.isArray) {
-                        documentUrlNode.forEach { documentenUris.add(it.textValue()) }
+                        documentUrlNode.forEach { it.textOrNull()?.let(documentenUris::add) }
                     } else {
                         throw NotificatiesNotificationEventException(
                             "Could not retrieve document Urls. Found invalid URL in '/documenten'. ${documentUrlNode.toPrettyString()}"

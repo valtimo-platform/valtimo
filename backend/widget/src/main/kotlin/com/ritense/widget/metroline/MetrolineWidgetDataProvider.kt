@@ -17,6 +17,7 @@
 package com.ritense.widget.metroline
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
@@ -52,13 +53,13 @@ class MetrolineWidgetDataProvider(
     private fun resolveStringAt(row: JsonNode, path: String): String? {
         val node = resolveNodeAt(row, path) ?: return null
         if (!node.isValueNode || node.isNull) return null
-        return node.asText()
+        return node.asTextLenient()
     }
 
     private fun resolveLocalDateTimeAt(row: JsonNode, path: String): LocalDateTime? {
         val node = resolveNodeAt(row, path) ?: return null
         if (!node.isValueNode || node.isNull) return null
-        val text = node.asText().takeIf { it.isNotBlank() } ?: return null
+        val text = node.asTextLenient().takeIf { it.isNotBlank() } ?: return null
         return Iso8601Deserializer.parseOrNull(text)?.toLocalDateTime()
     }
 

@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.client.ExternalPluginHostClient
@@ -341,13 +342,13 @@ class ExternalPluginConfigurationService(
         val secretFields = propertyEncryptor.secretFieldNames(definition.configSchema)
         val unchangedSecretFields = secretFields.filter { field ->
             val incoming = properties.get(field)
-            val omitted = incoming == null || incoming.isNull || (incoming.isString && incoming.asText().isEmpty())
+            val omitted = incoming == null || incoming.isNull || (incoming.isString && incoming.asTextLenient().isEmpty())
             omitted && config.properties?.get(field)?.isString == true
         }
 
         val validationCopy = properties.deepCopy()
         unchangedSecretFields.forEach { field ->
-            val storedCiphertext = config.properties!!.get(field).asText()
+            val storedCiphertext = config.properties!!.get(field).asTextLenient()
             if (storedCiphertext.isNotEmpty()) {
                 validationCopy.put(field, encryptionService.decrypt(storedCiphertext))
             }
@@ -717,15 +718,15 @@ class ExternalPluginConfigurationService(
     private fun declaredEgress(manifest: JsonNode): List<String> {
         val declared = manifest.get("permissions")?.get("egress") ?: return emptyList()
         if (!declared.isArray) return emptyList()
-        return declared.mapNotNull { it.asText()?.trim()?.takeIf { entry -> entry.isNotEmpty() } }.distinct()
+        return declared.mapNotNull { it.asTextLenient()?.trim()?.takeIf { entry -> entry.isNotEmpty() } }.distinct()
     }
 
     private fun declaredEndpoints(manifest: JsonNode): List<GrantedEndpointEntry> {
         val declared = manifest.get("permissions")?.get("endpoints") ?: return emptyList()
         if (!declared.isArray) return emptyList()
         return declared.mapNotNull { endpoint ->
-            val method = endpoint.get("method")?.asText()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val pattern = endpoint.get("pattern")?.asText()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val method = endpoint.get("method")?.asTextLenient()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val pattern = endpoint.get("pattern")?.asTextLenient()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             GrantedEndpointEntry(method, pattern)
         }
     }
@@ -733,14 +734,14 @@ class ExternalPluginConfigurationService(
     private fun declaredEvents(manifest: JsonNode): List<GrantedEventEntry> {
         val declared = manifest.get("eventSubscriptions") ?: return emptyList()
         if (!declared.isArray) return emptyList()
-        return declared.mapNotNull { it.asText().takeIf { s -> s.isNotBlank() } }.map(::GrantedEventEntry)
+        return declared.mapNotNull { it.asTextLenient().takeIf { s -> s.isNotBlank() } }.map(::GrantedEventEntry)
     }
 
     private fun declaredCapabilities(manifest: JsonNode): List<ExternalPluginCapability> {
         val declared = manifest.get("permissions")?.get("capabilities") ?: return emptyList()
         if (!declared.isArray) return emptyList()
         return declared.mapNotNull { capability ->
-            val value = capability.asText().takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val value = capability.asTextLenient().takeIf { it.isNotBlank() } ?: return@mapNotNull null
             try {
                 ExternalPluginCapability.fromValue(value)
             } catch (e: IllegalArgumentException) {
@@ -1037,7 +1038,7 @@ class ExternalPluginConfigurationService(
 
         val grantedTypes = grantedEvents.map { it.eventType }.toSet()
         val requiredTypes = if (declared != null && declared.isArray) {
-            declared.mapNotNull { it.asText().takeIf { s -> s.isNotBlank() } }.toSet()
+            declared.mapNotNull { it.asTextLenient().takeIf { s -> s.isNotBlank() } }.toSet()
         } else {
             emptySet()
         }
@@ -1113,7 +1114,7 @@ class ExternalPluginConfigurationService(
 
         val grantedSet = grantedCapabilities.map { it.value }.toSet()
         val requiredSet = if (declaredCapabilities != null && declaredCapabilities.isArray) {
-            declaredCapabilities.mapNotNull { it.asText().takeIf { s -> s.isNotBlank() } }.toSet()
+            declaredCapabilities.mapNotNull { it.asTextLenient().takeIf { s -> s.isNotBlank() } }.toSet()
         } else {
             emptySet()
         }
@@ -1131,8 +1132,8 @@ class ExternalPluginConfigurationService(
         val grantedKeys = grantedEndpoints.map { "${it.method.uppercase()}:${it.pattern}" }.toSet()
         val requiredKeys = if (declaredEndpoints != null && declaredEndpoints.isArray) {
             declaredEndpoints.mapNotNull { ep ->
-                val method = ep.get("method")?.asText() ?: return@mapNotNull null
-                val pattern = ep.get("pattern")?.asText() ?: return@mapNotNull null
+                val method = ep.get("method")?.asTextLenient() ?: return@mapNotNull null
+                val pattern = ep.get("pattern")?.asTextLenient() ?: return@mapNotNull null
                 "${method.uppercase()}:$pattern"
             }.toSet()
         } else {

@@ -17,6 +17,7 @@
 package com.ritense.document.domain.patch;
 
 import tools.jackson.databind.JsonNode;
+import com.ritense.valtimo.contract.json.JsonNodes;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.regex.Pattern;
@@ -28,12 +29,12 @@ public interface JsonPatchFilter {
         while (item.hasNext()) {
             JsonNode operation = item.next();
             if (flags.contains(JsonPatchFilterFlag.SKIP_REMOVAL_OPERATIONS)) {
-                if (operation.get("op").asText().equals("remove")) {
+                if (JsonNodes.asTextLenient(operation.get("op")).equals("remove")) {
                     item.remove();
                 }
             } else if (flags.contains(JsonPatchFilterFlag.ALLOW_ARRAY_REMOVAL_ONLY)) {
-                if (operation.get("op").asText().equals("remove")
-                    && !arrayPattern().matcher(operation.get("path").asText()).matches()
+                if (JsonNodes.asTextLenient(operation.get("op")).equals("remove")
+                    && !arrayPattern().matcher(JsonNodes.asTextLenient(operation.get("path"))).matches()
                 ) {
                     item.remove();
                 }

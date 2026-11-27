@@ -25,6 +25,18 @@ import tools.jackson.databind.node.JsonNodeFactory
 import tools.jackson.databind.node.MissingNode
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
+import com.ritense.valtimo.contract.json.asBooleanLenient
+import com.ritense.valtimo.contract.json.asDoubleLenient
+import com.ritense.valtimo.contract.json.asIntLenient
+import com.ritense.valtimo.contract.json.asLongLenient
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.booleanValueLenient
+import com.ritense.valtimo.contract.json.decimalValueLenient
+import com.ritense.valtimo.contract.json.doubleValueLenient
+import com.ritense.valtimo.contract.json.intValueLenient
+import com.ritense.valtimo.contract.json.longValueLenient
+import com.ritense.valtimo.contract.json.numberOrNull
+import com.ritense.valtimo.contract.json.textOrNull
 import org.semver4j.Semver
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
@@ -260,22 +272,23 @@ object MapperContract {
         "array" to nodes.arrayNode().add(1),
     )
 
+    // Names are the Jackson 2 accessors; the lenient helpers must behave like them.
     private val nodeAccessors: List<Pair<String, (JsonNode) -> Any?>> = listOf(
-        "textValue" to { it.textValue() },
-        "asText" to { it.asText() },
-        "asText(default)" to { it.asText("default") },
-        "intValue" to { it.intValue() },
-        "asInt" to { it.asInt() },
-        "asInt(5)" to { it.asInt(5) },
-        "longValue" to { it.longValue() },
-        "asLong" to { it.asLong() },
-        "doubleValue" to { it.doubleValue() },
-        "asDouble" to { it.asDouble() },
-        "decimalValue" to { it.decimalValue() },
-        "numberValue" to { it.numberValue() },
-        "booleanValue" to { it.booleanValue() },
-        "asBoolean" to { it.asBoolean() },
-        "asBoolean(true)" to { it.asBoolean(true) },
+        "textValue" to { it.textOrNull() },
+        "asText" to { it.asTextLenient() },
+        "asText(default)" to { it.asTextLenient("default") },
+        "intValue" to { it.intValueLenient() },
+        "asInt" to { it.asIntLenient() },
+        "asInt(5)" to { it.asIntLenient(5) },
+        "longValue" to { it.longValueLenient() },
+        "asLong" to { it.asLongLenient() },
+        "doubleValue" to { it.doubleValueLenient() },
+        "asDouble" to { it.asDoubleLenient() },
+        "decimalValue" to { it.decimalValueLenient() },
+        "numberValue" to { it.numberOrNull() },
+        "booleanValue" to { it.booleanValueLenient() },
+        "asBoolean" to { it.asBooleanLenient() },
+        "asBoolean(true)" to { it.asBooleanLenient(true) },
         "isTextual" to { it.isString },
         "isNumber" to { it.isNumber },
         "isNull" to { it.isNull },

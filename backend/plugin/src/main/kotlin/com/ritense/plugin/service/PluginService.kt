@@ -17,6 +17,7 @@
 package com.ritense.plugin.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import tools.jackson.databind.node.StringNode
@@ -236,7 +237,7 @@ class PluginService(
             } else if (node.isArray) {
                 return objectMapper.createArrayNode().addAll(node.values().map { resolveValue(it) })
             } else if (node.isString) {
-                var value = node.textValue()
+                var value = node.stringValue()
                 Regex("\\$\\{([^\\}]+)\\}").findAll(value)
                     .map { it.groupValues }
                     .forEach { (placeholder, placeholderValue) ->
@@ -674,7 +675,7 @@ class PluginService(
         }.toMap()
             .filterValues { it != null && it.isString }
             .mapValues {
-                it.value.textValue()
+                it.value.stringValue()
             }.run {
                 // Resolve all string values, which might or might not be placeholders.
                 valueResolverService.resolveValues(
@@ -716,7 +717,7 @@ class PluginService(
             }.toMap()
                 .filterValues { it != null && it.isString }
                 .mapValues {
-                    it.value.textValue()
+                    it.value.stringValue()
                 }.run {
                     // Resolve all string values, which might or might not be placeholders.
                     valueResolverService.resolveValues(
@@ -765,9 +766,9 @@ class PluginService(
     ): Map<Parameter, Any> {
         return paramValues.mapValues { (param, value) ->
             if (value.isString) {
-                if (resolvedValueMap.containsKey(value.textValue())) {
+                if (resolvedValueMap.containsKey(value.textOrNull())) {
                     objectMapper.convertValue(
-                        resolvedValueMap[value.textValue()],
+                        resolvedValueMap[value.textOrNull()],
                         objectMapper.constructType(param.parameterizedType)
                     )
                 } else {
@@ -838,7 +839,7 @@ class PluginService(
             val propertyNode = properties[pluginProperty.fieldName]
 
             val propertyIsNull = propertyNode == null || propertyNode.isMissingNode || propertyNode.isNull
-            val propertyIsEmpty = propertyNode is StringNode && propertyNode.textValue() == ""
+            val propertyIsEmpty = propertyNode is StringNode && propertyNode.textOrNull() == ""
             if ((propertyIsNull || propertyIsEmpty) && pluginProperty.required) {
                 errors.add(PluginPropertyRequiredException(pluginProperty.fieldName, pluginDefinition.title))
             } else {
@@ -876,7 +877,7 @@ class PluginService(
         val propertyClassIsPluginCategory = propertyClass.isAnnotationPresent(PluginCategory::class.java)
         if (propertyClassIsPlugin || propertyClassIsPluginCategory) {
             val propertyConfigurationId =
-                PluginConfigurationId.existingId(UUID.fromString(propertyNode?.textValue()))
+                PluginConfigurationId.existingId(UUID.fromString(propertyNode?.textOrNull()))
             val propertyConfiguration = pluginConfigurationRepository.findById(propertyConfigurationId)
             require(propertyConfiguration.isPresent) { "Plugin configuration with id ${propertyConfigurationId.id} does not exist!" }
         } else {

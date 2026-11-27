@@ -17,6 +17,7 @@
 package com.ritense.widget.collection
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.longValueLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.module.kotlin.treeToValue
@@ -73,7 +74,7 @@ class CollectionWidgetDataProvider(
         } else if (collectionNode["content"] is ArrayNode) {
             val result = collectionNode["content"] as ArrayNode
             val content = toPageContent(widget, result)
-            val total = collectionNode["totalElements"]?.longValue() ?: result.size().toLong()
+            val total = collectionNode["totalElements"]?.longValueLenient() ?: result.size().toLong()
             return ResolvedPage(
                 content = content,
                 resolved = exposedValues,

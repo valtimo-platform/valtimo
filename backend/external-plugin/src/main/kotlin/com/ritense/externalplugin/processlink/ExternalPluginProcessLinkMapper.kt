@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.processlink
 
 import tools.jackson.databind.JacksonModule
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.module.SimpleModule
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
@@ -373,12 +374,12 @@ class ExternalPluginProcessLinkMapper(
         if (!actions.isArray) {
             return null
         }
-        val action = actions.firstOrNull { it.get("key")?.asText() == actionKey } ?: return emptyList()
+        val action = actions.firstOrNull { it.get("key")?.asTextLenient() == actionKey } ?: return emptyList()
         val outputs = action.get("outputs") ?: return emptyList()
         if (!outputs.isArray) {
             return emptyList()
         }
-        return outputs.mapNotNull { it.asText(null) }
+        return outputs.mapNotNull { it.asTextLenient(null) }
     }
 
     companion object {

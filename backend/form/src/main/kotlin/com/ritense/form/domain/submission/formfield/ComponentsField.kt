@@ -17,6 +17,8 @@
 package com.ritense.form.domain.submission.formfield
 
 import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.booleanValueLenient
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
@@ -34,12 +36,12 @@ data class ComponentsField(
     val childFormFields: List<FormField> = createChildFormFields()
 
     override fun preProcess(document: Document?) {
-        logger.debug { "preProcess ComponentsField[$pointer:${value.asText()}]" }
+        logger.debug { "preProcess ComponentsField[$pointer:${value.asTextLenient()}]" }
         childFormFields.forEach { formField -> formField.preProcess(document) }
     }
 
     override fun postProcess(document: Document?) {
-        logger.debug { "postProcess ComponentsField[$pointer:${value.asText()}]" }
+        logger.debug { "postProcess ComponentsField[$pointer:${value.asTextLenient()}]" }
         childFormFields.forEach { formField -> formField.postProcess(document) }
     }
 
@@ -67,7 +69,7 @@ data class ComponentsField(
         fun isComponentsComponent(jsonNode: ObjectNode): Boolean {
             return jsonNode.has("components")
                 && jsonNode["components"].isArray
-                && jsonNode.has("input") && jsonNode["input"].booleanValue()
+                && jsonNode.has("input") && jsonNode["input"].booleanValueLenient()
                 && jsonNode.has(PROPERTY_KEY)
         }
     }

@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.web.rest
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.annotation.RunWithoutAuthorization
@@ -431,7 +432,7 @@ class ExternalPluginManagementResource(
             hostService.uploadPlugin(hostId, file.originalFilename ?: "plugin.zip", fileBytes, overwrite)
         } catch (e: HttpStatusCodeException) {
             val hostBody = parseJsonOrNull(e.responseBodyAsString)
-            if (e.statusCode == HttpStatus.CONFLICT && hostBody?.get("code")?.asText() == PLUGIN_VERSION_EXISTS_CODE) {
+            if (e.statusCode == HttpStatus.CONFLICT && hostBody?.get("code")?.asTextLenient() == PLUGIN_VERSION_EXISTS_CODE) {
                 // Enrich with the uploaded manifest's requested permissions so the UI can render
                 // the re-review screen without parsing the zip client-side.
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(versionExistsBody(hostBody, fileBytes))
@@ -445,13 +446,13 @@ class ExternalPluginManagementResource(
                 .body(uploadErrorBody("Plugin host is unreachable", e.message))
         }
         if (overwrite) {
-            val pluginId = result.get("pluginId")?.asText()
-            val version = result.get("version")?.asText()
+            val pluginId = result.get("pluginId")?.asTextLenient()
+            val version = result.get("version")?.asTextLenient()
             if (pluginId != null && version != null) {
                 configurationService.applyApprovedOverwrite(
                     pluginId,
                     version,
-                    result.get("contentHash")?.asText()?.takeIf { it.isNotBlank() },
+                    result.get("contentHash")?.asTextLenient()?.takeIf { it.isNotBlank() },
                     pluginPackageInspector.readManifest(fileBytes),
                 )
             }
@@ -791,20 +792,20 @@ class ExternalPluginManagementResource(
         val manifest = pluginPackageInspector.readManifest(fileBytes)
         return objectMapper.createObjectNode().apply {
             put("code", PLUGIN_VERSION_EXISTS_CODE)
-            put("error", hostBody.get("error")?.asText() ?: "Plugin version already exists")
-            hostBody.get("message")?.asText()?.let { put("message", it) }
+            put("error", hostBody.get("error")?.asTextLenient() ?: "Plugin version already exists")
+            hostBody.get("message")?.asTextLenient()?.let { put("message", it) }
             hostBody.get("currentContentHash")?.takeIf { it.isString }
-                ?.let { put("currentContentHash", it.asText()) }
+                ?.let { put("currentContentHash", it.asTextLenient()) }
             hostBody.get("uploadedContentHash")?.takeIf { it.isString }
-                ?.let { put("uploadedContentHash", it.asText()) }
-            manifest?.get("pluginId")?.asText()?.let { put("pluginId", it) }
-            manifest?.get("version")?.asText()?.let { put("version", it) }
+                ?.let { put("uploadedContentHash", it.asTextLenient()) }
+            manifest?.get("pluginId")?.asTextLenient()?.let { put("pluginId", it) }
+            manifest?.get("version")?.asTextLenient()?.let { put("version", it) }
             set(
                 "requestedEndpoints",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("permissions")?.get("endpoints")?.takeIf { it.isArray }?.forEach { endpoint ->
-                        val method = endpoint.get("method")?.asText()?.takeIf { it.isNotBlank() }
-                        val pattern = endpoint.get("pattern")?.asText()?.takeIf { it.isNotBlank() }
+                        val method = endpoint.get("method")?.asTextLenient()?.takeIf { it.isNotBlank() }
+                        val pattern = endpoint.get("pattern")?.asTextLenient()?.takeIf { it.isNotBlank() }
                         if (method != null && pattern != null) {
                             addObject().put("method", method).put("pattern", pattern)
                         }
@@ -815,7 +816,7 @@ class ExternalPluginManagementResource(
                 "requestedEventSubscriptions",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("eventSubscriptions")?.takeIf { it.isArray }?.forEach { event ->
-                        event.asText().takeIf { it.isNotBlank() }?.let { add(it) }
+                        event.asTextLenient().takeIf { it.isNotBlank() }?.let { add(it) }
                     }
                 },
             )
@@ -823,7 +824,7 @@ class ExternalPluginManagementResource(
                 "requestedCapabilities",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("permissions")?.get("capabilities")?.takeIf { it.isArray }?.forEach { capability ->
-                        capability.asText().takeIf { it.isNotBlank() }?.let { add(it) }
+                        capability.asTextLenient().takeIf { it.isNotBlank() }?.let { add(it) }
                     }
                 },
             )
@@ -831,7 +832,7 @@ class ExternalPluginManagementResource(
                 "requestedEgress",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("permissions")?.get("egress")?.takeIf { it.isArray }?.forEach { target ->
-                        target.asText().takeIf { it.isNotBlank() }?.let { add(it) }
+                        target.asTextLenient().takeIf { it.isNotBlank() }?.let { add(it) }
                     }
                 },
             )

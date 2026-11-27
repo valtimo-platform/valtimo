@@ -17,6 +17,7 @@
 package com.ritense.document.domain.impl;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.ritense.valtimo.contract.json.JsonNodes;
 import tools.jackson.databind.JsonNode;
 import com.ritense.document.domain.event.DocumentFieldChangedEvent;
 
@@ -42,8 +43,8 @@ public class JsonSchemaDocumentFieldChangedEvent implements DocumentFieldChanged
 
     public static JsonSchemaDocumentFieldChangedEvent fromJsonNode(JsonNode jsonNode) {
         return new JsonSchemaDocumentFieldChangedEvent(
-            jsonNode.get("op").textValue(),
-            jsonNode.get("path").textValue(),
+            JsonNodes.textOrNull(jsonNode.get("op")),
+            JsonNodes.textOrNull(jsonNode.get("path")),
             jsonNode.get("value"),
             jsonNode.get("fromValue")
         );

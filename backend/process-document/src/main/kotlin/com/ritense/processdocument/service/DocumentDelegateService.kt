@@ -17,6 +17,7 @@
 package com.ritense.processdocument.service
 
 import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.asDoubleLenient
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
@@ -181,7 +182,7 @@ class DocumentDelegateService(
     private fun transform(jsonNode: JsonNode): Any? {
         if (jsonNode.isNumber) {
             // Removing this would result in a breaking change, as 3.0 will become an int when using treeToValue
-            return jsonNode.asDouble()
+            return jsonNode.asDoubleLenient()
         } else if (jsonNode.isValueNode || jsonNode.isContainer) {
             try {
                 return objectMapper.treeToValue(jsonNode, Any::class.java)

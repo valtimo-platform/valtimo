@@ -17,6 +17,8 @@
 package com.ritense.externalplugin.processlink
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asBooleanLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
@@ -228,10 +230,10 @@ class ExternalPluginTaskFormSubmissionService(
         val configuration = configurationService.get(processLink.externalPluginConfigurationId)
         val definition = definitionService.get(configuration.definitionId)
         val bundle = findTaskFormBundle(definition, processLink.bundleKey) ?: return null
-        if (bundle.get("submitHandler")?.asBoolean() != true) return null
+        if (bundle.get("submitHandler")?.asBooleanLenient() != true) return null
         // The plugin registers its handler under the bundle key (`submit("review", …)`), so the key
         // is required to route the hook.
-        val submitKey = bundle.get("key")?.asText() ?: return null
+        val submitKey = bundle.get("key")?.asTextLenient() ?: return null
         val host = hostService.get(definition.hostId)
         // Version always comes from the resolved configuration's definition, never from the link's
         // (design-time-only) reference — same rule as ExternalPluginServiceTaskStartListener. See
@@ -248,9 +250,9 @@ class ExternalPluginTaskFormSubmissionService(
     private fun findTaskFormBundle(definition: ExternalPluginDefinition, bundleKey: String?): JsonNode? {
         val bundles = definition.manifestJson?.get("frontendBundles") ?: return null
         if (!bundles.isArray) return null
-        val typed = bundles.filter { it.get("type")?.asText() == TASK_FORM_BUNDLE_TYPE }
+        val typed = bundles.filter { it.get("type")?.asTextLenient() == TASK_FORM_BUNDLE_TYPE }
         return when {
-            bundleKey != null -> typed.firstOrNull { it.get("key")?.asText() == bundleKey }
+            bundleKey != null -> typed.firstOrNull { it.get("key")?.asTextLenient() == bundleKey }
             else -> typed.singleOrNull() ?: typed.firstOrNull()
         }
     }
@@ -297,9 +299,9 @@ class ExternalPluginTaskFormSubmissionService(
 
     private fun hookRejection(body: JsonNode?): ExternalPluginTaskFormSubmissionResult {
         val fieldErrors = body?.get("fieldErrors")?.takeIf { it.isObject }
-            ?.let { node -> node.properties().asSequence().associate { (k, v) -> k to v.asText() } }
+            ?.let { node -> node.properties().asSequence().associate { (k, v) -> k to v.asTextLenient() } }
             ?: emptyMap()
-        val message = (body?.get("errorMessage") ?: body?.get("message"))?.asText()
+        val message = (body?.get("errorMessage") ?: body?.get("message"))?.asTextLenient()
         val errors = buildList {
             if (message != null) add(message)
             if (isEmpty() && fieldErrors.isEmpty()) add("Submission was rejected by the plugin")

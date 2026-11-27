@@ -17,6 +17,7 @@
 package com.ritense.case_.service.migration
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 
 /** What is wrong with a `dataMigration` patch, read off the raw JSON. Shared, because a building-block entry carries its own copies of this section and they reach no other validator. */
 object DataMigrationPatchChecker {
@@ -26,7 +27,7 @@ object DataMigrationPatchChecker {
         component
             ?.filter { it.isObject }
             ?.flatMap { patch ->
-                val target = patch.get("target")?.takeIf { it.isString }?.asText().orEmpty()
+                val target = patch.get("target")?.takeIf { it.isString }?.asTextLenient().orEmpty()
                 listOfNotNull(
                     describeUnresolvableTarget(target, knownPrefixes),
                     describeSourceAndValue(patch, target),
@@ -55,7 +56,7 @@ object DataMigrationPatchChecker {
 
     /** Both set is an authoring mistake with a silent winner: the executor prefers `source` and drops `value` without a word. */
     private fun describeSourceAndValue(patch: JsonNode, target: String): String? {
-        val hasSource = patch.get("source")?.takeUnless { it.isNull }?.asText()?.isNotBlank() == true
+        val hasSource = patch.get("source")?.takeUnless { it.isNull }?.asTextLenient()?.isNotBlank() == true
         val hasValue = patch.get("value")?.takeUnless { it.isNull } != null
         return if (hasSource && hasValue) {
             "the patch for '$target' sets both 'source' and 'value'. A patch either copies from a path " +

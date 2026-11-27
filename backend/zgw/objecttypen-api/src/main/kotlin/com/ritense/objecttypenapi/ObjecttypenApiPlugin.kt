@@ -17,6 +17,7 @@
 package com.ritense.objecttypenapi
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.objecttypenapi.client.Objecttype
 import com.ritense.objecttypenapi.client.ObjecttypenApiClient
 import com.ritense.plugin.annotation.Plugin
@@ -71,7 +72,7 @@ class ObjecttypenApiPlugin(
         const val URL_PROPERTY = "url"
 
         fun findConfigurationByUrl(url: URI) = { properties: JsonNode ->
-            url.toString().startsWith(properties[URL_PROPERTY].textValue())
+            url.toString().startsWith(properties[URL_PROPERTY].stringValue())
         }
     }
 }

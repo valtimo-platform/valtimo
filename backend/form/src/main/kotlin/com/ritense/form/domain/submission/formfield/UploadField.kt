@@ -17,6 +17,9 @@
 package com.ritense.form.domain.submission.formfield
 
 import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.booleanValueLenient
+import com.ritense.valtimo.contract.json.textOrNull
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.document.domain.Document
@@ -56,7 +59,7 @@ data class UploadField(
     private var processed = false
 
     override fun preProcess(document: Document?) {
-        logger.debug { "pre-processing UploadField[$pointer:${value.asText()}]" }
+        logger.debug { "pre-processing UploadField[$pointer:${value.asTextLenient()}]" }
         if (processed) {
             logger.debug { "skipping pre-processing already processed" }
             return
@@ -65,7 +68,7 @@ data class UploadField(
     }
 
     override fun postProcess(document: Document?) {
-        logger.debug { "postProcessing UploadField[$pointer:${value.asText()}]" }
+        logger.debug { "postProcessing UploadField[$pointer:${value.asTextLenient()}]" }
         if (processed) {
             logger.debug { "skipping post-processing already processed" }
             return
@@ -127,7 +130,7 @@ data class UploadField(
         return if (node.isMissingNode || node.isNull) {
             null
         } else {
-            node.asText()
+            node.asTextLenient()
         }
     }
 
@@ -136,10 +139,10 @@ data class UploadField(
 
         fun isUploadComponent(jsonNode: ObjectNode): Boolean {
             return jsonNode.has("type")
-                    && (jsonNode["type"].textValue().equals("file", ignoreCase = true) ||
-                    jsonNode["type"].textValue().equals("valtimo-file", ignoreCase = true) ||
-                    jsonNode["type"].textValue().equals("documenten-api-file", ignoreCase = true))
-                    && jsonNode.has("input") && jsonNode["input"].booleanValue()
+                    && (jsonNode["type"].textOrNull().equals("file", ignoreCase = true) ||
+                    jsonNode["type"].textOrNull().equals("valtimo-file", ignoreCase = true) ||
+                    jsonNode["type"].textOrNull().equals("documenten-api-file", ignoreCase = true))
+                    && jsonNode.has("input") && jsonNode["input"].booleanValueLenient()
                     && jsonNode.has(PROPERTY_KEY)
         }
     }

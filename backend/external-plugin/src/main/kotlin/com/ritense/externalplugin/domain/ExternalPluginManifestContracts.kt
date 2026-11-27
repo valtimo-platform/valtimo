@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.domain
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import java.time.Duration
 
 /** Reads the contract keys of a manifest: `permissions.contracts` (consumer) and `provides` (provider). */
@@ -75,7 +76,7 @@ object ExternalPluginManifestContracts {
         val provides = manifest?.get("provides") ?: return emptyList()
         if (!provides.isArray) return emptyList()
         return provides.mapNotNull { entry ->
-            val contract = entry.get("contract")?.asText()?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val contract = entry.get("contract")?.asTextLenient()?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
             val operations = entry.get("operations")?.takeIf { it.isArray }?.mapNotNull(::operation).orEmpty()
             ProvidedContract(contract, entry.get("title")?.textOrNull(), operations)
         }
@@ -104,13 +105,13 @@ object ExternalPluginManifestContracts {
             if (!bucket.isObject) return@mapNotNull null
             val entries = bucket.properties()
                 .filter { (key, value) -> key.startsWith(prefix) && value.isString }
-                .associate { (key, value) -> key to value.asText() }
+                .associate { (key, value) -> key to value.asTextLenient() }
             if (entries.isEmpty()) null else language to entries
         }.toMap()
     }
 
     private fun declaredContract(node: JsonNode): DeclaredContract? = when {
-        node.isString -> node.asText().trim().takeIf { it.isNotEmpty() }?.let { DeclaredContract(it, null) }
+        node.isString -> node.asTextLenient().trim().takeIf { it.isNotEmpty() }?.let { DeclaredContract(it, null) }
         node.isObject -> node.get("contract")?.textOrNull()?.trim()?.takeIf { it.isNotEmpty() }?.let { contract ->
             val operations = node.get("operations")?.takeIf { it.isArray }
                 ?.mapNotNull { it.textOrNull()?.trim()?.takeIf(String::isNotEmpty) }?.distinct()
@@ -120,10 +121,10 @@ object ExternalPluginManifestContracts {
     }
 
     private fun operation(node: JsonNode): Operation? {
-        val key = node.get("key")?.asText()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val key = node.get("key")?.asTextLenient()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val mode = node.get("mode")?.textOrNull()?.takeIf { it == MODE_JOB } ?: MODE_SYNC
         val outputs = node.get("outputs")?.takeIf { it.isArray }
-            ?.mapNotNull { if (it.isString) it.asText() else null }.orEmpty()
+            ?.mapNotNull { if (it.isString) it.asTextLenient() else null }.orEmpty()
         return Operation(
             key = key,
             title = node.get("title")?.textOrNull(),

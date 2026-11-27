@@ -17,6 +17,7 @@
 package com.ritense.objectenapi
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.logging.withLoggingContext
 import com.ritense.objectenapi.client.ObjectRecord
 import com.ritense.objectenapi.client.ObjectRequest
@@ -165,7 +166,7 @@ class ObjectenApiPlugin(
         const val URL_PROPERTY = "url"
 
         fun findConfigurationByUrl(url: URI) = { properties: JsonNode ->
-            val baseUrl = properties[URL_PROPERTY]?.textValue()
+            val baseUrl = properties[URL_PROPERTY]?.textOrNull()
                 ?.let { runCatching { URI(it) }.getOrNull() }
             baseUrl != null && isUrlOfObjectenApi(baseUrl, url)
         }

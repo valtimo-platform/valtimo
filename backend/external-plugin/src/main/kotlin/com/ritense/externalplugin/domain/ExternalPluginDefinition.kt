@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.domain
 
 import tools.jackson.databind.node.ObjectNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -125,14 +126,14 @@ class ExternalPluginDefinition(
     private fun declaredPermissions(manifest: ObjectNode?): Set<String> {
         if (manifest == null) return emptySet()
         val permissions = manifest.get("permissions")
-        val capabilities = permissions?.get("capabilities")?.mapNotNull { it.asText() }.orEmpty()
-        val egress = permissions?.get("egress")?.mapNotNull { it.asText() }.orEmpty()
+        val capabilities = permissions?.get("capabilities")?.mapNotNull { it.asTextLenient() }.orEmpty()
+        val egress = permissions?.get("egress")?.mapNotNull { it.asTextLenient() }.orEmpty()
         val endpoints = permissions?.get("endpoints")?.mapNotNull {
-            val method = it.get("method")?.asText() ?: return@mapNotNull null
-            val pattern = it.get("pattern")?.asText() ?: return@mapNotNull null
+            val method = it.get("method")?.asTextLenient() ?: return@mapNotNull null
+            val pattern = it.get("pattern")?.asTextLenient() ?: return@mapNotNull null
             "endpoint:${method.uppercase()}:$pattern"
         }.orEmpty()
-        val events = manifest.get("eventSubscriptions")?.mapNotNull { it.asText() }.orEmpty()
+        val events = manifest.get("eventSubscriptions")?.mapNotNull { it.asTextLenient() }.orEmpty()
         val declaredContracts = ExternalPluginManifestContracts.declaredContractEntries(manifest)
         val contracts = declaredContracts.map { "contract:${it.contract}" }
         val contractOperations = declaredContracts.flatMap { declared ->

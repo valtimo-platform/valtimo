@@ -17,6 +17,8 @@
 package com.ritense.objectenapi.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
+import com.ritense.valtimo.contract.json.asLongLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.JsonNodeType.ARRAY
 import tools.jackson.databind.node.JsonNodeType.BINARY
@@ -77,10 +79,10 @@ class ZaakObjectDataResolver(
             BOOLEAN -> node.booleanValue()
             MISSING -> null
             NULL -> null
-            NUMBER -> node.asLong()
+            NUMBER -> node.asLongLenient()
             OBJECT -> node
             POJO -> node
-            STRING -> node.textValue()
+            STRING -> node.textOrNull()
             else -> null
         }
     }

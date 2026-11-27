@@ -17,6 +17,7 @@
 package com.ritense.documentenapi
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.convertValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
@@ -747,7 +748,7 @@ class DocumentenApiPlugin(
         val logger = KotlinLogging.logger { }
 
         fun findConfigurationByUrl(url: URI) = { properties: JsonNode ->
-            url.toString().startsWith(properties[URL_PROPERTY].textValue())
+            url.toString().startsWith(properties[URL_PROPERTY].stringValue())
         }
     }
 }

@@ -17,6 +17,7 @@
 package com.ritense.besluitenapi.client
 
 import tools.jackson.core.JsonParser
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.DeserializationContext
 import tools.jackson.databind.ValueDeserializer
@@ -29,9 +30,9 @@ class EmptyStringToVervalredenDeserializer :  ValueDeserializer<Vervalreden?>() 
 
     override fun deserialize(jsonParser: JsonParser, context: DeserializationContext?): Vervalreden? {
         val node: JsonNode = jsonParser.readValueAsTree()
-        if (node.asText().isEmpty()) {
+        if (node.asTextLenient().isEmpty()) {
             return null
         }
-        return Vervalreden.valueOf(node.asText().uppercase())
+        return Vervalreden.valueOf(node.asTextLenient().uppercase())
     }
 }

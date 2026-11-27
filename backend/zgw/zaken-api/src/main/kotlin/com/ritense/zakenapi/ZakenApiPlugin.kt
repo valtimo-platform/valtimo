@@ -17,6 +17,8 @@
 package com.ritense.zakenapi
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
@@ -1461,10 +1463,10 @@ class ZakenApiPlugin(
         val resolvedValues = valueResolverService.resolveValues(
             execution.processInstanceId,
             execution,
-            setOf(child.asText())
+            setOf(child.asTextLenient())
         )
-        val resolvedValue: JsonNode = if (resolvedValues[child.textValue()] != null) {
-            StringNode(resolvedValues[child.textValue()].toString())
+        val resolvedValue: JsonNode = if (resolvedValues[child.textOrNull()] != null) {
+            StringNode(resolvedValues[child.textOrNull()].toString())
         } else {
             child
         }
@@ -1929,7 +1931,7 @@ class ZakenApiPlugin(
         private const val IDENTIFICATIE_MAX_LENGTH = 24
 
         fun findConfigurationByUrl(url: URI) = { properties: JsonNode ->
-            url.toString().startsWith(properties[URL_PROPERTY].textValue())
+            url.toString().startsWith(properties[URL_PROPERTY].stringValue())
         }
     }
 }

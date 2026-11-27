@@ -17,6 +17,7 @@
 package com.ritense.valtimo.test.golden
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import tools.jackson.databind.SerializationFeature
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ArrayNode
@@ -157,7 +158,7 @@ object GoldenJson {
                 }
                 JsonNodeFactory.instance.arrayNode().addAll(sorted)
             }
-            is StringNode -> StringNode(normalizeText(node.textValue()))
+            is StringNode -> StringNode(normalizeText(node.stringValue()))
             else -> node
         }
     }

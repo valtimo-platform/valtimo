@@ -17,6 +17,7 @@
 package com.ritense.objectenapi.service
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.JsonSchemaDocument
@@ -84,7 +85,7 @@ class ZaakObjectValueResolverFactory(
             } else if (node.isValueNode || node.isArray || node.isObject) {
                 objectMapper.treeToValue(node, Object::class.java)
             } else {
-                node.asText()
+                node.asTextLenient()
             }
         }
     }

@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.preview
 
 import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.node.ArrayNode
 import com.ritense.externalplugin.repository.ExternalPluginConfigurationRepository
 import com.ritense.externalplugin.repository.ExternalPluginDefinitionRepository
@@ -63,19 +64,19 @@ class ExternalPluginImportPreviewContributor(
 
         val result = mutableListOf<ImportPreviewContribution>()
         for (node in jsonTree) {
-            val processLinkType = node.path("processLinkType").asText(null) ?: continue
+            val processLinkType = node.path("processLinkType").asTextLenient(null) ?: continue
             if (processLinkType != "external_plugin" && processLinkType != "external_plugin_task_form") continue
 
-            val referenceType = node.path("referenceType").asText("FIXED")
+            val referenceType = node.path("referenceType").asTextLenient("FIXED")
             if (referenceType != "FIXED") continue
 
-            val configIdText = node.path("externalPluginConfigurationId").asText(null) ?: continue
+            val configIdText = node.path("externalPluginConfigurationId").asTextLenient(null) ?: continue
             val configId = configIdText.toUuidOrNull() ?: continue
 
-            val pluginDefinitionKey = node.path("pluginDefinitionKey").asText(null)
-            val pluginDefinitionVersion = node.path("pluginVersion").asText(null)
-            val activityId = node.path("activityId").asText(null) ?: continue
-            val actionKey = node.path("actionKey").asText(processLinkType)
+            val pluginDefinitionKey = node.path("pluginDefinitionKey").asTextLenient(null)
+            val pluginDefinitionVersion = node.path("pluginVersion").asTextLenient(null)
+            val activityId = node.path("activityId").asTextLenient(null) ?: continue
+            val actionKey = node.path("actionKey").asTextLenient(processLinkType)
 
             result.add(
                 ImportPreviewContribution(
@@ -103,12 +104,12 @@ class ExternalPluginImportPreviewContributor(
 
         val result = mutableListOf<ImportPreviewContribution>()
         for (node in jsonTree) {
-            val type = node.path("type").asText(null) ?: continue
+            val type = node.path("type").asTextLenient(null) ?: continue
             if (type != "external_plugin") continue
 
-            val contentKey = node.path("contentKey").asText(null) ?: continue
+            val contentKey = node.path("contentKey").asTextLenient(null) ?: continue
             val configId = contentKey.substringBefore(':').toUuidOrNull() ?: continue
-            val tabKey = node.path("key").asText(fileName)
+            val tabKey = node.path("key").asTextLenient(fileName)
 
             // Self-describing exports carry the tab's plugin key/version directly (like a process
             // link), so the plugin stays identifiable even when the referenced configuration was
@@ -117,8 +118,8 @@ class ExternalPluginImportPreviewContributor(
             // filters the row out as "unidentifiable" (unmappable), as before.
             val configuration = configurationRepository.findById(configId).orElse(null)
             val definition = configuration?.let { definitionRepository.findById(it.definitionId).orElse(null) }
-            val pluginDefinitionKey = node.path("pluginDefinitionKey").asText(null) ?: definition?.pluginId
-            val pluginDefinitionVersion = node.path("pluginVersion").asText(null) ?: definition?.version
+            val pluginDefinitionKey = node.path("pluginDefinitionKey").asTextLenient(null) ?: definition?.pluginId
+            val pluginDefinitionVersion = node.path("pluginVersion").asTextLenient(null) ?: definition?.version
 
             result.add(
                 ImportPreviewContribution(
@@ -154,23 +155,23 @@ class ExternalPluginImportPreviewContributor(
 
         val result = mutableListOf<ImportPreviewContribution>()
         for (tabNode in jsonTree) {
-            val tabKey = tabNode.path("key").asText(null)
+            val tabKey = tabNode.path("key").asTextLenient(null)
             val widgets = tabNode.path("widgets")
             if (!widgets.isArray) continue
 
             for (widgetNode in widgets) {
-                val type = widgetNode.path("type").asText(null) ?: continue
+                val type = widgetNode.path("type").asTextLenient(null) ?: continue
                 if (type != "external-plugin") continue
 
                 val properties = widgetNode.path("properties")
-                val configIdText = properties.path("configurationId").asText(null) ?: continue
+                val configIdText = properties.path("configurationId").asTextLenient(null) ?: continue
                 val configId = configIdText.toUuidOrNull() ?: continue
-                val widgetKey = widgetNode.path("key").asText(tabKey ?: fileName)
+                val widgetKey = widgetNode.path("key").asTextLenient(tabKey ?: fileName)
 
                 val configuration = configurationRepository.findById(configId).orElse(null)
                 val definition = configuration?.let { definitionRepository.findById(it.definitionId).orElse(null) }
-                val pluginDefinitionKey = properties.path("pluginDefinitionKey").asText(null) ?: definition?.pluginId
-                val pluginDefinitionVersion = properties.path("pluginDefinitionVersion").asText(null) ?: definition?.version
+                val pluginDefinitionKey = properties.path("pluginDefinitionKey").asTextLenient(null) ?: definition?.pluginId
+                val pluginDefinitionVersion = properties.path("pluginDefinitionVersion").asTextLenient(null) ?: definition?.version
 
                 result.add(
                     ImportPreviewContribution(

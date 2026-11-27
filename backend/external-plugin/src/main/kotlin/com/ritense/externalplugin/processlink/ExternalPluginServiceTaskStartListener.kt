@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.processlink
 
 import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.client.ExternalPluginHostClient
@@ -147,10 +148,10 @@ class ExternalPluginServiceTaskStartListener(
     private fun declaredOutputs(definition: ExternalPluginDefinition, actionKey: String): List<String> {
         val actions = definition.manifestJson?.get("actions") ?: return emptyList()
         if (!actions.isArray) return emptyList()
-        val action = actions.firstOrNull { it.get("key")?.asText() == actionKey } ?: return emptyList()
+        val action = actions.firstOrNull { it.get("key")?.asTextLenient() == actionKey } ?: return emptyList()
         val outputs = action.get("outputs") ?: return emptyList()
         if (!outputs.isArray) return emptyList()
-        return outputs.mapNotNull { if (it.isString) it.asText() else null }
+        return outputs.mapNotNull { if (it.isString) it.asTextLenient() else null }
     }
 
     /**
@@ -244,7 +245,7 @@ class ExternalPluginServiceTaskStartListener(
     private fun definitionDeclaresActionKey(definition: ExternalPluginDefinition, actionKey: String): Boolean {
         val actions = definition.manifestJson?.get("actions") ?: return true
         if (!actions.isArray) return true
-        return actions.any { it.get("key")?.asText() == actionKey }
+        return actions.any { it.get("key")?.asTextLenient() == actionKey }
     }
 
     private fun buildingBlockMappingKey(pluginId: String, version: String) = "external-plugin:$pluginId@$version"
@@ -259,8 +260,8 @@ class ExternalPluginServiceTaskStartListener(
             // Only send values through the resolver when a resolver factory actually supports the
             // prefix. A literal that merely contains a colon (e.g. "https://example.com") is passed
             // through untouched instead of tripping the resolver on an unknown prefix.
-            if (value.isString && valueResolverService.supportsValue(value.asText())) {
-                keysToResolve += value.asText()
+            if (value.isString && valueResolverService.supportsValue(value.asTextLenient())) {
+                keysToResolve += value.asTextLenient()
             }
         }
         val resolved = if (keysToResolve.isEmpty()) {
@@ -271,8 +272,8 @@ class ExternalPluginServiceTaskStartListener(
 
         val output = objectMapper.createObjectNode()
         rawProperties.properties().forEach { (key, value) ->
-            if (value.isString && resolved.containsKey(value.asText())) {
-                output.set(key, objectMapper.valueToTree(resolved[value.asText()]))
+            if (value.isString && resolved.containsKey(value.asTextLenient())) {
+                output.set(key, objectMapper.valueToTree(resolved[value.asTextLenient()]))
             } else {
                 output.set(key, value)
             }
@@ -360,9 +361,9 @@ class ExternalPluginServiceTaskStartListener(
         definition: ExternalPluginDefinition,
         processLink: ExternalPluginProcessLink,
     ): ExternalPluginActionFailedException {
-        val errorCode = response.body?.get("errorCode")?.asText()
+        val errorCode = response.body?.get("errorCode")?.asTextLenient()
             ?: "EXTERNAL_PLUGIN_${response.status}"
-        val detail = (response.body?.get("errorMessage") ?: response.body?.get("message"))?.asText()
+        val detail = (response.body?.get("errorMessage") ?: response.body?.get("message"))?.asTextLenient()
         val message = buildString {
             append("External plugin '${definition.pluginId}' action '${processLink.actionKey}' ")
             append("failed with status ${response.status} (code: $errorCode)")

@@ -17,6 +17,7 @@
 package com.ritense.document.service.impl;
 
 import static com.ritense.authorization.AuthorizationContext.runWithoutAuthorization;
+import com.ritense.valtimo.contract.json.JsonNodes;
 import static com.ritense.document.repository.impl.specification.JsonSchemaDocumentDefinitionSpecificationHelper.byCaseDefinitionActive;
 import static com.ritense.document.repository.impl.specification.JsonSchemaDocumentDefinitionSpecificationHelper.byIdBlueprintId;
 import static com.ritense.document.repository.impl.specification.JsonSchemaDocumentDefinitionSpecificationHelper.byIdName;
@@ -535,7 +536,7 @@ public class JsonSchemaDocumentDefinitionService implements DocumentDefinitionSe
     private JsonSchema applyKeyOverride(JsonSchema jsonSchema, String key) {
         var json = jsonSchema.asJson();
         var idNode = json.get("$id");
-        var currentName = idNode == null ? null : idNode.asText().replace(".schema", "");
+        var currentName = idNode == null ? null : JsonNodes.asTextLenient(idNode).replace(".schema", "");
         if (key.equals(currentName)) {
             return jsonSchema;
         } else {
