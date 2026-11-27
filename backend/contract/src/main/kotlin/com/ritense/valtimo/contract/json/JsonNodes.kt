@@ -36,16 +36,14 @@ fun JsonNode.asTextLenient(): String = when {
     else -> ""
 }
 
-/**
- * Jackson 2 `asText(defaultValue)`: [defaultValue] for a null or missing node, `""` for a container. Never null unless
- * [defaultValue] is.
- */
-@Suppress("UNCHECKED_CAST")
-fun <T : String?> JsonNode.asTextLenient(defaultValue: T): T = when {
-    isNull || isMissingNode -> defaultValue
-    isValueNode -> asString() as T
-    else -> "" as T
-}
+/** Jackson 2 `asText(defaultValue)`: [defaultValue] for a null or missing node, `""` for a container. */
+@JvmName("asTextLenientOrDefault")
+fun JsonNode.asTextLenient(defaultValue: String): String = if (isNull || isMissingNode) defaultValue else valueText()
+
+/** Jackson 2 `asText(defaultValue)` with a nullable default. */
+fun JsonNode.asTextLenient(defaultValue: String?): String? = if (isNull || isMissingNode) defaultValue else valueText()
+
+private fun JsonNode.valueText(): String = if (isValueNode) asString() else ""
 
 /** Jackson 2 `asInt(defaultValue)`: numbers truncate, text parses, booleans are 1 or 0. */
 @JvmOverloads
