@@ -255,7 +255,7 @@ class ExternalPluginServiceTaskStartListener(
     private fun resolveActionProperties(execution: DelegateExecution, processLink: ExternalPluginProcessLink): ObjectNode {
         val rawProperties = processLink.actionProperties ?: objectMapper.createObjectNode()
         val keysToResolve = mutableListOf<String>()
-        rawProperties.properties().forEachRemaining { (_, value) ->
+        rawProperties.properties().forEach { (_, value) ->
             // Only send values through the resolver when a resolver factory actually supports the
             // prefix. A literal that merely contains a colon (e.g. "https://example.com") is passed
             // through untouched instead of tripping the resolver on an unknown prefix.
@@ -270,11 +270,11 @@ class ExternalPluginServiceTaskStartListener(
         }
 
         val output = objectMapper.createObjectNode()
-        rawProperties.properties().forEachRemaining { (key, value) ->
+        rawProperties.properties().forEach { (key, value) ->
             if (value.isString && resolved.containsKey(value.asText())) {
-                output.set<JsonNode>(key, objectMapper.valueToTree(resolved[value.asText()]))
+                output.set(key, objectMapper.valueToTree(resolved[value.asText()]))
             } else {
-                output.set<JsonNode>(key, value)
+                output.set(key, value)
             }
         }
         return output
@@ -296,7 +296,7 @@ class ExternalPluginServiceTaskStartListener(
             "replyHandle",
             replyHandleSigner.issue(configuration.id, execution.processInstanceId, execution.processBusinessKey),
         )
-        payload.set<JsonNode>("properties", properties)
+        payload.set("properties", properties)
         return payload
     }
 
@@ -309,7 +309,7 @@ class ExternalPluginServiceTaskStartListener(
     private fun applySuccess(execution: DelegateExecution, processLink: ExternalPluginProcessLink, body: JsonNode?) {
         val variables = body?.get("variables")
         if (variables != null && variables.isObject) {
-            variables.properties().forEachRemaining { (key, value) ->
+            variables.properties().forEach { (key, value) ->
                 execution.setVariable(key, objectMapper.treeToValue(value, Any::class.java))
             }
         }

@@ -20,7 +20,7 @@ import tools.jackson.core.JsonPointer
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.treeToValue
-import com.flipkart.zjsonpatch.JsonPatch
+import com.flipkart.zjsonpatch.Jackson3JsonPatch
 import com.ritense.valtimo.contract.json.patch.JsonPatchBuilder
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.UUID
@@ -141,7 +141,7 @@ class ProcessVariableValueResolverFactory(
             val valueNode = objectMapper.valueToTree<JsonNode>(it.value)
             val jsonPatchBuilder = JsonPatchBuilder()
             jsonPatchBuilder.addJsonNodeValue(jsonNode, jsonPointer, valueNode)
-            JsonPatch.applyInPlace(jsonPatchBuilder.build().toJson(), jsonNode)
+            Jackson3JsonPatch.applyInPlace(jsonPatchBuilder.build().toJson(), jsonNode)
         }
     }
 

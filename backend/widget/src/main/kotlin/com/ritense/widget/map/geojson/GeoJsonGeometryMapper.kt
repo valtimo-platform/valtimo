@@ -32,8 +32,8 @@ class GeoJsonGeometryMapper(
     override fun mapToFeatures(node: JsonNode): List<GeoJson.Feature> {
         val featureNode = objectMapper.createObjectNode().apply {
             put("type", "Feature")
-            set<JsonNode>("geometry", node)
-            set<ObjectNode>("properties", objectMapper.createObjectNode())
+            set("geometry", node)
+            set("properties", objectMapper.createObjectNode())
         }
         return listOf(objectMapper.convertValue(featureNode))
     }

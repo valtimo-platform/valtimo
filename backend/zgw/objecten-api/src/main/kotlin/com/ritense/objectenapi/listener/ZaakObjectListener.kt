@@ -91,12 +91,12 @@ class ZaakObjectListener(
     private fun findAndReplaceJsonPath(parentNode: ObjectNode, jsonPath: String, newValue: ValueNode) {
         // If the jsonPath no longer contains a '/' we've reached the node we should update
         if (!jsonPath.contains('/')) {
-            parentNode.set<ValueNode>(jsonPath, newValue)
+            parentNode.set(jsonPath, newValue)
             return
         }
 
         val propertyName = jsonPath.substringBefore("/")
-        val currentNode = parentNode.with(propertyName)
+        val currentNode = parentNode.withObjectProperty(propertyName)
         val nextPath = jsonPath.substringAfter("/")
         findAndReplaceJsonPath(currentNode, nextPath, newValue)
     }

@@ -48,7 +48,7 @@ class ZgwDocumentListColumnExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(columns)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(columns)
             )
         )
     }

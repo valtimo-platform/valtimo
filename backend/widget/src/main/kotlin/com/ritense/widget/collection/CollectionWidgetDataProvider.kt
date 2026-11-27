@@ -90,7 +90,7 @@ class CollectionWidgetDataProvider(
         content: Iterable<JsonNode>,
     ): List<CollectionWidgetDataResult> {
         return content.onEachIndexed { index, node ->
-            if (!node.isContainerNode) {
+            if (!node.isContainer) {
                 throw InvalidCollectionNodeTypeException(index)
             }
         }.map { child ->

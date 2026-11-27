@@ -45,7 +45,7 @@ abstract class SearchFieldExporter(
 
         val caseTaskListExport = ExportFile(
             getPath(request),
-            objectMapper.writer(ExportPrettyPrinter())
+            objectMapper.writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(searchFields.map { ReadFileSearchFieldDto.from(it) })
         )
 

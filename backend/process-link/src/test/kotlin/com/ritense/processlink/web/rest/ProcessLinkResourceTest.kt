@@ -31,7 +31,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -64,12 +64,12 @@ internal class ProcessLinkResourceTest {
         whenever(processLinkService.getProcessLinkMapper(any())).thenReturn(TestProcessLinkMapper(objectMapper))
         processLinkResource = ProcessLinkResource(processLinkService)
 
-        val mappingJackson2HttpMessageConverter = MappingJackson2HttpMessageConverter()
-        mappingJackson2HttpMessageConverter.objectMapper = objectMapper
+        val mappingJacksonHttpMessageConverter = MappingJacksonHttpMessageConverter()
+        mappingJacksonHttpMessageConverter.objectMapper = objectMapper
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(processLinkResource)
-            .setMessageConverters(mappingJackson2HttpMessageConverter)
+            .setMessageConverters(mappingJacksonHttpMessageConverter)
             .build()
     }
 

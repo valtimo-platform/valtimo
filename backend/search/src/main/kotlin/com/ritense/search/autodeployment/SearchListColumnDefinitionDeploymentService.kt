@@ -15,6 +15,7 @@
  */
 package com.ritense.search.autodeployment
 
+import tools.jackson.core.JacksonException
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
 import com.ritense.search.domain.SearchListColumn
@@ -61,6 +62,8 @@ class SearchListColumnDefinitionDeploymentService(
                     logger.info("Deployed search list column configuration {}", searchListColumn.id)
                 }
             } catch (e: IOException) {
+                throw RuntimeException("Error while deploying search list column configurations", e)
+            } catch (e: JacksonException) {
                 throw RuntimeException("Error while deploying search list column configurations", e)
             }
         }

@@ -57,7 +57,7 @@ class CaseWidgetTabExporter(
 
         val caseWidgetTabExport = ExportFile(
             PATH.format(caseDefinitionKey, formattedCaseDefinitionVersion, caseDefinitionKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(
                 widgetTabs.map(::enrichExternalPluginWidgets)
             )
         )

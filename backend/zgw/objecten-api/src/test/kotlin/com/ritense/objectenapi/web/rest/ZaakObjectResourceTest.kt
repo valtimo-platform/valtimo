@@ -43,7 +43,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -407,8 +407,8 @@ internal class ZaakObjectResourceTest {
             .andExpect(status().isBadRequest)
     }
 
-    private fun jacksonMessageConverter(): MappingJackson2HttpMessageConverter {
-        val converter = MappingJackson2HttpMessageConverter()
+    private fun jacksonMessageConverter(): MappingJacksonHttpMessageConverter {
+        val converter = MappingJacksonHttpMessageConverter()
         converter.objectMapper = MapperSingleton.get()
         return converter
     }

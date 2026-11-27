@@ -55,7 +55,7 @@ class ScheduledAtDateSerializer : ValueSerializer<Instant>() {
 /** Offset-bearing, or naive as UTC — fixed, since `systemDefault()` changes on ApplicationReadyEvent. */
 class ScheduledAtDateDeserializer : ValueDeserializer<Instant?>() {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Instant? {
-        if (p.currentToken?.isNumeric == true) return Instant.ofEpochMilli(p.longValue)
+        if (p.currentToken()?.isNumeric == true) return Instant.ofEpochMilli(p.longValue)
         val value = p.valueAsString?.trim()
         if (value.isNullOrEmpty()) return null
         val parsed = DateTimeFormatter.ISO_DATE_TIME.parseBest(value, OffsetDateTime::from, LocalDateTime::from)

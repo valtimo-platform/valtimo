@@ -30,7 +30,7 @@ class ResolvedPageSerializer : ValueSerializer<ResolvedPage<*>>() {
     ) {
         jsonGenerator.writeStartObject()
         jsonGenerator.writeName("content")
-        serializerProvider.defaultSerializeValue(page.content, jsonGenerator)
+        serializerProvider.writeValue(jsonGenerator, page.content)
 
         jsonGenerator.writeBooleanProperty("first", page.first)
         jsonGenerator.writeBooleanProperty("last", page.last)
@@ -43,7 +43,7 @@ class ResolvedPageSerializer : ValueSerializer<ResolvedPage<*>>() {
         jsonGenerator.writePOJOProperty("resolved", page.resolved)
 
         jsonGenerator.writeName("sort")
-        serializerProvider.defaultSerializeValue(page.sort, jsonGenerator)
+        serializerProvider.writeValue(jsonGenerator, page.sort)
 
         jsonGenerator.writeEndObject()
     }

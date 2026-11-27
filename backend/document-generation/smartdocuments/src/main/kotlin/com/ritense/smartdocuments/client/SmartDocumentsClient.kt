@@ -152,16 +152,16 @@ class SmartDocumentsClient(
 
         val jsonParser = JsonFactory().createParser(responseInputStream)
         while (jsonParser.nextToken() != null) {
-            val fieldName = jsonParser.currentName
+            val fieldName = jsonParser.currentName()
             if ("filename" == fieldName) {
-                fileName = jsonParser.nextTextValue()
-            } else if ("outputFormat" == fieldName && outputFormat.toString() == jsonParser.nextTextValue()) {
+                fileName = jsonParser.nextStringValue()
+            } else if ("outputFormat" == fieldName && outputFormat.toString() == jsonParser.nextStringValue()) {
                 correctOutputFormat = true
             } else if ("data" == fieldName) {
                 jsonParser.nextToken()
-                documentDataStart = jsonParser.currentLocation.byteOffset
+                documentDataStart = jsonParser.currentLocation().byteOffset
                 jsonParser.finishToken()
-                documentDataEnd = jsonParser.currentLocation.byteOffset - 1
+                documentDataEnd = jsonParser.currentLocation().byteOffset - 1
             }
 
             if (correctOutputFormat && fileName != null && documentDataStart != -1L) {

@@ -25,11 +25,10 @@ import org.springframework.data.domain.Sort;
 public class SortSerializer extends ValueSerializer<Sort> {
 
     @Override
-    public void serialize(Sort sort, JsonGenerator jsonGenerator, SerializationContext serializerProvider) throws
-        IOException {
+    public void serialize(Sort sort, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
         jsonGenerator.writeStartArray();
         for (Sort.Order order : sort) {
-            serializerProvider.defaultSerializeValue(order, jsonGenerator);
+            serializerProvider.writeValue(jsonGenerator, order);
         }
         jsonGenerator.writeEndArray();
     }

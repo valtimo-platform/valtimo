@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2026 Ritense BV, the Netherlands.
+ * Copyright 2015-2024 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,29 +14,27 @@
  * limitations under the License.
  */
 
-@file:Suppress("DEPRECATION")
-
 package com.ritense.testutilscommon.http
 
-import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.springframework.http.converter.HttpMessageConverters
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestTemplate
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 
 /**
- * Bare Spring 7 builders pick Jackson 3. Production gets Jackson 2 through Boot's beans
- * (`spring.http.converters.preferred-json-mapper=jackson2`); these give tests the same converters.
- * Remove together with the Jackson 2 bridge.
+ * Bare Spring 7 builders use a plain Jackson 3 mapper. These give tests the converters production gets from Boot,
+ * built on Valtimo's mapper.
  */
-object Jackson2Http {
+object JacksonHttp {
 
     @JvmStatic
     @JvmOverloads
     fun restClientBuilder(objectMapper: ObjectMapper = MapperSingleton.get()): RestClient.Builder =
         RestClient.builder().configureMessageConverters {
-            it.registerDefaults().withJsonConverter(MappingJackson2HttpMessageConverter(objectMapper))
+            it.registerDefaults().withJsonConverter(converter(objectMapper))
         }
 
     @JvmStatic
@@ -45,7 +43,7 @@ object Jackson2Http {
         RestTemplate(
             HttpMessageConverters.forClient()
                 .registerDefaults()
-                .withJsonConverter(MappingJackson2HttpMessageConverter(objectMapper))
+                .withJsonConverter(converter(objectMapper))
                 .build()
                 .toList()
         )
@@ -55,8 +53,12 @@ object Jackson2Http {
     fun serverConverters(objectMapper: ObjectMapper = MapperSingleton.get()) =
         HttpMessageConverters.forServer()
             .registerDefaults()
-            .withJsonConverter(MappingJackson2HttpMessageConverter(objectMapper))
+            .withJsonConverter(converter(objectMapper))
             .build()
             .toList()
             .toTypedArray()
+
+    @JvmStatic
+    fun converter(objectMapper: ObjectMapper = MapperSingleton.get()) =
+        JacksonJsonHttpMessageConverter(objectMapper as JsonMapper)
 }

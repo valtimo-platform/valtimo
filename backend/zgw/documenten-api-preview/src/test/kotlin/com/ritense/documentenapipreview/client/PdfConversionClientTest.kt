@@ -17,7 +17,7 @@
 package com.ritense.documentenapipreview.client
 
 import com.ritense.documentenapipreview.domain.PdfArchiveMethod
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
@@ -54,7 +54,7 @@ internal class PdfConversionClientTest {
 
     @Test
     fun `should send request to correct path`() {
-        val restClientBuilder = Jackson2Http.restClientBuilder()
+        val restClientBuilder = JacksonHttp.restClientBuilder()
         val client = PdfConversionClient(restClientBuilder)
 
         val responseBody = "TEST_PDF_CONTENT"
@@ -74,7 +74,7 @@ internal class PdfConversionClientTest {
 
     @Test
     fun `should send request with default conversion parameters`() {
-        val restClientBuilder = Jackson2Http.restClientBuilder()
+        val restClientBuilder = JacksonHttp.restClientBuilder()
         val client = PdfConversionClient(restClientBuilder)
 
         val responseBody = "TEST_PDF_CONTENT"
@@ -101,7 +101,7 @@ internal class PdfConversionClientTest {
 
     @Test
     fun `should send request with PDF A-2b and PDF UA set to true`() {
-        val restClientBuilder = Jackson2Http.restClientBuilder()
+        val restClientBuilder = JacksonHttp.restClientBuilder()
         val client = PdfConversionClient(restClientBuilder)
 
         val responseBody = "TEST_PDF_CONTENT"
@@ -130,7 +130,7 @@ internal class PdfConversionClientTest {
 
     @Test
     fun `should send request with PDF A-3b and PDF UA set to false`() {
-        val restClientBuilder = Jackson2Http.restClientBuilder()
+        val restClientBuilder = JacksonHttp.restClientBuilder()
         val client = PdfConversionClient(restClientBuilder)
 
         val responseBody = "TEST_PDF_CONTENT"

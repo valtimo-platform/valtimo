@@ -41,7 +41,7 @@ class MetrolineWidgetDataProvider(
         if (!collectionNode.isArray) return emptyList()
 
         return collectionNode.mapNotNull { row ->
-            if (!row.isContainerNode) return@mapNotNull null
+            if (!row.isContainer) return@mapNotNull null
             val title = resolveStringAt(row, widget.properties.titlePath) ?: return@mapNotNull null
             val label = widget.properties.labelPath?.let { resolveStringAt(row, it) }
             val completed = resolveLocalDateTimeAt(row, widget.properties.completedPath)

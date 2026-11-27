@@ -57,7 +57,7 @@ class IkoSearchActionsExporter(
 
         val ikoSearchActionsExport = ExportFile(
             PATH.format(request.ikoViewKey, request.ikoViewKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchActionsDto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchActionsDto)
         )
         return ExportResult(
             ikoSearchActionsExport, ikoSearchActions.map { ikoSearchAction ->

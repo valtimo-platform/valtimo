@@ -49,7 +49,7 @@ class TeamExporter(
 
         val exportFile = ExportFile(
             PATH.format("default"),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(teamDtos)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(teamDtos)
         )
 
         return ExportResult(setOf(exportFile))

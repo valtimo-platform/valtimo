@@ -34,7 +34,7 @@ import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.RepositoryService
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart
@@ -81,12 +81,12 @@ internal class CaseProcessDefinitionManagementResourceTest {
             assembler,
         )
 
-        val mappingJackson2HttpMessageConverter = MappingJackson2HttpMessageConverter()
-        mappingJackson2HttpMessageConverter.objectMapper = objectMapper
+        val mappingJacksonHttpMessageConverter = MappingJacksonHttpMessageConverter()
+        mappingJacksonHttpMessageConverter.objectMapper = objectMapper
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)
-            .setMessageConverters(mappingJackson2HttpMessageConverter)
+            .setMessageConverters(mappingJacksonHttpMessageConverter)
             .build()
     }
 

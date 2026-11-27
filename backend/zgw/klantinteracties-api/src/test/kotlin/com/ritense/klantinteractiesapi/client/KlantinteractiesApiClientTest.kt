@@ -29,7 +29,7 @@ import com.ritense.klantinteractiesapi.domain.PartijIdentificator
 import com.ritense.klantinteractiesapi.domain.PartijSoort
 import com.ritense.klantinteractiesapi.domain.PersoonPartijIndentificatie
 import com.ritense.klantinteractiesapi.domain.SoortObject
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.json.MapperSingleton
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -55,7 +55,7 @@ class KlantinteractiesApiClientTest {
             this.registerSubtypes(NamedType(PersoonPartijIndentificatie::class.java))
         }
 
-        restClientBuilder = Jackson2Http.restClientBuilder(objectMapper)
+        restClientBuilder = JacksonHttp.restClientBuilder(objectMapper)
 
         mockApi = MockWebServer()
         mockApi.start()

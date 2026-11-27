@@ -253,7 +253,7 @@ class ProcessDefinitionImportPreviewService(
         }
         // The process definition is only known once the process is deployed, so a placeholder is used
         if (!node.has(PROCESS_DEFINITION_ID)) {
-            node.set<ObjectNode>(PROCESS_DEFINITION_ID, StringNode.valueOf(PROCESS_DEFINITION_ID_PLACEHOLDER))
+            node.set(PROCESS_DEFINITION_ID, StringNode.valueOf(PROCESS_DEFINITION_ID_PLACEHOLDER))
         }
         return try {
             objectMapper.treeToValue<ProcessLinkDeployDto>(node)

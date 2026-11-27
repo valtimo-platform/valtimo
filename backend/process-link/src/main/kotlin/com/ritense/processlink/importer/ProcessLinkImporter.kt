@@ -85,7 +85,7 @@ open class ProcessLinkImporter(
             }
 
             if (!node.has("processDefinitionId")) {
-                node.set<ObjectNode>("processDefinitionId", StringNode.valueOf(processDefinitionId))
+                node.set("processDefinitionId", StringNode.valueOf(processDefinitionId))
             }
 
             val processLinkType = node.path("processLinkType").asText(null)

@@ -47,7 +47,7 @@ class GlobalFormDefinitionExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(formDefinition.name),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(formDefinition.formDefinition)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(formDefinition.formDefinition)
             )
         )
     }

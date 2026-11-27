@@ -48,7 +48,7 @@ class ZgwDocumentTrefwoordExporter(
 
         val trefwoordenExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter())
+            objectMapper.writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(trefwoorden.content.map(ZgwDocumentTrefwoord::value))
         )
 

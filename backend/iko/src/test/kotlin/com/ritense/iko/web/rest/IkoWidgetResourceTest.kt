@@ -35,7 +35,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.aop.framework.ProxyFactory
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
@@ -69,7 +69,7 @@ internal class IkoWidgetResourceTest {
         }.proxy as IkoWidgetResource
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(objectMapper))
+            .setMessageConverters(MappingJacksonHttpMessageConverter(objectMapper))
             .setValidator(validator)
             .setControllerAdvice(ExceptionTranslator(Optional.empty()))
             .build()

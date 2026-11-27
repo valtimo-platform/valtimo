@@ -182,7 +182,7 @@ class DocumentDelegateService(
         if (jsonNode.isNumber) {
             // Removing this would result in a breaking change, as 3.0 will become an int when using treeToValue
             return jsonNode.asDouble()
-        } else if (jsonNode.isValueNode || jsonNode.isContainerNode) {
+        } else if (jsonNode.isValueNode || jsonNode.isContainer) {
             try {
                 return objectMapper.treeToValue(jsonNode, Any::class.java)
             } catch (e: JacksonException) {

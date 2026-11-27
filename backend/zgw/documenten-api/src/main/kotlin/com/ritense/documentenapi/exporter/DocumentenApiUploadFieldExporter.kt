@@ -48,7 +48,7 @@ class DocumentenApiUploadFieldExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(fields)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(fields)
             )
         )
     }

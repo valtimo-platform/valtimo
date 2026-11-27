@@ -148,7 +148,7 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         // Update building block document with result
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
         }
@@ -197,7 +197,7 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         // Update building block document with result mid-flight
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
         }
@@ -261,7 +261,7 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         // Update building block document with output result
         runWithoutAuthorization {
             val doc = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = doc.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = doc.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "processed")
             documentService.modifyDocument(doc, updatedContent)
         }

@@ -799,7 +799,7 @@ class ExternalPluginManagementResource(
                 ?.let { put("uploadedContentHash", it.asText()) }
             manifest?.get("pluginId")?.asText()?.let { put("pluginId", it) }
             manifest?.get("version")?.asText()?.let { put("version", it) }
-            set<JsonNode>(
+            set(
                 "requestedEndpoints",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("permissions")?.get("endpoints")?.takeIf { it.isArray }?.forEach { endpoint ->
@@ -811,7 +811,7 @@ class ExternalPluginManagementResource(
                     }
                 },
             )
-            set<JsonNode>(
+            set(
                 "requestedEventSubscriptions",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("eventSubscriptions")?.takeIf { it.isArray }?.forEach { event ->
@@ -819,7 +819,7 @@ class ExternalPluginManagementResource(
                     }
                 },
             )
-            set<JsonNode>(
+            set(
                 "requestedCapabilities",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("permissions")?.get("capabilities")?.takeIf { it.isArray }?.forEach { capability ->
@@ -827,7 +827,7 @@ class ExternalPluginManagementResource(
                     }
                 },
             )
-            set<JsonNode>(
+            set(
                 "requestedEgress",
                 objectMapper.createArrayNode().apply {
                     manifest?.get("permissions")?.get("egress")?.takeIf { it.isArray }?.forEach { target ->
@@ -858,7 +858,7 @@ class ExternalPluginManagementResource(
     private fun appAlreadyRegisteredBody(conflicts: List<PluginRegistrationConflict>): JsonNode =
         objectMapper.createObjectNode().apply {
             put("code", APP_ALREADY_REGISTERED_CODE)
-            set<JsonNode>(
+            set(
                 "conflicts",
                 objectMapper.createArrayNode().apply {
                     conflicts.forEach { conflict ->

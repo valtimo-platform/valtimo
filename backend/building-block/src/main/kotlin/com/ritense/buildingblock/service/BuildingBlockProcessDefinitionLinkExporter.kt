@@ -61,7 +61,7 @@ class BuildingBlockProcessDefinitionLinkExporter(
         }
 
         val exportFile = ByteArrayOutputStream().use {
-            objectMapper.writer(ExportPrettyPrinter()).writeValue(
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(
                 it,
                 BuildingBlockDefinitionMainProcessDefinitionDto(
                     processDefinitionKey = mainProcessDefinition.key

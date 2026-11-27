@@ -36,7 +36,7 @@ class PluginConfigurationListener(
         pluginProcessLinkRepository.saveAll(processLinks)
         val configurations = pluginConfigurationRepository.findAll()
         configurations.forEach { configuration ->
-            configuration.rawProperties?.properties()?.forEachRemaining { property ->
+            configuration.rawProperties?.properties()?.forEach { property ->
                 if (property.value.textValue() == event.oldId.toString()) {
                     property.setValue(StringNode.valueOf(event.newId.toString()))
                 }

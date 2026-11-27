@@ -161,7 +161,7 @@ data class FormFlowStepInstance(
     private fun merge(target: JsonNode?, source: JsonNode?): JsonNode? {
         return if (target is ObjectNode && source is ObjectNode) {
             source.properties().forEach { (key, sourceValue) ->
-                target.set<JsonNode>(key, merge(target[key], sourceValue))
+                target.set(key, merge(target[key], sourceValue))
             }
             target
         } else {

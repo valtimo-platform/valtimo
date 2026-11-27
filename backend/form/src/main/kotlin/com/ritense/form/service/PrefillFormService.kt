@@ -116,7 +116,7 @@ class PrefillFormService(
         val extendedDocumentContent = document.content().asJson() as ObjectNode
 
         val documentMetadata = buildMetaDataObject(document)
-        extendedDocumentContent.set<JsonNode>("metadata", documentMetadata)
+        extendedDocumentContent.set("metadata", documentMetadata)
 
         prefillDataResolverFields(formDefinition, document, extendedDocumentContent)
 
@@ -217,7 +217,7 @@ class PrefillFormService(
                             if (contentItem.separator == FormIoFormDefinition.EXTERNAL_FORM_FIELD_TYPE_SEPARATOR) {
                                 val fieldName =
                                     externalFormFieldType + FormIoFormDefinition.EXTERNAL_FORM_FIELD_TYPE_SEPARATOR + contentItem.name
-                                dataNode.set<JsonNode>(
+                                dataNode.set(
                                     fieldName,
                                     objectMapper.valueToTree(externalDataMap[contentItem.name])
                                 )
@@ -267,7 +267,7 @@ class PrefillFormService(
                         val calculatedArrayItemIndex = lookupIndexForIdValue(list, id)
                         val arrayItemForSourceJsonPointer =
                             JsonPointer.compile("$arrayPointer/$calculatedArrayItemIndex/$propertyName")
-                        dataToPreFill.set<JsonNode>(propertyName, source.at(arrayItemForSourceJsonPointer))
+                        dataToPreFill.set(propertyName, source.at(arrayItemForSourceJsonPointer))
                     }
                     val customPropertiesObject = field[CUSTOM_PROPERTIES] as ObjectNode
                     customPropertiesObject.remove(CONTAINER_KEY)

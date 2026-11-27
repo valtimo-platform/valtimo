@@ -223,7 +223,7 @@ class PluginService(
 
     private fun resolveProperties(properties: ObjectNode?): ObjectNode {
         val result = objectMapper.createObjectNode()
-        properties?.properties()?.forEachRemaining {
+        properties?.properties()?.forEach {
             result.replace(it.key, resolveValue(it.value))
         }
         return result
@@ -234,7 +234,7 @@ class PluginService(
             if (node is ObjectNode) {
                 return resolveProperties(node)
             } else if (node.isArray) {
-                return objectMapper.createArrayNode().addAll(node.map { resolveValue(it) })
+                return objectMapper.createArrayNode().addAll(node.values().map { resolveValue(it) })
             } else if (node.isString) {
                 var value = node.textValue()
                 Regex("\\$\\{([^\\}]+)\\}").findAll(value)

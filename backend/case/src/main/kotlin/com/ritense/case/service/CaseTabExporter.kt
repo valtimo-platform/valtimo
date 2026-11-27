@@ -56,7 +56,7 @@ class CaseTabExporter(
 
         val caseTabExport = ExportFile(
             PATH.format(caseDefinitionKey, formattedCaseDefinitionVersion, caseDefinitionKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(caseTabs.map(::toExportDto))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(caseTabs.map(::toExportDto))
         )
 
         return ExportResult(

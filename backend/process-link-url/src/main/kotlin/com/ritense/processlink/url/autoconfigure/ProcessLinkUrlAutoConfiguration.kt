@@ -44,11 +44,10 @@ class ProcessLinkUrlAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(URLProcessLinkMapper::class)
-    fun urlProcessLinkMapper(
-        objectMapper: ObjectMapper
-    ) = URLProcessLinkMapper(
-        objectMapper
-    )
+    fun urlProcessLinkMapper() = URLProcessLinkMapper()
+
+    @Bean
+    fun urlProcessLinkJacksonModule() = URLProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(40)

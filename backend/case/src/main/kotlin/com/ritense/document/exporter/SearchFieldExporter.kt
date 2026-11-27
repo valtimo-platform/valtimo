@@ -47,7 +47,7 @@ class SearchFieldExporter(
         }
 
         val exportFile = ByteArrayOutputStream().use {
-            objectMapper.writer(ExportPrettyPrinter()).writeValue(it, SearchConfigurationDto(searchFields))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(it, SearchConfigurationDto(searchFields))
 
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),

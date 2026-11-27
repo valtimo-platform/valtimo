@@ -743,11 +743,13 @@ class ExternalPluginAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(ExternalPluginProcessLinkMapper::class)
     fun externalPluginProcessLinkMapper(
-        objectMapper: ObjectMapper,
         configurationRepository: ExternalPluginConfigurationRepository,
         definitionRepository: ExternalPluginDefinitionRepository,
         processLinkRepository: ExternalPluginProcessLinkRepository,
-    ) = ExternalPluginProcessLinkMapper(objectMapper, configurationRepository, definitionRepository, processLinkRepository)
+    ) = ExternalPluginProcessLinkMapper(configurationRepository, definitionRepository, processLinkRepository)
+
+    @Bean
+    fun externalPluginProcessLinkJacksonModule() = ExternalPluginProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(40)
@@ -757,11 +759,13 @@ class ExternalPluginAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(ExternalPluginTaskFormProcessLinkMapper::class)
     fun externalPluginTaskFormProcessLinkMapper(
-        objectMapper: ObjectMapper,
         configurationRepository: ExternalPluginConfigurationRepository,
         definitionRepository: ExternalPluginDefinitionRepository,
         taskFormProcessLinkRepository: ExternalPluginTaskFormProcessLinkRepository,
-    ) = ExternalPluginTaskFormProcessLinkMapper(objectMapper, configurationRepository, definitionRepository, taskFormProcessLinkRepository)
+    ) = ExternalPluginTaskFormProcessLinkMapper(configurationRepository, definitionRepository, taskFormProcessLinkRepository)
+
+    @Bean
+    fun externalPluginTaskFormProcessLinkJacksonModule() = ExternalPluginTaskFormProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(41)

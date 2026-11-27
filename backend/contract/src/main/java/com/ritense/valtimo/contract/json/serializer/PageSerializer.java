@@ -25,11 +25,10 @@ import org.springframework.data.domain.Page;
 public class PageSerializer extends ValueSerializer<Page<?>> {
 
     @Override
-    public void serialize(Page<?> page, JsonGenerator jsonGenerator, SerializationContext serializerProvider) throws
-        IOException {
+    public void serialize(Page<?> page, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
         jsonGenerator.writeStartObject();
         jsonGenerator.writeName("content");
-        serializerProvider.defaultSerializeValue(page.getContent(), jsonGenerator);
+        serializerProvider.writeValue(jsonGenerator, page.getContent());
 
         jsonGenerator.writeBooleanProperty("first", page.isFirst());
         jsonGenerator.writeBooleanProperty("last", page.isLast());
@@ -41,7 +40,7 @@ public class PageSerializer extends ValueSerializer<Page<?>> {
         jsonGenerator.writeNumberProperty("number", page.getNumber());
 
         jsonGenerator.writeName("sort");
-        serializerProvider.defaultSerializeValue(page.getSort(), jsonGenerator);
+        serializerProvider.writeValue(jsonGenerator, page.getSort());
 
         jsonGenerator.writeEndObject();
     }

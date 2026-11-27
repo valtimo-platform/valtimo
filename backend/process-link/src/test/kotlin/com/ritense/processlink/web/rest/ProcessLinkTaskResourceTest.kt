@@ -37,7 +37,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
@@ -62,12 +62,12 @@ internal class ProcessLinkTaskResourceTest {
         processLinkMappers = listOf(TestProcessLinkMapper(objectMapper))
         processLinkTaskResource = ProcessLinkTaskResource(processLinkActivityService, userTaskOpenedStatusService)
 
-        val mappingJackson2HttpMessageConverter = MappingJackson2HttpMessageConverter()
-        mappingJackson2HttpMessageConverter.objectMapper = objectMapper
+        val mappingJacksonHttpMessageConverter = MappingJacksonHttpMessageConverter()
+        mappingJacksonHttpMessageConverter.objectMapper = objectMapper
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(processLinkTaskResource)
-            .setMessageConverters(mappingJackson2HttpMessageConverter)
+            .setMessageConverters(mappingJacksonHttpMessageConverter)
             .build()
 
         SecurityContextHolder.getContext().authentication =

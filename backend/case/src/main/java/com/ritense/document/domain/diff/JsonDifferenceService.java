@@ -20,7 +20,7 @@ import static com.ritense.document.domain.diff.JsonDifferenceFlag.defaultDiffFla
 
 import tools.jackson.databind.JsonNode;
 import com.flipkart.zjsonpatch.DiffFlags;
-import com.flipkart.zjsonpatch.JsonDiff;
+import com.flipkart.zjsonpatch.Jackson3JsonDiff;
 import java.util.EnumSet;
 
 public interface JsonDifferenceService {
@@ -30,7 +30,7 @@ public interface JsonDifferenceService {
     }
 
     static JsonNode diff(JsonNode existingContent, JsonNode proposedContent, EnumSet<DiffFlags> diffFlags) {
-        return JsonDiff.asJson(existingContent, proposedContent, diffFlags);
+        return Jackson3JsonDiff.asJson(existingContent, proposedContent, diffFlags);
     }
 
 }

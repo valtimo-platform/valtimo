@@ -18,7 +18,7 @@ package com.ritense.zaakdetails.documentobjectenapisync
 
 import tools.jackson.databind.ObjectMapper
 import com.ritense.objectenapi.management.ObjectManagementInfoProvider
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.zaakdetails.mock.MockObjectManagement
@@ -59,7 +59,7 @@ internal class DocumentObjectenApiSyncManagementResourceTest {
         objectManagementInfoProvider = mock()
         resource = DocumentObjectenApiSyncManagementResource(service, objectManagementInfoProvider)
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
-            .setMessageConverters(*Jackson2Http.serverConverters())
+            .setMessageConverters(*JacksonHttp.serverConverters())
             .build()
     }
 

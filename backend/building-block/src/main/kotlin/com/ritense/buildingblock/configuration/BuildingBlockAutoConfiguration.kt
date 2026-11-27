@@ -525,16 +525,17 @@ class BuildingBlockAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(BuildingBlockProcessLinkMapper::class)
     fun buildingBlockProcessLinkMapper(
-        objectMapper: ObjectMapper,
         @Lazy processLinkService: ProcessLinkService,
         processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
         repositoryService: RepositoryService,
     ) = BuildingBlockProcessLinkMapper(
-        objectMapper,
         processLinkService,
         processDefinitionBuildingBlockDefinitionRepository,
         repositoryService,
     )
+
+    @Bean
+    fun buildingBlockProcessLinkJacksonModule() = BuildingBlockProcessLinkMapper.jacksonModule()
 
     @Bean
     @ConditionalOnMissingBean(name = ["jsonSchemaDocumentCaseDefinitionMapper"])

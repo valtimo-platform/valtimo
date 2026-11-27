@@ -122,7 +122,7 @@ class DocumentSearchAuthorizationParityIntTest : BaseOpenSearchIntegrationTest()
     private fun seedPerson(firstName: String, openzaakX: String): JsonSchemaDocument {
         val content = objectMapper.createObjectNode().apply {
             put("firstName", firstName)
-            set<ObjectNode>("openzaakgegevens", objectMapper.createObjectNode().put("x", openzaakX))
+            set("openzaakgegevens", objectMapper.createObjectNode().put("x", openzaakX))
         }
         val jpaDoc = runWithoutAuthorization {
             documentService.createDocument(NewDocumentRequest("person", "person", "1.0.0", content))

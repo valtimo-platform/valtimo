@@ -339,7 +339,7 @@ class ExternalPluginContractJobLifecycleTest {
     fun `a completion that breaks the output schema fails the job`() {
         val schemaFixture = ContractJobFixture(
             providerManifest = ContractJobFixture.defaultProviderManifest("nl.ritense.document.generate@1").also { manifest ->
-                (manifest.get("provides").get(0).get("operations").get(2) as ObjectNode).set<ObjectNode>(
+                (manifest.get("provides").get(0).get("operations").get(2) as ObjectNode).set(
                     "output",
                     objectMapper.readTree("""{"type":"object","required":["summary"],"properties":{"summary":{"type":"string"}}}"""),
                 )

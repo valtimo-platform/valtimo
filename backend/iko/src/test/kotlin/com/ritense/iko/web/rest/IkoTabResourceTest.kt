@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
@@ -55,7 +55,7 @@ internal class IkoTabResourceTest {
         }.proxy as IkoTabResource
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(MapperSingleton.get()))
+            .setMessageConverters(MappingJacksonHttpMessageConverter(MapperSingleton.get()))
             .setValidator(validator)
             .setControllerAdvice(ExceptionTranslator(Optional.empty()))
             .build();

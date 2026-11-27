@@ -47,7 +47,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -126,9 +126,9 @@ public class ProcessDocumentAuditResourceTest extends BaseTest {
         );
     }
 
-    private MappingJackson2HttpMessageConverter jacksonMessageConverter() {
+    private MappingJacksonHttpMessageConverter jacksonMessageConverter() {
         ObjectMapper objectMapper = MapperSingleton.INSTANCE.get();
-        MappingJackson2HttpMessageConverter converter = new MappingJackson2HttpMessageConverter();
+        MappingJacksonHttpMessageConverter converter = new MappingJacksonHttpMessageConverter();
         converter.setObjectMapper(objectMapper);
         return converter;
     }

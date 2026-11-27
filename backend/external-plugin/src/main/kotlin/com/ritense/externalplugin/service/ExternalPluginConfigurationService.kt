@@ -390,7 +390,7 @@ class ExternalPluginConfigurationService(
         // Keep the existing ciphertext for untouched secrets instead of encrypting the empty/absent
         // placeholder the browser sent back.
         unchangedSecretFields.forEach { field ->
-            encrypted.set<JsonNode>(field, config.properties!!.get(field))
+            encrypted.set(field, config.properties!!.get(field))
         }
 
         config.title = title

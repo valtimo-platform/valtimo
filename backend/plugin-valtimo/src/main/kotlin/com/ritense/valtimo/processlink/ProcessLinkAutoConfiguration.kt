@@ -146,18 +146,19 @@ class ProcessLinkAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(PluginProcessLinkMapper::class)
     fun pluginProcessLinkMapper(
-        objectMapper: ObjectMapper,
         pluginConfigurationRepository: PluginConfigurationRepository,
         pluginProcessLinkRepository: ValtimoPluginProcessLinkRepository,
         pluginDefinitionRepository: PluginDefinitionRepository,
     ): PluginProcessLinkMapper {
         return PluginProcessLinkMapper(
-            objectMapper,
             pluginConfigurationRepository,
             pluginProcessLinkRepository,
             pluginDefinitionRepository,
         )
     }
+
+    @Bean
+    fun pluginProcessLinkJacksonModule() = PluginProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(30)

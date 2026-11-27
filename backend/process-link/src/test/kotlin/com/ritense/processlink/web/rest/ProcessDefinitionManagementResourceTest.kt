@@ -47,7 +47,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.http.converter.ByteArrayHttpMessageConverter
 import org.springframework.http.converter.StringHttpMessageConverter
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -111,14 +111,14 @@ internal class ProcessDefinitionManagementResourceTest {
             assembler,
         )
 
-        val mappingJackson2HttpMessageConverter = MappingJackson2HttpMessageConverter()
-        mappingJackson2HttpMessageConverter.objectMapper = objectMapper
+        val mappingJacksonHttpMessageConverter = MappingJacksonHttpMessageConverter()
+        mappingJacksonHttpMessageConverter.objectMapper = objectMapper
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)
             // The export endpoint responds with a zip, which needs the byte array converter
             .setMessageConverters(
-                mappingJackson2HttpMessageConverter,
+                mappingJacksonHttpMessageConverter,
                 ByteArrayHttpMessageConverter(),
                 // Multipart parts that are bound to a String, such as pluginConfigurationMappings
                 StringHttpMessageConverter(),

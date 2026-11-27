@@ -100,7 +100,7 @@ class BuildingBlockEndEventListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val bbDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bbDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = bbDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(bbDocument, updatedContent)
         }
@@ -151,7 +151,7 @@ class BuildingBlockEndEventListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val bbDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bbDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = bbDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(bbDocument, updatedContent)
         }
@@ -269,7 +269,7 @@ class BuildingBlockEndEventListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val bbDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bbDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = bbDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(bbDocument, updatedContent)
         }

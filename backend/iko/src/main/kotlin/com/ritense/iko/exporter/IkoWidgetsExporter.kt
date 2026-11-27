@@ -52,7 +52,7 @@ class IkoWidgetsExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.ikoViewKey, request.tabKey),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoWidgetsDto)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoWidgetsDto)
             )
         )
     }

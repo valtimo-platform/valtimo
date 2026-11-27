@@ -44,7 +44,7 @@ class DocumentObjectenApiSyncExporter(
 
         val syncExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(
                 DocumentObjectenApiSyncRequest.of(syncConfig)
             )
         )

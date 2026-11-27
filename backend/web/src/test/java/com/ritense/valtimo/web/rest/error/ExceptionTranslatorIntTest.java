@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -50,7 +50,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 @ContextConfiguration(classes = {
     WebAutoConfiguration.class,
     ExceptionTranslatorTestController.class,
-    MappingJackson2HttpMessageConverter.class,
+    MappingJacksonHttpMessageConverter.class,
     HardeningProperties.class,
     HardeningServiceImpl.class
 })
@@ -64,7 +64,7 @@ public class ExceptionTranslatorIntTest {
     private ExceptionTranslator exceptionTranslator;
 
     @Autowired
-    private MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter;
+    private MappingJacksonHttpMessageConverter mappingJacksonHttpMessageConverter;
 
     private MockMvc mockMvc;
 
@@ -73,7 +73,7 @@ public class ExceptionTranslatorIntTest {
         //exceptionTranslator.setHardeningService(hardeningService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(exceptionTranslator)
-            .setMessageConverters(mappingJackson2HttpMessageConverter)
+            .setMessageConverters(mappingJacksonHttpMessageConverter)
             .build();
     }
 

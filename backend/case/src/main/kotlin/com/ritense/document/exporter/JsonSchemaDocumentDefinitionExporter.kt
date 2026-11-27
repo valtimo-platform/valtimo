@@ -54,7 +54,7 @@ class JsonSchemaDocumentDefinitionExporter(
         }
 
         val exportFile = ByteArrayOutputStream().use {
-            objectMapper.writer(ExportPrettyPrinter()).writeValue(it, documentDefinition.schema.asJson())
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(it, documentDefinition.schema.asJson())
 
             ExportFile(
                 PATH.format(

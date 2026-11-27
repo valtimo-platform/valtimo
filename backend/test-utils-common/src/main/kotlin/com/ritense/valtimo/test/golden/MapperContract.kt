@@ -20,6 +20,7 @@ import com.fasterxml.jackson.annotation.JsonView
 import tools.jackson.databind.JavaType
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.JsonNodeFactory
 import tools.jackson.databind.node.MissingNode
 import tools.jackson.databind.node.ObjectNode
@@ -53,15 +54,15 @@ import java.util.UUID
 object MapperContract {
 
     private val nodes = JsonNodeFactory.instance
-    private val reportMapper = ObjectMapper()
+    private val reportMapper = JsonMapper()
 
     private val dateTime = LocalDateTime.of(2024, 1, 2, 3, 4, 5, 678_000_000)
 
     fun mapperReport(mapper: ObjectMapper): String {
         val report = nodes.objectNode()
-        report.set<JsonNode>("serialize", serializeReport(mapper))
-        report.set<JsonNode>("deserialize", deserializeReport(mapper))
-        report.set<JsonNode>("readTree", readTreeReport(mapper))
+        report.set("serialize", serializeReport(mapper))
+        report.set("deserialize", deserializeReport(mapper))
+        report.set("readTree", readTreeReport(mapper))
         return report.toString()
     }
 
@@ -78,8 +79,8 @@ object MapperContract {
 
     private fun serializeReport(mapper: ObjectMapper): ObjectNode {
         val report = nodes.objectNode()
-        serializeCases().forEach { (name, value) -> report.set<JsonNode>(name, written { mapper.writeValueAsString(value) }) }
-        report.set<JsonNode>("view-bean-with-view", written {
+        serializeCases().forEach { (name, value) -> report.set(name, written { mapper.writeValueAsString(value) }) }
+        report.set("view-bean-with-view", written {
             mapper.writerWithView(ContractViews.Public::class.java).writeValueAsString(ContractViewBean())
         })
         return report
@@ -292,7 +293,7 @@ object MapperContract {
         try {
             val json = write()
             val parsed = reportMapper.readTree(json)
-            if (parsed.isContainerNode) parsed else nodes.textNode(json)
+            if (parsed.isContainer) parsed else nodes.textNode(json)
         } catch (e: Exception) {
             nodes.textNode(rejected(e))
         }

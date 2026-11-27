@@ -16,7 +16,7 @@
 
 package com.ritense.widget.pdok.client
 
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -46,7 +46,7 @@ class PdokLocatieserverClientTest {
 
     @BeforeEach
     fun setUp() {
-        restClientBuilder = Jackson2Http.restClientBuilder()
+        restClientBuilder = JacksonHttp.restClientBuilder()
         mockServer = MockRestServiceServer.bindTo(restClientBuilder).build()
         client = PdokLocatieserverClient(restClientBuilder, baseUrl)
     }

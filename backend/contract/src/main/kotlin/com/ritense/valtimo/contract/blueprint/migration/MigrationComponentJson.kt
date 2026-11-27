@@ -16,6 +16,7 @@
 
 package com.ritense.valtimo.contract.blueprint.migration
 
+import com.ritense.valtimo.contract.json.JsonMappers
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.ObjectMapper
 
@@ -23,5 +24,5 @@ import tools.jackson.databind.ObjectMapper
 object MigrationComponentJson {
 
     fun strict(mapper: ObjectMapper): ObjectMapper =
-        mapper.copy().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        JsonMappers.rebuild(mapper).enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()
 }

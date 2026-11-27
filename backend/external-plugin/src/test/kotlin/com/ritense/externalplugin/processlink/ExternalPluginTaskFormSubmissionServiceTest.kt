@@ -237,7 +237,7 @@ class ExternalPluginTaskFormSubmissionServiceTest {
             if (submitHandler) put("submitHandler", true)
         }
         val manifest: ObjectNode = objectMapper.createObjectNode().apply {
-            set<JsonNode>("frontendBundles", objectMapper.createArrayNode().add(bundle))
+            set("frontendBundles", objectMapper.createArrayNode().add(bundle))
         }
         val configuration = mock<ExternalPluginConfiguration> {
             on { this.definitionId } doReturn definitionId

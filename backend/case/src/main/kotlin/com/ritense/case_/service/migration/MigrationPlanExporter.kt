@@ -57,7 +57,7 @@ class MigrationPlanExporter(
         val exportFiles = migrations.map { migration ->
             ExportFile(
                 pathTemplate.format(key, formattedVersion, migration.id.migrationKey),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(buildPlanJson(migration))
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(buildPlanJson(migration))
             )
         }.toSet()
 
@@ -80,13 +80,13 @@ class MigrationPlanExporter(
             .put("versionTag", migration.sourceVersionTag.toString())
         // A building block plan has neither: it runs when a case migration brings its block onto this version.
         if (migration.id.blueprintType != BlueprintType.BUILDING_BLOCK) {
-            root.set<ObjectNode>("migrationTriggers", objectMapper.valueToTree(migration.migrationTriggers))
-            root.set<ObjectNode>("conditions", objectMapper.valueToTree(migration.conditions))
+            root.set("migrationTriggers", objectMapper.valueToTree(migration.migrationTriggers))
+            root.set("conditions", objectMapper.valueToTree(migration.conditions))
         }
 
         componentDeployers.forEach { deployer ->
             deployer.getComponentToExport(migration.id)?.let { component ->
-                root.set<ObjectNode>(deployer.componentKey(), objectMapper.valueToTree(component))
+                root.set(deployer.componentKey(), objectMapper.valueToTree(component))
             }
         }
         return root

@@ -65,7 +65,7 @@ class IkoSearchFieldsExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.ikoViewKey, request.ikoSearchActionKey),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchFieldsDto)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchFieldsDto)
             )
         )
     }

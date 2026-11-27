@@ -151,7 +151,7 @@ class CaseMigrationManagementResource(
             val running = migrationSuggestionService.runningOwnerOf(owner, target, source)
             migrationSuggestionService.suggestBuildingBlockEntry(owner, block, running)
         }
-        suggestion.set<JsonNode>("owner", migrationSuggestionService.describeEntryOwner(owner))
+        suggestion.set("owner", migrationSuggestionService.describeEntryOwner(owner))
         return ResponseEntity.ok(suggestion)
     }
 

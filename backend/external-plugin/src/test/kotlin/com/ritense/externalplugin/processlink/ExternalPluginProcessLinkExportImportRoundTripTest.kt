@@ -161,7 +161,7 @@ class ExternalPluginProcessLinkExportImportRoundTripTest {
         val tree = objectMapper.readTree(exportedJson.toString(Charsets.UTF_8)) as ArrayNode
         val node = tree[0] as ObjectNode
         if (!node.has("processDefinitionId")) {
-            node.set<JsonNode>("processDefinitionId", StringNode.valueOf("process-def-v2"))
+            node.set("processDefinitionId", StringNode.valueOf("process-def-v2"))
         }
         mapper.applyPluginConfigurationMappings(node, mappings)
         val deployDto = objectMapper.treeToValue(node, ProcessLinkDeployDto::class.java)

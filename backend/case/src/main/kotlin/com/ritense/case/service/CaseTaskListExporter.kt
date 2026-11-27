@@ -49,7 +49,7 @@ class CaseTaskListExporter(
 
         val caseTaskListExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(caseTaskList)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(caseTaskList)
         )
 
         return ExportResult(

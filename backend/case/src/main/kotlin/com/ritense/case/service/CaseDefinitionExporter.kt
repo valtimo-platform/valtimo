@@ -55,7 +55,7 @@ class CaseDefinitionExporter(
         val caseDefinitionExport = ExportFile(
             caseDefinitionPath,
             objectMapper
-                .writer(ExportPrettyPrinter())
+                .writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(
                     CaseDefinitionDto(
                         caseDefinition.id.key,

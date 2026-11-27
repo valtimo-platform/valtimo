@@ -94,7 +94,7 @@ class InteractiveTableWidgetDataProvider(
         content: Iterable<JsonNode>,
     ): List<InteractiveTableResult> {
         return content.onEachIndexed { index, node ->
-            if (!node.isContainerNode) {
+            if (!node.isContainer) {
                 throw InvalidCollectionNodeTypeException(index)
             }
         }.map { child ->

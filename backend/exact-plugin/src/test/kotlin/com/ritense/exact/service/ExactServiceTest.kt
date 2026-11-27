@@ -11,7 +11,7 @@ import com.ritense.exact.service.request.ExactExchangeRequest
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.service.PluginService
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.json.MapperSingleton
 import java.time.Duration
 import java.time.LocalDateTime
@@ -45,7 +45,7 @@ internal class ExactServiceTest {
     fun setUp() {
         exactClient = ExactPluginAutoConfiguration().exactClient(
             "http://localhost:${mockWebServer.port}",
-            Jackson2Http.restClientBuilder(),
+            JacksonHttp.restClientBuilder(),
         )
         pluginService = mock()
         objectMapper = MapperSingleton.get()

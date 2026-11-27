@@ -296,7 +296,7 @@ class ExternalPluginContractService(
             put("version", target.callerDefinition.version)
             put("configurationId", target.caller.id.toString())
         }
-        set<JsonNode>("payload", payload)
+        set("payload", payload)
         if (jobId != null) put("jobId", jobId.toString())
         if (deadline != null) put("deadline", deadline.toString())
         if (timeoutMs != null) put("timeoutMs", timeoutMs)

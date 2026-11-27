@@ -23,7 +23,7 @@ import com.ritense.outbox.CloudEventFactory
 import com.ritense.outbox.OutboxService
 import com.ritense.outbox.domain.BaseEvent
 import io.cloudevents.core.provider.EventFormatProvider
-import io.cloudevents.jackson.JsonFormat
+import io.cloudevents.jackson3.JsonFormat
 import org.aopalliance.intercept.MethodInterceptor
 import org.springframework.aop.framework.Advised
 import org.springframework.aop.framework.ProxyFactory

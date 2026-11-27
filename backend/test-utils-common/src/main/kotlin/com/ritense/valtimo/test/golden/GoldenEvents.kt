@@ -20,7 +20,7 @@ import com.ritense.outbox.CloudEventFactory
 import com.ritense.outbox.UserProvider
 import com.ritense.outbox.domain.BaseEvent
 import io.cloudevents.core.provider.EventFormatProvider
-import io.cloudevents.jackson.JsonFormat
+import io.cloudevents.jackson3.JsonFormat
 
 /**
  * Serialises an event the way the outbox does, for tests whose outbox is mocked.

@@ -85,7 +85,7 @@ class ExternalPluginBundleUrlResolverTest {
             title = "test",
         )
         val manifest = objectMapper.createObjectNode()
-            .set<ObjectNode>("frontendBundles", objectMapper.readTree(bundlesJson))
+            .set("frontendBundles", objectMapper.readTree(bundlesJson))
         val definition = ExternalPluginDefinition(
             id = definitionId,
             pluginId = "case-summary",

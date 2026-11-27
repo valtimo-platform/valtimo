@@ -446,7 +446,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
                 return;
             }
         }
-        if (definitionNode.isContainerNode()) {
+        if (definitionNode.isContainer()) {
             definitionNode.forEach(child -> removeDisplayOnlyValues(child, scopes));
         }
     }
@@ -704,7 +704,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
         ) {
             components.add((ArrayNode) formDefinition.get(COMPONENTS_KEY));
         }
-        if (formDefinition.isContainerNode()) {
+        if (formDefinition.isContainer()) {
             for (JsonNode arrayNode : formDefinition) {
                 components.addAll(getComponentsWithInputs(arrayNode));
             }
@@ -726,7 +726,7 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
             return values;
         } else if (nodeType == JsonNodeType.OBJECT) {
             Map<String, Object> values = new HashMap<>();
-            node.properties().forEachRemaining(entry -> values.put(entry.getKey(), extractNodeValue(entry.getValue())));
+            node.properties().forEach(entry -> values.put(entry.getKey(), extractNodeValue(entry.getValue())));
             return values;
         } else {
             logger.warn("Submitted form field value to be stored in process variables is of an unsupported type");

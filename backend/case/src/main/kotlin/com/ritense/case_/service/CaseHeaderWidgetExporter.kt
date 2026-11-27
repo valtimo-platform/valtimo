@@ -54,7 +54,7 @@ class CaseHeaderWidgetExporter(
 
         val file = ExportFile(
             PATH.format(caseDefinitionKey, formattedCaseDefinitionVersion, caseDefinitionKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(dto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(dto)
         )
 
         return ExportResult(file)

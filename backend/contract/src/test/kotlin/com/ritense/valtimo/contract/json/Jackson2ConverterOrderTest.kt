@@ -35,7 +35,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType.APPLICATION_JSON
 import org.springframework.http.converter.HttpMessageConverter
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.content
 import org.springframework.test.web.client.match.MockRestRequestMatchers.method
@@ -115,7 +115,7 @@ class Jackson2ConverterOrderTest {
     }
 
     private fun assertJackson2First(converters: List<HttpMessageConverter<*>>, objectMapper: ObjectMapper) {
-        val jackson2 = converters.filterIsInstance<MappingJackson2HttpMessageConverter>()
+        val jackson2 = converters.filterIsInstance<MappingJacksonHttpMessageConverter>()
         assertThat(jackson2).hasSize(1)
         assertThat(jackson2.single().objectMapper).isSameAs(objectMapper)
 

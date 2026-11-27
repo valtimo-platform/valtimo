@@ -60,7 +60,7 @@ class BuildingBlockProcessLinkExporter(
 
         val buildingBlocks = buildingBlockProcessLinkToBuildingBlockMapper.toBuildingBlockExportRequests(exportDtos)
 
-        val bytes = objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
+        val bytes = objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
 
         val formattedVersion = request.buildingBlockDefinitionId.versionTag.let {
             "${it.major}-${it.minor}-${it.patch}"

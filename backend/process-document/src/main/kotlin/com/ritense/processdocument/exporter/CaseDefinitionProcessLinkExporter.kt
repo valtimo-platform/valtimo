@@ -54,7 +54,7 @@ class CaseDefinitionProcessLinkExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(caseDefinitionKey, formattedCaseDefinitionVersion, request.name),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(exportItems)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(exportItems)
             )
         )
     }

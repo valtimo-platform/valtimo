@@ -25,8 +25,7 @@ import org.springframework.data.domain.Sort;
 public class SortOrderSerializer extends ValueSerializer<Sort.Order> {
 
     @Override
-    public void serialize(Sort.Order order, JsonGenerator jsonGenerator, SerializationContext serializerProvider) throws
-        IOException {
+    public void serialize(Sort.Order order, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
         jsonGenerator.writeStartObject();
         jsonGenerator.writeStringProperty("property", order.getProperty());
         jsonGenerator.writeStringProperty("direction", order.getDirection().name());

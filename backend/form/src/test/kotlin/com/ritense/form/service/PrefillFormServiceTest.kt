@@ -315,7 +315,7 @@ class PrefillFormServiceTest : BaseTest() {
         val placeholders = JsonNodeFactory.instance.objectNode()
         val jsonNode = JsonNodeFactory.instance.objectNode()
         jsonNode.put("breadId", "2")
-        placeholders.set<JsonNode>("pv", jsonNode)
+        placeholders.set("pv", jsonNode)
         return placeholders
     }
 
@@ -332,7 +332,7 @@ class PrefillFormServiceTest : BaseTest() {
         pitaBread.put("name", "Pita bread")
         pitaBread.put("size", "small")
         breads.add(pitaBread)
-        source.set<JsonNode>("favorites", breads)
+        source.set("favorites", breads)
         return source
     }
 

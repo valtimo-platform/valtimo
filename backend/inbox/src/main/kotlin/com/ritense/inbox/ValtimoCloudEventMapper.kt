@@ -20,7 +20,7 @@ import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
 import io.cloudevents.CloudEvent
 import io.cloudevents.core.provider.EventFormatProvider
-import io.cloudevents.jackson.JsonFormat
+import io.cloudevents.jackson3.JsonFormat
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 class ValtimoCloudEventMapper(

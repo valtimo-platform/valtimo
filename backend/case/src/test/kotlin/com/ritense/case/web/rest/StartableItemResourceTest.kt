@@ -28,7 +28,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
@@ -46,7 +46,7 @@ class StartableItemResourceTest {
         startableItemService = mock()
 
         val resource = StartableItemResource(startableItemService)
-        val converter = MappingJackson2HttpMessageConverter()
+        val converter = MappingJacksonHttpMessageConverter()
         converter.objectMapper = MapperSingleton.get()
 
         mockMvc = MockMvcBuilders

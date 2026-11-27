@@ -67,7 +67,7 @@ class TableCaseWidgetDataProvider(
 
         val result = pagedCollection.getOrElse(pageable.pageNumber) { listOf() }
             .onEachIndexed { index, node ->
-                if (!node.isContainerNode) {
+                if (!node.isContainer) {
                     throw InvalidCollectionNodeTypeException(index)
                 }
             }.map { child ->

@@ -20,6 +20,7 @@ import static com.ritense.processdocument.domain.impl.delegate.ProcessDocumentSt
 import static com.ritense.processdocument.domain.impl.delegate.ProcessDocumentStartEventMessageDelegateImpl.RELATION_TYPE;
 import static com.ritense.processdocument.domain.impl.delegate.ProcessDocumentStartEventMessageDelegateImpl.SOURCE_PROCESS_INSTANCE_ID;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.AuthorizationContext;
@@ -36,7 +37,6 @@ import com.ritense.processdocument.domain.listener.StartEventListener;
 import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionService;
 import com.ritense.processdocument.service.ProcessDocumentAssociationService;
 import com.ritense.processdocument.service.ProcessDocumentService;
-import java.io.IOException;
 import java.util.UUID;
 import org.operaton.bpm.engine.delegate.DelegateExecution;
 import org.operaton.bpm.engine.variable.value.StringValue;
@@ -140,7 +140,7 @@ public class StartEventListenerImpl implements StartEventListener {
         JsonNode jsonData;
         try {
             jsonData = objectMapper.readTree(rawJsonData);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("extractJsonDocumentData failed");
         }
         return jsonData;

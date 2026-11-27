@@ -62,7 +62,7 @@ class IkoListColumnsExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.ikoViewKey, request.ikoViewKey),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoListColumnsDto)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoListColumnsDto)
             )
         )
     }

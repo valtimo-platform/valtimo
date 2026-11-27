@@ -1431,7 +1431,7 @@ class ZakenApiPlugin(
     private fun resolveProperties(node: JsonNode, execution: DelegateExecution) {
         when (node) {
             is ObjectNode -> {
-                val fields = node.propertyNames()
+                val fields = node.propertyNames().iterator()
                 while (fields.hasNext()) {
                     val field = fields.next()
                     val child = node[field]

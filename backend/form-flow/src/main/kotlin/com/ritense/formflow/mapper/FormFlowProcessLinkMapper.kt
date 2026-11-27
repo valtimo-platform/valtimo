@@ -16,7 +16,8 @@
 
 package com.ritense.formflow.mapper
 
-import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.exporter.request.ExportRequest
 import com.ritense.exporter.request.FormFlowDefinitionExportRequest
 import com.ritense.form.domain.FormDisplayType
@@ -49,19 +50,8 @@ import java.util.UUID
 @Component
 @SkipComponentScan
 class FormFlowProcessLinkMapper(
-    objectMapper: ObjectMapper,
     private val formFlowService: FormFlowService,
 ) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            FormFlowProcessLinkDeployDto::class.java,
-            FormFlowProcessLinkResponseDto::class.java,
-            FormFlowProcessLinkCreateRequestDto::class.java,
-            FormFlowProcessLinkUpdateRequestDto::class.java,
-            FormFlowProcessLinkExportResponseDto::class.java
-        )
-    }
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE_FORM_FLOW
 
@@ -209,6 +199,16 @@ class FormFlowProcessLinkMapper(
     }
 
     companion object {
+        /** DTO subtypes of this link type, as a module: Jackson 3 mappers can't change once built. */
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("FormFlowProcessLinkMapper").registerSubtypes(
+            FormFlowProcessLinkDeployDto::class.java,
+            FormFlowProcessLinkResponseDto::class.java,
+            FormFlowProcessLinkCreateRequestDto::class.java,
+            FormFlowProcessLinkUpdateRequestDto::class.java,
+            FormFlowProcessLinkExportResponseDto::class.java,
+        )
+
         const val PROCESS_LINK_TYPE_FORM_FLOW = "form-flow"
     }
 }

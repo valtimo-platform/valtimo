@@ -47,7 +47,7 @@ class ZaakTypeLinkExporter(
 
         val zaakTypeLinkExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(CreateZaakTypeLinkRequest.of(zaakTypeLink))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(CreateZaakTypeLinkRequest.of(zaakTypeLink))
         )
 
         return ExportResult(

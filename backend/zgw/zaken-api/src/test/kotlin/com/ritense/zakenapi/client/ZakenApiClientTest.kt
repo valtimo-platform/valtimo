@@ -21,7 +21,7 @@ import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationService
 import com.ritense.outbox.OutboxService
 import com.ritense.outbox.domain.BaseEvent
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.zakenapi.ZakenApiAuthentication
 import com.ritense.zakenapi.domain.*
@@ -65,7 +65,7 @@ import kotlin.test.assertNull
 internal class ZakenApiClientTest {
 
     private val objectMapper: ObjectMapper = MapperSingleton.get()
-    private val restClientBuilder: RestClient.Builder = Jackson2Http.restClientBuilder()
+    private val restClientBuilder: RestClient.Builder = JacksonHttp.restClientBuilder()
 
     private lateinit var mockApi: MockWebServer
     private lateinit var outboxService: OutboxService

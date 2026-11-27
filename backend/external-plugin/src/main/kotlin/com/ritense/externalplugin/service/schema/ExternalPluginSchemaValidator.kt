@@ -16,12 +16,11 @@
 
 package com.ritense.externalplugin.service.schema
 
+import com.networknt.schema.Schema
+import com.networknt.schema.SchemaRegistry
+import com.networknt.schema.SchemaRegistryConfig
+import com.networknt.schema.SpecificationVersion
 import tools.jackson.databind.JsonNode
-import com.networknt.schema.JsonSchema
-import com.networknt.schema.JsonSchemaFactory
-import com.networknt.schema.SchemaValidatorsConfig
-import com.networknt.schema.SpecVersion
-import com.networknt.schema.resource.DisallowSchemaLoader
 import com.ritense.externalplugin.domain.ExternalPluginManifestContracts
 import java.time.Duration
 
@@ -35,7 +34,7 @@ class ExternalPluginSchemaValidator(
     private val maxCachedSchemas: Int = DEFAULT_MAX_CACHED_SCHEMAS,
 ) {
     sealed interface Compiled {
-        data class Ok(val schema: JsonSchema) : Compiled
+        data class Ok(val schema: Schema) : Compiled
         data class Invalid(val reason: String) : Compiled
     }
 
@@ -92,7 +91,7 @@ class ExternalPluginSchemaValidator(
         }
 
     private fun compileUncached(schema: JsonNode): Compiled = try {
-        Compiled.Ok(FACTORY.getSchema(schema, CONFIG).also { it.initializeValidators() })
+        Compiled.Ok(REGISTRY.getSchema(schema).also { it.initializeValidators() })
     } catch (e: Exception) {
         Compiled.Invalid(e.message ?: e.javaClass.simpleName)
     }
@@ -102,10 +101,16 @@ class ExternalPluginSchemaValidator(
         const val DEFAULT_MAX_SCHEMA_BYTES = 65_536
         const val DEFAULT_MAX_CACHED_SCHEMAS = 512
 
-        // Remote `$ref`s are refused: a provider manifest must not make GZAC fetch arbitrary URLs.
-        private val FACTORY = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012) { builder ->
-            builder.schemaLoaders { it.add(DisallowSchemaLoader.getInstance()) }
+        // A provider manifest must not make GZAC load anything: only the bundled meta-schemas resolve.
+        private val REGISTRY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12) { builder ->
+            builder
+                .schemaLoader { it.block { iri -> !isMetaSchema(iri.toString()) } }
+                .schemaRegistryConfig(
+                    SchemaRegistryConfig.builder().regularExpressionFactory(BoundedRegularExpressionFactory).build()
+                )
         }
-        private val CONFIG = SchemaValidatorsConfig.builder().regularExpressionFactory(BoundedRegularExpressionFactory).build()
+
+        private fun isMetaSchema(iri: String) =
+            iri.startsWith("https://json-schema.org/") || iri.startsWith("http://json-schema.org/")
     }
 }

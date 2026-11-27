@@ -46,7 +46,7 @@ class GlobalPermissionExporter(
         return ExportResult(
             ExportFile(
                 PATH,
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(permissionDtos)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(permissionDtos)
             )
         )
     }

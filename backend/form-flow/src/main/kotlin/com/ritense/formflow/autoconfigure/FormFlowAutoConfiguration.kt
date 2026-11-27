@@ -49,7 +49,7 @@ import com.ritense.formflow.service.FormFlowRegistryService
 import com.ritense.formflow.service.FormFlowService
 import com.ritense.formflow.service.FormFlowSupportedProcessLinksHandler
 import com.ritense.formflow.service.FormFlowValtimoService
-import com.ritense.formflow.service.ObjectMapperConfigurer
+import com.ritense.formflow.json.StepTypePropertiesJacksonModule
 import com.ritense.formflow.web.rest.FormFlowManagementResource
 import com.ritense.formflow.web.rest.FormFlowRegistryResource
 import com.ritense.formflow.web.rest.FormFlowResource
@@ -99,12 +99,9 @@ class FormFlowAutoConfiguration {
     }
 
     @Bean
-    fun formFlowObjectMapper(
-        objectMapper: ObjectMapper,
+    fun stepTypePropertiesJacksonModule(
         stepPropertiesTypes: Collection<NamedType>
-    ): ObjectMapperConfigurer {
-        return ObjectMapperConfigurer(objectMapper, stepPropertiesTypes)
-    }
+    ) = StepTypePropertiesJacksonModule(stepPropertiesTypes)
 
     @Bean
     @ConditionalOnMissingBean(ApplicationReadyEventHandler::class)
@@ -161,9 +158,9 @@ class FormFlowAutoConfiguration {
         )
     }
 
-    @ConditionalOnMissingBean(name = ["mapperSingleton"])
+    @ConditionalOnMissingBean(name = ["formFlowMapperSingleton"])
     @Bean
-    fun mapperSingleton(objectMapper: ObjectMapper): MapperSingleton {
+    fun formFlowMapperSingleton(objectMapper: ObjectMapper): MapperSingleton {
         MapperSingleton.set(objectMapper)
         return MapperSingleton
     }
@@ -290,14 +287,15 @@ class FormFlowAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(FormFlowProcessLinkMapper::class)
     fun formFlowProcessLinkMapper(
-        objectMapper: ObjectMapper,
         formFlowService: FormFlowService,
     ): FormFlowProcessLinkMapper {
         return FormFlowProcessLinkMapper(
-            objectMapper,
             formFlowService
         )
     }
+
+    @Bean
+    fun formFlowProcessLinkJacksonModule() = FormFlowProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(20)

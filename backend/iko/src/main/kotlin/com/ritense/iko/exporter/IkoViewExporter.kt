@@ -47,7 +47,7 @@ class IkoViewExporter(
 
         val ikoViewExport = ExportFile(
             PATH.format(request.ikoViewKey, request.ikoViewKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoViewDto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoViewDto)
         )
         return ExportResult(
             ikoViewExport, setOf(

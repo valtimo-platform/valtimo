@@ -16,7 +16,8 @@
 
 package com.ritense.externalplugin.processlink
 
-import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginProcessLink
@@ -61,21 +62,10 @@ import java.util.UUID
  *   from the DTO.
  */
 class ExternalPluginProcessLinkMapper(
-    objectMapper: ObjectMapper,
     private val configurationRepository: ExternalPluginConfigurationRepository,
     private val definitionRepository: ExternalPluginDefinitionRepository,
     private val processLinkRepository: ExternalPluginProcessLinkRepository,
 ) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            ExternalPluginProcessLinkCreateRequestDto::class.java,
-            ExternalPluginProcessLinkUpdateRequestDto::class.java,
-            ExternalPluginProcessLinkResponseDto::class.java,
-            ExternalPluginProcessLinkDeployDto::class.java,
-            ExternalPluginProcessLinkExportResponseDto::class.java,
-        )
-    }
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE
 
@@ -392,6 +382,16 @@ class ExternalPluginProcessLinkMapper(
     }
 
     companion object {
+        /** DTO subtypes of this link type, as a module: Jackson 3 mappers can't change once built. */
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("ExternalPluginProcessLinkMapper").registerSubtypes(
+            ExternalPluginProcessLinkCreateRequestDto::class.java,
+            ExternalPluginProcessLinkUpdateRequestDto::class.java,
+            ExternalPluginProcessLinkResponseDto::class.java,
+            ExternalPluginProcessLinkDeployDto::class.java,
+            ExternalPluginProcessLinkExportResponseDto::class.java,
+        )
+
         const val ISSUE_TYPE = "external-plugin-process-link"
         private val logger = KotlinLogging.logger {}
     }

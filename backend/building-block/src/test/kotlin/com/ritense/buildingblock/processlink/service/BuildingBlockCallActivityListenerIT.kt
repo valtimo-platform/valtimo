@@ -323,7 +323,7 @@ class BuildingBlockCallActivityListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
         }

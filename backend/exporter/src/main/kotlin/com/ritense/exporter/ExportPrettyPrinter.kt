@@ -16,54 +16,31 @@
 
 package com.ritense.exporter
 
-import tools.jackson.core.JsonGenerator
 import tools.jackson.core.util.DefaultIndenter
 import tools.jackson.core.util.DefaultPrettyPrinter
 import tools.jackson.core.util.Separators
-import java.io.IOException
 
-
+/**
+ * Pretty printer for exported files: arrays one element per line, and empty objects and arrays as `{}` and `[]`.
+ */
 class ExportPrettyPrinter : DefaultPrettyPrinter {
-    constructor() {
+    constructor() : super(SEPARATORS) {
         _arrayIndenter = DefaultIndenter.SYSTEM_LINEFEED_INSTANCE
         _objectIndenter = DefaultIndenter.SYSTEM_LINEFEED_INSTANCE
     }
 
-    constructor(base: DefaultPrettyPrinter?) : super(base)
+    constructor(base: ExportPrettyPrinter) : super(base)
 
     override fun createInstance(): ExportPrettyPrinter {
         check(javaClass == ExportPrettyPrinter::class.java) {
-            ("Failed `createInstance()`: " + javaClass.name
-                + " does not override method; it has to")
+            "Failed `createInstance()`: ${javaClass.name} does not override method; it has to"
         }
         return ExportPrettyPrinter(this)
     }
 
-    override fun withSeparators(separators: Separators): ExportPrettyPrinter {
-        this._separators = separators
-        this._objectFieldValueSeparatorWithSpaces = separators.objectFieldValueSeparator.toString() + " "
-        return this
-    }
-
-    @Throws(IOException::class)
-    override fun writeEndArray(generator: JsonGenerator, nrOfValues: Int) {
-        if (!_arrayIndenter.isInline) {
-            --_nesting
-        }
-        if (nrOfValues > 0) {
-            _arrayIndenter.writeIndentation(generator, _nesting)
-        }
-        generator.writeRaw(']')
-    }
-
-    @Throws(IOException::class)
-    override fun writeEndObject(generator: JsonGenerator, nrOfEntries: Int) {
-        if (!_objectIndenter.isInline) {
-            --_nesting
-        }
-        if (nrOfEntries > 0) {
-            _objectIndenter.writeIndentation(generator, _nesting)
-        }
-        generator.writeRaw('}')
+    companion object {
+        private val SEPARATORS = Separators.createDefaultInstance()
+            .withObjectEmptySeparator("")
+            .withArrayEmptySeparator("")
     }
 }

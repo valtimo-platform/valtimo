@@ -40,7 +40,7 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers
@@ -68,7 +68,7 @@ class DocumentDefinitionManagementResourceTest : BaseTest() {
 
         mockMvc = MockMvcBuilders.standaloneSetup(documentDefinitionManagementResource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(get()))
+            .setMessageConverters(MappingJacksonHttpMessageConverter(get()))
             .setValidator(LocalValidatorFactoryBean().apply { afterPropertiesSet() })
             .build()
 

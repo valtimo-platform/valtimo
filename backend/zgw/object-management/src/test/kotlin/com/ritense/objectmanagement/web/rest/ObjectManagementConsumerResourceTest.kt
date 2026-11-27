@@ -34,7 +34,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
@@ -59,13 +59,13 @@ internal class ObjectManagementConsumerResourceTest {
         objectManagementService = mock()
         objectManagementConsumerResource = ObjectManagementConsumerResource(objectManagementService)
 
-        val mappingJackson2HttpMessageConverter = MappingJackson2HttpMessageConverter()
-        mappingJackson2HttpMessageConverter.objectMapper = MapperSingleton.get()
+        val mappingJacksonHttpMessageConverter = MappingJacksonHttpMessageConverter()
+        mappingJacksonHttpMessageConverter.objectMapper = MapperSingleton.get()
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(objectManagementConsumerResource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(mappingJackson2HttpMessageConverter)
+            .setMessageConverters(mappingJacksonHttpMessageConverter)
             .build()
     }
 

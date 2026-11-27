@@ -16,36 +16,19 @@
 
 package com.ritense.valtimo.config;
 
-import tools.jackson.datatype.hibernate7.Hibernate7Module;
-import tools.jackson.module.blackbird.BlackbirdModule;
 import com.ritense.valtimo.contract.json.MapperSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.jackson2.autoconfigure.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
+import tools.jackson.datatype.hibernate7.Hibernate7Module;
+import tools.jackson.module.blackbird.BlackbirdModule;
 
 @AutoConfiguration
 public class JacksonConfiguration {
 
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer jackson2ObjectMapperBuilderCustomizer() {
+    public JsonMapperBuilderCustomizer valtimoJsonMapperBuilderCustomizer() {
         return MapperSingleton.INSTANCE.getCustomizer();
-    }
-
-    /**
-     * Support for Java date and time API.
-     *
-     * @return the corresponding Jackson module.
-     */
-    @Bean
-    @ConditionalOnMissingBean(JavaTimeModule.class)
-    public JavaTimeModule javaTimeModule() {
-        return new JavaTimeModule();
-    }
-
-    @Bean
-    public Jdk8Module jdk8Module() {
-        return new Jdk8Module();
     }
 
     /*

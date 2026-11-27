@@ -11,7 +11,7 @@ import com.ritense.formviewmodel.viewmodel.TestViewModel
 import com.ritense.formviewmodel.web.rest.FormViewModelResourceTest.Companion.BASE_URL
 import com.ritense.formviewmodel.web.rest.FormViewModelResourceTest.Companion.START_FORM
 import com.ritense.formviewmodel.web.rest.FormViewModelResourceTest.Companion.USER_TASK
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.operaton.domain.ProcessInstanceWithDefinition
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
@@ -52,7 +52,7 @@ class FormViewModelResourceIntTest @Autowired constructor(
     @BeforeEach
     internal fun init() {
         mockMvc = MockMvcBuilders.standaloneSetup(formViewModelResource)
-            .setMessageConverters(*Jackson2Http.serverConverters())
+            .setMessageConverters(*JacksonHttp.serverConverters())
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
             .build()
     }

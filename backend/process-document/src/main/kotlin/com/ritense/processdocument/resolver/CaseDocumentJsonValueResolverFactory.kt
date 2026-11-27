@@ -287,7 +287,7 @@ class CaseDocumentJsonValueResolverFactory(
     ): JsonPatch? {
         val nullStrategies = determineNullWriteStrategies(values, schemaSupplier)
         // Removals replay against the stored document, so only what exists there qualifies.
-        val original = jsonNode.deepCopy<JsonNode>()
+        val original = jsonNode.deepCopy()
         val removals = JsonPatchBuilder()
         var removed = false
         values.forEach { (key, value) ->

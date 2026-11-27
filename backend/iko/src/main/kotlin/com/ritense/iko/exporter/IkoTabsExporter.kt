@@ -51,7 +51,7 @@ class IkoTabsExporter(
 
         val ikoTabsExport = ExportFile(
             PATH.format(request.ikoViewKey, request.ikoViewKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoTabsDto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoTabsDto)
         )
         return ExportResult(
             ikoTabsExport, ikoTabs.map { ikoTab ->

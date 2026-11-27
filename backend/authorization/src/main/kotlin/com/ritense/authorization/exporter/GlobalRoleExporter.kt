@@ -45,7 +45,7 @@ class GlobalRoleExporter(
         return ExportResult(
             ExportFile(
                 PATH,
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(roleKeys)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(roleKeys)
             )
         )
     }

@@ -46,7 +46,7 @@ import com.ritense.document.domain.impl.searchfield.SearchFieldId;
 import com.ritense.document.service.SearchFieldService;
 import com.ritense.document.web.rest.impl.SearchFieldMapper;
 import com.ritense.document.web.rest.impl.SearchFieldResource;
-import com.ritense.testutilscommon.http.Jackson2Http;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import com.ritense.valtimo.contract.case_.CaseDefinitionChecker;
 import com.ritense.valtimo.web.rest.error.WebModuleExceptionTranslator;
 import java.util.List;
@@ -103,7 +103,7 @@ class SearchFieldResourceIntegrationTest extends BaseIntegrationTest {
         mockMvc = MockMvcBuilders
                 .standaloneSetup(searchFieldResource)
                 .setControllerAdvice(webModuleExceptionTranslator)
-                .setMessageConverters(Jackson2Http.serverConverters(objectMapper))
+                .setMessageConverters(JacksonHttp.serverConverters(objectMapper))
                 .build();
     }
 

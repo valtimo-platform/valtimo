@@ -50,7 +50,7 @@ class StartableItemExporter(
         val exportFile = ExportFile(
             PATH.format(caseDefinitionKey, formattedVersion, caseDefinitionKey),
             objectMapper
-                .writer(ExportPrettyPrinter())
+                .writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(dtos)
         )
 

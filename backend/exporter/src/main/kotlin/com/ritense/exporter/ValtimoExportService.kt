@@ -125,7 +125,7 @@ class ValtimoExportService(
         )
         return ExportFile(
             ExportManifest.MANIFEST_FILE_NAME,
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(manifest)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(manifest)
         )
     }
 

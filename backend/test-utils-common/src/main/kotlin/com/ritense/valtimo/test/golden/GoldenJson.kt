@@ -17,8 +17,8 @@
 package com.ritense.valtimo.test.golden
 
 import tools.jackson.databind.JsonNode
-import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.JsonNodeFactory
 import tools.jackson.databind.node.ObjectNode
@@ -42,7 +42,7 @@ import java.nio.file.Paths
  */
 object GoldenJson {
 
-    private val mapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
+    private val mapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build()
     private val uuidPattern = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
     private val datePattern = Regex(
         """\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}([.,]\d+)?)?)?(Z|[+-]\d{2}(:?\d{2})?)?(\[[^\]]+])?"""
@@ -142,7 +142,7 @@ object GoldenJson {
                     while (result.has(normalizedKey)) {
                         normalizedKey = "${normalizeText(key)}~${suffix++}"
                     }
-                    result.set<JsonNode>(normalizedKey, normalizeNode(value, path + key, ignorePaths, unorderedPaths))
+                    result.set(normalizedKey, normalizeNode(value, path + key, ignorePaths, unorderedPaths))
                 }
                 result
             }

@@ -16,7 +16,8 @@
 
 package com.ritense.valtimo.processlink.mapper
 
-import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
 import tools.jackson.databind.node.ObjectNode
 import com.ritense.exporter.manifest.ArtifactDependency
 import com.ritense.exporter.manifest.DependencyType
@@ -54,21 +55,10 @@ import java.util.UUID
 @Component
 @SkipComponentScan
 class PluginProcessLinkMapper(
-    objectMapper: ObjectMapper,
     private val pluginConfigurationRepository: PluginConfigurationRepository,
     private val pluginProcessLinkRepository: ValtimoPluginProcessLinkRepository,
     private val pluginDefinitionRepository: PluginDefinitionRepository,
 ) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            PluginProcessLinkCreateDto::class.java,
-            PluginProcessLinkDeployDto::class.java,
-            PluginProcessLinkExportResponseDto::class.java,
-            PluginProcessLinkResultDto::class.java,
-            PluginProcessLinkUpdateDto::class.java
-        )
-    }
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE_PLUGIN
 
@@ -267,6 +257,16 @@ class PluginProcessLinkMapper(
     }
 
     companion object {
+        /** DTO subtypes of this link type, as a module: Jackson 3 mappers can't change once built. */
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("PluginProcessLinkMapper").registerSubtypes(
+            PluginProcessLinkCreateDto::class.java,
+            PluginProcessLinkDeployDto::class.java,
+            PluginProcessLinkExportResponseDto::class.java,
+            PluginProcessLinkResultDto::class.java,
+            PluginProcessLinkUpdateDto::class.java,
+        )
+
         const val ISSUE_TYPE = "plugin-process-link"
     }
 }

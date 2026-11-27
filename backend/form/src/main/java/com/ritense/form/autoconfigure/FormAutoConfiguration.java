@@ -16,6 +16,7 @@
 
 package com.ritense.form.autoconfigure;
 
+import tools.jackson.databind.JacksonModule;
 import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.document.service.DocumentService;
@@ -126,11 +127,15 @@ public class FormAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(FormProcessLinkMapper.class)
     public FormProcessLinkMapper formProcessLinkMapper(
-        final ObjectMapper objectMapper,
         final FormDefinitionService formDefinitionService,
         final FormProcessLinkUsageResolver formProcessLinkUsageResolver
     ) {
-        return new FormProcessLinkMapper(objectMapper, formDefinitionService, formProcessLinkUsageResolver);
+        return new FormProcessLinkMapper(formDefinitionService, formProcessLinkUsageResolver);
+    }
+
+    @Bean
+    public JacksonModule formProcessLinkJacksonModule() {
+        return FormProcessLinkMapper.jacksonModule();
     }
 
     @Bean

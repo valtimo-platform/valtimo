@@ -16,7 +16,8 @@
 
 package com.ritense.buildingblock.processlink.mapper
 
-import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.buildingblock.processlink.domain.BuildingBlockInputMapping
 import com.ritense.buildingblock.processlink.domain.BuildingBlockOutputMapping
 import com.ritense.buildingblock.processlink.domain.BuildingBlockProcessLink
@@ -52,21 +53,10 @@ import org.springframework.stereotype.Component
 @Component
 @SkipComponentScan
 class BuildingBlockProcessLinkMapper(
-    objectMapper: ObjectMapper,
     private val processLinkService: ProcessLinkService,
     private val processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
     private val repositoryService: RepositoryService,
 ) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            BuildingBlockProcessLinkCreateRequestDto::class.java,
-            BuildingBlockProcessLinkUpdateRequestDto::class.java,
-            BuildingBlockProcessLinkResponseDto::class.java,
-            BuildingBlockProcessLinkExportResponseDto::class.java,
-            BuildingBlockProcessLinkDeployDto::class.java
-        )
-    }
 
     override fun supportsProcessLinkType(processLinkType: String): Boolean {
         return processLinkType == BuildingBlockProcessLink.PROCESS_LINK_TYPE
@@ -347,6 +337,16 @@ class BuildingBlockProcessLinkMapper(
         }
 
     companion object {
+        /** DTO subtypes of this link type, as a module: Jackson 3 mappers can't change once built. */
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("BuildingBlockProcessLinkMapper").registerSubtypes(
+            BuildingBlockProcessLinkCreateRequestDto::class.java,
+            BuildingBlockProcessLinkUpdateRequestDto::class.java,
+            BuildingBlockProcessLinkResponseDto::class.java,
+            BuildingBlockProcessLinkExportResponseDto::class.java,
+            BuildingBlockProcessLinkDeployDto::class.java,
+        )
+
         private const val DOC_TARGET_PREFIX = "doc:"
     }
 }

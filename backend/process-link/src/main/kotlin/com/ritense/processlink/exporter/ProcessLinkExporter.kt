@@ -67,7 +67,7 @@ class ProcessLinkExporter(
             exportFiles = setOf(
                 ExportFile(
                     PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, processDefinitionKey),
-                    objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(createDtos)
+                    objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(createDtos)
                 )
             ),
             relatedRequests = relatedRequests,

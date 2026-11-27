@@ -68,7 +68,7 @@ class GlobalProcessLinkExporter(
             exportFiles = setOf(
                 ExportFile(
                     PATH.format(getProcessDefinitionKey(request.processDefinitionId)),
-                    objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
+                    objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
                 )
             ),
             relatedRequests = relatedRequests,

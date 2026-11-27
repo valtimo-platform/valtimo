@@ -48,7 +48,7 @@ class CaseDefinitionGroupExporter(
 
         val exportFile = ExportFile(
             PATH.format(request.groupKey, request.groupKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(exportDto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(exportDto)
         )
 
         return ExportResult(exportFile)

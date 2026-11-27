@@ -43,7 +43,7 @@ class CaseZakenApiSyncExporter(
 
         val syncExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(
                 CaseZakenApiSyncRequest.of(syncConfig)
             )
         )

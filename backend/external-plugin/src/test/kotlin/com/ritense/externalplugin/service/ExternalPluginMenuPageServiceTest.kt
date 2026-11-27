@@ -105,9 +105,9 @@ class ExternalPluginMenuPageServiceTest {
         translationsJson: String? = null,
     ): ExternalPluginDefinition {
         val manifest = objectMapper.createObjectNode()
-            .set<ObjectNode>("frontendBundles", objectMapper.readTree(bundlesJson))
+            .set("frontendBundles", objectMapper.readTree(bundlesJson))
         if (translationsJson != null) {
-            manifest.set<ObjectNode>("translations", objectMapper.readTree(translationsJson))
+            manifest.set("translations", objectMapper.readTree(translationsJson))
         }
         return ExternalPluginDefinition(
             id = id,

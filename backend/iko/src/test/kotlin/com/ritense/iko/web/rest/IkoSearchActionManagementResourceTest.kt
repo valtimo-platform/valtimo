@@ -37,7 +37,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
 import org.springframework.http.MediaType.APPLICATION_JSON_VALUE
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.MappingJacksonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -67,7 +67,7 @@ internal class IkoSearchActionManagementResourceTest {
         resource = IkoSearchActionManagementResource(service, ikoViewService)
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(MapperSingleton.get()))
+            .setMessageConverters(MappingJacksonHttpMessageConverter(MapperSingleton.get()))
             .setValidator(LocalValidatorFactoryBean().apply { afterPropertiesSet() })
             .build();
     }

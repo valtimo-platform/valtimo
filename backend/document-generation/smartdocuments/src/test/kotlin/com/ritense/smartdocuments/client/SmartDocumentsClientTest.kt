@@ -24,7 +24,7 @@ import com.ritense.smartdocuments.domain.DocumentFormatOption
 import com.ritense.smartdocuments.domain.SmartDocumentsRequest
 import com.ritense.smartdocuments.domain.SmartDocumentsTemplateData
 import com.ritense.temporaryresource.repository.ResourceStorageMetadataRepository
-import com.ritense.testutilscommon.http.Jackson2Http
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valtimo.contract.upload.ValtimoUploadProperties
 import okhttp3.mockwebserver.MockResponse
@@ -81,7 +81,7 @@ internal class SmartDocumentsClientTest : BaseTest() {
 
         client = spy(
             SmartDocumentsClient(
-                Jackson2Http.restClientBuilder(),
+                JacksonHttp.restClientBuilder(),
                 5,
                 temporaryResourceStorageService,
             )

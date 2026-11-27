@@ -632,7 +632,7 @@ class NestedBuildingBlockIT @Autowired constructor(
         val bubbledValue = "bubbled-from-bb3"
         runWithoutAuthorization {
             val bb3Document = documentService.get(bb3Instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bb3Document.content().asJson().deepCopy<tools.jackson.databind.node.ObjectNode>()
+            val updatedContent = bb3Document.content().asJson().deepCopy() as tools.jackson.databind.node.ObjectNode
             updatedContent.put("processedValue", bubbledValue)
             documentService.modifyDocument(bb3Document, updatedContent)
         }
@@ -777,7 +777,7 @@ class NestedBuildingBlockIT @Autowired constructor(
         val bubbledValue = "bubbled-via-end"
         runWithoutAuthorization {
             val bb3Document = documentService.get(bb3Instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bb3Document.content().asJson().deepCopy<tools.jackson.databind.node.ObjectNode>()
+            val updatedContent = bb3Document.content().asJson().deepCopy() as tools.jackson.databind.node.ObjectNode
             updatedContent.put("processedValue", bubbledValue)
             documentService.modifyDocument(bb3Document, updatedContent)
         }

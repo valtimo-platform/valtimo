@@ -261,7 +261,7 @@ class NotificatiesApiNotificationProcessLinkListenerTest {
     fun `should filter by kenmerken`() {
         val kenmerken = objectMapper.createObjectNode().put("bronorganisatie", "123456789")
         val properties = objectMapper.createObjectNode()
-        properties.set<ObjectNode>("kenmerken", kenmerken)
+        properties.set("kenmerken", kenmerken)
         val processLink = createProcessLink(
             activityType = ActivityTypeWithEventName.RECEIVE_TASK_END,
             actionProperties = properties,
@@ -280,7 +280,7 @@ class NotificatiesApiNotificationProcessLinkListenerTest {
     fun `should match when filter kenmerken match event kenmerken`() {
         val kenmerken = objectMapper.createObjectNode().put("bronorganisatie", "123456789")
         val properties = objectMapper.createObjectNode()
-        properties.set<ObjectNode>("kenmerken", kenmerken)
+        properties.set("kenmerken", kenmerken)
         val processLink = createProcessLink(
             activityType = ActivityTypeWithEventName.RECEIVE_TASK_END,
             actionProperties = properties,

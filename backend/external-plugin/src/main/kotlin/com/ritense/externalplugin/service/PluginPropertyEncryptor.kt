@@ -57,7 +57,7 @@ class PluginPropertyEncryptor(
     fun secretFieldNames(schema: JsonNode?): Set<String> {
         val schemaProperties = schema?.get("properties") ?: return emptySet()
         val secrets = mutableSetOf<String>()
-        schemaProperties.propertyNames().forEachRemaining { field ->
+        schemaProperties.propertyNames().forEach { field ->
             val fieldSchema = schemaProperties.get(field)
             if (fieldSchema?.get("x-secret")?.asBoolean(false) == true) {
                 secrets += field

@@ -52,7 +52,7 @@ class BuildingBlockFormDefinitionExporter(
                     formattedVersionTag,
                     formDefinition.name
                 ),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(formDefinition.formDefinition)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(formDefinition.formDefinition)
             )
         )
     }

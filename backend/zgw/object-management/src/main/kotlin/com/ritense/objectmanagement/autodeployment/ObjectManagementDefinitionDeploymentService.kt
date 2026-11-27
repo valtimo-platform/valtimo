@@ -15,6 +15,7 @@
  */
 package com.ritense.objectmanagement.autodeployment
 
+import tools.jackson.core.JacksonException
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import tools.jackson.module.kotlin.readValue
@@ -81,6 +82,8 @@ class ObjectManagementDefinitionDeploymentService(
                     logger.info("Deployed object management configuration {}", objectManagement.title)
                 }
             } catch (e: IOException) {
+                throw RuntimeException("Error while deploying object management configurations", e)
+            } catch (e: JacksonException) {
                 throw RuntimeException("Error while deploying object management configurations", e)
             }
         }

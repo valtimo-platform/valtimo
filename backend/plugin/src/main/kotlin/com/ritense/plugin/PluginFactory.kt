@@ -81,7 +81,7 @@ abstract class PluginFactory<T : Any>(
 
         val pluginDefinition = configuration.pluginDefinition
         val mapper = pluginService.getObjectMapper()
-        val propertyIterator = configuration.properties!!.properties()
+        val propertyIterator = configuration.properties!!.properties().iterator()
 
         while (propertyIterator.hasNext()) {
             val configuredPropertyEntry = propertyIterator.next()

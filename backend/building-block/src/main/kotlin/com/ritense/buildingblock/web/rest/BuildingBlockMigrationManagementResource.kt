@@ -148,7 +148,7 @@ class BuildingBlockMigrationManagementResource(
             val running = migrationSuggestionService.runningOwnerOf(owner, target, source)
             migrationSuggestionService.suggestBuildingBlockEntry(owner, nested, running)
         }
-        suggestion.set<JsonNode>("owner", migrationSuggestionService.describeEntryOwner(owner))
+        suggestion.set("owner", migrationSuggestionService.describeEntryOwner(owner))
         return ResponseEntity.ok(suggestion)
     }
 

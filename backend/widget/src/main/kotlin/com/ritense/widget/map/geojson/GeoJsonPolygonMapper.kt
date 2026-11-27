@@ -35,7 +35,7 @@ class GeoJsonPolygonMapper(
     override fun mapToFeatures(node: JsonNode): List<GeoJson.Feature> {
         val geometryNode = objectMapper.createObjectNode().apply {
             put("type", "Polygon")
-            set<JsonNode>("coordinates", node)
+            set("coordinates", node)
         }
         return geometryMapper.mapToFeatures(geometryNode)
     }

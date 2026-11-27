@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2026 Ritense BV, the Netherlands.
+ * Copyright 2015-2024 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,18 +14,19 @@
  * limitations under the License.
  */
 
+
 package com.ritense.valtimo.contract.json
 
 import tools.jackson.databind.JacksonModule
-import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.cfg.MapperBuilder
 
 object JacksonModules {
 
     /**
-     * [ObjectMapper.findModules] without jackson-module-scala. Operaton's FEEL engine puts it on the
-     * classpath, and it reads untyped JSON arrays and objects into Scala collections.
+     * [MapperBuilder.findModules] without jackson-module-scala, which reads untyped JSON arrays and objects into Scala
+     * collections.
      */
     @JvmStatic
     fun findModules(): List<JacksonModule> =
-        ObjectMapper.findModules().filterNot { it.javaClass.name.startsWith("tools.jackson.module.scala.") }
+        MapperBuilder.findModules().filterNot { it.javaClass.name.startsWith("tools.jackson.module.scala.") }
 }

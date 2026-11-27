@@ -267,7 +267,7 @@ class ExternalPluginTaskFormSubmissionService(
             task?.id?.let { put("taskId", it) }
             task?.processInstance?.id?.let { put("processInstanceId", it) }
             documentId?.let { put("documentId", it) }
-            set<JsonNode>("submission", submission)
+            set("submission", submission)
         }
         return hostClient.invokeSubmit(
             baseUrl = hook.baseUrl,
@@ -286,11 +286,11 @@ class ExternalPluginTaskFormSubmissionService(
     private fun normalizeHookOutput(body: JsonNode?): ObjectNode {
         val normalized = objectMapper.createObjectNode()
         body?.get("variables")?.takeIf { it.isObject }?.properties()?.forEach { (key, value) ->
-            normalized.set<JsonNode>("$PV_PREFIX$DELIMITER$key", value)
+            normalized.set("$PV_PREFIX$DELIMITER$key", value)
         }
         body?.get("documentContent")?.takeIf { it.isObject }?.properties()?.forEach { (path, value) ->
             val pointer = if (path.startsWith("/")) path else "/$path"
-            normalized.set<JsonNode>("$DOC_PREFIX$DELIMITER$pointer", value)
+            normalized.set("$DOC_PREFIX$DELIMITER$pointer", value)
         }
         return normalized
     }

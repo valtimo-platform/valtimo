@@ -33,7 +33,7 @@ class GeoJsonLineStringMapper(
     override fun mapToFeatures(node: JsonNode): List<GeoJson.Feature> {
         val geometryNode = objectMapper.createObjectNode().apply {
             put("type", "LineString")
-            set<JsonNode>("coordinates", node)
+            set("coordinates", node)
         }
         return geometryMapper.mapToFeatures(geometryNode)
     }

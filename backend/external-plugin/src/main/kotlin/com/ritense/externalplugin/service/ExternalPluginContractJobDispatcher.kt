@@ -329,7 +329,7 @@ class ExternalPluginContractJobDispatcher(
             put("contract", job.contract)
             put("operation", job.operation)
             put("status", jobService.publicStatus(job))
-            jobService.decryptJson(job.resultPayload)?.let { set<JsonNode>("result", it) }
+            jobService.decryptJson(job.resultPayload)?.let { set("result", it) }
             job.errorCode?.let { put("errorCode", it) }
             job.providerErrorCode?.let { put("providerErrorCode", it) }
             job.errorMessage?.let { put("errorMessage", it) }

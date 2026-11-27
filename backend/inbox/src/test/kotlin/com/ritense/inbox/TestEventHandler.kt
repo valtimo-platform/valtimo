@@ -19,7 +19,7 @@ package com.ritense.inbox
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import io.cloudevents.core.builder.CloudEventBuilder
 import io.cloudevents.core.provider.EventFormatProvider
-import io.cloudevents.jackson.JsonFormat
+import io.cloudevents.jackson3.JsonFormat
 import java.net.URI
 import java.util.UUID
 import kotlin.text.Charsets.UTF_8

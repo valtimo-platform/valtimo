@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.ritense.testutilscommon.http.Jackson2Http;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import com.ritense.valtimo.BaseIntegrationTest;
 import com.ritense.valtimo.contract.authentication.ManageableUser;
 import com.ritense.valtimo.contract.authentication.model.ValtimoUser;
@@ -44,7 +44,7 @@ class UserResourceIntTest extends BaseIntegrationTest {
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.standaloneSetup(userResource)
-            .setMessageConverters(Jackson2Http.serverConverters())
+            .setMessageConverters(JacksonHttp.serverConverters())
             .build();
     }
 

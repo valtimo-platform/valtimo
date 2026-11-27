@@ -64,8 +64,8 @@ class RabbitMessageGoldenIntTest : BaseIntegrationTest() {
             .put("correlationId", properties.correlationId)
             .put("type", properties.type)
             .put("appId", properties.appId)
-        envelope.set<JsonNode>("headers", mapper.valueToTree(properties.headers.toSortedMap()))
-        envelope.set<JsonNode>("body", mapper.readTree(received.body))
+        envelope.set("headers", mapper.valueToTree(properties.headers.toSortedMap()))
+        envelope.set("body", mapper.readTree(received.body))
         GoldenJson.assertMatchesGolden(javaClass, "message", mapper.writeValueAsString(envelope))
     }
 

@@ -72,13 +72,13 @@ class BuildingBlockProcessLinkImporter(
             jsonTree.forEach { node ->
                 require(node is ObjectNode)
 
-                node.set<ObjectNode>(
+                node.set(
                     "referenceType",
                     StringNode.valueOf(PluginConfigurationReferenceType.BUILDING_BLOCK.name)
                 )
                 node.remove("pluginConfigurationId")
 
-                node.set<ObjectNode>("processDefinitionId", StringNode.valueOf(processDefinitionId))
+                node.set("processDefinitionId", StringNode.valueOf(processDefinitionId))
 
                 val deployDto = objectMapper.treeToValue<ProcessLinkDeployDto>(node)
                 val mapper = processLinkService.getProcessLinkMapper(deployDto.processLinkType)

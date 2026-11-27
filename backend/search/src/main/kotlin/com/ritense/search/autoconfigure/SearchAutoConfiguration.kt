@@ -18,7 +18,7 @@ package com.ritense.search.autoconfigure
 
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.jsontype.NamedType
-import com.ritense.search.ObjectMapperConfigurer
+import com.ritense.search.DisplayTypeParameterJacksonModule
 import com.ritense.search.autodeployment.SearchListColumnDefinitionDeploymentService
 import com.ritense.search.domain.BooleanDisplayTypeParameter
 import com.ritense.search.domain.DateFormatDisplayTypeParameter
@@ -131,12 +131,9 @@ class SearchAutoConfiguration {
     }
 
     @Bean
-    fun searchObjectMapper(
-        objectMapper: ObjectMapper,
+    fun displayTypeParameterJacksonModule(
         displayTypeParameterTypes: Collection<NamedType>
-    ): ObjectMapperConfigurer {
-        return ObjectMapperConfigurer(objectMapper, displayTypeParameterTypes)
-    }
+    ) = DisplayTypeParameterJacksonModule(displayTypeParameterTypes)
 
     @Bean
     @ConditionalOnProperty(prefix = "valtimo.bootstrap", name = ["enabled"], havingValue = "true", matchIfMissing = true)

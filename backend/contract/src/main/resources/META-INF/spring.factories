@@ -1,4 +1,4 @@
 org.springframework.boot.EnvironmentPostProcessor=\
-  com.ritense.valtimo.contract.json.Jackson2PreferredEnvironmentPostProcessor
+  com.ritense.valtimo.contract.json.JacksonDefaultsEnvironmentPostProcessor
 org.springframework.boot.diagnostics.FailureAnalyzer=\
   com.ritense.valtimo.contract.json.JacksonPropertiesFailureAnalyzer

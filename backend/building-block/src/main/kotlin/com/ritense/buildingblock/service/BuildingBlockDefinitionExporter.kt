@@ -61,7 +61,7 @@ class BuildingBlockDefinitionExporter(
         val definitionExport = ExportFile(
             definitionPath,
             objectMapper
-                .writer(ExportPrettyPrinter())
+                .writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(
                     BuildingBlockDefinitionDto(
                         definition.id.key,

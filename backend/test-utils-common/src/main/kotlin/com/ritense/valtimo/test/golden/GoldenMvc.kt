@@ -47,7 +47,7 @@ object GoldenMvc {
         val envelope = mapper.createObjectNode()
             .put("status", response.status)
             .put("contentType", response.contentType)
-            .set<JsonNode>("body", body)
+            .set("body", body)
         GoldenJson.assertMatchesGolden(testClass, name, mapper.writeValueAsString(envelope), ignorePaths, unorderedPaths)
     }
 }

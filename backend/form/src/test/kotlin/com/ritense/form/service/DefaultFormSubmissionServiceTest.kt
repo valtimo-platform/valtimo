@@ -635,7 +635,7 @@ class DefaultFormSubmissionServiceTest {
         //Select Boxes
         val dataSelectBoxes = JsonNodeFactory.instance.objectNode()
         dataSelectBoxes.put("option1", "true")
-        formData.set<JsonNode>("selectBoxes", dataSelectBoxes)
+        formData.set("selectBoxes", dataSelectBoxes)
 
         //Date / Time
         formData.put("dateTime", "2020-09-24T12:00:00+02:00")
@@ -675,10 +675,10 @@ class DefaultFormSubmissionServiceTest {
         data.put("baseUrl", "http://localhost:4200")
         data.put("project", "")
         data.put("form", "")
-        file.set<JsonNode>("data", data)
+        file.set("data", data)
         file.put("originalName", "test.rtf")
         bijlageArray.add(file)
-        formData.set<JsonNode>("bijlagen", bijlageArray)
+        formData.set("bijlagen", bijlageArray)
         return formData
     }
 

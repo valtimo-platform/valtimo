@@ -47,7 +47,7 @@ class CaseTagExporter(
 
         val caseTagExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(caseTags.map(CaseTagDto::of))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(caseTags.map(CaseTagDto::of))
         )
 
         return ExportResult(caseTagExport)

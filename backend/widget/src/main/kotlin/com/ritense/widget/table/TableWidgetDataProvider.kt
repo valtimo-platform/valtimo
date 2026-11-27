@@ -96,7 +96,7 @@ class TableWidgetDataProvider(
         content: Iterable<JsonNode>,
     ): List<Map<String, Any?>> {
         return content.onEachIndexed { index, node ->
-            if (!node.isContainerNode) {
+            if (!node.isContainer) {
                 throw InvalidCollectionNodeTypeException(index)
             }
         }.map { child ->

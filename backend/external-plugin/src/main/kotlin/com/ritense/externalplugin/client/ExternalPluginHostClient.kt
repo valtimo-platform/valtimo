@@ -175,33 +175,33 @@ class ExternalPluginHostClient(
             put("pluginId", pluginId)
             put("pluginVersion", pluginVersion)
             put("title", title)
-            set<ObjectNode>("properties", properties)
+            set("properties", properties)
             put("serviceToken", serviceToken)
             put("gzacBaseUrl", gzacBaseUrl)
             put("ownerId", ownerId)
             if (!expectedContentHash.isNullOrBlank()) put("expectedContentHash", expectedContentHash)
             // Authoritative subscription list — replaces whatever the manifest declares.
-            set<ObjectNode>("eventSubscriptions", objectMapper.createArrayNode().apply {
+            set("eventSubscriptions", objectMapper.createArrayNode().apply {
                 eventSubscriptions.forEach { add(it) }
             })
-            set<ObjectNode>("grantedCapabilities", objectMapper.createArrayNode().apply {
+            set("grantedCapabilities", objectMapper.createArrayNode().apply {
                 grantedCapabilities.forEach { add(it) }
             })
-            set<ObjectNode>("grantedEndpoints", objectMapper.createArrayNode().apply {
+            set("grantedEndpoints", objectMapper.createArrayNode().apply {
                 grantedEndpoints.forEach { (method, pattern) ->
                     addObject().put("method", method).put("pattern", pattern)
                 }
             })
-            set<ObjectNode>("allowedEgress", objectMapper.createArrayNode().apply {
+            set("allowedEgress", objectMapper.createArrayNode().apply {
                 allowedEgress.forEach { add(it) }
             })
-            set<ObjectNode>("grantedContracts", objectMapper.createArrayNode().apply {
+            set("grantedContracts", objectMapper.createArrayNode().apply {
                 grantedContracts.forEach { add(it) }
             })
             // The host learns this GZAC instance's broker from the push (it never configures one
             // itself). Omitted when no broker is configured — events are then disabled for the config.
             if (!eventBrokerUrl.isNullOrBlank()) {
-                set<ObjectNode>("eventBroker", objectMapper.createObjectNode().apply {
+                set("eventBroker", objectMapper.createObjectNode().apply {
                     put("amqpUrl", eventBrokerUrl)
                     put("exchange", eventBrokerExchange)
                     put("exchangeType", eventBrokerExchangeType)
@@ -243,7 +243,7 @@ class ExternalPluginHostClient(
         val uri = buildUri(baseUrl, path)
         val body = objectMapper.createObjectNode().apply {
             put("gzacBaseUrl", gzacBaseUrl)
-            set<ObjectNode>("frontendOrigins", objectMapper.createArrayNode().apply {
+            set("frontendOrigins", objectMapper.createArrayNode().apply {
                 frontendOrigins.forEach { add(it) }
             })
         }

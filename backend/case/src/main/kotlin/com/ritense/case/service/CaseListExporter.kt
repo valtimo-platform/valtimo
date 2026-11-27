@@ -44,7 +44,7 @@ class CaseListExporter(
         }
 
         val exportFile = ByteArrayOutputStream().use {
-            mapper.writer(ExportPrettyPrinter()).writeValue(it, listColumns)
+            mapper.writer().with(ExportPrettyPrinter()).writeValue(it, listColumns)
 
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),

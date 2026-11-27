@@ -22,8 +22,9 @@ import org.springframework.core.Ordered
 import org.springframework.core.convert.ConversionFailedException
 
 /**
- * Spring Boot 4 binds `spring.jackson.*` to its Jackson 3 configuration, so a Boot 3 key that names a Jackson 2 feature
- * stops startup. Valtimo serializes with Jackson 2, which reads the same keys under `spring.jackson2.*`.
+ * Spring Boot 4 binds `spring.jackson.*` to Jackson 3, which moved the date, time and enum features out of
+ * `serialization` and `deserialization`, and dropped some Jackson 2 features. A Boot 3 key that names such a feature
+ * stops startup.
  */
 class JacksonPropertiesFailureAnalyzer : AbstractFailureAnalyzer<BindException>(), Ordered {
 
@@ -36,11 +37,20 @@ class JacksonPropertiesFailureAnalyzer : AbstractFailureAnalyzer<BindException>(
             .filterIsInstance<ConversionFailedException>()
             .firstOrNull()
             ?.value
+            ?.toString()
         val name = "$group.${feature ?: "*"}"
+        val jackson3Key = feature?.let {
+            JacksonDefaultsEnvironmentPostProcessor.jackson3Key(name.replaceFirst("spring.jackson.", "spring.jackson2."))
+        }
+        val action = if (jackson3Key != null && jackson3Key != name) {
+            "Jackson 3 moved this feature. Use '$jackson3Key' instead."
+        } else {
+            "Jackson 3 doesn't have this feature. Remove the property, or find its replacement in the Jackson 3 " +
+                "feature enums."
+        }
         return FailureAnalysis(
             "Property '$name' names a Jackson 2 feature that Spring Boot 4's Jackson 3 configuration doesn't support.",
-            "Valtimo serializes with Jackson 2. Move the property to " +
-                "'${name.replaceFirst("spring.jackson.", "spring.jackson2.")}'.",
+            action,
             cause
         )
     }

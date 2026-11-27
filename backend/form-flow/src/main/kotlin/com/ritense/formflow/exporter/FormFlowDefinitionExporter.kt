@@ -58,7 +58,7 @@ class FormFlowDefinitionExporter(
             ExportResult(
                 ExportFile(
                     PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, definition.id.key),
-                    objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(FormFlowDefinition.fromEntity(definition))
+                    objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(FormFlowDefinition.fromEntity(definition))
                 ),
                 relatedRequests
             )

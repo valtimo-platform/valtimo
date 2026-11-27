@@ -14,26 +14,17 @@
  * limitations under the License.
  */
 
-package com.ritense.document.domain.impl;
+package com.ritense.formflow.json
 
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.ObjectMapper;
+import com.ritense.formflow.domain.definition.configuration.step.StepTypeProperties
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.module.SimpleModule
 
 /**
- * @deprecated Replaced by {@link com.ritense.valtimo.contract.json.MapperSingleton }
+ * Registers the [StepTypeProperties] subtypes declared as [NamedType] beans.
  */
-@Deprecated(since = "11.2.0", forRemoval = true)
-public enum Mapper {
-    INSTANCE;
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
-    Mapper() {
-        // Perform any configuration on the ObjectMapper here.
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+class StepTypePropertiesJacksonModule(namedTypes: Collection<NamedType>) : SimpleModule("StepTypePropertiesModule") {
+    init {
+        registerSubtypes(*namedTypes.filter { StepTypeProperties::class.java.isAssignableFrom(it.type) }.toTypedArray())
     }
-
-    public ObjectMapper get() {
-        return objectMapper;
-    }
-
 }
