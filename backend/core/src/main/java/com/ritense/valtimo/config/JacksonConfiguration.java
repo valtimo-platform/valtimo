@@ -18,8 +18,10 @@ package com.ritense.valtimo.config;
 
 import com.ritense.valtimo.contract.json.MapperSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JsonFactoryBuilderCustomizer;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
+import tools.jackson.core.json.JsonFactoryBuilder;
 import tools.jackson.datatype.hibernate7.Hibernate7Module;
 import tools.jackson.module.blackbird.BlackbirdModule;
 
@@ -29,6 +31,14 @@ public class JacksonConfiguration {
     @Bean
     public JsonMapperBuilderCustomizer valtimoJsonMapperBuilderCustomizer() {
         return MapperSingleton.INSTANCE.getCustomizer();
+    }
+
+    /*
+     * spring.jackson.use-jackson2-defaults only reaches the mapper; this gives the factory Jackson 2's stream features.
+     */
+    @Bean
+    public JsonFactoryBuilderCustomizer jackson2DefaultsJsonFactoryBuilderCustomizer() {
+        return JsonFactoryBuilder::configureForJackson2;
     }
 
     /*

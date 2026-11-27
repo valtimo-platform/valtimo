@@ -23,6 +23,9 @@ import com.ritense.valtimo.contract.json.serializer.SortSerializer
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Sort
+import tools.jackson.core.StreamReadConstraints
+import tools.jackson.core.StreamWriteConstraints
+import tools.jackson.core.json.JsonFactory
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.MapperFeature
 import tools.jackson.databind.ObjectMapper
@@ -42,6 +45,8 @@ object MapperSingleton {
     val customizer = JsonMapperBuilderCustomizer { builder ->
         builder.defaultDateFormat(SimpleDateFormat(DATE_TIME_FORMAT))
         builder.disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
+        // Jackson 2 found constructor parameter names through the parameter-names module
+        builder.enable(MapperFeature.DETECT_PARAMETER_NAMES)
         builder.addModule(
             SimpleModule("ValtimoMapperSingleton")
                 .addSerializer(LocalDateTime::class.java, LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)))
@@ -67,10 +72,21 @@ object MapperSingleton {
      */
     @JvmStatic
     fun jackson2DefaultsBuilder(): JsonMapper.Builder =
-        JsonMapper.builderWithJackson2Defaults()
+        JsonMapper.builder(jackson2DefaultsFactory())
+            .configureForJackson2()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
             .addModules(JacksonModules.findModules())
+
+    /** Jackson 2's stream features and nesting limit of 1000; Jackson 3 allows 500. */
+    @JvmStatic
+    fun jackson2DefaultsFactory(): JsonFactory =
+        JsonFactory.builderWithJackson2Defaults()
+            .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(JACKSON2_MAX_NESTING_DEPTH).build())
+            .streamWriteConstraints(StreamWriteConstraints.builder().maxNestingDepth(JACKSON2_MAX_NESTING_DEPTH).build())
+            .build()
+
+    const val JACKSON2_MAX_NESTING_DEPTH = 1000
 
     internal fun createDefault(): ObjectMapper {
         val builder = jackson2DefaultsBuilder()

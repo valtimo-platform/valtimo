@@ -30,7 +30,7 @@ import tools.jackson.databind.cfg.JsonNodeFeature
 
 /**
  * Valtimo's mapper keeps Jackson 2 defaults, so stricter Jackson 3 parsing can't reject JSON that worked before:
- * `spring.jackson.use-jackson2-defaults` is `true` unless set otherwise.
+ * `spring.jackson.use-jackson2-defaults` is `true` and the nesting limits are Jackson 2's 1000, unless set otherwise.
  *
  * Valtimo 13 on Spring Boot 4 read `spring.jackson2.*`. Nothing reads those keys any more, so startup fails and names
  * the `spring.jackson.*` key to use instead.
@@ -40,7 +40,14 @@ class JacksonDefaultsEnvironmentPostProcessor : EnvironmentPostProcessor {
     override fun postProcessEnvironment(environment: ConfigurableEnvironment, application: SpringApplication) {
         if (!environment.propertySources.contains(PROPERTY_SOURCE_NAME)) {
             environment.propertySources.addLast(
-                MapPropertySource(PROPERTY_SOURCE_NAME, mapOf(USE_JACKSON2_DEFAULTS to "true"))
+                MapPropertySource(
+                    PROPERTY_SOURCE_NAME,
+                    mapOf(
+                        USE_JACKSON2_DEFAULTS to "true",
+                        READ_MAX_NESTING_DEPTH to MapperSingleton.JACKSON2_MAX_NESTING_DEPTH.toString(),
+                        WRITE_MAX_NESTING_DEPTH to MapperSingleton.JACKSON2_MAX_NESTING_DEPTH.toString(),
+                    )
+                )
             )
         }
         val jackson2Keys = ConfigurationPropertySources.get(environment)
@@ -58,6 +65,8 @@ class JacksonDefaultsEnvironmentPostProcessor : EnvironmentPostProcessor {
     companion object {
         const val PROPERTY_SOURCE_NAME = "valtimoJacksonDefaults"
         const val USE_JACKSON2_DEFAULTS = "spring.jackson.use-jackson2-defaults"
+        const val READ_MAX_NESTING_DEPTH = "spring.jackson.factory.constraints.read.max-nesting-depth"
+        const val WRITE_MAX_NESTING_DEPTH = "spring.jackson.factory.constraints.write.max-nesting-depth"
         private val JACKSON2 = ConfigurationPropertyName.of("spring.jackson2")
 
         fun jackson3Key(jackson2Key: String): String {
