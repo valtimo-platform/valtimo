@@ -28,6 +28,7 @@ import tools.jackson.core.StreamWriteConstraints
 import tools.jackson.core.json.JsonFactory
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.MapperFeature
+import tools.jackson.databind.cfg.ConstructorDetector
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer
 import tools.jackson.databind.json.JsonMapper
@@ -47,6 +48,8 @@ object MapperSingleton {
         builder.disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
         // Jackson 2 found constructor parameter names through the parameter-names module
         builder.enable(MapperFeature.DETECT_PARAMETER_NAMES)
+        // but, as in Jackson 2, a class with a default constructor is built through it and its setters
+        builder.constructorDetector(ConstructorDetector.DEFAULT.withAllowImplicitWithDefaultConstructor(false))
         builder.addModule(
             SimpleModule("ValtimoMapperSingleton")
                 .addSerializer(LocalDateTime::class.java, LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)))
@@ -57,6 +60,7 @@ object MapperSingleton {
                 .addSerializer(Locale::class.java, ToStringSerializer.instance)
         )
         builder.addModule(LegacyJsonNodes.module())
+        builder.addModules(JacksonModules.findModules())
     }
 
     private var mapper: ObjectMapper

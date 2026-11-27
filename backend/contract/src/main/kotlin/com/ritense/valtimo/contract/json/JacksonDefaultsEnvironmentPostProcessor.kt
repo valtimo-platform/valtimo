@@ -44,6 +44,8 @@ class JacksonDefaultsEnvironmentPostProcessor : EnvironmentPostProcessor {
                     PROPERTY_SOURCE_NAME,
                     mapOf(
                         USE_JACKSON2_DEFAULTS to "true",
+                        // MapperSingleton's customizer adds the modules, without Scala's
+                        FIND_AND_ADD_MODULES to "false",
                         READ_MAX_NESTING_DEPTH to MapperSingleton.JACKSON2_MAX_NESTING_DEPTH.toString(),
                         WRITE_MAX_NESTING_DEPTH to MapperSingleton.JACKSON2_MAX_NESTING_DEPTH.toString(),
                     )
@@ -65,6 +67,7 @@ class JacksonDefaultsEnvironmentPostProcessor : EnvironmentPostProcessor {
     companion object {
         const val PROPERTY_SOURCE_NAME = "valtimoJacksonDefaults"
         const val USE_JACKSON2_DEFAULTS = "spring.jackson.use-jackson2-defaults"
+        const val FIND_AND_ADD_MODULES = "spring.jackson.find-and-add-modules"
         const val READ_MAX_NESTING_DEPTH = "spring.jackson.factory.constraints.read.max-nesting-depth"
         const val WRITE_MAX_NESTING_DEPTH = "spring.jackson.factory.constraints.write.max-nesting-depth"
         private val JACKSON2 = ConfigurationPropertyName.of("spring.jackson2")
