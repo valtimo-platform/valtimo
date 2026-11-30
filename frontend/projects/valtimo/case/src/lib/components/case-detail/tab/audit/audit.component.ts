@@ -60,6 +60,10 @@ export class CaseDetailTabAuditComponent implements OnInit {
       return 'events.DocumentTeamAssignedEvent';
     }
 
+    if (eventName === 'DocumentUnassignedEvent' && auditEvent['teamKey']) {
+      return 'events.DocumentTeamUnassignedEvent';
+    }
+
     return 'events.' + eventName;
   }
 

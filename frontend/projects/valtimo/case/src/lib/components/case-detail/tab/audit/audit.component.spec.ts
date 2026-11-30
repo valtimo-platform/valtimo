@@ -73,4 +73,16 @@ describe('CaseDetailTabAuditComponent', () => {
       'events.DocumentAssigneeChangedEvent'
     );
   });
+
+  it('uses the team translation when a team is unassigned', () => {
+    const component = setup({
+      className: 'com.ritense.document.event.DocumentUnassignedEvent',
+      assigneeId: null,
+      teamKey: 'team-a',
+    });
+
+    expect(component.timelineItems[0].summaryTranslationKey).toBe(
+      'events.DocumentTeamUnassignedEvent'
+    );
+  });
 });
