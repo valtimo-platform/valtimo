@@ -89,22 +89,21 @@ class LegacyJsonNodeVariableIntTest : BaseIntegrationTest() {
     fun `JSON node variables written now are stored as the baseline stored them`() {
         val fixture = objectMapper.readTree(Files.readString(FIXTURE))
 
-        withJavaSerialization {
-            fixture.forEach { variable ->
-                val name = variable.get("name").stringValue()
-                val node = objectMapper.readTree(variable.get("json").stringValue())
-                val processInstanceId = runtimeService.startProcessInstanceByKey(
-                    PROCESS_KEY,
-                    mapOf(name to LegacyJsonNodes.toJackson2(node))
-                ).id
+        // As the plugins do: an object value, which Operaton Java-serializes even with that format disabled
+        fixture.forEach { variable ->
+            val name = variable.get("name").stringValue()
+            val node = objectMapper.readTree(variable.get("json").stringValue())
+            val processInstanceId = runtimeService.startProcessInstanceByKey(
+                PROCESS_KEY,
+                mapOf(name to LegacyJsonNodes.toJackson2(node))
+            ).id
 
-                val stored = checkNotNull(runtimeService.getVariableTyped<ObjectValue>(processInstanceId, name, false)) { name }
+            val stored = checkNotNull(runtimeService.getVariableTyped<ObjectValue>(processInstanceId, name, false)) { name }
 
-                assertThat(stored.objectTypeName).describedAs(name).isEqualTo(variable.get("objectTypeName").stringValue())
-                assertThat(stored.serializationDataFormat).describedAs(name)
-                    .isEqualTo(variable.get("serializationDataFormat").stringValue())
-                assertThat(stored.valueSerialized).describedAs(name).isEqualTo(variable.get("valueSerialized").stringValue())
-            }
+            assertThat(stored.objectTypeName).describedAs(name).isEqualTo(variable.get("objectTypeName").stringValue())
+            assertThat(stored.serializationDataFormat).describedAs(name)
+                .isEqualTo(variable.get("serializationDataFormat").stringValue())
+            assertThat(stored.valueSerialized).describedAs(name).isEqualTo(variable.get("valueSerialized").stringValue())
         }
     }
 
