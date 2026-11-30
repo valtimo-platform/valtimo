@@ -11,6 +11,7 @@
     "ng": "ng",
     "installDeps": "npm install",
     "devMode": "npm run start",
+    "postinstall": "node scripts/copy-dev-plugin-packages.js",
     "syncLibDepsToRootDeps": "node scripts/sync-lib-deps.js && npm run prettier:write",
     "start": "node --max_old_space_size=8048 ./node_modules/@angular/cli/bin/ng.js serve dev --proxy-config proxy.conf.json",
     "start:gzac": "node --max_old_space_size=8048 ./node_modules/@angular/cli/bin/ng.js serve gzac --proxy-config proxy.conf.json",
@@ -232,6 +233,7 @@
     "@carbon/icons": "11.59.0",
     "@carbon/styles": "1.80.0",
     "@carbon/themes": "11.51.0",
+    "@epistola.app/valtimo-plugin": "1.0.4",
     "@floating-ui/dom": "1.7.4",
     "@formio/angular": "11.0.6",
     "@formio/bootstrap": "4.0.5",
@@ -263,7 +265,7 @@
     "deepmerge-ts": "8.0.2",
     "diagram-js": "15.3.0",
     "dmn-js": "17.2.0",
-    "dompurify": "3.4.14",
+    "dompurify": "3.4.17",
     "dropzone": "6.0.0-beta.2",
     "flatpickr": "4.6.13",
     "hammerjs": "2.0.8",
@@ -295,7 +297,7 @@
     "select2": "4.1.0-rc.0",
     "semver": "7.7.1",
     "stylus": "0.64.0",
-    "swagger-ui": "5.21.0",
+    "swagger-ui": "5.34.1",
     "tslib": "2.8.1",
     "typescript": "5.8.3",
     "uuid": "11.1.0",
@@ -350,15 +352,11 @@
     "@nx/nx-linux-x64-gnu": "20.8.1"
   },
   "overrides": {
-    "swagger-client": "3.37.3",
-    "swagger-ui": {
-      "js-yaml": "4.3.2"
-    },
     "feelers": {
       "@bpmn-io/cm-theme": "0.1.0-alpha.2"
     },
-    "vite": "6.4.3",
-    "piscina": "4.9.3",
+    "vite": "6.4.5",
+    "piscina": "4.9.4",
     "serialize-javascript": "7.0.7",
     "sigstore": "4.1.1",
     "lodash": "4.18.1",
@@ -371,8 +369,10 @@
       "http-proxy-middleware": "3.0.7"
     },
     "@angular/cli": {
-      "tar": "7.5.19"
-    }
+      "tar": "7.5.22",
+      "pacote": "21.5.3"
+    },
+    "webpack-dev-middleware": "7.4.6"
   },
   "workspaces": [
     "projects/valtimo/*"
