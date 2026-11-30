@@ -100,9 +100,7 @@ public class OpenApiAutoConfiguration {
     }
 
     /**
-     * springdoc 3 reads models with Jackson 3, which doesn't know Jackson 2's {@code JsonNode} and documents it as a
-     * bean with getters such as {@code textual} and {@code pojo}. Valtimo's JSON nodes are free-form objects, as springdoc
-     * 2 documented them.
+     * springdoc 3 leaves {@code JsonNode} untyped. Valtimo's JSON nodes are documented as free-form objects, as in 13.x.
      */
     @Bean
     @ConditionalOnMissingBean(name = "jackson2JsonNodeSchemaCustomizer")
