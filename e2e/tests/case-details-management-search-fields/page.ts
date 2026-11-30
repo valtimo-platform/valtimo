@@ -165,9 +165,9 @@ export class CaseDetailsManagementSearchFieldsPage {
     fieldType: string;
     matchType?: string;
   }) {
+    await settleModalReset(this.page);
     await this.addSearchFieldButton.click();
     await expect(this.titleInput).toBeVisible();
-    await settleModalReset(this.page);
 
     if (field.title) {
       await this.titleInput.fill(field.title);

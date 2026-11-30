@@ -319,11 +319,18 @@ export async function fetchBackendErrors(
   const afterTimestamp = toLocalDateTime(sinceMs - 1_000);
   const beforeTimestamp = options.untilMs ? toLocalDateTime(options.untilMs + 1_000) : undefined;
   try {
-    const ctx = await getContext();
-    for (;;) {
-      const res = await ctx.post(`${LOGGING_SEARCH_ENDPOINT}?size=${options.limit ?? 5}`, {
+    let ctx = await getContext();
+    const search = (context: APIRequestContext) =>
+      context.post(`${LOGGING_SEARCH_ENDPOINT}?size=${options.limit ?? 5}`, {
         data: {afterTimestamp, beforeTimestamp, level: 'ERROR'},
       });
+    for (;;) {
+      let res = await search(ctx);
+      // Reporter runs for the whole suite; token from globalSetup expires mid-run.
+      if (res.status() === 401) {
+        ctx = await refreshContext();
+        res = await search(ctx);
+      }
       if (!res.ok()) return [];
       const events: LoggingEvent[] = (await res.json()).content ?? [];
       if (events.length || Date.now() >= deadline) return events.map(summarizeLoggingEvent);
