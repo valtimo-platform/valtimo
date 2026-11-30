@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {Components, Formio} from 'formiojs';
+import {Components, Formio} from '@formio/js';
 import {createCustomFormioComponent} from './create-custom-component';
 import {FormioCustomComponentInfo} from './elements.common';
 
