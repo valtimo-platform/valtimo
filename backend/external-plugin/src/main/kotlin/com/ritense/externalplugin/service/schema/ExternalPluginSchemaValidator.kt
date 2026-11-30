@@ -104,13 +104,35 @@ class ExternalPluginSchemaValidator(
         // A provider manifest must not make GZAC load anything: only the bundled meta-schemas resolve.
         private val REGISTRY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12) { builder ->
             builder
-                .schemaLoader { it.block { iri -> !isMetaSchema(iri.toString()) } }
+                .schemaLoader { it.block { iri -> !isBundledMetaSchema(iri.toString()) } }
                 .schemaRegistryConfig(
                     SchemaRegistryConfig.builder().regularExpressionFactory(BoundedRegularExpressionFactory).build()
                 )
         }
 
-        private fun isMetaSchema(iri: String) =
-            iri.startsWith("https://json-schema.org/") || iri.startsWith("http://json-schema.org/")
+        // The library maps any json-schema.org address to the classpath, so allow only the files it bundles
+        private val BUNDLED_META_SCHEMAS = listOf(
+            "draft-04/schema",
+            "draft-06/schema",
+            "draft-07/schema",
+            "draft/2019-09/schema",
+            "draft/2019-09/meta/applicator",
+            "draft/2019-09/meta/content",
+            "draft/2019-09/meta/core",
+            "draft/2019-09/meta/format",
+            "draft/2019-09/meta/meta-data",
+            "draft/2019-09/meta/validation",
+            "draft/2020-12/schema",
+            "draft/2020-12/meta/applicator",
+            "draft/2020-12/meta/content",
+            "draft/2020-12/meta/core",
+            "draft/2020-12/meta/format-annotation",
+            "draft/2020-12/meta/format-assertion",
+            "draft/2020-12/meta/meta-data",
+            "draft/2020-12/meta/unevaluated",
+            "draft/2020-12/meta/validation",
+        ).flatMap { listOf("https://json-schema.org/$it", "http://json-schema.org/$it") }.toSet()
+
+        private fun isBundledMetaSchema(iri: String) = iri.removeSuffix("#") in BUNDLED_META_SCHEMAS
     }
 }

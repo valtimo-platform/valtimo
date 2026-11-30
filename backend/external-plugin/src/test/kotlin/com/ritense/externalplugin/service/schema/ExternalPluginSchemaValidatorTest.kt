@@ -110,6 +110,16 @@ class ExternalPluginSchemaValidatorTest {
     }
 
     @Test
+    fun `a json-schema·org address that isn't a bundled meta-schema is an invalid schema`() {
+        val outcome = validateWithin2s(
+            """{"${'$'}ref":"https://json-schema.org/schema/classpath-probe.json"}""",
+            objectMapper.valueToTree("x"),
+        )
+
+        assertThat(outcome).isInstanceOf(Outcome.SchemaInvalid::class.java)
+    }
+
+    @Test
     fun `a reference within the schema and a meta-schema resolve`() {
         val schema = """
             {
@@ -121,6 +131,14 @@ class ExternalPluginSchemaValidatorTest {
 
         assertThat(validateWithin2s(schema, objectMapper.valueToTree("ABC"))).isEqualTo(Outcome.Valid)
         assertThat(validateWithin2s(schema, objectMapper.valueToTree("abc"))).isInstanceOf(Outcome.Violations::class.java)
+    }
+
+    @Test
+    fun `an older draft's meta-schema resolves`() {
+        val schema = """{"${'$'}schema":"http://json-schema.org/draft-07/schema#","type":"string"}"""
+
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree("x"))).isEqualTo(Outcome.Valid)
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree(1))).isInstanceOf(Outcome.Violations::class.java)
     }
 
     @Test
