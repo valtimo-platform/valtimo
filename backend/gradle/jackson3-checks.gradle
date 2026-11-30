@@ -20,7 +20,7 @@ def jackson2Pattern = ~/com\.fasterxml\.jackson\.(core|databind|module|datatype|
 // Keycloak's admin client is built on Jackson 2
 def jackson2Allowed = [
     "keycloak-iam/src/main/java/com/valtimo/keycloak/service/KeycloakService.java",
-    // reads 13.x process variables by class name
+    // JSON process variables stay Jackson 2 nodes
     "contract/src/main/kotlin/com/ritense/valtimo/contract/json/LegacyJsonNodes.kt",
 ]
 

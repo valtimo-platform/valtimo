@@ -12,6 +12,7 @@ import com.ritense.exact.plugin.ExactPlugin.ExactCallProperties
 import com.ritense.exact.service.ExactService
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.testutilscommon.http.JacksonHttp
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.operaton.bpm.engine.delegate.DelegateExecution
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argThat
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
@@ -88,7 +90,7 @@ internal class ExactPluginTest {
 
         exactPlugin.getCallExact(execution, properties)
 
-        verify(execution).setVariable(eq("exactGetResult"), any<JsonNode>())
+        verify(execution).setVariable(eq("exactGetResult"), argThat { LegacyJsonNodes.isJackson2Node(this) })
 
         val request = mockWebServer.takeRequest()
         assertEquals("GET", request.method)
@@ -172,7 +174,7 @@ internal class ExactPluginTest {
 
         exactPlugin.postCallExact(execution, properties)
 
-        verify(execution).setVariable(eq("exactPostResult"), any<JsonNode>())
+        verify(execution).setVariable(eq("exactPostResult"), argThat { LegacyJsonNodes.isJackson2Node(this) })
 
         val request = mockWebServer.takeRequest()
         assertEquals("POST", request.method)
@@ -270,7 +272,7 @@ internal class ExactPluginTest {
 
         exactPlugin.putCallExact(execution, properties)
 
-        verify(execution).setVariable(eq("exactPutResult"), any<JsonNode>())
+        verify(execution).setVariable(eq("exactPutResult"), argThat { LegacyJsonNodes.isJackson2Node(this) })
 
         val request = mockWebServer.takeRequest()
         assertEquals("PUT", request.method)

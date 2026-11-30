@@ -26,6 +26,8 @@ import com.ritense.besluitenapi.client.CreateBesluitInformatieObject
 import com.ritense.besluitenapi.client.CreateBesluitRequest
 import com.ritense.besluitenapi.client.PatchBesluitRequest
 import com.ritense.besluitenapi.client.Vervalreden
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
+import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.zakenapi.ZaakUrlProvider
 import com.ritense.zgw.Rsin
 import org.junit.Assert.assertThrows
@@ -334,7 +336,7 @@ class BesluitenApiPluginTest {
             )
         ).thenReturn(besluit)
 
-        val besluitJson = mock<JsonNode>()
+        val besluitJson = MapperSingleton.get().readTree("""{"url":"http://catalogus.api/besluit"}""")
         whenever(objectMapper.valueToTree<JsonNode>(besluit)).thenReturn(besluitJson)
 
         val result = plugin.getBesluit(executionMock, besluitUrl, resultProcessVariable)
@@ -362,7 +364,7 @@ class BesluitenApiPluginTest {
             baseUrl,
             besluitUuid
         )
-        verify(executionMock, times(1)).setVariable(resultProcessVariable, besluitJson)
+        verify(executionMock, times(1)).setVariable(resultProcessVariable, LegacyJsonNodes.toJackson2(besluitJson))
     }
 
     @Test

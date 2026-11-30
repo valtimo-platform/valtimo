@@ -63,6 +63,8 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-webclient"
 
     implementation "tools.jackson.module:jackson-module-blackbird"
+    // JSON process variables stay Jackson 2 nodes
+    implementation "com.fasterxml.jackson.core:jackson-databind"
 
     implementation "org.apache.httpcomponents.client5:httpclient5"
 

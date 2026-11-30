@@ -27,6 +27,7 @@ import org.operaton.bpm.engine.ProcessEngineConfiguration
 import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl
 import org.operaton.bpm.engine.variable.Variables
+import org.operaton.bpm.engine.variable.value.ObjectValue
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.transaction.annotation.Transactional
 import java.nio.file.Files
@@ -34,7 +35,7 @@ import java.nio.file.Paths
 
 /**
  * BesluitenApiPlugin and ExactPlugin store JsonNode results as Java-serialized process variables. The fixture holds
- * variables written by the Boot 3.5 baseline; they read back as Jackson 2 nodes, which Valtimo converts.
+ * variables written by the Boot 3.5 baseline. They read back as Jackson 2 nodes, and new ones are stored the same way.
  */
 @Transactional
 class LegacyJsonNodeVariableIntTest : BaseIntegrationTest() {
@@ -80,6 +81,29 @@ class LegacyJsonNodeVariableIntTest : BaseIntegrationTest() {
                 assertThat(LegacyJsonNodes.toJackson3(value)).describedAs(name).isEqualTo(expected)
                 assertThat(objectMapper.valueToTree<JsonNode>(mapOf(name to value)).get(name)).describedAs(name)
                     .isEqualTo(expected)
+            }
+        }
+    }
+
+    @Test
+    fun `JSON node variables written now are stored as the baseline stored them`() {
+        val fixture = objectMapper.readTree(Files.readString(FIXTURE))
+
+        withJavaSerialization {
+            fixture.forEach { variable ->
+                val name = variable.get("name").stringValue()
+                val node = objectMapper.readTree(variable.get("json").stringValue())
+                val processInstanceId = runtimeService.startProcessInstanceByKey(
+                    PROCESS_KEY,
+                    mapOf(name to LegacyJsonNodes.toJackson2(node))
+                ).id
+
+                val stored = checkNotNull(runtimeService.getVariableTyped<ObjectValue>(processInstanceId, name, false)) { name }
+
+                assertThat(stored.objectTypeName).describedAs(name).isEqualTo(variable.get("objectTypeName").stringValue())
+                assertThat(stored.serializationDataFormat).describedAs(name)
+                    .isEqualTo(variable.get("serializationDataFormat").stringValue())
+                assertThat(stored.valueSerialized).describedAs(name).isEqualTo(variable.get("valueSerialized").stringValue())
             }
         }
     }

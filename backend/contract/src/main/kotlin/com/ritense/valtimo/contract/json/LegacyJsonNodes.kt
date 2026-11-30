@@ -22,44 +22,72 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.node.BigIntegerNode
+import tools.jackson.databind.node.DecimalNode
+import tools.jackson.databind.node.DoubleNode
+import tools.jackson.databind.node.FloatNode
+import tools.jackson.databind.node.IntNode
+import tools.jackson.databind.node.JsonNodeType
+import tools.jackson.databind.node.LongNode
+import tools.jackson.databind.node.POJONode
+import tools.jackson.databind.node.ShortNode
 import tools.jackson.databind.ser.std.StdSerializer
+import com.fasterxml.jackson.databind.JsonNode as Jackson2Node
+import com.fasterxml.jackson.databind.node.JsonNodeFactory as Jackson2NodeFactory
 
 /**
- * Process variables written by Valtimo 13 can hold Jackson 2 `JsonNode`s, Java-serialized by Operaton. They still read
- * back as Jackson 2 objects. These convert them to Jackson 3 through their JSON text; Jackson 2 itself isn't needed at
- * compile time.
+ * Operaton Java-serializes a JSON node process variable, so the stored bytes name the node's class. Valtimo 13 stored
+ * Jackson 2 nodes, and new ones stay Jackson 2 too:
+ * - variables of old and new process instances have the same type, so BPMN expressions on them behave the same;
+ * - after a rollback to Valtimo 13, which has no Jackson 3, the variables still load.
+ * Valtimo's own mapper writes these nodes as the JSON they hold.
  */
 object LegacyJsonNodes {
 
-    private const val JACKSON2_NODE = "com.fasterxml.jackson.databind.JsonNode"
     private val parser = JsonMapper.builderWithJackson2Defaults().build()
+    private val jackson2Nodes = Jackson2NodeFactory.withExactBigDecimals(true)
 
     @JvmStatic
-    fun isJackson2Node(value: Any?): Boolean = value != null && jackson2NodeClass?.isInstance(value) == true
+    fun isJackson2Node(value: Any?): Boolean = value is Jackson2Node
 
     /** [value] as a Jackson 3 node when it is a Jackson 2 node, otherwise [value] itself. */
     @JvmStatic
-    fun toJackson3(value: Any?): Any? = if (isJackson2Node(value)) parser.readTree(value.toString()) else value
+    fun toJackson3(value: Any?): Any? = if (value is Jackson2Node) parser.readTree(value.toString()) else value
+
+    /** [node] as a Jackson 2 node, to store as a process variable. */
+    @JvmStatic
+    fun toJackson2(node: JsonNode): Any = jackson2(node)
 
     /** Writes Jackson 2 nodes as the JSON they hold, so `valueToTree` and REST responses see the same data. */
     @JvmStatic
-    fun module(): JacksonModule {
-        val module = SimpleModule("LegacyJsonNodes")
-        jackson2NodeClass?.let {
-            @Suppress("UNCHECKED_CAST")
-            module.addSerializer(it as Class<Any>, Jackson2NodeSerializer)
+    fun module(): JacksonModule = SimpleModule("LegacyJsonNodes").addSerializer(Jackson2Node::class.java, Jackson2NodeSerializer)
+
+    private fun jackson2(node: JsonNode): Jackson2Node = when (node.nodeType) {
+        JsonNodeType.OBJECT -> jackson2Nodes.objectNode().also { target ->
+            node.properties().forEach { (name, value) -> target.replace(name, jackson2(value)) }
         }
-        return module
+        JsonNodeType.ARRAY -> jackson2Nodes.arrayNode().also { target -> node.values().forEach { target.add(jackson2(it)) } }
+        JsonNodeType.STRING -> jackson2Nodes.textNode(node.stringValue())
+        JsonNodeType.NUMBER -> jackson2Number(node)
+        JsonNodeType.BOOLEAN -> jackson2Nodes.booleanNode(node.booleanValue())
+        JsonNodeType.BINARY -> jackson2Nodes.binaryNode(node.binaryValue())
+        JsonNodeType.POJO -> jackson2Nodes.pojoNode((node as POJONode).pojo)
+        JsonNodeType.NULL, JsonNodeType.MISSING -> jackson2Nodes.nullNode()
     }
 
-    private val jackson2NodeClass: Class<*>? = try {
-        Class.forName(JACKSON2_NODE, false, LegacyJsonNodes::class.java.classLoader)
-    } catch (e: ClassNotFoundException) {
-        null
+    private fun jackson2Number(node: JsonNode): Jackson2Node = when (node) {
+        is ShortNode -> jackson2Nodes.numberNode(node.shortValue())
+        is IntNode -> jackson2Nodes.numberNode(node.intValue())
+        is LongNode -> jackson2Nodes.numberNode(node.longValue())
+        is BigIntegerNode -> jackson2Nodes.numberNode(node.bigIntegerValue())
+        is FloatNode -> jackson2Nodes.numberNode(node.floatValue())
+        is DoubleNode -> jackson2Nodes.numberNode(node.doubleValue())
+        is DecimalNode -> jackson2Nodes.numberNode(node.decimalValue())
+        else -> jackson2Nodes.numberNode(node.decimalValue())
     }
 
-    private object Jackson2NodeSerializer : StdSerializer<Any>(Any::class.java) {
-        override fun serialize(value: Any, gen: JsonGenerator, ctxt: SerializationContext) {
+    private object Jackson2NodeSerializer : StdSerializer<Jackson2Node>(Jackson2Node::class.java) {
+        override fun serialize(value: Jackson2Node, gen: JsonGenerator, ctxt: SerializationContext) {
             gen.writeTree(parser.readTree(value.toString()) as JsonNode)
         }
     }
