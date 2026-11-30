@@ -14,6 +14,7 @@
     "DocumentRelatedFileRemovedEvent": "Gerelateerd bestand verwijderd",
     "BesluitAddedEvent": "Besluit toegevoegd > {{identificatie}}",
     "DocumentAssigneeChangedEvent": "De behandelaar is gewijzigd naar {{assigneeName}}",
+    "DocumentTeamAssignedEvent": "Het dossier is toegewezen aan team {{assignedTeamTitle}}",
     "DocumentUnassignedEvent": "De behandelaar is van het dossier afgehaald",
     "TaskDueDateSetEvent": "Vervaldatum van taak ingesteld > {{taskName}}",
     "CaseMigratedEvent": "Dossier gemigreerd van {{fromVersionTag}} naar {{toVersionTag}}",

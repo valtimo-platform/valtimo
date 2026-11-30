@@ -14,6 +14,7 @@
     "DocumentRelatedFileRemovedEvent": "Related file removed",
     "BesluitAddedEvent": "Decision added > {{identificatie}}",
     "DocumentAssigneeChangedEvent": "The assignee has been changed to {{assigneeName}}",
+    "DocumentTeamAssignedEvent": "The case has been assigned to team {{assignedTeamTitle}}",
     "DocumentUnassignedEvent": "The assignee has been unassigned",
     "TaskDueDateSetEvent": "Task due date set > {{taskName}}",
     "CaseMigratedEvent": "Case migrated from {{fromVersionTag}} to {{toVersionTag}}",
