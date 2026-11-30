@@ -103,6 +103,27 @@ class ExternalPluginSchemaValidatorTest {
     }
 
     @Test
+    fun `a classpath reference is an invalid schema`() {
+        val outcome = validateWithin2s("""{"${'$'}ref":"classpath:/config/application.yml"}""", objectMapper.valueToTree("x"))
+
+        assertThat(outcome).isInstanceOf(Outcome.SchemaInvalid::class.java)
+    }
+
+    @Test
+    fun `a reference within the schema and a meta-schema resolve`() {
+        val schema = """
+            {
+              "${'$'}schema": "https://json-schema.org/draft/2020-12/schema",
+              "${'$'}defs": { "code": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+              "${'$'}ref": "#/${'$'}defs/code"
+            }
+        """.trimIndent()
+
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree("ABC"))).isEqualTo(Outcome.Valid)
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree("abc"))).isInstanceOf(Outcome.Violations::class.java)
+    }
+
+    @Test
     fun `a schema that is not an object is invalid`() {
         assertThat(validateWithin2s("\"string\"", objectMapper.valueToTree("x")))
             .isEqualTo(Outcome.SchemaInvalid("the schema must be a JSON object"))

@@ -459,7 +459,10 @@ transferred between the two: each side runs under its own grants, and the provid
 Declare what you serve. `input` and `output` are optional JSON Schemas that GZAC enforces as broker:
 a payload that does not match `input` never reaches you, and a result that breaks `output` (or
 lacks an `outputs` key, or exceeds the payload cap) fails the call with `PROVIDER_INVALID_RESULT`.
-Schemas are self-contained — remote `$ref`s are not resolved.
+Schemas must be self-contained. A `$ref` can point inside the same schema, such as
+`#/$defs/code`, or to a JSON Schema meta-schema on `json-schema.org`, which GZAC ships with. Any
+other `$ref`, such as a URL, a file or a `classpath:` resource, makes the schema invalid: a manifest
+never makes GZAC fetch or read anything.
 
 GZAC checks every `input` and `output` schema when a package is uploaded and when a changed
 package is accepted: a schema that does not compile, or is larger than 64 KiB (by default), is
