@@ -157,6 +157,13 @@ allprojects {
                 // CVE override: httpclient 4.5.3 pulled in transitively by lutung has a known
                 // vulnerability. Force upgrade to the latest 4.5.x release.
                 dependency "org.apache.httpcomponents:httpclient:${apacheHttpclientVersion}"
+                // CVE override: Tika 3.3.3 brings Bouncy Castle 1.86.1
+                dependencySet(group: "org.bouncycastle", version: bouncycastleVersion) {
+                    entry "bcprov-jdk18on"
+                    entry "bcpkix-jdk18on"
+                    entry "bcutil-jdk18on"
+                    entry "bcjmail-jdk18on"
+                }
             }
         }
 

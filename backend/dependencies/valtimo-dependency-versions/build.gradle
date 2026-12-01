@@ -24,6 +24,11 @@ dependencies {
     api(platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}"))
     api(platform("software.amazon.awssdk:bom:${awssdkVersion}"))
     constraints {
+        // Tika brings an older Bouncy Castle to implementation projects
+        api("org.bouncycastle:bcprov-jdk18on:${bouncycastleVersion}")
+        api("org.bouncycastle:bcpkix-jdk18on:${bouncycastleVersion}")
+        api("org.bouncycastle:bcutil-jdk18on:${bouncycastleVersion}")
+        api("org.bouncycastle:bcjmail-jdk18on:${bouncycastleVersion}")
         api(project(":backend:admin-settings"))
         api(project(":backend:audit"))
         api(project(":backend:authorization"))
