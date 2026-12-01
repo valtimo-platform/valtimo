@@ -107,7 +107,7 @@ test.describe('Case group — List columns', () => {
         ]);
         await expect(columnsPage.list.rows).toHaveCount(1);
         await expect(columnsPage.list.cell('name', COLUMN_CELL.name)).toHaveText('Name');
-        await expect(columnsPage.list.cell('name', COLUMN_CELL.displayType)).toHaveText('text');
+        await expect(columnsPage.list.cell('name', COLUMN_CELL.displayType)).toHaveText('Text');
         await expect(columnsPage.list.cell('name', COLUMN_CELL.sortable)).toHaveText('No');
       });
 
@@ -124,7 +124,7 @@ test.describe('Case group — List columns', () => {
         await expect(columnsPage.sortableHint).toBeHidden();
 
         await columnsPage.modal.fillPath(verhuizing, 'case:createdOn');
-        await columnsPage.selectDisplayType('date');
+        await columnsPage.selectDisplayType('Date');
         await expect(columnsPage.dateFormatInput).toBeVisible();
         await columnsPage.checkSortable();
         await columnsPage.selectDefaultSort('Descending');
@@ -134,7 +134,7 @@ test.describe('Case group — List columns', () => {
         expect(sent.map(column => column.key)).toEqual(['name', 'created-on']);
         await expect(columnsPage.list.cell('created-on', COLUMN_CELL.sortable)).toHaveText('Yes');
         await expect(columnsPage.list.cell('created-on', COLUMN_CELL.displayType)).toHaveText(
-          'date'
+          'Date'
         );
         const createdOn = (await savedColumns()).find(column => column.key === 'created-on');
         expect(createdOn).toMatchObject({sortable: true, defaultSort: 'DESC'});
@@ -239,11 +239,11 @@ test.describe('Case group — List columns', () => {
 
     test('offers text, date, boolean, enum and tags', async () => {
       expect(await columnsPage.modal.dropdownOptions(columnsPage.displayTypeDropdown)).toEqual([
-        'text',
-        'date',
-        'boolean',
-        'enum',
-        'tags',
+        'Text',
+        'Date',
+        'Yes/no',
+        'Enumeration',
+        'Tags',
       ]);
     });
 
@@ -251,7 +251,7 @@ test.describe('Case group — List columns', () => {
       await columnsPage.modal.fillPath(bezwaar, 'case:createdOn');
       await columnsPage.checkSortable();
 
-      await columnsPage.selectDisplayType('tags');
+      await columnsPage.selectDisplayType('Tags');
 
       await expect(columnsPage.tagAmountInput).toBeVisible();
       await expect(columnsPage.sortableInput).not.toBeChecked();
@@ -259,10 +259,10 @@ test.describe('Case group — List columns', () => {
     });
 
     test('enum and boolean show the value mapping input', async () => {
-      await columnsPage.selectDisplayType('enum');
+      await columnsPage.selectDisplayType('Enumeration');
       await expect(columnsPage.enumInput).toBeVisible();
 
-      await columnsPage.selectDisplayType('boolean');
+      await columnsPage.selectDisplayType('Yes/no');
       await expect(columnsPage.enumInput).toBeVisible();
       await expect(columnsPage.dateFormatInput).toBeHidden();
     });
