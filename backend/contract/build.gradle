@@ -42,9 +42,7 @@ dependencies {
     api "tools.jackson.module:jackson-module-kotlin"
 
     api "org.springframework.security:spring-security-core"
-    api "org.springframework:spring-webmvc"
-    api "jakarta.validation:jakarta.validation-api"
-    api "jakarta.annotation:jakarta.annotation-api"
+    api "org.springframework:spring-web"
     api "org.springframework.boot:spring-boot"
     api "org.springframework.data:spring-data-commons"
     api "org.semver4j:semver4j:${semver4jVersion}"

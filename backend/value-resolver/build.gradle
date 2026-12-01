@@ -49,6 +49,7 @@ dependencies {
     implementation "io.github.oshai:kotlin-logging:${kotlinLoggingVersion}"
 
     implementation "org.springframework.boot:spring-boot-starter-webmvc"
+    implementation "jakarta.validation:jakarta.validation-api"
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springframework.boot:spring-boot-starter"
     implementation "org.springframework.boot:spring-boot-autoconfigure"

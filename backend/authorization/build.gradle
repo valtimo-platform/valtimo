@@ -40,6 +40,7 @@ dependencies {
     implementation project(":backend:contract")
     implementation("org.springframework.security:spring-security-core")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation "jakarta.validation:jakarta.validation-api"
     implementation "org.springframework.boot:spring-boot-starter-webmvc"
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation("com.jayway.jsonpath:json-path")
