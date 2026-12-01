@@ -40,6 +40,9 @@ import com.ritense.documentenapi.domain.DocumentenApiColumnKey.TITEL
 import com.ritense.documentenapi.domain.DocumentenApiColumnKey.TREFWOORDEN
 import com.ritense.documentenapi.domain.DocumentenApiColumnKey.VERTROUWELIJKHEIDAANDUIDING
 import com.ritense.documentenapi.domain.DocumentenApiVersion
+import com.ritense.documentenapi.owner.CaseDocumentsOwner
+import com.ritense.documentenapi.owner.CaseDocumentsOwnerResolver
+import com.ritense.documentenapi.owner.resolveOwner
 import com.ritense.documentenapi.service.DocumentenApiService
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.documentenapi.web.rest.dto.DocumentSearchRequest
@@ -82,6 +85,7 @@ class ZaakDocumentService(
     private val documentenApiVersionService: DocumentenApiVersionService,
     private val authorizationService: AuthorizationService,
     private val documentService: DocumentService,
+    private val caseDocumentsOwnerResolvers: List<CaseDocumentsOwnerResolver> = emptyList(),
 ) {
 
     fun getInformatieObjectenAsRelatedFiles(
@@ -98,7 +102,14 @@ class ZaakDocumentService(
             return emptyList()
         }
 
-        val zaakUri = zaakUrlProvider.getZaakUrl(caseDocumentId)
+        val owner = getDocumentsOwner(caseDocumentId)
+        if (owner.kind == CaseDocumentsOwner.Kind.OBJECT) {
+            val (viewPermissions, modifyPermissions, deletePermissions) = prefetchDocumentPermissions()
+            return getObjectInformatieObjecten(caseDocumentId, owner).map { (pluginConfiguration, informatieObject) ->
+                mapRelatedFile(informatieObject, pluginConfiguration, caseDocumentId, viewPermissions, modifyPermissions, deletePermissions)
+            }
+        }
+        val zaakUri = owner.url
 
         val zakenApiPlugin = checkNotNull(
             pluginService.createInstance(
@@ -118,7 +129,7 @@ class ZaakDocumentService(
         documentSearchRequest: DocumentSearchRequest,
         pageable: Pageable,
     ): Page<DocumentenApiDocumentDto> {
-        val zaakUri = zaakUrlProvider.getZaakUrl(caseDocumentId)
+        val owner = getDocumentsOwner(caseDocumentId)
         val version = documentenApiVersionService.getVersionByDocumentId(caseDocumentId)
         check(documentSearchRequest.informatieobjecttype != null, INFORMATIEOBJECTTYPE_OMSCHRIJVING, version)
         check(documentSearchRequest.titel != null, TITEL, version)
@@ -147,14 +158,24 @@ class ZaakDocumentService(
         val (viewPermissions, modifyPermissions, deletePermissions) = prefetchDocumentPermissions()
 
         return if (version.supportsFilterableColumns() && version.supportsSortableColumns()) {
+            val ownerSearchRequest = when (owner.kind) {
+                CaseDocumentsOwner.Kind.ZAAK -> documentSearchRequest.copy(zaakUrl = owner.url)
+                CaseDocumentsOwner.Kind.OBJECT -> documentSearchRequest.copy(objectUrl = owner.url, objectType = owner.objectType)
+            }
             documentenApiService.getCaseInformatieObjecten(
                 caseDocumentId,
-                documentSearchRequest.copy(zaakUrl = zaakUri),
+                ownerSearchRequest,
                 pageable
             ).map {
                 mapDocumentenApiDocument(it, version, caseDocumentId, viewPermissions, modifyPermissions, deletePermissions)
             }
+        } else if (owner.kind == CaseDocumentsOwner.Kind.OBJECT) {
+            val documenten = getObjectInformatieObjecten(caseDocumentId, owner).map { (_, informatieObject) ->
+                mapDocumentenApiDocument(informatieObject, version, caseDocumentId, viewPermissions, modifyPermissions, deletePermissions)
+            }
+            toPage(documenten, pageable)
         } else {
+            val zaakUri = owner.url
             val zakenApiPlugin = getZakenApiPlugin(zaakUri)
             val documenten = zakenApiPlugin.getZaakInformatieObjecten(caseDocumentId, zaakUri)
                 .mapNotNull { mapDocumentenApiDocument(it, version, caseDocumentId, viewPermissions, modifyPermissions, deletePermissions) }
@@ -518,7 +539,20 @@ class ZaakDocumentService(
         documentId: String,
     ): Pair<DocumentenApiPlugin, URI> {
         requireCaseViewPermission(caseDocumentId)
-        val zaakUrl = zaakUrlProvider.getZaakUrl(caseDocumentId)
+        val owner = getDocumentsOwner(caseDocumentId)
+        if (owner.kind == CaseDocumentsOwner.Kind.OBJECT) {
+            val documentenApiPlugin = pluginService.createInstance(
+                PluginConfigurationId.existingId(UUID.fromString(pluginConfigurationId))
+            ) as DocumentenApiPlugin
+            val informatieobjectUrl = documentenApiPlugin.createInformatieObjectUrl(documentId)
+            if (!documentenApiPlugin.supportsObjectInformatieObjecten() ||
+                documentenApiPlugin.getObjectInformatieObjecten(owner.url, informatieobjectUrl).isEmpty()
+            ) {
+                throw InformatieObjectNotRelatedToCaseException("InformatieObject is not related to the object of this case")
+            }
+            return Pair(documentenApiPlugin, informatieobjectUrl)
+        }
+        val zaakUrl = owner.url
         val zakenApiPlugin = getZakenApiPlugin(zaakUrl)
 
         val documentenApiPlugin = pluginService.createInstance(
@@ -538,6 +572,51 @@ class ZaakDocumentService(
         }
 
         return Pair(documentenApiPlugin, informatieobjectUrl)
+    }
+
+    /**
+     * What the documents of case [caseDocumentId] are linked to: its zaak, or, for a case without
+     * a zaak, the object a [CaseDocumentsOwnerResolver] names. Without either the case has no
+     * documents to show, which fails as it always has: [ZaakInstanceLinkNotFoundException].
+     */
+    private fun getDocumentsOwner(caseDocumentId: UUID): CaseDocumentsOwner {
+        val zaakUrl = try {
+            zaakUrlProvider.getZaakUrl(caseDocumentId)
+        } catch (e: ZaakInstanceLinkNotFoundException) {
+            return caseDocumentsOwnerResolvers.resolveOwner(caseDocumentId) ?: throw e
+        }
+        return CaseDocumentsOwner(zaakUrl, CaseDocumentsOwner.Kind.ZAAK)
+    }
+
+    /**
+     * The informatieobjecten linked to object [owner], read through the Documenten API plugin of
+     * the case's definition (the one its upload process uses), each with the plugin configuration
+     * that holds it. Informatieobjecten that are gone are skipped.
+     */
+    private fun getObjectInformatieObjecten(
+        caseDocumentId: UUID,
+        owner: CaseDocumentsOwner,
+    ): List<Pair<PluginConfiguration, DocumentInformatieObject>> {
+        val caseDefinitionName = runWithoutAuthorization { documentService.get(caseDocumentId.toString()).definitionId().name() }
+        val (_, plugin) = documentenApiVersionService.getPluginVersion(caseDefinitionName)
+        if (plugin == null || !plugin.supportsObjectInformatieObjecten()) {
+            logger.warn { "Case '$caseDocumentId' has documents linked to object '${owner.url}', but its case definition has no Documenten API plugin that supports objectinformatieobjecten" }
+            return emptyList()
+        }
+        return plugin.getObjectInformatieObjecten(owner.url).mapNotNull { link ->
+            val pluginConfiguration = getDocumentenApiPluginByInformatieobjectUrl(link.informatieobject)
+            val linkPlugin = pluginService.createInstance(pluginConfiguration) as DocumentenApiPlugin
+            try {
+                pluginConfiguration to linkPlugin.getInformatieObject(link.informatieobject, caseDocumentId)
+            } catch (e: HttpClientErrorException) {
+                if (e.statusCode == HttpStatus.NOT_FOUND) {
+                    logger.warn(e) { "Skipping informatieobject '${link.informatieobject}' of object '${owner.url}': it was not found in the Documenten API" }
+                    null
+                } else {
+                    throw e
+                }
+            }
+        }
     }
 
     fun requireCaseViewPermission(caseDocumentId: UUID) {

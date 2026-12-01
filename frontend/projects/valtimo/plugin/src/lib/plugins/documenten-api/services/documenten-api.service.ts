@@ -21,7 +21,11 @@ import {HttpClient} from '@angular/common/http';
 import {ConfigService} from '@valtimo/shared';
 import {DocumentenApiManagementAllVersions, DocumentenApiVersionDetails} from '../models';
 
-const OBJECT_INFORMATIE_OBJECT_ACTIONS = ['link-document-to-object', 'delete-document-link'];
+const OBJECT_INFORMATIE_OBJECT_ACTIONS = [
+  'link-document-to-object',
+  'link-document-to-case-object',
+  'delete-document-link',
+];
 const TREFWOORDEN_ACTIONS = ['add-document-trefwoord'];
 
 export function documentenApiActionFilterFunction(

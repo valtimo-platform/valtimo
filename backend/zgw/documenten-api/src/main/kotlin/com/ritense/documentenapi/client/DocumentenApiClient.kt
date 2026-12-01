@@ -491,6 +491,30 @@ class DocumentenApiClient(
         return result
     }
 
+    /**
+     * The objectinformatieobjecten of [object], optionally only those of [informatieobject]
+     * (\`GET /objectinformatieobjecten\`, a plain list in the Documenten API). Callers check the
+     * permission on the case they read for.
+     */
+    fun getObjectInformatieObjecten(
+        authentication: DocumentenApiAuthentication,
+        baseUrl: URI,
+        `object`: URI,
+        informatieobject: URI? = null,
+    ): List<ObjectInformatieObject> =
+        restClient(authentication)
+            .get()
+            .uri {
+                ClientTools.baseUrlToBuilder(it, baseUrl)
+                    .path("objectinformatieobjecten")
+                    .queryParam("object", `object`)
+                    .optionalQueryParam("informatieobject", informatieobject)
+                    .build()
+            }
+            .retrieve()
+            .body<List<ObjectInformatieObject>>()
+            .orEmpty()
+
     fun deleteDocumentLink(
         authentication: DocumentenApiAuthentication,
         baseUrl: URI,
