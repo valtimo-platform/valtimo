@@ -148,6 +148,10 @@ allprojects {
 
         // Boot's BOM manages Kotlin 2.3.21; CVE-2026-53914 is fixed from 2.4.20
         ext["kotlin.version"] = kotlinVersion
+        // CVE overrides of Boot-managed versions; drop each once Boot manages a fixed one
+        ext["tomcat.version"] = tomcatVersion
+        ext["hibernate.version"] = hibernateVersion
+        ext["postgresql.version"] = postgresqlDriverVersion
 
         dependencyManagement {
             imports {
@@ -164,6 +168,26 @@ allprojects {
                     entry "bcutil-jdk18on"
                     entry "bcjmail-jdk18on"
                 }
+                // CVE override: RESTEasy multipart (Keycloak admin client) brings mime4j 0.8.13
+                dependencySet(group: "org.apache.james", version: mime4jVersion) {
+                    entry "apache-mime4j-core"
+                    entry "apache-mime4j-dom"
+                    entry "apache-mime4j-storage"
+                }
+                // CVE override: Keycloak admin client 26.0.13 brings RESTEasy 6.2.15
+                dependencySet(group: "org.jboss.resteasy", version: resteasyVersion) {
+                    entry "resteasy-client-api"
+                    entry "resteasy-client"
+                    entry "resteasy-core-spi"
+                    entry "resteasy-core"
+                    entry "resteasy-jackson2-provider"
+                    entry "resteasy-jaxb-provider"
+                    entry "resteasy-multipart-provider"
+                }
+                // CVE override: everit-json-schema brings org.json 20250107
+                dependency "org.json:json:${orgJsonJsonVersion}"
+                // CVE override: OpenSearch brings zstd-jni 1.5.6-1
+                dependency "com.github.luben:zstd-jni:${zstdJniVersion}"
             }
         }
 
