@@ -19,11 +19,16 @@ package com.ritense.processdocument.sse.domain.listener
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.DocumentDefinition
 import com.ritense.document.service.DocumentService
+import com.ritense.processdocument.domain.ProcessDocumentInstance
+import com.ritense.processdocument.domain.ProcessDocumentInstanceId
+import com.ritense.processdocument.service.ProcessDocumentAssociationService
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.processdocument.sse.event.TaskUpdateSseEvent
 import com.ritense.valtimo.contract.document.CaseDocumentResolver
 import com.ritense.valtimo.contract.event.TaskTeamAssignedEvent
+import com.ritense.valtimo.operaton.domain.OperatonHistoricProcessInstance
 import com.ritense.valtimo.operaton.domain.OperatonTask
+import com.ritense.valtimo.operaton.service.OperatonHistoryService
 import com.ritense.valtimo.security.exceptions.TaskNotFoundException
 import com.ritense.valtimo.service.OperatonProcessService
 import com.ritense.valtimo.service.OperatonTaskService
@@ -34,6 +39,7 @@ import org.junit.jupiter.api.assertThrows
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
@@ -52,6 +58,8 @@ class TaskUpdateListenerTest {
     lateinit var documentService: DocumentService
     lateinit var operatonTaskService: OperatonTaskService
     lateinit var operatonProcessService: OperatonProcessService
+    lateinit var operatonHistoryService: OperatonHistoryService
+    lateinit var processDocumentAssociationService: ProcessDocumentAssociationService
     lateinit var taskUpdateListener: TaskUpdateListener
 
     @BeforeEach
@@ -62,6 +70,8 @@ class TaskUpdateListenerTest {
         documentService = mock()
         operatonTaskService = mock()
         operatonProcessService = mock()
+        operatonHistoryService = mock()
+        processDocumentAssociationService = mock()
         taskUpdateListener = TaskUpdateListener(
             sseSubscriptionService,
             processDocumentService,
@@ -69,6 +79,8 @@ class TaskUpdateListenerTest {
             documentService,
             operatonTaskService,
             operatonProcessService,
+            operatonHistoryService,
+            processDocumentAssociationService,
         )
     }
 
@@ -183,7 +195,77 @@ class TaskUpdateListenerTest {
     }
 
     @Test
-    fun `should not notify when the process instance has already ended`() {
+    fun `should send SSE event with case document id when completing the task ends the process instance`() {
+        val documentId = UUID.randomUUID()
+        val taskId = UUID.randomUUID().toString()
+        val processInstanceId = UUID.randomUUID().toString()
+        val caseDefinitionKey = "house"
+
+        val taskEvent = mock<TaskEvent>()
+        whenever(taskEvent.id).thenReturn(taskId)
+        whenever(taskEvent.processInstanceId).thenReturn(processInstanceId)
+
+        whenever(processDocumentService.getDocument(any(), anyOrNull()))
+            .thenThrow(RuntimeException("Process instance not found by id $processInstanceId"))
+        whenever(operatonProcessService.findProcessInstanceById(processInstanceId)).thenReturn(Optional.empty())
+        val historicInstance = mock<OperatonHistoricProcessInstance>()
+        whenever(historicInstance.businessKey).thenReturn(documentId.toString())
+        whenever(operatonHistoryService.findHistoricProcessInstance(any())).thenReturn(historicInstance)
+        val document = mockDocument(documentId, caseDefinitionKey)
+        whenever(documentService.findBy(any())).thenReturn(Optional.of(document))
+        whenever(caseDocumentResolver.resolveCaseDocumentId(documentId)).thenReturn(documentId)
+
+        taskUpdateListener.handle(taskEvent)
+
+        val eventCaptor = argumentCaptor<TaskUpdateSseEvent>()
+        verify(sseSubscriptionService).notifySubscribers(eventCaptor.capture())
+        val event = eventCaptor.firstValue
+        assertEquals(taskId, event.taskId)
+        assertEquals(documentId.toString(), event.documentId)
+        assertEquals(caseDefinitionKey, event.caseDefinitionKey)
+    }
+
+    @Test
+    fun `should send SSE event using the process document association when the ended process has no document business key`() {
+        val documentId = UUID.randomUUID()
+        val taskId = UUID.randomUUID().toString()
+        val processInstanceId = UUID.randomUUID().toString()
+        val caseDefinitionKey = "house"
+
+        val taskEvent = mock<TaskEvent>()
+        whenever(taskEvent.id).thenReturn(taskId)
+        whenever(taskEvent.processInstanceId).thenReturn(processInstanceId)
+
+        whenever(processDocumentService.getDocument(any(), anyOrNull()))
+            .thenThrow(RuntimeException("Process instance not found by id $processInstanceId"))
+        whenever(operatonProcessService.findProcessInstanceById(processInstanceId)).thenReturn(Optional.empty())
+        val historicInstance = mock<OperatonHistoricProcessInstance>()
+        whenever(historicInstance.businessKey).thenReturn("not-a-uuid")
+        whenever(operatonHistoryService.findHistoricProcessInstance(any())).thenReturn(historicInstance)
+
+        val document = mockDocument(documentId, caseDefinitionKey)
+        val processDocumentInstanceId = mock<ProcessDocumentInstanceId>()
+        val documentIdentifier = document.id()
+        whenever(processDocumentInstanceId.documentId()).thenReturn(documentIdentifier)
+        val processDocumentInstance = mock<ProcessDocumentInstance>()
+        whenever(processDocumentInstance.processDocumentInstanceId()).thenReturn(processDocumentInstanceId)
+        doReturn(Optional.of(processDocumentInstance)).whenever(processDocumentAssociationService)
+            .findProcessDocumentInstance(any())
+        whenever(documentService.findBy(any())).thenReturn(Optional.of(document))
+        whenever(caseDocumentResolver.resolveCaseDocumentId(documentId)).thenReturn(documentId)
+
+        taskUpdateListener.handle(taskEvent)
+
+        val eventCaptor = argumentCaptor<TaskUpdateSseEvent>()
+        verify(sseSubscriptionService).notifySubscribers(eventCaptor.capture())
+        val event = eventCaptor.firstValue
+        assertEquals(taskId, event.taskId)
+        assertEquals(documentId.toString(), event.documentId)
+        assertEquals(caseDefinitionKey, event.caseDefinitionKey)
+    }
+
+    @Test
+    fun `should not notify when the process instance has ended and no document can be resolved`() {
         val taskId = UUID.randomUUID().toString()
         val processInstanceId = UUID.randomUUID().toString()
 
@@ -194,6 +276,9 @@ class TaskUpdateListenerTest {
         whenever(processDocumentService.getDocument(any(), anyOrNull()))
             .thenThrow(RuntimeException("Process instance not found by id $processInstanceId"))
         whenever(operatonProcessService.findProcessInstanceById(processInstanceId)).thenReturn(Optional.empty())
+        whenever(operatonHistoryService.findHistoricProcessInstance(any())).thenReturn(null)
+        doReturn(Optional.empty<ProcessDocumentInstance>()).whenever(processDocumentAssociationService)
+            .findProcessDocumentInstance(any())
 
         taskUpdateListener.handle(taskEvent)
 

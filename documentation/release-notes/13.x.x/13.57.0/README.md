@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Tasks | A completed task now disappears from the case task list of other users who have the case open, also when completing it ends the process. |
