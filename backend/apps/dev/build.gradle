@@ -44,6 +44,7 @@ dependencies {
 
     // Plugins (freemarker and smtpmail have no Spring Boot 4 release yet)
     implementation("com.ritense.valtimo:smartdocuments")
+    implementation("app.epistola.valtimo:epistola-plugin:$epistolaPluginVersion")
 
     implementation("io.github.oshai:kotlin-logging")
     implementation "org.springframework.boot:spring-boot-starter-webflux"
