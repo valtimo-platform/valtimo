@@ -43,7 +43,7 @@ class FormViewModelUserTaskSubmissionHandlerFactoryTest(
 
     @Test
     fun `should create submission handler for processLink`() {
-        val processsLink = mock<FormProcessLink?>().apply {
+        val processsLink = mock<FormProcessLink>().apply {
             whenever(this.formDefinitionId).thenReturn(testUserTaskSubmissionHandler.formDefinitionId)
         }
         val handler = formViewModelUserTaskSubmissionHandlerFactory.getHandler(processsLink)
@@ -52,7 +52,7 @@ class FormViewModelUserTaskSubmissionHandlerFactoryTest(
 
     @Test
     fun `should return null when no submission handler found for processLink`() {
-        val processsLink = mock<FormProcessLink?>().apply {
+        val processsLink = mock<FormProcessLink>().apply {
             whenever(this.formDefinitionId).thenReturn(UUID.randomUUID())
         }
         val handler = formViewModelUserTaskSubmissionHandlerFactory.getHandler(processsLink)

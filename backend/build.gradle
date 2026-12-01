@@ -146,6 +146,9 @@ allprojects {
         apply plugin: "org.springframework.boot"
         apply plugin: "io.spring.dependency-management"
 
+        // Boot's BOM manages Kotlin 2.3.21; CVE-2026-53914 is fixed from 2.4.20
+        ext["kotlin.version"] = kotlinVersion
+
         dependencyManagement {
             imports {
                 mavenBom "software.amazon.awssdk:bom:${awssdkVersion}"

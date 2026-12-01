@@ -117,7 +117,7 @@ class DefaultFormSubmissionServiceIntTest @Autowired constructor(
         assertThat(json, hasJsonPath("""${'$'}.aanvrager.persoonsgegevens.voornaam""", equalTo("Henk")))
 
         val pv = runWithoutAuthorization {
-            processService.findExecutionByBusinessKey(businessKey).variables
+            requireNotNull(processService.findExecutionByBusinessKey(businessKey)).variables
         }
         assertThat(pv["userLastName"], equalTo("Doe"))
         assertThat(pv["dateOfBirth"], equalTo("1980-02-03"))
