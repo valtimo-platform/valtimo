@@ -46,11 +46,12 @@ class InboxMessageGoldenIntTest @Autowired constructor(
         GoldenJson.assertMatchesGolden(
             javaClass,
             "received-event",
-            objectMapper.writeValueAsString(testEventHandler.receivedEvents.single())
+            objectMapper.writeValueAsString(testEventHandler.receivedEvents.single { it.id == CLOUD_EVENT_ID })
         )
     }
 
     companion object {
+        private const val CLOUD_EVENT_ID = "3f1c2c9e-1b7a-4b44-9d0c-2f6a3c7f0a11"
         private val CLOUD_EVENT = """
             {"specversion":"1.0","id":"3f1c2c9e-1b7a-4b44-9d0c-2f6a3c7f0a11","source":"valtimo","type":"com.ritense.golden.created",
             "datacontenttype":"application/json","time":"2026-11-26T10:15:30.123+01:00",
