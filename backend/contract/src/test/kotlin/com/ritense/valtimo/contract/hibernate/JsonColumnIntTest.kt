@@ -148,6 +148,22 @@ class JsonColumnIntTest : BaseIntegrationTest() {
     }
 
     @Test
+    fun `a JSON value with a nested type without equals is updated on every flush`() {
+        val entity = JsonColumnTestEntity(
+            pojoNestedWithoutEquals = JsonPojoWithNestedWithoutEquals("outer", NestedWithoutEquals("inner"))
+        )
+        transactionTemplate.executeWithoutResult { entityManager.persist(entity) }
+
+        statistics.clear()
+        transactionTemplate.executeWithoutResult {
+            requireNotNull(entityManager.find(JsonColumnTestEntity::class.java, entity.id))
+            entityManager.flush()
+        }
+
+        assertThat(statistics.entityUpdateCount).`as`("updates for an unchanged value").isPositive()
+    }
+
+    @Test
     fun `a String field mapped as JSON is stored as raw JSON and not as a quoted string`() {
         val id = UUID.randomUUID()
         transactionTemplate.executeWithoutResult {

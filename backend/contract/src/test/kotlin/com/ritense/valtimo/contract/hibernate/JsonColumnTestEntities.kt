@@ -32,6 +32,15 @@ data class JsonPojo(
     var tags: List<String> = emptyList(),
 )
 
+class NestedWithoutEquals(
+    var value: String? = null,
+)
+
+data class JsonPojoWithNestedWithoutEquals(
+    var name: String? = null,
+    var nested: NestedWithoutEquals? = null,
+)
+
 @Entity
 @Table(name = "json_column_test")
 class JsonColumnTestEntity(
@@ -62,6 +71,10 @@ class JsonColumnTestEntity(
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "flag", columnDefinition = "json")
     var flag: Boolean? = null,
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "pojo_nested_without_equals", columnDefinition = "json")
+    var pojoNestedWithoutEquals: JsonPojoWithNestedWithoutEquals? = null,
 )
 
 @Entity

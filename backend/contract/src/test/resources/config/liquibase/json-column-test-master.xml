@@ -50,4 +50,10 @@
             <column name="long_text" type="TEXT"/>
         </createTable>
     </changeSet>
+
+    <changeSet author="Ritense" id="json-column-test-3">
+        <addColumn tableName="json_column_test">
+            <column name="pojo_nested_without_equals" type="${jsonType}"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
