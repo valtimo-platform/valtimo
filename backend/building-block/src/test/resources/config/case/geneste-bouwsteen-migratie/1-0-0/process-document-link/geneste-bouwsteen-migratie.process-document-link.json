@@ -1,0 +1,7 @@
+[
+    { "processDefinitionKey": "gbm-hoofdproces", "canInitializeDocument": true, "startableByUser": true },
+    { "processDefinitionKey": "gbm-a", "canInitializeDocument": false, "startableByUser": false },
+    { "processDefinitionKey": "gbm-b", "canInitializeDocument": false, "startableByUser": false },
+    { "processDefinitionKey": "gbm-b1", "canInitializeDocument": false, "startableByUser": false },
+    { "processDefinitionKey": "gbm-b2", "canInitializeDocument": false, "startableByUser": false }
+]

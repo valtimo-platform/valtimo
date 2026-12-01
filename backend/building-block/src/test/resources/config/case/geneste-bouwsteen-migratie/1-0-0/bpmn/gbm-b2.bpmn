@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_gbm_b2_1_0_0" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="gbm-b2" name="Beoordeling B2" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent" name="Start B2"><bpmn:outgoing>Flow_Start_To_Task</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Start_To_Task" sourceRef="StartEvent" targetRef="BeoordelenTask" />
+    <bpmn:userTask id="BeoordelenTask" name="Beoordelen B2">
+      <bpmn:incoming>Flow_Start_To_Task</bpmn:incoming><bpmn:outgoing>Flow_Task_To_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_Task_To_End" sourceRef="BeoordelenTask" targetRef="EndEvent" />
+    <bpmn:endEvent id="EndEvent" name="B2 klaar"><bpmn:incoming>Flow_Task_To_End</bpmn:incoming></bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

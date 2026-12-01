@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_gbm_a_1_0_0" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="gbm-a" name="Proces A" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent" name="Start A"><bpmn:outgoing>Flow_In_CallB</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_In_CallB" sourceRef="StartEvent" targetRef="CallB" />
+    <bpmn:callActivity id="CallB" name="Proces B" calledElement="gbm-b"
+                       camunda:calledElementBinding="versionTag"
+                       camunda:calledElementVersionTag="CD:geneste-bouwsteen-migratie:1.0.0">
+      <bpmn:extensionElements>
+        <camunda:in businessKey="#{execution.processBusinessKey}" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_In_CallB</bpmn:incoming>
+      <bpmn:outgoing>Flow_Out_CallB</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:sequenceFlow id="Flow_Out_CallB" sourceRef="CallB" targetRef="VervolgATask" />
+    <bpmn:userTask id="VervolgATask" name="Vervolg A">
+      <bpmn:incoming>Flow_Out_CallB</bpmn:incoming><bpmn:outgoing>Flow_Vervolg_To_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_Vervolg_To_End" sourceRef="VervolgATask" targetRef="EndEvent" />
+    <bpmn:endEvent id="EndEvent" name="A klaar"><bpmn:incoming>Flow_Vervolg_To_End</bpmn:incoming></bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>
