@@ -175,9 +175,10 @@ image ships no plugins — `/data/preinstalled` starts empty (see
 database, the `/data/plugins` volume, and `HOST_ID`.
 
 The container runs as the unprivileged `node` user (uid 1000), so a Kubernetes deployment can set
-`runAsNonRoot`. `/data` is the only path the host writes to and is owned by that uid in the image;
-a mounted `/data/plugins` volume or read-only `/data/preinstalled` directory must be
-readable — and for `/data/plugins`, writable — by uid 1000.
+`runAsNonRoot`. The host writes only to `/data`, owned by that uid in the image, and to `/tmp`,
+where uploads and pre-installed packages are extracted. With a read-only root filesystem, mount a
+writable volume such as an `emptyDir` at `/tmp`. A mounted `/data/plugins` volume or read-only
+`/data/preinstalled` directory must be readable — and for `/data/plugins`, writable — by uid 1000.
 
 Building from a checkout instead: `docker build -f app/Dockerfile -t valtimo-plugin-host .` from
 `plugin-host/` — not `plugin-host/app/`; the context must contain `plugin-sdk/` — or
