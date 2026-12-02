@@ -53,6 +53,7 @@ checkstyle {
 configurations.matching { it.name == 'checkstyle' }.configureEach {
     resolutionStrategy {
         force "org.codehaus.plexus:plexus-utils:${plexusUtilsVersion}"
+        force "com.google.guava:guava:${guavaVersion}"
     }
 }
 
@@ -278,11 +279,12 @@ subprojects { subproject ->
             showViolations = true
         }
 
-        // CVE override: checkstyle pulls in plexus-utils 3.3.0 transitively via doxia-core.
-        // Force upgrade to a patched version.
+        // CVE override: checkstyle pulls in plexus-utils 3.3.0 transitively via doxia-core,
+        // and guava 33.5.0. Force upgrade to patched versions.
         configurations.matching { it.name == 'checkstyle' }.configureEach {
             resolutionStrategy {
                 force "org.codehaus.plexus:plexus-utils:${plexusUtilsVersion}"
+                force "com.google.guava:guava:${guavaVersion}"
             }
         }
 
