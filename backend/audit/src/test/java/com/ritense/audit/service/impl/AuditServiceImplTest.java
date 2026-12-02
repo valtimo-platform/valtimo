@@ -21,8 +21,12 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ritense.audit.AbstractTestHelper;
@@ -36,9 +40,11 @@ import com.ritense.audit.service.AuditService;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.document.service.DocumentService;
 import com.ritense.valtimo.contract.audit.AuditEvent;
+import com.ritense.valtimo.contract.event.TaskCompletedEvent;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
@@ -49,11 +55,12 @@ public class AuditServiceImplTest extends AbstractTestHelper {
 
     private AuditService auditService;
     private AuditRecordRepository<AuditRecord> auditRecordRepository;
+    private AuthorizationService authorizationService;
 
     @BeforeEach
     public void setUp() {
         auditRecordRepository = mock(AuditRecordRepository.class);
-        AuthorizationService authorizationService = mock(AuthorizationService.class);
+        authorizationService = mock(AuthorizationService.class);
         DocumentService documentService = mock(DocumentService.class);
         auditService = new AuditServiceImpl(auditRecordRepository, authorizationService, documentService);
     }
@@ -164,6 +171,54 @@ public class AuditServiceImplTest extends AbstractTestHelper {
 
         assertNotNull(auditRecords);
         assertEquals(1, auditRecords.size());
+    }
+
+    @Test
+    public void shouldFindByEventAndDocumentIdIncludingRelatedDocuments() {
+        final UUID documentId = UUID.randomUUID();
+        final UUID relatedDocumentId = UUID.randomUUID();
+        final Pageable pageable = Pageable.unpaged();
+        final Page<AuditRecord> page = new PageImpl<>(List.of());
+        when(auditRecordRepository.findByEventAndDocumentIdIncludingRelatedDocuments(
+            List.of(TestEvent.class.getName()),
+            documentId,
+            List.of(TaskCompletedEvent.class.getName()),
+            List.of(relatedDocumentId),
+            pageable
+        )).thenReturn(page);
+
+        final Page<AuditRecord> result = auditService.findByEventAndDocumentIdIncludingRelatedDocuments(
+            List.of(TestEvent.class),
+            documentId,
+            List.of(TaskCompletedEvent.class),
+            List.of(relatedDocumentId),
+            pageable
+        );
+
+        assertSame(page, result);
+        verify(authorizationService).requirePermission(any());
+    }
+
+    @Test
+    public void shouldFindByEventAndDocumentIdOnlyWhenThereAreNoRelatedDocuments() {
+        final UUID documentId = UUID.randomUUID();
+        final Pageable pageable = Pageable.unpaged();
+        final Page<AuditRecord> page = new PageImpl<>(List.of());
+        when(auditRecordRepository.findByEventAndDocumentId(List.of(TestEvent.class.getName()), documentId, pageable))
+            .thenReturn(page);
+
+        final Page<AuditRecord> result = auditService.findByEventAndDocumentIdIncludingRelatedDocuments(
+            List.of(TestEvent.class),
+            documentId,
+            List.of(TaskCompletedEvent.class),
+            List.of(),
+            pageable
+        );
+
+        assertSame(page, result);
+        verify(authorizationService).requirePermission(any());
+        verify(auditRecordRepository, never())
+            .findByEventAndDocumentIdIncludingRelatedDocuments(any(), any(), any(), any(), any());
     }
 
     private AuditRecord generateTestAuditRecord(AuditEvent auditEvent) {

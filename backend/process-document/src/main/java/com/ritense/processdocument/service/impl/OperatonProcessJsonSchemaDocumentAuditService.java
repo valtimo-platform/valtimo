@@ -35,6 +35,7 @@ import com.ritense.document.event.InformatieObjectReceivedEvent;
 import com.ritense.document.service.impl.JsonSchemaDocumentService;
 import com.ritense.processdocument.event.BesluitAddedEvent;
 import com.ritense.processdocument.event.ProcessTimerSkippedEvent;
+import com.ritense.processdocument.service.CaseAuditLogDocumentProvider;
 import com.ritense.processdocument.service.ProcessDocumentAuditService;
 import com.ritense.valtimo.operaton.processaudit.ProcessEndedEvent;
 import com.ritense.valtimo.operaton.processaudit.ProcessStartedEvent;
@@ -47,25 +48,46 @@ import com.ritense.valtimo.contract.event.TaskAssignedEvent;
 import com.ritense.valtimo.contract.event.TaskCompletedEvent;
 import com.ritense.valtimo.contract.event.TaskDueDateSetEvent;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public class OperatonProcessJsonSchemaDocumentAuditService implements ProcessDocumentAuditService {
 
+    private static final List<Class<? extends AuditEvent>> RELATED_DOCUMENT_EVENT_TYPES = List.of(
+        TaskAssignedEvent.class,
+        TaskCompletedEvent.class,
+        TaskDueDateSetEvent.class,
+        ProcessStartedEvent.class,
+        ProcessEndedEvent.class
+    );
+
     private final AuditService auditService;
     private final JsonSchemaDocumentService documentService;
 
     private final AuthorizationService authorizationService;
+    private final List<CaseAuditLogDocumentProvider> caseAuditLogDocumentProviders;
 
     public OperatonProcessJsonSchemaDocumentAuditService(
         AuditService auditService,
         JsonSchemaDocumentService documentService,
         AuthorizationService authorizationService
     ) {
+        this(auditService, documentService, authorizationService, List.of());
+    }
+
+    public OperatonProcessJsonSchemaDocumentAuditService(
+        AuditService auditService,
+        JsonSchemaDocumentService documentService,
+        AuthorizationService authorizationService,
+        List<CaseAuditLogDocumentProvider> caseAuditLogDocumentProviders
+    ) {
         this.auditService = auditService;
         this.documentService = documentService;
         this.authorizationService = authorizationService;
+        this.caseAuditLogDocumentProviders = caseAuditLogDocumentProviders;
     }
 
     @Override
@@ -103,8 +125,21 @@ public class OperatonProcessJsonSchemaDocumentAuditService implements ProcessDoc
             )
         );
 
+        final var caseDocumentId = UUID.fromString(id.toString());
         return AuthorizationContext.runWithoutAuthorization(() ->
-            auditService.findByEventAndDocumentId(eventTypes, UUID.fromString(id.toString()), pageable));
+            auditService.findByEventAndDocumentIdIncludingRelatedDocuments(
+                eventTypes,
+                caseDocumentId,
+                RELATED_DOCUMENT_EVENT_TYPES,
+                findRelatedDocumentIds(caseDocumentId),
+                pageable
+            ));
+    }
+
+    private Set<UUID> findRelatedDocumentIds(UUID caseDocumentId) {
+        return caseAuditLogDocumentProviders.stream()
+            .flatMap(provider -> provider.findDocumentIds(caseDocumentId).stream())
+            .collect(Collectors.toSet());
     }
 
 }
