@@ -87,6 +87,7 @@ import com.ritense.valtimo.migration.repository.ProcessMigrationConfigurationRep
 import org.operaton.bpm.engine.RuntimeService
 import com.ritense.buildingblock.service.BuildingBlockCaseDefinitionFinalizationChecker
 import com.ritense.buildingblock.service.BuildingBlockCaseDocumentResolver
+import com.ritense.buildingblock.service.BuildingBlockCaseAuditLogDocumentProvider
 import com.ritense.buildingblock.service.BuildingBlockCaseLogScopeContributor
 import com.ritense.buildingblock.service.BuildingBlockCaseTaskContributor
 import com.ritense.buildingblock.service.BuildingBlockDecisionDefinitionExporter
@@ -438,6 +439,14 @@ class BuildingBlockAutoConfiguration {
         buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
     ): BuildingBlockProcessLookup {
         return BuildingBlockProcessLookupImpl(buildingBlockInstanceRepository)
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockCaseAuditLogDocumentProvider::class)
+    fun buildingBlockCaseAuditLogDocumentProvider(
+        buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
+    ): BuildingBlockCaseAuditLogDocumentProvider {
+        return BuildingBlockCaseAuditLogDocumentProvider(buildingBlockInstanceRepository)
     }
 
     @Bean
