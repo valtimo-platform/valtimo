@@ -3058,6 +3058,10 @@
       "egressWildcard": "Elk adres onder dit domein — de plugin bepaalt zelf met welk adres verbinding wordt gemaakt",
       "egressFromManifest": "Vereist door de plugin",
       "egressFromConfiguration": "Uit een URL die je in deze configuratie hebt ingevuld",
+      "externalLinksHeading": "Pagina's die in een nieuw tabblad openen",
+      "externalLinksDescription": "Schermen van deze plugin kunnen de onderstaande pagina's in een nieuw browsertabblad openen, en geen andere. Elke pagina komt uit een URL die je in deze configuratie hebt ingevuld.",
+      "externalLinksTargetHeading": "Pagina",
+      "externalLinksFromConfiguration": "Uit een URL die je in deze configuratie hebt ingevuld",
       "accept": "Ik vertrouw deze plugin en accepteer de gevraagde rechten",
       "declaredContractsHeading": "Aangeroepen contracten",
       "declaredContractsDescription": "Deze plugin mag de bewerkingen van deze contracten aanroepen op de pluginconfiguratie waaraan het contract is gekoppeld. Een contract zonder koppeling kan niet worden aangeroepen.",
@@ -3276,6 +3280,7 @@
       "required": "Verplicht",
       "secret": "Geheim",
       "egressTarget": "Uitgaande bestemming",
+      "externalLink": "Opent in een nieuw tabblad",
       "secretKept": "Versleuteld opgeslagen en niet getoond; laat het weg om de huidige waarde te behouden.",
       "titlePlaceholder": "Geef deze configuratie een naam"
     }
@@ -3688,6 +3693,7 @@
         "integerOrExpression": "Voer een geheel getal in, of een waarde zoals pv:aantal.",
         "url": "Voer een volledige URL in, zoals https://voorbeeld.nl.",
         "egressUrl": "Voer een URL in die begint met http:// of https://, zonder gebruikersnaam of wachtwoord.",
+        "externalLinkUrl": "Voer een URL in die begint met http:// of https://, zonder gebruikersnaam of wachtwoord.",
         "minLength": "Voer minstens {{value}} tekens in.",
         "maxLength": "Voer hoogstens {{value}} tekens in.",
         "minimum": "Voer {{value}} of meer in.",

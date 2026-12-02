@@ -22,4 +22,11 @@ export {
   ParentEventType,
   IframeEventType,
 } from "./plugin-frontend-sdk.js";
-export type { PanelOffer, ProxyResult, SubmitResult, ValtimoPluginSDKOptions } from "./plugin-frontend-sdk.js";
+export type {
+  OpenExternalRefusal,
+  OpenExternalResult,
+  PanelOffer,
+  ProxyResult,
+  SubmitResult,
+  ValtimoPluginSDKOptions,
+} from "./plugin-frontend-sdk.js";

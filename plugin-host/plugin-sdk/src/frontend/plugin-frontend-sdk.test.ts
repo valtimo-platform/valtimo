@@ -569,6 +569,92 @@ describe("task-form submission", () => {
  * opaque-origin iframe itself. These cover the part a bundle author never sees: that it happens at
  * all, that it does not flood the parent, and that a bad value cannot escape.
  */
+describe("opening an external page", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function lastOpenExternal(): PostedMessage {
+    const req = [...postedMessages].reverse().find((m) => m.event === "openExternal");
+    if (!req) throw new Error("no openExternal was posted");
+    return req;
+  }
+
+  it("asks the parent with a correlation id and resolves with the parent's verdict", async () => {
+    sdk = new ValtimoPluginSDK({ parentOrigin: PARENT_ORIGIN });
+    const result = sdk.openExternal("https://forms.example.nl/aanvragen/aanvraag/?ref=1");
+
+    const request = lastOpenExternal();
+    expect(request.payload).toEqual({
+      correlationId: expect.any(String),
+      url: "https://forms.example.nl/aanvragen/aanvraag/?ref=1",
+    });
+    expect(request.targetOrigin).toBe(PARENT_ORIGIN);
+
+    sendFromParent("openExternalResult", { correlationId: request.payload.correlationId, opened: true });
+    await expect(result).resolves.toEqual({ opened: true });
+  });
+
+  it("passes the parent's refusal on, defaulting the reason when the parent gives none", async () => {
+    sdk = new ValtimoPluginSDK({ parentOrigin: PARENT_ORIGIN });
+    const refused = sdk.openExternal("https://elsewhere.example/page");
+    const refusedId = lastOpenExternal().payload.correlationId;
+    const unexplained = sdk.openExternal("https://elsewhere.example/other");
+    const unexplainedId = lastOpenExternal().payload.correlationId;
+
+    sendFromParent("openExternalResult", { correlationId: refusedId, opened: false, reason: "not_allowed" });
+    sendFromParent("openExternalResult", { correlationId: unexplainedId, opened: false });
+
+    await expect(refused).resolves.toEqual({ opened: false, reason: "not_allowed" });
+    await expect(unexplained).resolves.toEqual({ opened: false, reason: "not_allowed" });
+  });
+
+  it("resolves as unsupported when the parent never answers, and ignores a late answer", async () => {
+    sdk = new ValtimoPluginSDK({ parentOrigin: PARENT_ORIGIN });
+    const result = sdk.openExternal("https://forms.example.nl/aanvragen");
+    const correlationId = lastOpenExternal().payload.correlationId;
+    const settled = vi.fn();
+    void result.then(settled);
+
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(settled).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(settled).toHaveBeenCalledWith({ opened: false, reason: "unsupported" });
+
+    sendFromParent("openExternalResult", { correlationId, opened: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores a result for an unknown correlation id and one from another origin", async () => {
+    sdk = new ValtimoPluginSDK({ parentOrigin: PARENT_ORIGIN });
+    const result = sdk.openExternal("https://forms.example.nl/aanvragen");
+    const correlationId = lastOpenExternal().payload.correlationId;
+    const settled = vi.fn();
+    void result.then(settled);
+
+    sendFromParent("openExternalResult", { correlationId: "someone-else", opened: true });
+    sendFromParent("openExternalResult", { correlationId, opened: true }, "http://evil.example");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).not.toHaveBeenCalled();
+
+    sendFromParent("openExternalResult", { correlationId, opened: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toHaveBeenCalledWith({ opened: true });
+  });
+
+  it("never posts the request to '*' before the parent origin is pinned", () => {
+    sdk = new ValtimoPluginSDK();
+    void sdk.openExternal("https://forms.example.nl/aanvragen");
+
+    expect(postedMessages.filter((m) => m.event === "openExternal")).toEqual([]);
+  });
+});
+
 describe("automatic height reporting", () => {
   let triggerResize: () => void;
   let pendingFrames: FrameRequestCallback[];

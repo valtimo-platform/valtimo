@@ -30,6 +30,7 @@ describe('PluginExternalConfigureComponent', () => {
   let component: PluginExternalConfigureComponent;
   let externalPluginService: jasmine.SpyObj<ExternalPluginService>;
   let derivedEgress: Array<string> | null;
+  let derivedExternalLinks: Array<string> | null;
   let declaredContracts: Array<ExternalPluginDeclaredContract> | null;
 
   const configurationSchema = {
@@ -96,8 +97,10 @@ describe('PluginExternalConfigureComponent', () => {
     fixture = TestBed.createComponent(PluginExternalConfigureComponent);
     component = fixture.componentInstance;
     derivedEgress = null;
+    derivedExternalLinks = null;
     declaredContracts = null;
     component.derivedEgressResolved.subscribe(origins => (derivedEgress = origins));
+    component.derivedExternalLinksResolved.subscribe(links => (derivedExternalLinks = links));
     component.declaredContractsResolved.subscribe(declared => (declaredContracts = declared));
   });
 
@@ -112,6 +115,8 @@ describe('PluginExternalConfigureComponent', () => {
       openPlanUrl: 'http://host.docker.internal:7501',
     });
     expect(derivedEgress).toEqual(['http://host.docker.internal:7501']);
+    // No property is marked x-external-link, so the plugin's screens may open no page.
+    expect(derivedExternalLinks).toEqual([]);
   });
 
   it('keeps the JSON editor, prefilled with the defaults, for a nested schema', () => {

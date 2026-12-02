@@ -58,6 +58,10 @@ import {PluginExternalProvidedContractsComponent} from '../plugin-external-provi
  *   properties marked `x-egress-target`. Not a separate grant: typing the URL *is* the grant, and it
  *   is shown so the admin sees the complete set of destinations the plugin will be able to reach.
  *
+ * {@link derivedExternalLinks} works like the derived egress, for the pages the plugin's screens may
+ * open in a new browser tab (`x-external-link`): shown, never accepted, because the admin entering
+ * the URL already allowed it.
+ *
  * Contracts come in two halves too. {@link declaredContracts} are part of the grant (the plugin may
  * call their operations once a contract is bound); flows that bind them render the contract binding
  * selector instead and leave this input empty. {@link providedContracts} are informational — what
@@ -90,6 +94,8 @@ export class PluginExternalPermissionsComponent implements OnChanges {
   @Input() public egress: Array<string> = [];
   /** Origins derived from the admin's own `x-egress-target` configuration values. */
   @Input() public derivedEgress: Array<string> = [];
+  /** Pages derived from the admin's own `x-external-link` configuration values. */
+  @Input() public derivedExternalLinks: Array<string> = [];
   /** `permissions.contracts`, shown as part of the grant. */
   @Input() public declaredContracts: Array<ExternalPluginDeclaredContract> = [];
   /** Manifest `provides`, shown for information only. */
@@ -109,6 +115,7 @@ export class PluginExternalPermissionsComponent implements OnChanges {
   public readonly $capabilities = signal<Array<string>>([]);
   public readonly $egress = signal<Array<string>>([]);
   public readonly $derivedEgress = signal<Array<string>>([]);
+  public readonly $derivedExternalLinks = signal<Array<string>>([]);
   public readonly $accepted = signal<boolean>(false);
 
   protected readonly testIds = PLUGIN_EXTERNAL_PERMISSIONS_TEST_IDS;
@@ -140,6 +147,7 @@ export class PluginExternalPermissionsComponent implements OnChanges {
       changes['capabilities'] ||
       changes['egress'] ||
       changes['derivedEgress'] ||
+      changes['derivedExternalLinks'] ||
       changes['declaredContracts'] ||
       changes['readonlyMode']
     ) {
@@ -148,6 +156,7 @@ export class PluginExternalPermissionsComponent implements OnChanges {
       this.$capabilities.set([...this.capabilities]);
       this.$egress.set([...this.egress]);
       this.$derivedEgress.set([...this.derivedEgress]);
+      this.$derivedExternalLinks.set([...this.derivedExternalLinks]);
       this._emitGrantedEvents(this.$eventTypes());
       this._emitGrantedCapabilities(this.$capabilities());
       this._emitGrantedEgress(this.$egress());

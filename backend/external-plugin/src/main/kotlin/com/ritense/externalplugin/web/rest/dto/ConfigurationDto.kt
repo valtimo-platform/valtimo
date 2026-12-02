@@ -172,6 +172,12 @@ data class ConfigurationDetailResponse(
      * manifest-declared grants so an admin sees the full destination set the host will permit.
      */
     val derivedEgress: List<String>,
+    /**
+     * Pages the configuration's screens may open in a new tab, derived from its `x-external-link`
+     * property values and recomputed on read like [derivedEgress]. Shown on the permissions step so
+     * the admin sees what their own value allows.
+     */
+    val derivedExternalLinks: List<String> = emptyList(),
     val contractBindings: List<ContractBindingResponse> = emptyList(),
     val createdAt: Instant,
 )

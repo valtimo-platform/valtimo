@@ -329,6 +329,27 @@ Entries are **origins**, matched on scheme + host + port:
 Declaring `egress` alongside a `capabilities` list that lacks `http_request` fails validation, as
 does an unparseable entry — the pack tool catches both before the package is built.
 
+### Declaring pages the frontend may open
+
+A frontend bundle cannot open a browser tab itself (the iframe is sandboxed). It asks GZAC with
+`sdk.openExternal(url)`, and GZAC opens the page only when it lies within an **external link** of the
+configuration — the value of a property marked `x-external-link` (origin plus path prefix):
+
+```json
+{
+  "configurationSchema": {
+    "properties": {
+      "formsUrl": { "type": "string", "format": "uri", "x-external-link": true }
+    }
+  }
+}
+```
+
+The admin entering the value is what allows the page, as with `x-egress-target`; the property must
+be a string with `"format": "uri"` (the pack tool checks). A property may carry both keywords when
+the plugin calls and opens the same service. The frontend side is described with the frontend SDK
+below.
+
 ### Contracts
 
 Plugins call each other through **contracts**, always brokered by GZAC. A plugin names a contract
@@ -449,3 +470,23 @@ SDK pins the origin of the first `init` message it receives and ignores other or
 on. Until that pin exists, only the credential-free handshake events (`ready`, `resize`) are sent
 with a `"*"` target; anything carrying data is queued and flushed to the pinned origin after
 `init`. Pass `parentOrigin` whenever the hosting origin is known at build/deploy time.
+
+### Opening a page in a new tab
+
+The iframe cannot open a browser tab itself. `sdk.openExternal(url)` asks the Valtimo parent to,
+which does so only for a page within one of the configuration's external links — the values of the
+properties marked [`x-external-link`](#declaring-pages-the-frontend-may-open), matched on origin and
+path prefix — and only while the user's click is still active (call it from the click handler, or
+right after the call that produced the URL). The new tab gets no `opener`. The promise never
+rejects: `{ opened: true }`, or `{ opened: false, reason }` with `invalid_url`, `not_allowed`,
+`no_activation`, `blocked` (the browser refused the tab) or `unsupported` (a Valtimo frontend from
+before this event never answers; the SDK gives up after two seconds) — fall back on it, for instance
+by showing the link to copy.
+
+```typescript
+button.addEventListener("click", async () => {
+  const url = `${formsUrl}/aanvraag/?ref=${ref}`;
+  const { opened, reason } = await sdk.openExternal(url);
+  if (!opened) showLinkToCopy(url, reason);
+});
+```

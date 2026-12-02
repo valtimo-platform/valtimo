@@ -79,7 +79,7 @@ The same applies to an action's inputs in the process modeler — see
 ## Reviewing permissions
 
 The permissions step is the security decision of the whole flow: everything listed becomes
-available to the plugin, and nothing else ever is. It shows up to four permission sections:
+available to the plugin, and nothing else ever is. It shows up to five permission sections:
 
 | Section | Meaning |
 |---------|---------|
@@ -87,6 +87,7 @@ available to the plugin, and nothing else ever is. It shows up to four permissio
 | **API endpoints** | Exactly which Valtimo API endpoints the plugin may call, with a description of each. This list bounds everything the plugin can read or change in Valtimo. |
 | **Events** | The platform events the plugin will receive. |
 | **External connections** | The outside addresses the plugin can connect to — and nothing else. Addresses come from the plugin package itself ("Required by the plugin") or from a URL entered in this configuration's settings. Check that you recognize each one. |
+| **Pages opened in a new tab** | The pages a screen of the plugin can open in a new browser tab — and no others. Each comes from a URL you entered in this configuration's settings, so changing that setting changes the pages. A page only opens after a click in the plugin screen, and the new tab has no access to Valtimo. |
 
 When the plugin uses or offers contracts, the step also shows **Called contracts** and
 **Provided contracts** — see [Contracts between plugins](contracts.md#binding-a-contract).

@@ -147,6 +147,7 @@ class ExternalPluginConfigurationService(
         validateGrantedCapabilitiesCoverManifest(capabilities, definition)
         validateGrantedEgressCoverManifest(grantedEgress, definition)
         validateEgressTargetProperties(properties, definition)
+        validateExternalLinkProperties(properties, definition)
         validateContractBindings(id, definition, contractBindings, fromDescriptor = allowPlaceholder)
 
         val encrypted = propertyEncryptor.encryptSecretFields(properties.deepCopy(), definition.configSchema)
@@ -358,6 +359,7 @@ class ExternalPluginConfigurationService(
         // would contribute nothing to the allowlist, leaving the admin believing they granted a
         // destination the host refuses. Reject the edit instead.
         validateEgressTargetProperties(validationCopy, definition)
+        validateExternalLinkProperties(validationCopy, definition)
 
         if (grantedEndpoints != null) {
             validateGrantedEndpointsCoverManifest(grantedEndpoints, definition)
@@ -974,6 +976,20 @@ class ExternalPluginConfigurationService(
     }
 
     /**
+     * The pages this configuration's frontend bundles may open in a new tab: the links derived from
+     * its `x-external-link` property values ([PluginExternalLinks]). Recomputed from the stored
+     * properties on every read, so the frontend enforces what the configuration says now. Read from
+     * the *masked* properties, so a value that is also marked `x-secret` is never handed to the
+     * browser as a link.
+     */
+    @Transactional(readOnly = true)
+    fun getDerivedExternalLinks(configuration: ExternalPluginConfiguration): List<String> {
+        val definition = definitionRepository.findById(configuration.definitionId).orElse(null)
+            ?: return emptyList()
+        return PluginExternalLinks.deriveFrom(definition.configSchema, maskedProperties(configuration)).links
+    }
+
+    /**
      * Decrypted properties for **server-side use only** (the host push). Never expose the result
      * over REST — [maskedProperties] is the read-model for API responses.
      */
@@ -1100,6 +1116,26 @@ class ExternalPluginConfigurationService(
                 "Configuration propert${if (invalid.size == 1) "y" else "ies"} " +
                     "${invalid.joinToString(", ")} must contain an absolute http(s) URL: the plugin " +
                     "declares them as egress targets, and the host derives what it may call from them"
+            )
+        }
+    }
+
+    /**
+     * Rejects a configuration whose `x-external-link` properties don't hold usable absolute URLs.
+     * Fail closed for the same reason as the egress targets: the admin entering the value is what
+     * allows the page, so a value GZAC cannot turn into a link has to surface as an error on the
+     * field rather than quietly allowing nothing.
+     */
+    private fun validateExternalLinkProperties(
+        properties: ObjectNode,
+        definition: ExternalPluginDefinition,
+    ) {
+        val invalid = PluginExternalLinks.deriveFrom(definition.configSchema, properties).missingOrInvalid
+        if (invalid.isNotEmpty()) {
+            throw IllegalArgumentException(
+                "Configuration propert${if (invalid.size == 1) "y" else "ies"} " +
+                    "${invalid.joinToString(", ")} must contain an absolute http(s) URL: the plugin " +
+                    "declares them as external links, and the pages its screens may open are derived from them"
             )
         }
     }

@@ -314,13 +314,19 @@ your machine, not the administrator's. Write it to these rules:
 ### Configuration properties
 
 `configurationSchema` is a JSON Schema; the admin's values are validated against it and arrive in
-every handler as `input.configuration`. Two `x-` keywords change how GZAC treats a property:
+every handler as `input.configuration`. Three `x-` keywords change how GZAC treats a property:
 
 - `"x-secret": true` — stored encrypted, omitted from every API response, never round-tripped
   to the browser on edit.
 - `"x-egress-target": true` (on a `"format": "uri"` string) — the value's origin joins the
   plugin's outbound allowlist. Use it for per-environment endpoints only the admin knows; fixed
   endpoints belong in `permissions.egress`.
+- `"x-external-link": true` (on a `"format": "uri"` string) — the value is a page your frontend
+  bundles may open in a new browser tab with `sdk.openExternal` (see
+  [Opening an external page](#opening-an-external-page-in-a-new-tab)). Matched on origin and path
+  prefix, so `https://forms.example.nl/aanvragen` allows every page under it. As with egress targets,
+  the admin entering the value is what allows the page; a manifest without the keyword can open
+  none. A property may carry both keywords when the plugin calls and opens the same service.
 
 ### The generated forms
 
@@ -344,6 +350,7 @@ What a property turns into:
 | `"x-secret": true` | Password input; on edit, leaving it empty keeps the stored value |
 | `"format": "uri"` | Text input that must hold an absolute URL |
 | `"x-egress-target": true` | Text input that must hold an `http://` or `https://` URL without credentials |
+| `"x-external-link": true` | The same; the page is listed on the **Permissions** step under **Pages opened in a new tab** |
 | `required`, `minLength`, `maxLength`, `minimum`, `maximum` | Checked as the administrator types, with messages in their language |
 | `pattern` | Checked by GZAC on save, not while typing: a regex from the manifest could hang the browser |
 | `default` | Prefilled when the configuration is created |
@@ -743,7 +750,8 @@ token** — all data access goes through the SDK's parent-proxy, and the parent 
 configuration's endpoint allowlist plus the user's own permissions.
 The sandbox is `allow-scripts allow-forms allow-downloads`: a bundle may offer a file it holds
 as a download (start it from a click: browsers do not guarantee to require one, but users expect
-it), but cannot open popups or navigate the page.
+it), but cannot open popups or navigate the page itself — it asks the parent to
+[open a case page](#opening-a-case-page) or [an external page](#opening-an-external-page-in-a-new-tab).
 
 ```tsx
 import { ValtimoPluginSDK } from "@valtimo/plugin-sdk/frontend";
@@ -779,6 +787,7 @@ policy.
 | `offerPanel({bundleKey?, key, title, subtitle?, pinned?, context?})` | Show one of your `side-panel` bundles in GZAC's app-wide side panel (next section). |
 | `withdrawPanel(key, bundleKey?)` | Remove the panel content you offered under `key`. |
 | `emit("navigate", {route})` | Open a GZAC case page, for example from a "Dossier" button (see [Opening a case page](#opening-a-case-page)). |
+| `openExternal(url)` | Open a page of an `x-external-link` in a new browser tab → `Promise<{opened, reason?}>` (see [Opening an external page](#opening-an-external-page-in-a-new-tab)). |
 | `emit("notification", …)` | **Reserved** — defined in the message schema, but current GZAC frontends do not act on it. |
 | `setConfiguration(valid, title, data)` / `onPrefillConfiguration(h)` | The `config` bundle contract — next section. |
 | `destroy()` | Detach listeners (hot-reload/dev). |
@@ -847,6 +856,36 @@ button.addEventListener("click", () =>
   without a click, or after a slow async call, is ignored. Browsers without
   `navigator.userActivation` never navigate.
 - The usual route guards and permissions of the target page apply.
+
+### Opening an external page in a new tab
+
+Sometimes the work continues outside GZAC — a form on a forms server, a document in a viewer — and
+the bundle wants it in a new tab while the GZAC page stays. The sandbox blocks `window.open` from
+the iframe, so the bundle asks the parent:
+
+```ts
+button.addEventListener("click", async () => {
+  const url = `${formsUrl}/aanvraag/?ref=${ref}`;
+  const { opened, reason } = await sdk.openExternal(url);
+  if (!opened) showLinkToCopy(url, reason);   // the user opens it by hand
+});
+```
+
+- **Only pages the admin allowed.** Mark the configuration property that holds the page's base URL
+  with `"x-external-link": true` (a `"format": "uri"` string). GZAC opens a URL only when it lies
+  within such a value: same origin, and the value's path or a path below it; the query string and
+  fragment of the URL are free. There is nothing to accept — the admin entering the URL allows it —
+  and the **Permissions** step lists the pages under **Pages opened in a new tab**. A configuration
+  without a value, or a manifest without the keyword, allows no page.
+- **Only on a user action.** As with `navigate`, the parent acts only during transient user
+  activation. Call `openExternal` from the click handler, or right after the call that produces
+  the URL; a slow call in between may outlive the activation.
+- **The new tab is on its own.** It gets no `opener`, so the page cannot reach the GZAC window.
+- **Always an answer.** The promise never rejects: `{opened: true}` once the tab is open, otherwise
+  `{opened: false, reason}` with `invalid_url`, `not_allowed`, `no_activation`, `blocked` (the
+  browser refused the tab) or `unsupported` (a GZAC frontend from before this feature does not
+  answer; the SDK gives up after two seconds). Fall back on it — showing the link to copy is the
+  usual choice.
 
 ### The `config` bundle contract
 

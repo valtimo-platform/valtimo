@@ -256,6 +256,8 @@ class ExternalPluginConfigurationResourceTest {
         )
         whenever(configurationService.getDerivedEgress(any()))
             .thenReturn(listOf("https://sd.acme-acc.internal:8443"))
+        whenever(configurationService.getDerivedExternalLinks(any()))
+            .thenReturn(listOf("https://forms.acme-acc.internal/aanvragen"))
 
         val body = resource.getConfiguration(configurationId).body!!
 
@@ -270,6 +272,8 @@ class ExternalPluginConfigurationResourceTest {
         // Manifest-declared egress is a stored grant; the x-egress-target origins are recomputed.
         assertThat(body.grantedEgress.map { it.target }).containsExactly("api.kvk.nl")
         assertThat(body.derivedEgress).containsExactly("https://sd.acme-acc.internal:8443")
+        // The pages the configuration's screens may open are derived from its own values too.
+        assertThat(body.derivedExternalLinks).containsExactly("https://forms.acme-acc.internal/aanvragen")
     }
 
     @Test
