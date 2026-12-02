@@ -18,29 +18,21 @@ npm install --save-dev @valtimo/plugin-sdk@1.1.0
 
 ### New
 
-- **Contracts between plugins.** See [Contracts](../develop-a-plugin.md#contracts--calling-and-serving-other-plugins).
-  - Serve an operation with `onContractCall(contract, operation, handler)`, or with `onContractJob(contract, operation, handler)` for a `mode: "job"` operation.
-  - Call an operation with `pluginCall(contract, operation, payload)`. Start a job with `pluginRequest(contract, operation, payload, options)` and finish an accepted job with `completeJob(jobId, outcome)`. Receive job outcomes with `onContractReply(handler)`.
-  - Failures never throw. They return `{ status: "error", errorCode, errorMessage }`.
-  - Actions receive an optional `input.replyHandle`. Pass it as `replyTo` to return a job's outcome to the process as a BPMN message.
-  - Manifest: `provides` declares the contracts a plugin offers, `permissions.contracts` the contracts it calls. Contract names are `name@major`, for example `nl.ritense.openplan@1`.
-  - `valtimo-plugin-build` exports `handle_contract_call` and `handle_contract_reply`. It imports the `plugin_contract` host function only when the manifest declares `provides` or `permissions.contracts`.
-- **Side panel.** The `side-panel` frontend bundle type, `sdk.offerPanel(offer)`, `sdk.withdrawPanel(key, bundleKey?)` and the `PanelOffer` type. Valtimo has had the side panel since 13.50.0, but SDK 1.0.0 rejected the bundle type at pack time. See [Side panels](../develop-a-plugin.md#side-panels).
-- **More HTTP methods.** `httpRequest.patch(url, body?, headers?)` and the generic `httpRequest.request(input)`, with the `HttpRequestInput` type.
+- **Contracts between plugins.** Offer operations to other plugins with `onContractCall` and `onContractJob`, and declare them under `provides` in the manifest. Use another plugin's operations with `pluginCall` for an immediate answer, or `pluginRequest` for a long-running job, and declare them under `permissions.contracts`. See [Contracts](../develop-a-plugin.md#contracts--calling-and-serving-other-plugins).
+- **Side panel.** Show content in Valtimo's side panel with a `side-panel` bundle, `sdk.offerPanel()` and `sdk.withdrawPanel()`. Needs Valtimo 13.50.0 and up. See [Side panels](../develop-a-plugin.md#side-panels).
+- **Opening a case page.** A plugin screen can open a case page with `sdk.emit("navigate", { route })` from a click handler. Needs Valtimo 13.56.0 and up. See [Opening a case page](../develop-a-plugin.md#opening-a-case-page).
+- **Generated forms.** Valtimo 13.56.0 and up builds the settings form and the action form from the manifest, so simple plugins no longer need a `config` or `process-link-action` bundle. Labels, tooltips and placeholders come from your translations. See [The generated forms](../develop-a-plugin.md#the-generated-forms).
+- **More HTTP methods.** `httpRequest.patch()`, and `httpRequest.request()` for any method.
 
 ### Changed
 
-- **Opening a case page.** Valtimo 13.56.0 acts on the `navigate` event, which was reserved in 1.0.0. A bundle emits `sdk.emit("navigate", { route })` from a click handler. See [Opening a case page](../develop-a-plugin.md#opening-a-case-page).
-- **Generated forms.** Valtimo 13.56.0 generates a plugin's settings form from a flat `configurationSchema` and the action-input form from `actions[].properties`, so the `config` and `process-link-action` bundles are optional. The types and README document the translation keys the generated forms read: `config.<property>.label`, `.tooltip`, `.placeholder` and `.options.<value>`, and the same under `action.<property>`. See [The generated forms](../develop-a-plugin.md#the-generated-forms).
-- **Scaffold.** `valtimo-plugin-init` writes the sample action's labels as `action.greeting.label`, `.placeholder` and `.tooltip` in the base translations. The `process-link-action` template reads those keys; its own `actionConfig.greeting.*` keys are gone.
-- `undefined` values in an object result are serialized as `null` for contract results, as they already were for action results.
+- New projects from `valtimo-plugin-init` label the sample action with `action.<property>.label`, `.placeholder` and `.tooltip` translation keys, which Valtimo's generated action form also reads. Existing projects keep working unchanged.
 
 ### Upgrade notes
 
-- **Stricter capability check.** `permissions.endpoints` without the `gzac_api` capability, or `permissions.egress` without `http_request`, is now rejected even when `permissions.capabilities` is left out. 1.0.0 skipped the check when `capabilities` was absent. Add the missing capability; plugin host 1.1.0 applies the same check at upload.
-- **Contracts need host 1.1.0.** A plugin that uses contracts imports the `plugin_contract` host function, which plugin host 1.0.x does not provide. Rebuilding a plugin without contracts adds the two exports but no import, so it still runs on host 1.0.x.
-- **Own `index.d.ts`.** A project that ships its own `index.d.ts` instead of the generated interface must declare `plugin_contract(input: PTR): PTR;` itself, plus the `handle_contract_call` and `handle_contract_reply` exports, to use contracts.
-- **Existing projects.** Existing `actionConfig.*` translation keys keep working; renaming them is not required.
+- **Stricter capability check.** Packing now fails when the manifest declares Valtimo API endpoints without the `gzac_api` capability, or outbound URLs without `http_request`, also when it lists no capabilities at all. Add the missing capability.
+- **Contracts need host 1.1.0.** A plugin that uses contracts runs only on plugin host 1.1.0 and up.
+- **Own `index.d.ts`.** If your project has its own `index.d.ts`, add the contract declarations listed in the [SDK README](../../../plugin-host/plugin-sdk/README.md#contracts) before using contracts.
 
 ## 1.0.0
 

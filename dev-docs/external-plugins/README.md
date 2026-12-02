@@ -43,8 +43,9 @@ Ritense builds, tests, and supports together — pick a row and keep all three c
 | 13.56.0 and up | 1.1.0 | 1.1.0 | Current |
 | 13.47.0 – 13.55.x | 1.0.2 | 1.0.0 | Previous |
 
-SDK 1.0.0 cannot pack `side-panel` bundles. To ship one to Valtimo 13.50.0 – 13.55.x, pack it
-with SDK 1.1.0 and keep it free of contracts, which need host 1.1.0.
+Building a plugin with a side panel for Valtimo 13.50.0 – 13.55.x? Use SDK 1.1.0, because SDK
+1.0.0 does not support side panels, and leave out contracts: they need Valtimo 13.56.0 and host
+1.1.0.
 
 Where each comes from: the host is the Docker Hub image `ritense/valtimo-plugin-host:<version>`
 (version-tagged only — no `latest`), and the SDK is the npm package
