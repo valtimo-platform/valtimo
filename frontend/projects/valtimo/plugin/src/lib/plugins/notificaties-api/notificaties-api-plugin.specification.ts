@@ -43,7 +43,7 @@ const notificatiesApiPluginSpecification: PluginSpecification = {
       authHeader: 'Authenticatieheader',
       authHeaderTooltip:
         'Secret in de authenticatieheader voor de callback-URL. Als dit veld leeg blijft, blijft de sleutel van het bestaande abonnement in gebruik, of wordt een willekeurige secret gegenereerd. Een wijziging wordt bij het opslaan naar het abonnement gestuurd.',
-      abonnementRegistration: 'Registratie abonnement',
+      abonnementRegistration: 'Abonnementsregistratie',
       abonnementRegistrationTooltip:
         'Automatisch: GZAC registreert het abonnement in Open Notificaties. Handmatig: een beheerder maakt het abonnement aan in Open Notificaties, bijvoorbeeld omdat het verkeer via een gateway met certificaten loopt.',
       abonnementRegistrationAutomatic: 'Automatisch',

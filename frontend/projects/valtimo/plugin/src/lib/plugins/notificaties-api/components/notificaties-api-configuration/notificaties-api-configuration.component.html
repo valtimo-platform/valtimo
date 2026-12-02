@@ -76,7 +76,7 @@
     [required]="true"
     [trim]="true"
     [tooltip]="'callbackUrlTooltip' | pluginTranslate: pluginId | async"
-    [placeholder]="callbackUrlPlaceholder"
+    [placeholder]="CALLBACK_URL_PLACEHOLDER"
   >
   </v-input>
 
@@ -124,7 +124,7 @@
   <code
     [attr.data-test-id]="testIds.manualAbonnementCallbackUrl"
     class="manual-abonnement__callback-url"
-    >{{ callbackUrlPlaceholder }}</code
+    >{{ CALLBACK_URL_PLACEHOLDER }}</code
   >
 
   <v-paragraph>

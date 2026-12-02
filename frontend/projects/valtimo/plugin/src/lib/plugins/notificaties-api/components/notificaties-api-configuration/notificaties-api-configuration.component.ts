@@ -73,7 +73,7 @@ export class NotificatiesApiConfigurationComponent
       },
     ])
   );
-  public readonly callbackUrlPlaceholder =
+  public readonly CALLBACK_URL_PLACEHOLDER =
     'https://{gzac-back-end-url}/api/v1/notificatiesapi/callback';
   public readonly manualRegistration$ = new BehaviorSubject<boolean>(false);
   private saveSubscription!: Subscription;

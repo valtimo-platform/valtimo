@@ -52,7 +52,7 @@ To change an existing configuration, click its row on the **Plugins** page.
 ## Registering the abonnement manually
 
 {% hint style="success" %}
-Manual abonnement registration is available since Valtimo `13.53.0`
+Manual abonnement registration is available since Valtimo `13.57.0`
 {% endhint %}
 
 ### Setting the configuration to Manual
@@ -89,6 +89,10 @@ In the admin of Open Notificaties:
 Create an abonnement for the channel (kanaal) **objecten** with the callback URL
 `https://{gzac-back-end-url}/api/v1/notificatiesapi/callback`. Replace `{gzac-back-end-url}`
 with the address at which Open Notificaties reaches Valtimo, such as the address of the gateway.
+
+Do processes use **Receive a notification** with this configuration? Add their channels to the
+abonnement as well. With **Manual**, Valtimo does not create channels in Open Notificaties, so
+create any missing channel there first.
 {% endstep %}
 {% step %}
 Enter the **Shared secret** in the **Auth** field of the abonnement. Leave the authorization type
