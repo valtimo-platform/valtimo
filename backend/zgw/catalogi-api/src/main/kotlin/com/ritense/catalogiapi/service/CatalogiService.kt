@@ -39,17 +39,25 @@ import java.net.URI
 @SkipComponentScan
 class CatalogiService(
     val zaaktypeUrlProvider: ZaaktypeUrlProvider,
-    val pluginService: PluginService
+    val pluginService: PluginService,
+    private val informatieobjecttypeUrlsProviders: List<InformatieobjecttypeUrlsProvider> = emptyList(),
 ) {
     fun getInformatieobjecttypes(
         @LoggableResource("caseDefinitionId") caseDefinitionId: CaseDefinitionId
     ): List<Informatieobjecttype> {
         logger.debug { "Getting documenttypes for case definition with id $caseDefinitionId" }
-        val zaakTypeUrl = getZaaktypeUrlByCaseDefinitionId(caseDefinitionId) ?: return emptyList()
+        val zaakTypeUrl = getZaaktypeUrlByCaseDefinitionId(caseDefinitionId)
+            ?: return getProvidedInformatieobjecttypes(caseDefinitionId)
         val catalogiApiPluginInstance = findCatalogiApiPlugin(zaakTypeUrl) ?: return emptyList()
 
         return catalogiApiPluginInstance.getInformatieobjecttypes(zaakTypeUrl)
     }
+
+    private fun getProvidedInformatieobjecttypes(caseDefinitionId: CaseDefinitionId): List<Informatieobjecttype> =
+        informatieobjecttypeUrlsProviders
+            .flatMap { it.getInformatieobjecttypeUrls(caseDefinitionId) }
+            .distinct()
+            .mapNotNull { getInformatieobjecttype(it) }
 
     fun getInformatieobjecttype(typeUrl: URI): Informatieobjecttype? {
         logger.debug { "Getting documenttype for with URL $typeUrl" }

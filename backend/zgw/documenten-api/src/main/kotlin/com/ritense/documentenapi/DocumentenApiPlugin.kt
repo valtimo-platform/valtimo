@@ -35,6 +35,7 @@ import com.ritense.documentenapi.client.ObjectInformatieObjectRequest
 import com.ritense.documentenapi.client.PatchDocumentRequest
 import com.ritense.documentenapi.event.DocumentCreated
 import com.ritense.documentenapi.service.DocumentDeleteHandler
+import com.ritense.documentenapi.service.DocumentenApiObjectLinkService
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.documentenapi.web.rest.dto.DocumentSearchRequest
 import com.ritense.plugin.annotation.Plugin
@@ -90,6 +91,7 @@ class DocumentenApiPlugin(
     private val virusScanService: VirusScanService,
     private val virusScanEnabledForDocumentenApiPlugin: Boolean,
     private val caseDocumentResolver: CaseDocumentResolver,
+    private val objectLinkService: DocumentenApiObjectLinkService? = null,
 ) {
     @Url
     @PluginProperty(key = URL_PROPERTY, secret = false)
@@ -447,6 +449,38 @@ class DocumentenApiPlugin(
             return result
         }
     }
+
+    @PluginAction(
+        key = "link-document-to-case-object",
+        title = "Link document to the object of the case",
+        description = "Links the document in process variable 'documentUrl' to the object the case definition's object link names for this case",
+        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START]
+    )
+    fun linkDocumentToCaseObject(execution: DelegateExecution): ObjectInformatieObject {
+        requireObjectInformatieObjectenSupport()
+        val caseDocumentId = caseDocumentResolver.resolveCaseDocumentId(execution.getJsonSchemaDocumentId())
+        val owner = checkNotNull(objectLinkService?.resolveObject(caseDocumentId)) {
+            "Failed to link document. The case definition of case '\$caseDocumentId' has no object link, or it names no object for this case."
+        }
+        val documentUrl = execution.getVariable(DOCUMENT_URL_PROCESS_VAR) as String?
+            ?: throw IllegalStateException("Failed to link document. No process variable '\$DOCUMENT_URL_PROCESS_VAR' found.")
+        val request = ObjectInformatieObjectRequest(URI(documentUrl), owner.url, owner.objectType!!)
+        val existing = getObjectInformatieObjecten(owner.url, request.informatieobject).firstOrNull()
+        val result = existing ?: client.linkDocument(authenticationPluginConfiguration, url, caseDocumentId, request)
+        execution.setVariable(OBJECT_INFORMATIE_OBJECT_URL_PROCESS_VAR, result.url.toString())
+        execution.setVariable(OBJECT_INFORMATIE_OBJECT_ID_PROCESS_VAR, result.url.toString().substringAfterLast('/'))
+        logger.info { "Document '\$documentUrl' linked to object '\${owner.url}' of case '\$caseDocumentId'" }
+        return result
+    }
+
+    /** The objectinformatieobjecten of [object], optionally only those of [informatieobject]. */
+    fun getObjectInformatieObjecten(`object`: URI, informatieobject: URI? = null): List<ObjectInformatieObject> {
+        requireObjectInformatieObjectenSupport()
+        return client.getObjectInformatieObjecten(authenticationPluginConfiguration, url, `object`, informatieobject)
+    }
+
+    fun supportsObjectInformatieObjecten(): Boolean =
+        documentenApiVersionService.getVersionByTag(apiVersion).supportsObjectInformatieObjecten
 
     fun linkDocumentToObject(caseDocumentId: UUID, request: ObjectInformatieObjectRequest): ObjectInformatieObject {
         requireObjectInformatieObjectenSupport()

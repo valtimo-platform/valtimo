@@ -23,6 +23,7 @@ import com.ritense.catalogiapi.service.CatalogiService
 import com.ritense.catalogiapi.service.ZaaktypeUrlProvider
 import com.ritense.document.service.DocumentService
 import com.ritense.document.service.impl.JsonSchemaDocumentService
+import com.ritense.documentenapi.owner.CaseDocumentsOwnerResolver
 import com.ritense.documentenapi.service.DocumentenApiService
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.formflow.expression.FormFlowBean
@@ -45,6 +46,7 @@ import com.ritense.zakenapi.client.ZakenApiClient
 import com.ritense.zakenapi.exporter.ZaakTypeLinkExporter
 import com.ritense.zakenapi.formflow.ZakenFormFlow
 import com.ritense.zakenapi.ikorepository.ZakenApiIkoRepository
+import com.ritense.zakenapi.link.ZaakCaseDocumentsOwnerResolver
 import com.ritense.zakenapi.link.ZaakInstanceLinkService
 import com.ritense.zakenapi.listener.DocumentMetadataAvailableEventListener
 import com.ritense.zakenapi.listener.ZaakNotitieEventListener
@@ -86,6 +88,7 @@ import com.ritense.zakenapi.web.rest.CaseZgwInspectionResource
 import com.ritense.zakenapi.web.rest.DefaultZaakTypeLinkResource
 import com.ritense.zakenapi.web.rest.ZaakDocumentResource
 import com.ritense.zakenapi.widget.ZaakMetrolineDataServiceImpl
+import kotlin.contracts.ExperimentalContracts
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -94,11 +97,11 @@ import org.springframework.boot.autoconfigure.domain.EntityScan
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary
+import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.web.client.RestClient
-import kotlin.contracts.ExperimentalContracts
 
 @AutoConfiguration
 @EnableJpaRepositories(basePackages = ["com.ritense.zakenapi.repository", "com.ritense.zakenapi.sync"])
@@ -170,6 +173,7 @@ class ZakenApiAutoConfiguration {
         documentenApiVersionService: DocumentenApiVersionService,
         authorizationService: AuthorizationService,
         documentService: DocumentService,
+        caseDocumentsOwnerResolvers: List<CaseDocumentsOwnerResolver>,
     ) = ZaakDocumentService(
         zaakUrlProvider,
         pluginService,
@@ -177,8 +181,14 @@ class ZakenApiAutoConfiguration {
         documentenApiService,
         documentenApiVersionService,
         authorizationService,
-        documentService
+        documentService,
+        caseDocumentsOwnerResolvers,
     )
+
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    @ConditionalOnMissingBean(ZaakCaseDocumentsOwnerResolver::class)
+    fun zaakCaseDocumentsOwnerResolver(zaakUrlProvider: ZaakUrlProvider) = ZaakCaseDocumentsOwnerResolver(zaakUrlProvider)
 
     @Bean
     @ConditionalOnMissingBean(ZaakInformatieObjectCaseResolver::class)
