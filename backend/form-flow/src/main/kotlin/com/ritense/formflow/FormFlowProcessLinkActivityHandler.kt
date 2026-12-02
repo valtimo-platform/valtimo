@@ -37,6 +37,7 @@ import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.operaton.domain.OperatonProcessDefinition
 import com.ritense.valtimo.operaton.domain.OperatonTask
 import com.ritense.valtimo.operaton.service.OperatonRepositoryService
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.UUID
 import org.operaton.bpm.engine.RuntimeService
 import org.springframework.stereotype.Component
@@ -72,11 +73,9 @@ class FormFlowProcessLinkActivityHandler(
         ) {
             processLink as FormFlowProcessLink
 
-            val instances = formFlowService.findInstances(mapOf("taskInstanceId" to task.id))
-            val instance = when (instances.size) {
-                0 -> createFormFlowInstance(task, processLink)
-                else -> instances[0]
-            }
+            val instance = formFlowService.findInstances(mapOf(TASK_INSTANCE_ID to task.id)).firstOrNull()
+                ?.let { onLinkedDefinition(it, task, processLink) }
+                ?: createFormFlowInstance(task, processLink)
             return ProcessLinkActivityResult(
                 processLink.id,
                 FORM_FLOW_TASK_TYPE_KEY,
@@ -132,13 +131,50 @@ class FormFlowProcessLinkActivityHandler(
 
     private fun createFormFlowInstance(task: OperatonTask, processLink: FormFlowProcessLink): FormFlowInstance {
         val additionalProperties = getAdditionalProperties(task)
-        val processDefinition = findProcessDefinition(processLink.processDefinitionId)
-        val formFlowDefinition = resolveFormFlowDefinition(
-            processDefinition,
+        return formFlowService.save(resolveFormFlowDefinition(task, processLink).createInstance(additionalProperties))
+    }
+
+    /**
+     * Re-points a migrated task's instance at the linked definition, see [FormFlowInstance.moveTo]; null (deleted)
+     * when it cannot move there.
+     * Same blueprint: kept, so pre-13 instances stay on their own form flow version.
+     */
+    private fun onLinkedDefinition(
+        instance: FormFlowInstance,
+        task: OperatonTask,
+        processLink: FormFlowProcessLink,
+    ): FormFlowInstance? {
+        val linkedDefinition = try {
+            resolveFormFlowDefinition(task, processLink)
+        } catch (e: IllegalStateException) {
+            logger.debug(e) { "Keeping form flow instance '${instance.id}': linked definition unresolvable" }
+            null
+        }
+        if (linkedDefinition == null || instance.formFlowDefinition.id.blueprintId == linkedDefinition.id.blueprintId) {
+            return instance
+        }
+        val sourceDefinitionId = instance.formFlowDefinition.id.let { "${it.blueprintId}:${it.key}" }
+        if (instance.moveTo(linkedDefinition)) {
+            logger.info {
+                "Moved form flow instance '${instance.id}' of task '${task.id}' from '$sourceDefinitionId' " +
+                    "to '${linkedDefinition.id.blueprintId}:${linkedDefinition.id.key}'"
+            }
+            return formFlowService.save(instance)
+        }
+        logger.info {
+            "Replacing form flow instance '${instance.id}' of task '${task.id}': the steps of " +
+                "'$sourceDefinitionId' do not fit '${linkedDefinition.id.blueprintId}:${linkedDefinition.id.key}'"
+        }
+        formFlowService.delete(instance)
+        return null
+    }
+
+    private fun resolveFormFlowDefinition(task: OperatonTask, processLink: FormFlowProcessLink): FormFlowDefinition {
+        return resolveFormFlowDefinition(
+            findProcessDefinition(processLink.processDefinitionId),
             processLink.formFlowDefinitionKey,
             task.getJsonSchemaDocumentIdOrNull(),
         )
-        return formFlowService.save(formFlowDefinition.createInstance(additionalProperties))
     }
 
     private fun findProcessDefinition(processDefinitionId: String): OperatonProcessDefinition {
@@ -190,4 +226,7 @@ class FormFlowProcessLinkActivityHandler(
         }.orElse(null)?.definitionId()?.asBlueprintId()
     }
 
+    private companion object {
+        val logger = KotlinLogging.logger {}
+    }
 }

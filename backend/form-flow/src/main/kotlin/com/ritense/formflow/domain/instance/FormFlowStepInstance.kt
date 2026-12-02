@@ -219,6 +219,12 @@ data class FormFlowStepInstance(
         return temporarySubmissionData ?: submissionData
     }
 
+    /** Marks the step as not submitted, keeping its data as prefill. */
+    fun reopen() {
+        temporarySubmissionData = getCurrentSubmissionData()
+        submissionData = null
+    }
+
     companion object {
         private fun nextSubmissionOrder(instance: FormFlowInstance): Int {
             return (instance.getHistory().maxOfOrNull { it.submissionOrder } ?: 0) + 1

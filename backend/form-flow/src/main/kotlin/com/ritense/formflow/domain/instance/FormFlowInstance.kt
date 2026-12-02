@@ -42,14 +42,7 @@ import java.util.Objects
 class FormFlowInstance(
     @EmbeddedId
     val id: FormFlowInstanceId = FormFlowInstanceId.newId(),
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumns(
-        JoinColumn(name = "form_flow_definition_key", referencedColumnName = "form_flow_definition_key"),
-        JoinColumn(name = "blueprint_type", referencedColumnName = "blueprint_type"),
-        JoinColumn(name = "blueprint_key", referencedColumnName = "blueprint_key"),
-        JoinColumn(name = "blueprint_version_tag", referencedColumnName = "blueprint_version_tag")
-    )
-    val formFlowDefinition: FormFlowDefinition,
+    formFlowDefinition: FormFlowDefinition,
     @Embedded
     @AttributeOverride(name = "id", column = Column(name = "current_form_flow_step_instance_id"))
     var currentFormFlowStepInstanceId: FormFlowStepInstanceId? = null,
@@ -60,8 +53,33 @@ class FormFlowInstance(
     @Column(name = "additional_properties", columnDefinition = "json", nullable = false)
     private val additionalProperties: MutableMap<String, Any> = mutableMapOf()
 ) {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumns(
+        JoinColumn(name = "form_flow_definition_key", referencedColumnName = "form_flow_definition_key"),
+        JoinColumn(name = "blueprint_type", referencedColumnName = "blueprint_type"),
+        JoinColumn(name = "blueprint_key", referencedColumnName = "blueprint_key"),
+        JoinColumn(name = "blueprint_version_tag", referencedColumnName = "blueprint_version_tag")
+    )
+    var formFlowDefinition: FormFlowDefinition = formFlowDefinition
+        private set
+
     init {
         navigateToNextStep()
+    }
+
+    /**
+     * Re-points at [definition] and restarts at its first step. Submitted data stays as unsubmitted prefill, so every
+     * step is submitted again against the new forms. False (unchanged) when the start step or a visited step differs.
+     */
+    fun moveTo(definition: FormFlowDefinition): Boolean {
+        val stepKeys = definition.steps.map { it.id.key }.toSet()
+        if (history.firstOrNull()?.stepKey != definition.startStep || history.any { it.stepKey !in stepKeys }) {
+            return false
+        }
+        formFlowDefinition = definition
+        history.forEach { it.reopen() }
+        currentFormFlowStepInstanceId = history.first().id
+        return true
     }
 
     /**

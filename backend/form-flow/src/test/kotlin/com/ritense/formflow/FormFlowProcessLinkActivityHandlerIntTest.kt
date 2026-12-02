@@ -19,12 +19,18 @@ package com.ritense.formflow
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.form.domain.FormDisplayType
 import com.ritense.form.domain.FormSizes
+import com.ritense.formflow.AbstractFormFlowLinkTaskProvider.Companion.TASK_INSTANCE_ID
+import com.ritense.formflow.domain.definition.FormFlowDefinition
+import com.ritense.formflow.domain.definition.FormFlowDefinitionId
+import com.ritense.formflow.domain.definition.FormFlowStepId
+import com.ritense.formflow.repository.FormFlowDefinitionRepository
 import com.ritense.formflow.repository.FormFlowInstanceRepository
 import com.ritense.formflow.service.FormFlowService
 import com.ritense.processlink.domain.ActivityTypeWithEventName
 import com.ritense.processlink.domain.ProcessLink
 import com.ritense.processlink.service.ProcessLinkActivityService
 import com.ritense.processlink.service.ProcessLinkService
+import com.ritense.valtimo.operaton.domain.OperatonTask
 import com.ritense.valtimo.operaton.repository.OperatonTaskSpecificationHelper.Companion.byProcessInstanceId
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.USER
 import com.ritense.formflow.domain.FormFlowProcessLink
@@ -33,11 +39,13 @@ import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.service.OperatonProcessService
 import com.ritense.valtimo.service.OperatonTaskService
 import com.ritense.formflow.service.FormFlowRegistryService
+import jakarta.persistence.EntityManager
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.operaton.bpm.engine.RepositoryService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.json.JSONObject
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.transaction.annotation.Transactional
@@ -71,6 +79,12 @@ internal class FormFlowProcessLinkActivityHandlerIntTest: BaseIntegrationTest() 
 
     @Autowired
     lateinit var formFlowRegistryService: FormFlowRegistryService
+
+    @Autowired
+    lateinit var formFlowDefinitionRepository: FormFlowDefinitionRepository
+
+    @Autowired
+    lateinit var entityManager: EntityManager
 
     @Test
     fun `should not create form flow instance when Operaton user task is created`() {
@@ -264,7 +278,116 @@ internal class FormFlowProcessLinkActivityHandlerIntTest: BaseIntegrationTest() 
         assertThat(declaredStartEventProperties).containsAll(instanceProperties)
     }
 
+    @Test
+    @WithMockUser(username = TEST_USER, authorities = [USER])
+    fun `should move the form flow instance of a migrated task to the first step of the target version`() {
+        val task = startTaskLinkedTo("inkomens_loket_alternate")
+        val targetDefinition = formFlowService.findDefinition("inkomens_loket_alternate", PROFILE)
+        val sourceDefinition = saveCopy(targetDefinition, SOURCE_VERSION)
+        val sourceInstance = sourceDefinition.createInstance(mapOf(TASK_INSTANCE_ID to task.id))
+        sourceInstance.complete(
+            sourceInstance.currentFormFlowStepInstanceId!!,
+            JSONObject("""{"woonplaats":{"inUtrecht":true}}""")
+        )
+        formFlowInstanceRepository.saveAndFlush(sourceInstance)
+
+        val result = processLinkActivityService.openTask(UUID.fromString(task.id))
+
+        entityManager.flush()
+        entityManager.clear()
+        val instance = formFlowInstanceRepository.findAll().single()
+        assertEquals(sourceInstance.id.id, (result.properties as FormFlowTaskOpenResultProperties).formFlowInstanceId)
+        assertEquals(targetDefinition.id.blueprintId, instance.formFlowDefinition.id.blueprintId)
+        val firstStep = instance.getCurrentStep()
+        assertEquals("woonplaats", firstStep.stepKey)
+        assertEquals(null, firstStep.submissionData)
+        assertEquals("""{"woonplaats":{"inUtrecht":true}}""", JSONObject(firstStep.temporarySubmissionData).toString())
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER, authorities = [USER])
+    fun `should replace the form flow instance of a migrated task when a visited step is gone in the target version`() {
+        val task = startTaskLinkedTo("inkomens_loket_alternate")
+        val targetDefinition = formFlowService.findDefinition("inkomens_loket_alternate", PROFILE)
+        val sourceDefinition = saveCopy(targetDefinition, SOURCE_VERSION, startStep = "woonplaats-oud")
+        val sourceInstance = formFlowInstanceRepository.saveAndFlush(
+            sourceDefinition.createInstance(mapOf(TASK_INSTANCE_ID to task.id))
+        )
+
+        val result = processLinkActivityService.openTask(UUID.fromString(task.id))
+
+        entityManager.flush()
+        entityManager.clear()
+        val instance = formFlowInstanceRepository.findAll().single()
+        assertThat(formFlowInstanceRepository.findById(sourceInstance.id)).isEmpty
+        assertEquals(instance.id.id, (result.properties as FormFlowTaskOpenResultProperties).formFlowInstanceId)
+        assertEquals(targetDefinition.id.blueprintId, instance.formFlowDefinition.id.blueprintId)
+        assertEquals("woonplaats", instance.getCurrentStep().stepKey)
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER, authorities = [USER])
+    fun `should keep the form flow instance when the task links to another form flow of the same version`() {
+        // 12 -> 13 upgrade: instances stay on 'key-<their version>', links on ':latest' point at the newest one
+        val task = startTaskLinkedTo("inkomens_loket_alternate")
+        val linkedDefinition = formFlowService.findDefinition("inkomens_loket_alternate", PROFILE)
+        val ownDefinition = saveCopy(linkedDefinition, PROFILE, key = "inkomens_loket_alternate-1")
+        val ownInstance = formFlowInstanceRepository.saveAndFlush(
+            ownDefinition.createInstance(mapOf(TASK_INSTANCE_ID to task.id))
+        )
+
+        val result = processLinkActivityService.openTask(UUID.fromString(task.id))
+
+        entityManager.flush()
+        entityManager.clear()
+        val instance = formFlowInstanceRepository.findAll().single()
+        assertEquals(ownInstance.id.id, (result.properties as FormFlowTaskOpenResultProperties).formFlowInstanceId)
+        assertEquals("inkomens_loket_alternate-1", instance.formFlowDefinition.id.key)
+    }
+
+    private fun startTaskLinkedTo(formFlowDefinitionKey: String): OperatonTask {
+        val processDefinition = repositoryService.createProcessDefinitionQuery()
+            .latestVersion()
+            .processDefinitionKey("formflow-one-task-process")
+            .singleResult()
+        processLinkService.createProcessLink(
+            FormFlowProcessLinkCreateRequestDto(
+                processDefinitionId = processDefinition.id,
+                activityId = "do-something",
+                activityType = ActivityTypeWithEventName.USER_TASK_START,
+                formFlowDefinitionKey = formFlowDefinitionKey
+            ),
+            PROFILE
+        )
+        val processInstance = runWithoutAuthorization {
+            operatonProcessService.startProcess(processDefinition.key, UUID.randomUUID().toString(), PROFILE, mapOf())
+        }
+        return taskService.findTask(byProcessInstanceId(processInstance.processInstanceDto.id))
+    }
+
+    /** Copy of [definition] under [caseDefinitionId], optionally renamed or with its start step renamed. */
+    private fun saveCopy(
+        definition: FormFlowDefinition,
+        caseDefinitionId: CaseDefinitionId,
+        key: String = definition.id.key,
+        startStep: String = definition.startStep,
+    ): FormFlowDefinition {
+        val steps = definition.steps.map { step ->
+            val stepKey = if (step.id.key == definition.startStep) startStep else step.id.key
+            step.copy(id = FormFlowStepId.create(stepKey))
+        }
+        return formFlowDefinitionRepository.saveAndFlush(
+            FormFlowDefinition(
+                id = FormFlowDefinitionId.newId(key, caseDefinitionId),
+                startStep = startStep,
+                steps = steps.toSet(),
+            )
+        )
+    }
+
     companion object {
         private const val TEST_USER = "user@valtimo.nl"
+        private val PROFILE = CaseDefinitionId("profile", "1.0.0")
+        private val SOURCE_VERSION = CaseDefinitionId("profile", "0.1.0-migrated")
     }
 }

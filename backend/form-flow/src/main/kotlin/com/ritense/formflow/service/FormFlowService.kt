@@ -150,6 +150,12 @@ class FormFlowService(
         }
     }
 
+    fun delete(formFlowInstance: FormFlowInstance) {
+        withLoggingContext(FormFlowInstance::class.java.canonicalName to formFlowInstance.id.toString()) {
+            formFlowInstanceRepository.delete(formFlowInstance)
+        }
+    }
+
     fun findInstances(additionalProperties: Map<String, Any>): List<FormFlowInstance> {
         return formFlowAdditionalPropertiesSearchRepository.findInstances(additionalProperties)
     }

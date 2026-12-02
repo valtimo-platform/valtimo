@@ -35,8 +35,10 @@ import org.hamcrest.CoreMatchers.equalTo
 import org.hamcrest.MatcherAssert.assertThat
 import org.json.JSONObject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -432,4 +434,65 @@ internal class FormFlowInstanceTest : BaseTest() {
         assertEquals(null, instance.getHistory()[1].submissionData)
         assertEquals("""{"leeftijd":{"isJongerDanAOW":false}}""", instance.getHistory()[1].temporarySubmissionData)
     }
+
+    @Test
+    fun `moveTo should restart at the first step and keep submitted data as prefill`() {
+        val instance = FormFlowInstance(formFlowDefinition = twoStepDefinition(CaseDefinitionId("profile", "1.0.0")))
+        instance.complete(instance.currentFormFlowStepInstanceId!!, JSONObject("""{"oud":"waarde"}"""))
+        val target = twoStepDefinition(CaseDefinitionId("profile", "2.0.0"))
+
+        assertTrue(instance.moveTo(target))
+
+        assertEquals(target.id.blueprintId, instance.formFlowDefinition.id.blueprintId)
+        assertEquals("first", instance.getCurrentStep().stepKey)
+        assertNull(instance.getHistory()[0].submissionData)
+        assertEquals("""{"oud":"waarde"}""", instance.getHistory()[0].temporarySubmissionData)
+        assertEquals("second", instance.getHistory()[1].stepKey)
+    }
+
+    @Test
+    fun `moveTo should refuse a definition with another start step`() {
+        val source = twoStepDefinition(CaseDefinitionId("profile", "1.0.0"))
+        val instance = FormFlowInstance(formFlowDefinition = source)
+        instance.complete(instance.currentFormFlowStepInstanceId!!, JSONObject("""{"oud":"waarde"}"""))
+
+        assertFalse(instance.moveTo(twoStepDefinition(CaseDefinitionId("profile", "2.0.0"), startStep = "second")))
+
+        assertEquals(source.id.blueprintId, instance.formFlowDefinition.id.blueprintId)
+        assertEquals("second", instance.getCurrentStep().stepKey)
+        assertEquals("""{"oud":"waarde"}""", instance.getHistory()[0].submissionData)
+    }
+
+    @Test
+    fun `moveTo should refuse a definition without a visited step`() {
+        val source = twoStepDefinition(CaseDefinitionId("profile", "1.0.0"))
+        val instance = FormFlowInstance(formFlowDefinition = source)
+        instance.complete(instance.currentFormFlowStepInstanceId!!, JSONObject("""{"oud":"waarde"}"""))
+
+        assertFalse(instance.moveTo(twoStepDefinition(CaseDefinitionId("profile", "2.0.0"), secondStep = "renamed")))
+
+        assertEquals(source.id.blueprintId, instance.formFlowDefinition.id.blueprintId)
+        assertEquals("second", instance.getCurrentStep().stepKey)
+    }
+
+    private fun twoStepDefinition(
+        caseDefinitionId: CaseDefinitionId,
+        startStep: String = "first",
+        secondStep: String = "second",
+    ) = FormFlowDefinition(
+        id = FormFlowDefinitionId.existingId("test", caseDefinitionId),
+        startStep = startStep,
+        steps = mutableSetOf(
+            FormFlowStep(
+                id = FormFlowStepId.create("first"),
+                nextSteps = mutableListOf(FormFlowNextStep(null, secondStep)),
+                type = FormFlowStepType("form", FormStepTypeProperties("my-form-definition"))
+            ),
+            FormFlowStep(
+                id = FormFlowStepId.create(secondStep),
+                nextSteps = mutableListOf(FormFlowNextStep(null, "first")),
+                type = FormFlowStepType("form", FormStepTypeProperties("my-form-definition"))
+            )
+        )
+    )
 }

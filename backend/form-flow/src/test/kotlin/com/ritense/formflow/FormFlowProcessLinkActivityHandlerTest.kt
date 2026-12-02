@@ -181,6 +181,25 @@ class FormFlowProcessLinkActivityHandlerTest {
         verify(formFlowService, never()).findDefinitionByKey(any())
     }
 
+    @Test
+    fun `should keep the existing instance when the linked definition cannot be resolved`() {
+        whenever(processDefinition.getBlueprintId()).thenReturn(null)
+        whenever(documentService.findBy(any())).thenReturn(Optional.empty())
+        whenever(processDefinitionCaseDefinitionService.findByProcessDefinitionIdOrNull(processDefinitionId()))
+            .thenReturn(null)
+        val existingInstance: FormFlowInstance = mock()
+        val existingInstanceId = FormFlowInstanceId.newId()
+        whenever(existingInstance.id).thenReturn(existingInstanceId)
+        whenever(formFlowService.findInstances(any())).thenReturn(listOf(existingInstance))
+
+        val result = handler.openTask(task, processLink())
+
+        assertEquals(existingInstanceId.id, result.properties.formFlowInstanceId)
+        verify(existingInstance, never()).moveTo(any())
+        verify(formFlowService, never()).delete(any())
+        verify(formFlowService, never()).save(any<FormFlowInstance>())
+    }
+
     private fun processDefinitionId() = ProcessDefinitionId(PROCESS_DEFINITION_ID)
 
     private fun processDefinitionCaseDefinition(caseDefinitionId: CaseDefinitionId) =

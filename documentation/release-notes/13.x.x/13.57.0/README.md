@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Case migration | Open tasks of a migrated case now use the form flow, and therefore the forms, of the version the case was migrated to, from the next time the task is opened. The form flow then starts again at its first step, with the data already entered filled in, so every step is checked against the new forms. When the steps of that version no longer match, the form flow starts empty. |
