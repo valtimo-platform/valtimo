@@ -37,6 +37,7 @@ import com.ritense.formflow.importer.FormFlowDefinitionImporter
 import com.ritense.formflow.json.MapperSingleton
 import com.ritense.formflow.listener.FormFlowCaseEventListener
 import com.ritense.formflow.mapper.FormFlowProcessLinkMapper
+import com.ritense.formflow.migration.FormFlowInstanceMigrationComponentExecutor
 import com.ritense.formflow.repository.FormFlowAdditionalPropertiesSearchRepository
 import com.ritense.formflow.repository.FormFlowDefinitionRepository
 import com.ritense.formflow.repository.FormFlowInstanceRepository
@@ -58,6 +59,7 @@ import com.ritense.outbox.OutboxService
 import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionService
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.processlink.service.ProcessLinkActivityHandler
+import com.ritense.processlink.service.ProcessLinkService
 import com.ritense.valtimo.operaton.service.OperatonRepositoryService
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
 import com.ritense.valtimo.contract.case_.CaseDefinitionChecker
@@ -65,6 +67,7 @@ import com.ritense.valtimo.service.OperatonTaskService
 import com.ritense.valueresolver.ValueResolverService
 import jakarta.persistence.EntityManager
 import org.operaton.bpm.engine.RuntimeService
+import org.operaton.bpm.engine.TaskService
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
@@ -182,6 +185,28 @@ class FormFlowAutoConfiguration {
             processDefinitionCaseDefinitionService,
             documentService,
             runtimeService
+        )
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(FormFlowInstanceMigrationComponentExecutor::class)
+    fun formFlowInstanceMigrationComponentExecutor(
+        formFlowService: FormFlowService,
+        processLinkService: ProcessLinkService,
+        taskService: TaskService,
+        runtimeService: RuntimeService,
+        documentService: DocumentService,
+        repositoryService: OperatonRepositoryService,
+        processDefinitionCaseDefinitionService: ProcessDefinitionCaseDefinitionService,
+    ): FormFlowInstanceMigrationComponentExecutor {
+        return FormFlowInstanceMigrationComponentExecutor(
+            formFlowService,
+            processLinkService,
+            taskService,
+            runtimeService,
+            documentService,
+            repositoryService,
+            processDefinitionCaseDefinitionService,
         )
     }
 

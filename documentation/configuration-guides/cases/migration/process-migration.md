@@ -97,3 +97,9 @@ Migrating a process does not update the candidate groups of running instances. A
 open for one role stays open for that role, even if the new process model assigns it to another. Only
 newly started processes use the updated candidate group.
 {% endhint %}
+
+{% hint style="info" %}
+Open tasks with a form flow move to the form flow of the new version. The form flow starts again at its
+first step, with the data already entered filled in. If its steps no longer match the new version, it
+starts empty and the migration reports a warning for that case.
+{% endhint %}

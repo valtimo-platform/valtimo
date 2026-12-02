@@ -177,6 +177,13 @@ class FormFlowInstance(
         return additionalProperties
     }
 
+    /** Sets each property; a null value removes it. */
+    fun updateAdditionalProperties(updates: Map<String, Any?>) {
+        updates.forEach { (key, value) ->
+            if (value == null) additionalProperties.remove(key) else additionalProperties[key] = value
+        }
+    }
+
     fun getSubmissionDataContext(): String {
         val formFlowStepInstancesSubmissionData = getSubmissionData()
 
