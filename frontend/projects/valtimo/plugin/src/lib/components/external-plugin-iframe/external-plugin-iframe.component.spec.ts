@@ -446,6 +446,146 @@ describe('ExternalPluginIframeComponent', () => {
     });
   });
 
+  /**
+   * The iframe cannot open a tab itself; the parent does, but only for a page within the
+   * configuration's external links and only on a user click. Every request gets a verdict back, so
+   * the plugin can fall back when nothing opened.
+   */
+  describe('openExternal', () => {
+    let iframe: HTMLIFrameElement;
+    let openSpy: jasmine.Spy;
+    let postMessageSpy: jasmine.Spy;
+    let userActivation: {isActive: boolean} | undefined;
+    let openedTab: {opener: unknown} | null;
+
+    const sendOpenExternalFrom = (payload: unknown, source: MessageEventSource | null): void =>
+      (component as any)._onMessage({
+        data: {source: 'valtimo-plugin', event: 'openExternal', payload},
+        source,
+      } as MessageEvent);
+
+    const sendOpenExternal = (payload: unknown): void =>
+      sendOpenExternalFrom(payload, iframe.contentWindow);
+
+    const lastResult = ():
+      | {correlationId: string; opened: boolean; reason?: string}
+      | undefined => {
+      const call = postMessageSpy.calls
+        .allArgs()
+        .map(args => args[0] as {event: string; payload: never})
+        .filter(message => message.event === 'openExternalResult')
+        .pop();
+      return call?.payload;
+    };
+
+    beforeEach(() => {
+      iframe = document.createElement('iframe');
+      document.body.appendChild(iframe);
+      (component as any).iframeRef = {nativeElement: iframe};
+      component.externalLinks = ['https://forms.example.nl/aanvragen', 'http://localhost:7505/'];
+      openedTab = {opener: window};
+      openSpy = spyOn(window, 'open').and.callFake(() => openedTab as unknown as Window);
+      postMessageSpy = spyOn(iframe.contentWindow as Window, 'postMessage');
+      userActivation = {isActive: true};
+      spyOnProperty(navigator, 'userActivation', 'get').and.callFake(
+        () => userActivation as UserActivation
+      );
+      spyOn(console, 'warn');
+    });
+
+    afterEach(() => {
+      iframe.remove();
+    });
+
+    it('opens a page within an external link in a new tab without an opener, and says so', () => {
+      sendOpenExternal({
+        correlationId: 'c1',
+        url: 'https://forms.example.nl/aanvragen/aanvraag/?initial_data_reference=abc',
+      });
+
+      expect(openSpy).toHaveBeenCalledOnceWith(
+        'https://forms.example.nl/aanvragen/aanvraag/?initial_data_reference=abc',
+        '_blank'
+      );
+      expect(openedTab!.opener).toBeNull();
+      expect(lastResult()).toEqual({correlationId: 'c1', opened: true});
+    });
+
+    it('refuses a page outside the external links', () => {
+      for (const url of [
+        'https://forms.example.nl/other',
+        'https://evil.example/aanvragen',
+        'http://localhost:7506/',
+        'https://user:pass@forms.example.nl/aanvragen',
+      ]) {
+        sendOpenExternal({correlationId: 'c2', url});
+        expect(lastResult())
+          .withContext(url)
+          .toEqual({correlationId: 'c2', opened: false, reason: 'not_allowed'});
+      }
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it('refuses everything when the configuration allows no page', () => {
+      component.externalLinks = [];
+
+      sendOpenExternal({correlationId: 'c3', url: 'https://forms.example.nl/aanvragen'});
+
+      expect(openSpy).not.toHaveBeenCalled();
+      expect(lastResult()).toEqual({correlationId: 'c3', opened: false, reason: 'not_allowed'});
+    });
+
+    it('refuses a payload that is not an absolute http(s) URL', () => {
+      for (const url of [
+        undefined,
+        42,
+        'javascript:alert(1)',
+        '/aanvragen',
+        'not a url',
+        `https://forms.example.nl/${'a'.repeat(2100)}`,
+      ]) {
+        sendOpenExternal({correlationId: 'c4', url});
+        expect(lastResult())
+          .withContext(String(url))
+          .toEqual({correlationId: 'c4', opened: false, reason: 'invalid_url'});
+      }
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not open without transient user activation, nor when the browser does not expose it', () => {
+      userActivation = {isActive: false};
+      sendOpenExternal({correlationId: 'c5', url: 'https://forms.example.nl/aanvragen'});
+      expect(lastResult()).toEqual({correlationId: 'c5', opened: false, reason: 'no_activation'});
+
+      userActivation = undefined;
+      sendOpenExternal({correlationId: 'c6', url: 'https://forms.example.nl/aanvragen'});
+      expect(lastResult()).toEqual({correlationId: 'c6', opened: false, reason: 'no_activation'});
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it('reports a tab the browser refused to open', () => {
+      openedTab = null;
+
+      sendOpenExternal({correlationId: 'c7', url: 'https://forms.example.nl/aanvragen'});
+
+      expect(lastResult()).toEqual({correlationId: 'c7', opened: false, reason: 'blocked'});
+    });
+
+    it('cannot answer a request without a correlation id and ignores one from another window', () => {
+      sendOpenExternal({url: 'https://forms.example.nl/aanvragen'});
+      sendOpenExternalFrom(
+        {correlationId: 'c8', url: 'https://forms.example.nl/aanvragen'},
+        window
+      );
+
+      expect(openSpy).not.toHaveBeenCalled();
+      expect(lastResult()).toBeUndefined();
+    });
+  });
+
   describe('bundle URL validation', () => {
     afterEach(() => {
       component.ngOnDestroy();

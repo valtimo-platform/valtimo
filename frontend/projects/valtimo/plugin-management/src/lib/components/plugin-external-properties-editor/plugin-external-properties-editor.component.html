@@ -71,6 +71,10 @@
             {{ 'pluginManagement.propertiesEditor.egressTarget' | translate }}
           </cds-tag>
 
+          <cds-tag *ngIf="field.externalLink" type="blue" size="sm">
+            {{ 'pluginManagement.propertiesEditor.externalLink' | translate }}
+          </cds-tag>
+
           <span class="cds--type-helper-text-01 plugin-external-properties-editor__field-type">{{
             field.type
           }}</span>

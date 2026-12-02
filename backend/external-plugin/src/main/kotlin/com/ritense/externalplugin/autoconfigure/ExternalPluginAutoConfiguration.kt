@@ -419,11 +419,13 @@ class ExternalPluginAutoConfiguration {
         definitionRepository: ExternalPluginDefinitionRepository,
         grantedEndpointRepository: ExternalPluginGrantedEndpointRepository,
         userTokenService: ExternalPluginUserTokenService,
+        configurationService: ExternalPluginConfigurationService,
     ) = ExternalPluginUserTokenResource(
         configurationRepository,
         definitionRepository,
         grantedEndpointRepository,
         userTokenService,
+        configurationService,
     )
 
     @Bean

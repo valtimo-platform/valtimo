@@ -31,11 +31,13 @@ describe('ExternalPluginSessionService', () => {
   const tokenResponse = (
     userToken: string,
     ttlMs: number,
-    endpoints: Array<ExternalPluginEndpoint> = grantedEndpoints
+    endpoints: Array<ExternalPluginEndpoint> = grantedEndpoints,
+    externalLinks?: Array<string>
   ): ExternalPluginUserTokenResponse => ({
     userToken,
     expiresAt: new Date(Date.now() + ttlMs).toISOString(),
     grantedEndpoints: endpoints,
+    ...(externalLinks ? {externalLinks} : {}),
   });
 
   beforeEach(() => {
@@ -79,6 +81,21 @@ describe('ExternalPluginSessionService', () => {
     expect(service.$allowedEndpoints()).toEqual([]);
   });
 
+  it('exposes the external links of the mint response, and none from a backend that reports none', () => {
+    // Allowing nothing is the only safe reading of a response without the field (an older GZAC).
+    userTokenServiceSpy.mintUserToken.and.returnValue(
+      of(
+        tokenResponse('token-1', 300_000, grantedEndpoints, ['https://forms.example.nl/aanvragen'])
+      )
+    );
+    service.startSession('configuration-1').subscribe();
+    expect(service.$externalLinks()).toEqual(['https://forms.example.nl/aanvragen']);
+
+    userTokenServiceSpy.mintUserToken.and.returnValue(of(tokenResponse('token-2', 300_000)));
+    service.startSession('configuration-2').subscribe();
+    expect(service.$externalLinks()).toEqual([]);
+  });
+
   it('propagates a first-mint failure to the caller without populating the token', () => {
     userTokenServiceSpy.mintUserToken.and.returnValue(throwError(() => new Error('mint-failed')));
     let failed = false;
@@ -88,6 +105,7 @@ describe('ExternalPluginSessionService', () => {
     expect(failed).toBeTrue();
     expect(service.$userToken()).toBeNull();
     expect(service.$allowedEndpoints()).toBeUndefined();
+    expect(service.$externalLinks()).toEqual([]);
   });
 
   it('re-mints before the token expires', fakeAsync(() => {

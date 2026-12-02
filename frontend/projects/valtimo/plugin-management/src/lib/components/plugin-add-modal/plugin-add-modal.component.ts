@@ -125,6 +125,7 @@ export class PluginAddModalComponent implements OnDestroy {
   public readonly capabilities$ = new BehaviorSubject<Array<string>>([]);
   public readonly egress$ = new BehaviorSubject<Array<string>>([]);
   public readonly derivedEgress$ = new BehaviorSubject<Array<string>>([]);
+  public readonly derivedExternalLinks$ = new BehaviorSubject<Array<string>>([]);
   public readonly permissionsValid$ = new BehaviorSubject<boolean>(false);
   public readonly declaredContracts$ = new BehaviorSubject<Array<ExternalPluginDeclaredContract>>(
     []
@@ -286,6 +287,10 @@ export class PluginAddModalComponent implements OnDestroy {
    */
   public onDerivedEgressResolved(targets: Array<string>): void {
     this.derivedEgress$.next(targets);
+  }
+
+  public onDerivedExternalLinksResolved(links: Array<string>): void {
+    this.derivedExternalLinks$.next(links);
   }
 
   public onGrantedEgressChange(targets: Array<string>): void {

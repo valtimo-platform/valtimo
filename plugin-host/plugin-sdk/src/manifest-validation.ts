@@ -251,6 +251,7 @@ export function validatePluginManifest(manifest: unknown): string[] {
   }
 
   errors.push(...validateEgressTargetProperties(m.configurationSchema));
+  errors.push(...validateExternalLinkProperties(m.configurationSchema));
 
   const actions = m.actions;
   if (actions !== undefined) {
@@ -515,6 +516,46 @@ function compareCores(a: string, b: string): number {
     if (aParts[i] !== bParts[i]) return aParts[i] - bParts[i];
   }
   return 0;
+}
+
+/**
+ * Checks the `x-external-link` markers in `configurationSchema`. The keyword tells GZAC that the
+ * admin-supplied value of that property is a page the plugin's frontend bundles may open in a new
+ * tab (`sdk.openExternal`), matched on origin and path prefix. Like `x-egress-target` it only makes
+ * sense on a URI-shaped string property: GZAC has to parse the value into a link, and anything else
+ * would allow nothing while looking like it allows a page.
+ */
+function validateExternalLinkProperties(configurationSchema: unknown): string[] {
+  const errors: string[] = [];
+  for (const [name, property] of markedProperties(configurationSchema, "x-external-link")) {
+    if (property.type !== "string") {
+      errors.push(
+        `manifest.json configurationSchema.properties.${name} is marked 'x-external-link' but is not a string property`
+      );
+    }
+    if (property.format !== "uri") {
+      errors.push(
+        `manifest.json configurationSchema.properties.${name} is marked 'x-external-link' but does not declare "format": "uri"`
+      );
+    }
+  }
+  return errors;
+}
+
+/** The top-level `configurationSchema` properties carrying `keyword: true`, by name. */
+function markedProperties(configurationSchema: unknown, keyword: string): Array<[string, Record<string, unknown>]> {
+  if (typeof configurationSchema !== "object" || configurationSchema === null || Array.isArray(configurationSchema)) {
+    return [];
+  }
+  const properties = (configurationSchema as Record<string, unknown>).properties;
+  if (typeof properties !== "object" || properties === null || Array.isArray(properties)) {
+    return [];
+  }
+  return Object.entries(properties as Record<string, unknown>)
+    .filter((entry): entry is [string, Record<string, unknown>] => {
+      const value = entry[1];
+      return typeof value === "object" && value !== null && !Array.isArray(value) && (value as Record<string, unknown>)[keyword] === true;
+    });
 }
 
 /**

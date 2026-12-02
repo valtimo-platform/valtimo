@@ -25,6 +25,8 @@ export const PLUGIN_EXTERNAL_PERMISSIONS_TEST_IDS = {
   egress: 'external-plugin-permission-egress-',
   /** Suffixed with the origin. */
   derivedEgress: 'external-plugin-permission-egress-derived-',
+  /** Suffixed with the link. */
+  derivedExternalLink: 'external-plugin-permission-external-link-derived-',
   /** Suffixed with the contract name. */
   declaredContract: 'external-plugin-permission-contract-',
   acceptCheckbox: 'external-plugin-permissions-accept',

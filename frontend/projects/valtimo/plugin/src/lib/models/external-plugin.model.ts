@@ -290,6 +290,12 @@ interface ExternalPluginUserTokenResponse {
    * precheck); the server-side allowlist remains authoritative either way.
    */
   grantedEndpoints: Array<ExternalPluginEndpoint>;
+  /**
+   * The pages the configuration's screens may open in a new tab (`openExternal`), derived from its
+   * `x-external-link` property values as canonical `scheme://host[:port]/path` links. Absent on a
+   * GZAC backend from before the keyword; empty or absent allows no page.
+   */
+  externalLinks?: Array<string>;
 }
 
 /**
@@ -355,6 +361,8 @@ interface ExternalPluginConfigurationDetail {
   grantedEgress: Array<ExternalPluginGrantedEgressResponse>;
   /** Origins derived from this configuration's own `x-egress-target` values; recomputed per read. */
   derivedEgress: Array<string>;
+  /** Pages derived from this configuration's own `x-external-link` values; recomputed per read. */
+  derivedExternalLinks?: Array<string>;
   contractBindings: Array<ExternalPluginContractBindingResponse>;
   createdAt: string;
 }

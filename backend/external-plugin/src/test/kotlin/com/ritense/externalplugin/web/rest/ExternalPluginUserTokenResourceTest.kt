@@ -23,6 +23,7 @@ import com.ritense.externalplugin.domain.ExternalPluginGrantedEndpoint
 import com.ritense.externalplugin.repository.ExternalPluginConfigurationRepository
 import com.ritense.externalplugin.repository.ExternalPluginDefinitionRepository
 import com.ritense.externalplugin.repository.ExternalPluginGrantedEndpointRepository
+import com.ritense.externalplugin.service.ExternalPluginConfigurationService
 import com.ritense.externalplugin.service.ExternalPluginUserTokenService
 import com.ritense.externalplugin.service.IssuedUserToken
 import org.assertj.core.api.Assertions.assertThat
@@ -51,6 +52,7 @@ class ExternalPluginUserTokenResourceTest {
     private lateinit var definitionRepository: ExternalPluginDefinitionRepository
     private lateinit var grantedEndpointRepository: ExternalPluginGrantedEndpointRepository
     private lateinit var userTokenService: ExternalPluginUserTokenService
+    private lateinit var configurationService: ExternalPluginConfigurationService
     private lateinit var resource: ExternalPluginUserTokenResource
 
     private val configurationId: UUID = UUID.randomUUID()
@@ -62,11 +64,14 @@ class ExternalPluginUserTokenResourceTest {
         definitionRepository = mock()
         grantedEndpointRepository = mock()
         userTokenService = mock()
+        configurationService = mock()
+        whenever(configurationService.getDerivedExternalLinks(any())).thenReturn(emptyList())
         resource = ExternalPluginUserTokenResource(
             configurationRepository,
             definitionRepository,
             grantedEndpointRepository,
             userTokenService,
+            configurationService,
         )
 
         SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
@@ -109,6 +114,35 @@ class ExternalPluginUserTokenResourceTest {
         // The minted token is bound to the configuration's *current* generation, so a later
         // revoke-tokens bump invalidates it.
         verify(userTokenService).issue(eq("john@example.com"), eq(listOf("ROLE_USER")), eq(configurationId), eq(3L))
+    }
+
+    @Test
+    fun `returns the pages the configuration's screens may open, derived from its x-external-link values`() {
+        // The iframe host answers an openExternal request from this list, so it rides along with the
+        // token like the granted endpoints do. It is the admin's own configuration values — nothing
+        // the user of the surface could not already see.
+        stubConfiguration()
+        stubDefinition()
+        whenever(userTokenService.issue(any(), any(), any(), any()))
+            .thenReturn(IssuedUserToken("token-value", Instant.now().plusSeconds(900)))
+        whenever(grantedEndpointRepository.findAllByConfigurationId(configurationId)).thenReturn(emptyList())
+        whenever(configurationService.getDerivedExternalLinks(any())).thenReturn(listOf("https://forms.example.nl/aanvragen"))
+
+        val response = resource.mintUserToken(configurationId)
+
+        assertThat(response.body!!.externalLinks).containsExactly("https://forms.example.nl/aanvragen")
+    }
+
+    @Test
+    fun `returns an empty external-link list for a configuration that allows no page`() {
+        // Empty, never absent: the frontend opens nothing it was not told about.
+        stubConfiguration()
+        stubDefinition()
+        whenever(userTokenService.issue(any(), any(), any(), any()))
+            .thenReturn(IssuedUserToken("token-value", Instant.now().plusSeconds(900)))
+        whenever(grantedEndpointRepository.findAllByConfigurationId(configurationId)).thenReturn(emptyList())
+
+        assertThat(resource.mintUserToken(configurationId).body!!.externalLinks).isEmpty()
     }
 
     @Test

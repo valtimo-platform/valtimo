@@ -90,7 +90,12 @@ describe('external plugin config form utils', () => {
         ['enabled', 'boolean', false],
       ]);
       expect(structure?.fields[1]).toEqual(
-        jasmine.objectContaining({url: true, egressTarget: true, secret: false})
+        jasmine.objectContaining({
+          url: true,
+          egressTarget: true,
+          externalLink: false,
+          secret: false,
+        })
       );
       expect(structure?.fields[2].secret).toBeTrue();
       expect(structure?.fields[3].options).toEqual(['fast', 'safe']);

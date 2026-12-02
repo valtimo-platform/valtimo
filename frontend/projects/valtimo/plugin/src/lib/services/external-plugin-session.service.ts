@@ -58,6 +58,15 @@ export class ExternalPluginSessionService implements OnDestroy {
    */
   public readonly $allowedEndpoints = this._$allowedEndpoints.asReadonly();
 
+  private readonly _$externalLinks = signal<Array<string>>([]);
+  /**
+   * The pages the current session's configuration may open in a new tab, as reported by the mint
+   * response (`x-external-link`). Bind this to the iframe's `externalLinks` input. Empty until the
+   * first successful mint and for a backend that does not report them: the iframe then refuses
+   * every `openExternal` — allowing nothing is the only safe reading of "not told".
+   */
+  public readonly $externalLinks = this._$externalLinks.asReadonly();
+
   private _configurationId: string | null = null;
   private _reMintHandle: number | null = null;
   private _retryDelayMs = ExternalPluginSessionService.INITIAL_RETRY_DELAY_MS;
@@ -90,12 +99,14 @@ export class ExternalPluginSessionService implements OnDestroy {
     this._$userToken.set(null);
     this._$expiresAt.set(null);
     this._$allowedEndpoints.set(undefined);
+    this._$externalLinks.set([]);
   }
 
   private _onToken(token: ExternalPluginUserTokenResponse): void {
     this._$userToken.set(token.userToken);
     this._$expiresAt.set(token.expiresAt);
     this._$allowedEndpoints.set(token.grantedEndpoints);
+    this._$externalLinks.set(token.externalLinks ?? []);
     this._retryDelayMs = ExternalPluginSessionService.INITIAL_RETRY_DELAY_MS;
     this._scheduleReMint(token.expiresAt);
   }

@@ -37,6 +37,7 @@
         [bundleUrl]="$page()!.bundleUrl!"
         [configurationId]="$page()!.configurationId"
         [context]="$context()"
+        [externalLinks]="sessionService.$externalLinks()"
         [pluginDataUrl]="$pluginDataUrl()"
         [userToken]="sessionService.$userToken()"
         (readyEvent)="onIframeReady()"

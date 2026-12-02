@@ -3058,6 +3058,10 @@
       "egressWildcard": "Any address under this domain — the plugin chooses which one it connects to",
       "egressFromManifest": "Required by the plugin",
       "egressFromConfiguration": "From a URL you entered in this configuration",
+      "externalLinksHeading": "Pages opened in a new tab",
+      "externalLinksDescription": "Screens of this plugin can open the pages listed below in a new browser tab, and no others. Each comes from a URL you entered in this configuration.",
+      "externalLinksTargetHeading": "Page",
+      "externalLinksFromConfiguration": "From a URL you entered in this configuration",
       "accept": "I trust this plugin and accept the requested permissions",
       "declaredContractsHeading": "Called contracts",
       "declaredContractsDescription": "This plugin may call these contracts' operations on the plugin configuration each contract is bound to. A contract without a binding cannot be called.",
@@ -3276,6 +3280,7 @@
       "required": "Required",
       "secret": "Secret",
       "egressTarget": "Outbound destination",
+      "externalLink": "Opens in a new tab",
       "secretKept": "Stored encrypted and not shown; leave it out to keep the current value.",
       "titlePlaceholder": "Enter a name for this configuration"
     }
@@ -3688,6 +3693,7 @@
         "integerOrExpression": "Enter a whole number, or a value such as pv:count.",
         "url": "Enter a complete URL, such as https://example.com.",
         "egressUrl": "Enter a URL starting with http:// or https://, without a username or password.",
+        "externalLinkUrl": "Enter a URL starting with http:// or https://, without a username or password.",
         "minLength": "Enter at least {{value}} characters.",
         "maxLength": "Enter at most {{value}} characters.",
         "minimum": "Enter {{value}} or more.",

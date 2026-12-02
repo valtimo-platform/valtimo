@@ -168,6 +168,36 @@ describe('ExternalPluginConfigFormComponent', () => {
     expect(apiUrl.errors).toBeNull();
   }));
 
+  it('refuses a page GZAC cannot turn into an external link', fakeAsync(() => {
+    render(
+      getExternalPluginConfigurationStructure(
+        {
+          type: 'object',
+          properties: {formsUrl: {type: 'string', format: 'uri', 'x-external-link': true}},
+        },
+        manifest
+      )!
+    );
+    const formsUrl = component.form.controls['formsUrl'];
+
+    for (const value of [
+      'forms.example.nl/aanvragen',
+      'ftp://forms.example.nl/aanvragen',
+      'javascript:alert(1)',
+      'https://user:pass@forms.example.nl/aanvragen',
+    ]) {
+      formsUrl.setValue(value);
+      expect(formsUrl.errors).withContext(value).toEqual({externalLinkUrl: true});
+    }
+
+    formsUrl.setValue('http://localhost:7505/instrument-aanvraag/');
+    expect(formsUrl.errors).toBeNull();
+    component.onFieldValueChange('formsUrl', 'forms.example.nl/aanvragen');
+    expect(component.$errors()['formsUrl']).toBe(
+      'externalPlugin.configForm.errors.externalLinkUrl'
+    );
+  }));
+
   it('takes any absolute URL for a uri field that is not an egress target', fakeAsync(() => {
     render(
       getExternalPluginConfigurationStructure(

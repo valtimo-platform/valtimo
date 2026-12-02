@@ -540,6 +540,7 @@ class ExternalPluginManagementResource(
                 grantedCapabilities = grantedCapabilities.map(GrantedCapabilityResponse::from),
                 grantedEgress = grantedEgress.map(GrantedEgressResponse::from),
                 derivedEgress = configurationService.getDerivedEgress(configuration),
+                derivedExternalLinks = configurationService.getDerivedExternalLinks(configuration),
                 contractBindings = configurationService.getContractBindings(configurationId),
                 createdAt = configuration.createdAt,
             )

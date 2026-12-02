@@ -423,6 +423,49 @@ describe("validatePluginManifest", () => {
     });
   });
 
+  describe("x-external-link configuration properties", () => {
+    const withSchema = (properties: unknown) => ({
+      ...validManifest(),
+      configurationSchema: { type: "object", properties },
+    });
+
+    it("accepts the marker on a uri-formatted string property", () => {
+      expect(
+        validatePluginManifest(
+          withSchema({ formsUrl: { type: "string", format: "uri", "x-external-link": true } })
+        )
+      ).toEqual([]);
+    });
+
+    it("rejects the marker on a non-string property", () => {
+      // GZAC has to parse the value into a link, so a non-string can only ever allow nothing.
+      expect(
+        validatePluginManifest(withSchema({ port: { type: "number", "x-external-link": true } }))
+      ).toContain(
+        "manifest.json configurationSchema.properties.port is marked 'x-external-link' but is not a string property"
+      );
+    });
+
+    it("requires format: uri so the admin's field is validated as a URL", () => {
+      expect(
+        validatePluginManifest(withSchema({ formsUrl: { type: "string", "x-external-link": true } }))
+      ).toContain(
+        'manifest.json configurationSchema.properties.formsUrl is marked \'x-external-link\' but does not declare "format": "uri"'
+      );
+    });
+
+    it("may share a property with x-egress-target", () => {
+      // A URL the plugin both calls and opens for the user is one property marked twice.
+      expect(
+        validatePluginManifest(
+          withSchema({
+            formsUrl: { type: "string", format: "uri", "x-external-link": true, "x-egress-target": true },
+          })
+        )
+      ).toEqual([]);
+    });
+  });
+
   describe("action outputs", () => {
     const withActions = (actions: unknown) => ({ ...validManifest(), actions });
 

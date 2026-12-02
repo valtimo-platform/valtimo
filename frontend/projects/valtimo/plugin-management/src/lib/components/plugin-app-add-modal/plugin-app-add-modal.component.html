@@ -117,6 +117,7 @@
           [definitionId]="definition.id"
           (capabilitiesResolved)="onCapabilitiesResolved($event)"
           (derivedEgressResolved)="onDerivedEgressResolved($event)"
+          (derivedExternalLinksResolved)="onDerivedExternalLinksResolved($event)"
           (egressResolved)="onEgressResolved($event)"
           (endpointsResolved)="onEndpointsResolved($event)"
           (eventSubscriptionsResolved)="onEventSubscriptionsResolved($event)"
@@ -165,6 +166,7 @@
       <valtimo-plugin-external-permissions
         [capabilities]="$capabilities()"
         [derivedEgress]="$derivedEgress()"
+        [derivedExternalLinks]="$derivedExternalLinks()"
         [egress]="$egress()"
         [endpoints]="$endpoints()"
         [eventSubscriptions]="$eventSubscriptions()"

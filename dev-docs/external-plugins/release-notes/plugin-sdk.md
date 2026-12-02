@@ -8,6 +8,22 @@
 
 Release notes for the [`@valtimo/plugin-sdk`](https://www.npmjs.com/package/@valtimo/plugin-sdk) npm package. Pick the version that matches your Valtimo version and plugin host from [Version compatibility](../README.md#version-compatibility).
 
+## 1.2.0
+
+Use with Valtimo 13.57.0 and up and plugin host 1.1.0.
+
+```bash
+npm install --save-dev @valtimo/plugin-sdk@1.2.0
+```
+
+### New
+
+- **Opening a page in a new tab.** A plugin screen can open a page outside Valtimo in a new browser tab with `sdk.openExternal(url)`, for example a form on a forms server. Mark the configuration property that holds the page's base URL with `"x-external-link": true`; Valtimo opens only pages under the value the administrator entered, only after a click, and answers `{ opened, reason }` so the screen can fall back. Needs Valtimo 13.57.0 and up — an older Valtimo does not answer, and the call resolves as `unsupported`. See [Opening an external page in a new tab](../develop-a-plugin.md#opening-an-external-page-in-a-new-tab).
+
+### Changed
+
+- Packing now checks `x-external-link` the way it checks `x-egress-target`: the property must be a string with `"format": "uri"`.
+
 ## 1.1.0
 
 Use with Valtimo 13.56.0 and up and plugin host 1.1.0.

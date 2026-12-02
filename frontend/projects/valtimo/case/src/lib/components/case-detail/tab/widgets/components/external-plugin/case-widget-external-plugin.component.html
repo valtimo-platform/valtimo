@@ -74,6 +74,7 @@
         [bundleUrl]="$content()!.bundleUrl!"
         [configurationId]="$content()!.configurationId"
         [context]="$content()!.context"
+        [externalLinks]="sessionService.$externalLinks()"
         [pluginDataUrl]="$pluginDataUrl()"
         [userToken]="sessionService.$userToken()"
         (readyEvent)="onIframeReady()"
