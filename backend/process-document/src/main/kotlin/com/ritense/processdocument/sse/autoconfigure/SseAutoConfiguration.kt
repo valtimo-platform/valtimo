@@ -17,9 +17,11 @@
 package com.ritense.processdocument.sse.autoconfigure
 
 import com.ritense.document.service.DocumentService
+import com.ritense.processdocument.service.ProcessDocumentAssociationService
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.processdocument.sse.domain.listener.TaskUpdateListener
 import com.ritense.valtimo.contract.document.CaseDocumentResolver
+import com.ritense.valtimo.operaton.service.OperatonHistoryService
 import com.ritense.valtimo.service.OperatonProcessService
 import com.ritense.valtimo.service.OperatonTaskService
 import com.ritense.valtimo.web.sse.service.SseSubscriptionService
@@ -39,6 +41,8 @@ class SseAutoConfiguration {
         documentService: DocumentService,
         operatonTaskService: OperatonTaskService,
         operatonProcessService: OperatonProcessService,
+        operatonHistoryService: OperatonHistoryService,
+        processDocumentAssociationService: ProcessDocumentAssociationService,
     ) = TaskUpdateListener(
         sseSubscriptionService,
         processDocumentService,
@@ -46,6 +50,8 @@ class SseAutoConfiguration {
         documentService,
         operatonTaskService,
         operatonProcessService,
+        operatonHistoryService,
+        processDocumentAssociationService,
     )
 
 }
