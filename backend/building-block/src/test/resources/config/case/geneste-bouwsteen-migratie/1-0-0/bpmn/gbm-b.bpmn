@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_gbm_b_1_0_0" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="gbm-b" name="Proces B" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent" name="Start B"><bpmn:outgoing>Flow_Start_To_Fork</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Start_To_Fork" sourceRef="StartEvent" targetRef="Fork" />
+    <bpmn:parallelGateway id="Fork">
+      <bpmn:incoming>Flow_Start_To_Fork</bpmn:incoming>
+      <bpmn:outgoing>Flow_In_CallB1</bpmn:outgoing><bpmn:outgoing>Flow_In_CallB2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_In_CallB1" sourceRef="Fork" targetRef="CallB1" />
+    <bpmn:sequenceFlow id="Flow_In_CallB2" sourceRef="Fork" targetRef="CallB2" />
+    <bpmn:callActivity id="CallB1" name="Beoordeling B1" calledElement="gbm-b1"
+                       camunda:calledElementBinding="versionTag"
+                       camunda:calledElementVersionTag="CD:geneste-bouwsteen-migratie:1.0.0">
+      <bpmn:extensionElements>
+        <camunda:in businessKey="#{execution.processBusinessKey}" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_In_CallB1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Out_CallB1</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:callActivity id="CallB2" name="Beoordeling B2" calledElement="gbm-b2"
+                       camunda:calledElementBinding="versionTag"
+                       camunda:calledElementVersionTag="CD:geneste-bouwsteen-migratie:1.0.0">
+      <bpmn:extensionElements>
+        <camunda:in businessKey="#{execution.processBusinessKey}" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_In_CallB2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Out_CallB2</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:sequenceFlow id="Flow_Out_CallB1" sourceRef="CallB1" targetRef="Join" />
+    <bpmn:sequenceFlow id="Flow_Out_CallB2" sourceRef="CallB2" targetRef="Join" />
+    <bpmn:parallelGateway id="Join">
+      <bpmn:incoming>Flow_Out_CallB1</bpmn:incoming><bpmn:incoming>Flow_Out_CallB2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join_To_Status</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_Join_To_Status" sourceRef="Join" targetRef="RegistreerStatusTask" />
+    <bpmn:serviceTask id="RegistreerStatusTask" name="Registreer status B"
+                      camunda:expression="${valueResolverDelegateService.handleValue(execution, 'doc:/bStatus', 'afgerond')}">
+      <bpmn:incoming>Flow_Join_To_Status</bpmn:incoming><bpmn:outgoing>Flow_Status_To_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_Status_To_End" sourceRef="RegistreerStatusTask" targetRef="EndEvent" />
+    <bpmn:endEvent id="EndEvent" name="B klaar"><bpmn:incoming>Flow_Status_To_End</bpmn:incoming></bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

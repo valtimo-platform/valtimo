@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Case migration | After migrating a case to a version with building blocks, task data is now saved in the right building block and shows up in the case again. |

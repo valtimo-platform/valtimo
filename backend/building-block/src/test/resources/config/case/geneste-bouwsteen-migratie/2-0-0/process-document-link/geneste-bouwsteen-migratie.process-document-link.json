@@ -1,0 +1,3 @@
+[
+    { "processDefinitionKey": "gbm-hoofdproces", "canInitializeDocument": true, "startableByUser": true }
+]

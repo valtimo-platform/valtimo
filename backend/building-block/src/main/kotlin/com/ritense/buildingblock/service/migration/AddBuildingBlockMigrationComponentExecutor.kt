@@ -46,6 +46,7 @@ import com.ritense.valueresolver.ValueResolverService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.engine.RuntimeService
+import org.operaton.bpm.engine.impl.persistence.entity.ExecutionEntity
 import org.operaton.bpm.engine.migration.MigrationPlan
 import org.operaton.bpm.engine.runtime.ActivityInstance
 import org.operaton.bpm.engine.runtime.ProcessInstance
@@ -121,6 +122,7 @@ class AddBuildingBlockMigrationComponentExecutor(
             instructions = instructions,
             satisfied = satisfied,
             callActivityLinks = callActivityLinks,
+            adoption = null,
             depth = 0,
         )
 
@@ -295,8 +297,8 @@ class AddBuildingBlockMigrationComponentExecutor(
             .orElse(null)
             ?.superExecution
             ?: return
-        instance.activityId = superExecution.activityId
-        instance.callerProcessDefinitionId = superExecution.getProcessDefinitionId()
+        instance.activityId = activityIdOf(superExecution.id)
+        instance.callerProcessDefinitionId = processDefinitionIdOf(superExecution.getProcessInstanceId())
         runtimeService.setVariableLocal(
             superExecution.id, BUILDING_BLOCK_DOCUMENT_ID_VARIABLE, instance.documentId.toString()
         )
@@ -324,6 +326,8 @@ class AddBuildingBlockMigrationComponentExecutor(
         satisfied: MutableSet<BuildingBlockDefinitionId>,
         /** [target]'s call activities by (process definition key, activity id) — resolved once per instance. */
         callActivityLinks: Map<Pair<String, String>, BuildingBlockProcessLink>,
+        /** Set below a block adopted in this run: its plain sub-processes still carry the previous owner's key. */
+        adoption: Adoption?,
         depth: Int,
     ) {
         if (parentProcessInstanceIds.isEmpty()) {
@@ -346,13 +350,14 @@ class AddBuildingBlockMigrationComponentExecutor(
                     satisfied += existing.definition.id
                     takeOverTreeBelow(
                         target, listOf(childProcessInstanceId), existing.documentId, existing.id, caseDocumentId,
-                        instructions, satisfied, callActivityLinks, depth + 1,
+                        instructions, satisfied, callActivityLinks, adoption = null, depth + 1,
                     )
                     return@forEach
                 }
 
-                val callerActivityId = callingExecution.activityId
-                val callerDefinitionId = callingExecution.getProcessDefinitionId()
+                // From the engine: the JPA entity may predate the caller's own migration earlier in this run.
+                val callerActivityId = activityIdOf(callingExecution.id)
+                val callerDefinitionId = processDefinitionIdOf(callingExecution.getProcessInstanceId())
                 // A caller left as a plain sub-process still runs the old deployment; fall back to the target model by caller key.
                 val link = callerActivityId?.let { activityId ->
                     buildingBlockLinkOf(callerDefinitionId, activityId)
@@ -361,6 +366,9 @@ class AddBuildingBlockMigrationComponentExecutor(
                         }
                 }
                 if (link == null) {
+                    if (adoption != null) {
+                        followAdoptedParent(childProcessInstanceId, adoption, ownerDocumentId)
+                    }
                     // Plain sub-process in the target too — but a call activity further down may still be declared.
                     takeOverTreeBelow(
                         target,
@@ -371,11 +379,14 @@ class AddBuildingBlockMigrationComponentExecutor(
                         instructions,
                         satisfied,
                         callActivityLinks,
+                        adoption,
                         depth + 1,
                     )
                     return@forEach
                 }
 
+                // Read before [adopt] re-keys it: the key its plain sub-processes inherited.
+                val businessKeyBeforeAdoption = businessKeyOf(childProcessInstanceId)
                 val adopted = adopt(
                     childProcessInstanceId = childProcessInstanceId,
                     link = link,
@@ -385,11 +396,14 @@ class AddBuildingBlockMigrationComponentExecutor(
                     caseDocumentId = caseDocumentId,
                     callingExecutionId = callingExecution.id,
                     callerActivityId = callerActivityId,
-                    callerProcessDefinitionId = callingExecution.getProcessDefinitionId(),
+                    callerProcessDefinitionId = callerDefinitionId,
                     instructions = instructions,
                 )
                 if (adopted != null) {
                     satisfied += link.buildingBlockDefinitionId
+                } else if (adoption != null) {
+                    // Left a plain sub-process: follows its adopted parent like an undeclared one.
+                    followAdoptedParent(childProcessInstanceId, adoption, ownerDocumentId)
                 }
                 takeOverTreeBelow(
                     target,
@@ -400,6 +414,12 @@ class AddBuildingBlockMigrationComponentExecutor(
                     instructions,
                     satisfied,
                     callActivityLinks,
+                    adopted?.let {
+                        Adoption(
+                            fromBusinessKey = businessKeyBeforeAdoption,
+                            instruction = instructionFor(link.buildingBlockDefinitionId, instructions)!!,
+                        )
+                    } ?: adoption,
                     depth + 1,
                 )
             }
@@ -423,9 +443,7 @@ class AddBuildingBlockMigrationComponentExecutor(
         val processDefinitionKey = processDefinitionKeyOf(childProcessInstanceId)
 
         // An unauthorised block is left as it is — said out loud, since a case started on this version would have one.
-        val instruction = instructions.firstOrNull {
-            BuildingBlockDefinitionId.of(it.buildingBlockKey, it.buildingBlockVersionTag) == buildingBlockDefinitionId
-        }
+        val instruction = instructionFor(buildingBlockDefinitionId, instructions)
         if (instruction == null) {
             val skipped = "Left the running process '$processDefinitionKey' of '$ownerDocumentId' as a plain " +
                 "sub-process: activity '$callerActivityId' declares building block " +
@@ -563,6 +581,50 @@ class AddBuildingBlockMigrationComponentExecutor(
 
         dataPatchApplier.apply(instruction.dataMigration, ownerDocumentId, instance.documentId)
         return instance
+    }
+
+    /** A plain sub-process inherited its business key from a parent that just became a block; it follows that parent. */
+    private fun followAdoptedParent(childProcessInstanceId: String, adoption: Adoption, buildingBlockDocumentId: UUID) {
+        val processInstance = runtimeService.createProcessInstanceQuery()
+            .processInstanceId(childProcessInstanceId)
+            .singleResult()
+            ?: return
+        if (adoption.fromBusinessKey == null || processInstance.businessKey != adoption.fromBusinessKey) {
+            return // started for another document on purpose
+        }
+        val buildingBlockDefinitionId = BuildingBlockDefinitionId.of(
+            adoption.instruction.buildingBlockKey, adoption.instruction.buildingBlockVersionTag
+        )
+        val processDefinitionKey = processDefinitionKeyOf(childProcessInstanceId)
+
+        val targetDefinitionId = findTargetProcessDefinitionId(buildingBlockDefinitionId, processDefinitionKey)
+        if (targetDefinitionId == null) {
+            val message = "Moved the running sub-process '$processDefinitionKey' ('$childProcessInstanceId') to " +
+                "building block '$buildingBlockDefinitionId' (document '$buildingBlockDocumentId') but left it on " +
+                "its old deployment: that version does not deploy '$processDefinitionKey'."
+            logger.warn { message }
+            MigrationWarnings.warn(message)
+        }
+
+        takeOver(
+            processInstanceId = childProcessInstanceId,
+            sourceDefinitionId = processInstance.processDefinitionId,
+            targetDefinitionId = targetDefinitionId ?: processInstance.processDefinitionId,
+            processMigration = processMigrationFor(adoption.instruction, processDefinitionKey),
+            buildingBlockDocumentId = buildingBlockDocumentId,
+        )
+        logger.info {
+            "Moved running sub-process '$processDefinitionKey' ('$childProcessInstanceId') of " +
+                "'${adoption.fromBusinessKey}' to building block '$buildingBlockDefinitionId' " +
+                "(document '$buildingBlockDocumentId')"
+        }
+    }
+
+    private fun instructionFor(
+        buildingBlockDefinitionId: BuildingBlockDefinitionId,
+        instructions: List<AddBuildingBlockInstruction>,
+    ): AddBuildingBlockInstruction? = instructions.firstOrNull {
+        BuildingBlockDefinitionId.of(it.buildingBlockKey, it.buildingBlockVersionTag) == buildingBlockDefinitionId
     }
 
     private fun processMigrationFor(
@@ -742,12 +804,27 @@ class AddBuildingBlockMigrationComponentExecutor(
             .singleResult()
             .processDefinitionId
 
+    private fun activityIdOf(executionId: String): String? =
+        (runtimeService.createExecutionQuery().executionId(executionId).singleResult() as ExecutionEntity?)?.activityId
+
+    private fun businessKeyOf(processInstanceId: String): String? =
+        runtimeService.createProcessInstanceQuery()
+            .processInstanceId(processInstanceId)
+            .singleResult()
+            ?.businessKey
+
     private fun processDefinitionKeyOf(processInstanceId: String): String =
         repositoryService.getProcessDefinition(processDefinitionIdOf(processInstanceId)).key
 
     /** Null once the deployment is gone — not a reason to fail the case. */
     private fun keyOfDefinition(processDefinitionId: String): String? =
         repositoryService.findProcessDefinitionOrNull(processDefinitionId)?.key
+
+    /** A block adopted in this run, and the business key its process carried until then. */
+    private data class Adoption(
+        val fromBusinessKey: String?,
+        val instruction: AddBuildingBlockInstruction,
+    )
 
     private companion object {
         private const val DOC_PREFIX = "doc"

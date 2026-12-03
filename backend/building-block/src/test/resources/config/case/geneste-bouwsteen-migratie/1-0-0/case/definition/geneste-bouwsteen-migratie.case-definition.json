@@ -1,0 +1,8 @@
+{
+    "key": "geneste-bouwsteen-migratie",
+    "name": "Geneste bouwsteen migratie",
+    "versionTag": "1.0.0",
+    "final": false,
+    "canHaveAssignee": true,
+    "autoAssignTasks": false
+}
