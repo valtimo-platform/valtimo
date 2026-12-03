@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_building_block_config" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.39.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:process id="building-block-config-process" name="Building block config process" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_start" sourceRef="StartEvent_1" targetRef="socratesEnabledGateway" />
+    <bpmn:exclusiveGateway id="socratesEnabledGateway" name="Socrates enabled?">
+      <bpmn:incoming>Flow_start</bpmn:incoming>
+      <bpmn:outgoing>Flow_skipped</bpmn:outgoing>
+      <bpmn:outgoing>Flow_registered</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_skipped" name="nee" sourceRef="socratesEnabledGateway" targetRef="socratesSkipped">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${valueResolverDelegateService.resolveValue(execution, 'config:socratesEnabled') == 'nee'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_registered" name="ja" sourceRef="socratesEnabledGateway" targetRef="socratesRegistered">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${valueResolverDelegateService.resolveValue(execution, 'config:socratesEnabled') == 'ja'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:intermediateCatchEvent id="socratesSkipped" name="Socrates skipped">
+      <bpmn:incoming>Flow_skipped</bpmn:incoming>
+      <bpmn:outgoing>Flow_skipped_end</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_skipped" messageRef="Message_test_ready" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="socratesRegistered" name="Socrates registered">
+      <bpmn:incoming>Flow_registered</bpmn:incoming>
+      <bpmn:outgoing>Flow_registered_end</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_registered" messageRef="Message_test_ready" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_skipped_end" sourceRef="socratesSkipped" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_registered_end" sourceRef="socratesRegistered" targetRef="EndEvent_1" />
+    <bpmn:endEvent id="EndEvent_1">
+      <bpmn:incoming>Flow_skipped_end</bpmn:incoming>
+      <bpmn:incoming>Flow_registered_end</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmn:message id="Message_test_ready" name="test-ready" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_building_block_config">
+    <bpmndi:BPMNPlane id="BPMNPlane_building_block_config" bpmnElement="building-block-config-process">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="152" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="socratesEnabledGateway_di" bpmnElement="socratesEnabledGateway" isMarkerVisible="true">
+        <dc:Bounds x="245" y="145" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="225" y="202" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="socratesSkipped_di" bpmnElement="socratesSkipped">
+        <dc:Bounds x="362" y="72" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="337" y="115" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="socratesRegistered_di" bpmnElement="socratesRegistered">
+        <dc:Bounds x="362" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="331" y="275" width="98" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="482" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_start_di" bpmnElement="Flow_start">
+        <di:waypoint x="188" y="170" />
+        <di:waypoint x="245" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_skipped_di" bpmnElement="Flow_skipped">
+        <di:waypoint x="270" y="145" />
+        <di:waypoint x="270" y="90" />
+        <di:waypoint x="362" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_registered_di" bpmnElement="Flow_registered">
+        <di:waypoint x="270" y="195" />
+        <di:waypoint x="270" y="250" />
+        <di:waypoint x="362" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_skipped_end_di" bpmnElement="Flow_skipped_end">
+        <di:waypoint x="398" y="90" />
+        <di:waypoint x="500" y="90" />
+        <di:waypoint x="500" y="152" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_registered_end_di" bpmnElement="Flow_registered_end">
+        <di:waypoint x="398" y="250" />
+        <di:waypoint x="500" y="250" />
+        <di:waypoint x="500" y="188" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
