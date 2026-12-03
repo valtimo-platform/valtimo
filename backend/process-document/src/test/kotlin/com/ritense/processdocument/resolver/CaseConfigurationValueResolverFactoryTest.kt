@@ -25,6 +25,8 @@ import com.ritense.document.service.DocumentService
 import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
+import com.ritense.valtimo.contract.document.CaseDocumentResolutionException
+import com.ritense.valtimo.contract.document.CaseDocumentResolver
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -40,6 +42,7 @@ class CaseConfigurationValueResolverFactoryTest {
 
     private lateinit var processDocumentService: ProcessDocumentService
     private lateinit var documentService: DocumentService
+    private lateinit var caseDocumentResolver: CaseDocumentResolver
     private lateinit var caseConfigurationService: CaseConfigurationService
     private lateinit var resolver: CaseConfigurationValueResolverFactory
     private lateinit var document: Document
@@ -48,8 +51,14 @@ class CaseConfigurationValueResolverFactoryTest {
     fun setUp() {
         processDocumentService = mock()
         documentService = mock()
+        caseDocumentResolver = mock()
         caseConfigurationService = mock()
-        resolver = CaseConfigurationValueResolverFactory(processDocumentService, documentService, caseConfigurationService)
+        resolver = CaseConfigurationValueResolverFactory(
+            processDocumentService,
+            documentService,
+            caseDocumentResolver,
+            caseConfigurationService
+        )
         document = mock()
         whenever(document.definitionId()).thenReturn(JsonSchemaDocumentDefinitionId.existingId("mail-case", caseDefinitionId))
     }
@@ -72,12 +81,25 @@ class CaseConfigurationValueResolverFactoryTest {
     }
 
     @Test
-    fun `should resolve a key for a document id`() {
-        val documentId = UUID.randomUUID().toString()
-        whenever(documentService.get(documentId)).thenReturn(document)
+    fun `should resolve a key for the case document of a document id`() {
+        val documentId = UUID.randomUUID()
+        val caseDocumentId = UUID.randomUUID()
+        whenever(caseDocumentResolver.resolveCaseDocumentId(documentId)).thenReturn(caseDocumentId)
+        whenever(documentService.get(caseDocumentId.toString())).thenReturn(document)
         whenever(caseConfigurationService.resolveValue(caseDefinitionId, "mailProvider")).thenReturn("smtp")
 
-        assertThat(resolver.createResolver(documentId).apply("mailProvider")).isEqualTo("smtp")
+        assertThat(resolver.createResolver(documentId.toString()).apply("mailProvider")).isEqualTo("smtp")
+    }
+
+    @Test
+    fun `should fail when no case document is found for a document id`() {
+        val documentId = UUID.randomUUID()
+        whenever(caseDocumentResolver.resolveCaseDocumentId(documentId))
+            .thenThrow(CaseDocumentResolutionException("No building block instance found for document id $documentId"))
+
+        assertThrows<CaseDocumentResolutionException> {
+            resolver.createResolver(documentId.toString())
+        }
     }
 
     @Test

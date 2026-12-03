@@ -23,6 +23,7 @@ import com.ritense.document.service.DocumentService
 import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
+import com.ritense.valtimo.contract.document.CaseDocumentResolver
 import com.ritense.valueresolver.ValueResolverFactory
 import com.ritense.valueresolver.ValueResolverOption
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
@@ -34,6 +35,7 @@ import java.util.function.Function
 class CaseConfigurationValueResolverFactory(
     private val processDocumentService: ProcessDocumentService,
     private val documentService: DocumentService,
+    private val caseDocumentResolver: CaseDocumentResolver,
     private val caseConfigurationService: CaseConfigurationService,
 ) : ValueResolverFactory {
 
@@ -49,7 +51,10 @@ class CaseConfigurationValueResolverFactory(
     }
 
     override fun createResolver(documentId: String): Function<String, Any?> {
-        return createResolver(runWithoutAuthorization { documentService.get(documentId) })
+        return createResolver(runWithoutAuthorization {
+            val caseDocumentId = caseDocumentResolver.resolveCaseDocumentId(UUID.fromString(documentId))
+            documentService.get(caseDocumentId.toString())
+        })
     }
 
     override fun handleValues(processInstanceId: String, variableScope: VariableScope?, values: Map<String, Any?>) {

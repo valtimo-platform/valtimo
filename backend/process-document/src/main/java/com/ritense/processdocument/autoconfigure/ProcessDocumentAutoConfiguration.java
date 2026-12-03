@@ -329,9 +329,15 @@ public class ProcessDocumentAutoConfiguration {
     public ValueResolverFactory caseConfigurationValueResolverFactory(
         ProcessDocumentService processDocumentService,
         DocumentService documentService,
+        CaseDocumentResolver caseDocumentResolver,
         CaseConfigurationService caseConfigurationService
     ) {
-        return new CaseConfigurationValueResolverFactory(processDocumentService, documentService, caseConfigurationService);
+        return new CaseConfigurationValueResolverFactory(
+            processDocumentService,
+            documentService,
+            caseDocumentResolver,
+            caseConfigurationService
+        );
     }
 
     @Bean
