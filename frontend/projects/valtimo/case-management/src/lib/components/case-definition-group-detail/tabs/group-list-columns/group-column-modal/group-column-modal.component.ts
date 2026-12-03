@@ -34,6 +34,7 @@ import {GroupListColumn} from '@valtimo/document';
 import {
   AutoKeyInputComponent,
   CarbonMultiInputModule,
+  MultiInputOutput,
   TooltipIconModule,
   ValtimoCdsModalDirective,
   ValuePathSelectorComponent,
@@ -46,6 +47,7 @@ import {
   DropdownModule,
   InputModule,
   LayerModule,
+  ListItem,
   ModalModule,
   NumberModule,
   TilesModule,
@@ -132,7 +134,7 @@ export class GroupColumnModalComponent implements OnChanges, OnInit, OnDestroy {
       });
   }
 
-  public readonly DISPLAY_TYPE_ITEMS = GROUP_COLUMN_DISPLAY_TYPE_ITEMS;
+  public displayTypeItems: ListItem[] = [];
   public readonly ValuePathSelectorPrefix = ValuePathSelectorPrefix;
 
   public formGroup: FormGroup = this.fb.group({
@@ -184,6 +186,19 @@ export class GroupColumnModalComponent implements OnChanges, OnInit, OnDestroy {
         }));
         this.cdr.markForCheck();
       });
+    this.translateService
+      .stream(GROUP_COLUMN_DISPLAY_TYPE_ITEMS.map(item => `listColumnDisplayType.${item.value}`))
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(translations => {
+        const control = this.formGroup.get('displayType');
+        const selected = control?.value?.value ?? control?.value;
+        this.displayTypeItems = GROUP_COLUMN_DISPLAY_TYPE_ITEMS.map(item => ({
+          ...item,
+          content: translations[`listColumnDisplayType.${item.value}`],
+          selected: item.value === selected,
+        }));
+        this.cdr.markForCheck();
+      });
     this.formGroup
       .get('displayType')
       ?.valueChanges.pipe(takeUntil(this.destroy$))
@@ -210,8 +225,8 @@ export class GroupColumnModalComponent implements OnChanges, OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public enumValueChange(values: {key: string; value: string}[]): void {
-    this.enumValues = values;
+  public enumValueChange(values: MultiInputOutput): void {
+    this.enumValues = values as {key: string; value: string}[];
   }
 
   public onShowOnlyEmptyChange(checked: boolean): void {

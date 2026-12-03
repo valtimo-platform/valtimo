@@ -22,7 +22,11 @@ describe('GroupSearchFieldsComponent', () => {
     const groupService = {getSearchFields: () => of(fields)};
     const translateService = {
       stream: () => of(''),
-      instant: (key: string) => (key.endsWith('exact') ? 'Precies' : 'Bevat'),
+      instant: (key: string) => {
+        if (key.endsWith('exact')) return 'Precies';
+        if (key.endsWith('like')) return 'Bevat';
+        return key;
+      },
     };
     const component = new GroupSearchFieldsComponent(
       {group$: new BehaviorSubject(null), currentGroup: {key: 'g'}} as any,
@@ -55,5 +59,14 @@ describe('GroupSearchFieldsComponent', () => {
     const rows = await firstValueFrom(component.filteredFields$);
 
     expect(rows[0].matchType).toBe('');
+  });
+
+  it('shows the translated data type and field type', async () => {
+    const component = create([{key: 'a', dataType: 'text', fieldType: 'single', matchType: null}]);
+
+    const rows = await firstValueFrom(component.filteredFields$);
+
+    expect(rows[0].dataTypeText).toBe('searchFields.text');
+    expect(rows[0].fieldTypeText).toBe('searchFieldsOverview.single');
   });
 });
