@@ -16,7 +16,9 @@
 
 package com.ritense.case_.rest
 
+import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.case_.service.migration.CaseMigrationRunner
 import com.ritense.case_.service.migration.CaseMigrationService
 import com.ritense.case_.service.migration.MigrationExecutionStatusDto
@@ -99,6 +101,37 @@ class CaseMigrationManagementResourceTest {
                 assertThat((thrown as ResponseStatusException).statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
                 assertThat(thrown.reason).contains("non-blank 'key'")
             })
+    }
+
+    @Test
+    fun `a plan section with the wrong shape is answered 400 when a validator reads it`() {
+        val plan = ObjectMapper().createObjectNode()
+        whenever(migrationSuggestionService.findPlanProblems(any(), any())).thenAnswer { readObjectAsList() }
+
+        assertThatThrownBy { resource.saveMigrationPlan("woninginspectie", "1.0.4", plan) }
+            .isInstanceOf(ResponseStatusException::class.java)
+            .satisfies({ thrown ->
+                assertThat((thrown as ResponseStatusException).statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+            })
+    }
+
+    @Test
+    fun `a plan section with the wrong shape is answered 400 when a deployer reads it`() {
+        val plan = ObjectMapper().createObjectNode()
+        whenever(migrationSuggestionService.findPlanProblems(any(), any())).thenReturn(emptyList())
+        whenever(migrationPlanImporter.deploy(any(), any())).thenAnswer { readObjectAsList() }
+
+        assertThatThrownBy { resource.saveMigrationPlan("woninginspectie", "1.0.4", plan) }
+            .isInstanceOf(ResponseStatusException::class.java)
+            .satisfies({ thrown ->
+                assertThat((thrown as ResponseStatusException).statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+            })
+    }
+
+    // What the validators and deployers do with a section: an object where a list belongs fails in Jackson itself
+    private fun readObjectAsList(): List<Map<String, Any>> {
+        val mapper = JsonMapper()
+        return mapper.convertValue(mapper.readTree("""{"target":"doc:/x"}"""), object : TypeReference<List<Map<String, Any>>>() {})
     }
 
     @Test

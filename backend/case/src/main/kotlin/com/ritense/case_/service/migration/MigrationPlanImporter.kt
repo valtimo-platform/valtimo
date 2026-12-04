@@ -118,7 +118,7 @@ class MigrationPlanImporter(
         try {
             deployer.deploy(migrationId, component)
         } catch (e: Exception) {
-            // convertValue wraps it, so the unknown property is somewhere down the cause chain rather than thrown as itself.
+            // A deployer may wrap it, so look down the cause chain as well.
             val unknown = generateSequence<Throwable>(e) { it.cause }
                 .filterIsInstance<UnrecognizedPropertyException>()
                 .firstOrNull()
