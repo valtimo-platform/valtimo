@@ -25,6 +25,7 @@ import com.ritense.valtimo.contract.blueprint.migration.BuildingBlockEntryOwners
 import com.ritense.valtimo.contract.blueprint.migration.MigrationComponentSuggester
 import com.ritense.valtimo.contract.blueprint.migration.MigrationComponentValidator
 import com.ritense.valtimo.contract.blueprint.migration.MigrationRunCache
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import org.assertj.core.api.Assertions.assertThat
@@ -36,6 +37,28 @@ import java.io.UncheckedIOException
 class MigrationSuggestionServiceTest {
 
     private val objectMapper = ObjectMapper()
+
+    @Test
+    fun `running processes come from the resolver that supports the source's type`() {
+        val source = CaseDefinitionId("verhuizing", "1.0.1")
+        val service = MigrationSuggestionService(
+            objectMapper = objectMapper,
+            versionLineages = emptyList(),
+            componentSuggesters = emptyList(),
+            activityMappingSuggesters = emptyList(),
+            activityMappingValidators = emptyList(),
+            componentValidators = emptyList(),
+            undeployedRunningProcessResolvers = listOf(runningResolver(BlueprintType.CASE, mapOf("legacy" to "legacy:1"))),
+        )
+
+        assertThat(service.undeployedRunningProcessesOf(source)).isEqualTo(mapOf("legacy" to "legacy:1"))
+        assertThat(service.undeployedRunningProcessesOf(BuildingBlockDefinitionId("inspectie", "1.0.0"))).isEmpty()
+    }
+
+    @Test
+    fun `running processes are empty without a resolver`() {
+        assertThat(suggestionService().undeployedRunningProcessesOf(CaseDefinitionId("verhuizing", "1.0.1"))).isEmpty()
+    }
 
     @Test
     fun `a case plan suggestion carries a button trigger and an empty condition list`() {
@@ -634,5 +657,11 @@ class MigrationSuggestionServiceTest {
                 onValidate(source)
                 return listOf("boom")
             }
+        }
+
+    private fun runningResolver(type: BlueprintType, processes: Map<String, String>) =
+        object : UndeployedRunningProcessResolver {
+            override fun supports(blueprintType: BlueprintType) = blueprintType == type
+            override fun resolveUndeployedRunningProcesses(blueprintId: BlueprintId) = processes
         }
 }

@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Case migration | A migration plan can now migrate processes that cases still run from before the upgrade to Valtimo 13, also when the source case definition version does not contain them. |

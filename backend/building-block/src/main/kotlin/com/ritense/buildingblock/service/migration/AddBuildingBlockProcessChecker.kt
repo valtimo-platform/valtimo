@@ -20,13 +20,15 @@ import com.ritense.buildingblock.domain.migration.AddBuildingBlockInstruction
 import com.ritense.processdocument.migration.ProcessDefinitionBlueprintResolver
 import com.ritense.processdocument.migration.ProcessMigrationActivityValidator
 import com.ritense.valtimo.contract.BlueprintId
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 
-/** Refuses an `addBuildingBlock` entry that can never hijack anything — no `processMigration` and no call-activity link, or a process key no deployed blueprint has. Otherwise the plan creates nothing and reports success. */
+/** Refuses an `addBuildingBlock` entry that can never hijack anything — no `processMigration` and no call-activity link, or a process key no deployed blueprint has and the source's cases do not run. Otherwise the plan creates nothing and reports success. */
 class AddBuildingBlockProcessChecker(
     private val processDefinitionBlueprintResolvers: List<ProcessDefinitionBlueprintResolver>,
     private val activityValidator: ProcessMigrationActivityValidator,
     private val linkedBuildingBlockVersionResolver: LinkedBuildingBlockVersionResolver,
+    private val undeployedRunningProcessResolvers: List<UndeployedRunningProcessResolver> = emptyList(),
 ) {
 
     /** Entries that can never take over a process, whatever the running system looks like. An entry with no `processMigration` is fine where [target] declares the block on a call activity — the tree walk finds it. */
@@ -65,7 +67,7 @@ class AddBuildingBlockProcessChecker(
         }
     }
 
-    /** Problems with the process definitions each entry names. The owner's process is looked for on both versions, since either end may be the only one deploying it. */
+    /** Problems with the process definitions each entry names. The owner's process is looked for on both versions, since either end may be the only one deploying it, or among what the source's cases run outside it. */
     fun findUnresolvableProcesses(
         source: BlueprintId,
         target: BlueprintId,
@@ -74,8 +76,19 @@ class AddBuildingBlockProcessChecker(
         if (instructions.isEmpty()) {
             return emptyList()
         }
-        // Source last: a key on both versions resolves to the one the instances still have, as the editor does.
-        val ownerProcesses = processDefinitionsOf(target).orEmpty() + processDefinitionsOf(source).orEmpty()
+        val sourceProcesses = processDefinitionsOf(source).orEmpty()
+        // Queried once for all entries, so an entry's result never depends on the others.
+        val runningProcesses = if (
+            instructions.all { instruction ->
+                instruction.processMigration.all { it.sourceProcessDefinitionKey in sourceProcesses }
+            }
+        ) {
+            emptyMap()
+        } else {
+            undeployedRunningProcessesOf(source)
+        }
+        // Later wins: a shared key resolves to the definition the instances still run, as the editor does.
+        val ownerProcesses = processDefinitionsOf(target).orEmpty() + runningProcesses + sourceProcesses
         if (ownerProcesses.isEmpty()) {
             return emptyList() // neither end resolvable (an undeployed or unsupported blueprint type)
         }
@@ -92,8 +105,8 @@ class AddBuildingBlockProcessChecker(
                     ownerDefinitionId == null -> listOf(
                         "adds building block '$block' by taking over process " +
                             "'${entry.sourceProcessDefinitionKey}', which neither '$source' nor '$target' " +
-                            "deploys. No running process can match a key nothing deploys, so the entry " +
-                            "would be skipped for every case. Available: " +
+                            "deploys and no '$source' case runs. No running process can match it, so the " +
+                            "entry would be skipped for every case. Available: " +
                             "${ownerProcesses.keys.sorted().joinToString { "'$it'" }}."
                     )
 
@@ -118,6 +131,12 @@ class AddBuildingBlockProcessChecker(
 
     private fun blockOf(instruction: AddBuildingBlockInstruction) =
         BuildingBlockDefinitionId.of(instruction.buildingBlockKey, instruction.buildingBlockVersionTag)
+
+    private fun undeployedRunningProcessesOf(source: BlueprintId): Map<String, String> =
+        undeployedRunningProcessResolvers
+            .firstOrNull { it.supports(source.blueprintType()) }
+            ?.resolveUndeployedRunningProcesses(source)
+            .orEmpty()
 
     /** Process definition key -> definition id for [blueprintId], or null when no resolver handles it. */
     private fun processDefinitionsOf(blueprintId: BlueprintId): Map<String, String>? =

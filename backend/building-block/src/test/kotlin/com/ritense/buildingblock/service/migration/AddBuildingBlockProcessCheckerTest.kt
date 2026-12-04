@@ -21,6 +21,7 @@ import com.ritense.processdocument.migration.ProcessDefinitionBlueprintResolver
 import com.ritense.processdocument.migration.ProcessMigrationActivityValidator
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.BlueprintType
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.migration.domain.ProcessMigrationInstruction
@@ -45,6 +46,8 @@ class AddBuildingBlockProcessCheckerTest {
     private val block = BuildingBlockDefinitionId.of("income-check", "1.0.0")
 
     private val deployedProcesses = mutableMapOf<BlueprintId, Map<String, String>>()
+    private val runningProcesses = mutableMapOf<BlueprintId, Map<String, String>>()
+    private val runningLookups = mutableListOf<BlueprintId>()
     private lateinit var linkResolver: LinkedBuildingBlockVersionResolver
 
     @BeforeEach
@@ -61,6 +64,13 @@ class AddBuildingBlockProcessCheckerTest {
             listOf(fakeResolver(BlueprintType.CASE), fakeResolver(BlueprintType.BUILDING_BLOCK)),
             activityValidator,
             linkResolver,
+            listOf(object : UndeployedRunningProcessResolver {
+                override fun supports(blueprintType: BlueprintType) = blueprintType == BlueprintType.CASE
+                override fun resolveUndeployedRunningProcesses(blueprintId: BlueprintId): Map<String, String> {
+                    runningLookups += blueprintId
+                    return runningProcesses[blueprintId].orEmpty()
+                }
+            }),
         )
     }
 
@@ -204,6 +214,96 @@ class AddBuildingBlockProcessCheckerTest {
         val instructions = listOf(instruction(hijack("anything", "at-all")))
 
         assertThat(checker.findUnresolvableProcesses(source, target, instructions)).isEmpty()
+    }
+
+    @Test
+    fun `should accept a source process key the source's cases run although neither version deploys it`() {
+        runningProcesses[source] = mapOf("legacy-process" to "legacy:1")
+        whenever(activityValidator.findInvalidActivityMappings("legacy:1", "income-check:1", mapOf("a" to "b")))
+            .thenReturn(mapOf("a" to listOf("not migratable")))
+        val instructions = listOf(instruction(hijack("legacy-process", "income-check-process", mapOf("a" to "b"))))
+
+        // Judged against the running definition: the stub only answers for it.
+        assertThat(checker.findUnresolvableProcesses(source, target, instructions))
+            .singleElement().asString()
+            .contains("activity 'a': not migratable")
+    }
+
+    @Test
+    fun `should report a key nothing deploys and no case runs, listing the running ones`() {
+        runningProcesses[source] = mapOf("legacy-process" to "legacy:1")
+        val instructions = listOf(instruction(hijack("verhuizing-proces", "income-check-process")))
+
+        assertThat(checker.findUnresolvableProcesses(source, target, instructions))
+            .singleElement().asString()
+            .contains("which neither 'verhuizing:1.0.0' nor 'verhuizing:1.0.1' deploys and no 'verhuizing:1.0.0' case runs")
+            .contains("Available: 'legacy-process', 'verhuizing-process'")
+    }
+
+    @Test
+    fun `should not look for running processes when the source deploys every named key`() {
+        deployedProcesses[target] = mapOf("verhuizing-process" to "verhuizing:2", "other-process" to "other:2")
+        val instructions = listOf(instruction(hijack("verhuizing-process", "income-check-process")))
+
+        assertThat(checker.findUnresolvableProcesses(source, target, instructions)).isEmpty()
+        assertThat(runningLookups).isEmpty()
+    }
+
+    /** The instances of a key only the target deploys still run on what the source's cases started — that is what the engine migrates from. */
+    @Test
+    fun `should judge a key only the target deploys against the running definition when the source's cases run it`() {
+        deployedProcesses[source] = emptyMap()
+        runningProcesses[source] = mapOf("verhuizing-process" to "verhuizing:0")
+        whenever(activityValidator.findInvalidActivityMappings("verhuizing:0", "income-check:1", mapOf("a" to "b")))
+            .thenReturn(mapOf("a" to listOf("not migratable")))
+        val instructions = listOf(
+            instruction(hijack("verhuizing-process", "income-check-process", mapOf("a" to "b")))
+        )
+
+        assertThat(checker.findUnresolvableProcesses(source, target, instructions))
+            .singleElement().asString()
+            .contains("activity 'a': not migratable")
+    }
+
+    @Test
+    fun `should resolve an entry the same way whether or not another entry names an undeployed key`() {
+        deployedProcesses[target] = mapOf("verhuizing-process" to "verhuizing:2", "target-only" to "target-only:2")
+        runningProcesses[source] = mapOf("target-only" to "target-only:0", "legacy-process" to "legacy:1")
+        whenever(activityValidator.findInvalidActivityMappings("target-only:0", "income-check:1", mapOf("a" to "b")))
+            .thenReturn(mapOf("a" to listOf("not migratable")))
+        val alone = listOf(instruction(hijack("target-only", "income-check-process", mapOf("a" to "b"))))
+        val withAnother = alone + instruction(hijack("legacy-process", "income-check-process"))
+
+        assertThat(checker.findUnresolvableProcesses(source, target, alone))
+            .containsExactlyElementsOf(checker.findUnresolvableProcesses(source, target, withAnother))
+            .singleElement().asString()
+            .contains("activity 'a': not migratable")
+    }
+
+    @Test
+    fun `should let the source's deployed definition win over a running one`() {
+        runningProcesses[source] = mapOf("verhuizing-process" to "verhuizing:0", "legacy-process" to "legacy:1")
+        whenever(activityValidator.findInvalidActivityMappings("verhuizing:0", "income-check:1", mapOf("a" to "b")))
+            .thenReturn(mapOf("a" to listOf("not migratable")))
+        val instructions = listOf(
+            instruction(hijack("verhuizing-process", "income-check-process", mapOf("a" to "b"))),
+            instruction(hijack("legacy-process", "income-check-process")),
+        )
+
+        // Stubbed only for the running definition, so anything resolved against it would report a problem.
+        assertThat(checker.findUnresolvableProcesses(source, target, instructions)).isEmpty()
+    }
+
+    @Test
+    fun `should still validate a running key when neither version deploys anything`() {
+        deployedProcesses[source] = emptyMap()
+        deployedProcesses[target] = emptyMap()
+        runningProcesses[source] = mapOf("legacy-process" to "legacy:1")
+        val instructions = listOf(instruction(hijack("legacy-process", "income-check-proces")))
+
+        assertThat(checker.findUnresolvableProcesses(source, target, instructions))
+            .singleElement().asString()
+            .contains("migrating into process 'income-check-proces'")
     }
 
     private fun instruction(vararg processMigration: ProcessMigrationInstruction) =

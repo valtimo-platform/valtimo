@@ -24,7 +24,7 @@ import {
   MigrationPlanEditorBaseComponent,
   MigrationPlanEditorShellComponent,
 } from '@valtimo/building-block-management';
-import {map, Observable, take} from 'rxjs';
+import {catchError, forkJoin, map, Observable, of, take} from 'rxjs';
 import {
   CaseManagementService,
   CaseMigrationApiService,
@@ -183,6 +183,20 @@ export class CaseManagementMigrationPlanEditorComponent extends MigrationPlanEdi
           return defs;
         })
       );
+  }
+
+  /** The version's own processes plus what its cases still run outside it, such as subprocesses started before the upgrade to 13 — the save accepts both. The version's own win on a shared key. */
+  protected override sourceProcessDefinitions(
+    caseDefinitionKey: string,
+    versionTag: string
+  ): Observable<Record<string, string>> {
+    return forkJoin([
+      this.linkedProcessDefinitions(caseDefinitionKey, versionTag),
+      this.migrationApiService
+        .getRunningProcessDefinitions(this._params, {key: caseDefinitionKey, versionTag})
+        // Optional extra: without it the picker still offers the version's own processes.
+        .pipe(catchError(() => of({}))),
+    ]).pipe(map(([linked, running]) => ({...running, ...linked})));
   }
 
   protected initBreadcrumbs(): void {

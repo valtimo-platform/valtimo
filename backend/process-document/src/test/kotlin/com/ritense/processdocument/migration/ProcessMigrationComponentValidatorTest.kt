@@ -20,12 +20,15 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.BlueprintType
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 class ProcessMigrationComponentValidatorTest {
@@ -38,6 +41,8 @@ class ProcessMigrationComponentValidatorTest {
     private val target = CaseDefinitionId("verhuizing", "1.0.1")
 
     private val deployedProcesses = mutableMapOf<BlueprintId, Map<String, String>>()
+    private val runningProcesses = mutableMapOf<BlueprintId, Map<String, String>>()
+    private val runningLookups = mutableListOf<BlueprintId>()
 
     @BeforeEach
     fun setUp() {
@@ -53,7 +58,73 @@ class ProcessMigrationComponentValidatorTest {
             }),
             activityValidator,
             objectMapper,
+            listOf(object : UndeployedRunningProcessResolver {
+                override fun supports(blueprintType: BlueprintType) = blueprintType == BlueprintType.CASE
+                override fun resolveUndeployedRunningProcesses(blueprintId: BlueprintId): Map<String, String> {
+                    runningLookups += blueprintId
+                    return runningProcesses[blueprintId].orEmpty()
+                }
+            }),
         )
+    }
+
+    @Test
+    fun `should accept a source process key the source's cases run although the source does not deploy it`() {
+        runningProcesses[source] = mapOf("legacy-process" to "legacy:1")
+
+        assertThat(validator.validate(source, target, component("legacy-process", "verhuizing-process"))).isEmpty()
+        verify(activityValidator).findInvalidActivityMappings("legacy:1", "verhuizing:2", mapOf("a" to "b"))
+    }
+
+    @Test
+    fun `should judge a key the source deploys against the deployed definition, not a running one`() {
+        runningProcesses[source] = mapOf("verhuizing-process" to "verhuizing:0", "legacy-process" to "legacy:1")
+        val both = objectMapper.readTree(
+            """
+            [
+                {"sourceProcessDefinitionKey": "verhuizing-process", "targetProcessDefinitionKey": "verhuizing-process"},
+                {"sourceProcessDefinitionKey": "legacy-process", "targetProcessDefinitionKey": "verhuizing-process"}
+            ]
+            """.trimIndent()
+        )
+
+        assertThat(validator.validate(source, target, both)).isEmpty()
+        verify(activityValidator).findInvalidActivityMappings("verhuizing:1", "verhuizing:2", emptyMap())
+        verify(activityValidator, never()).findInvalidActivityMappings("verhuizing:0", "verhuizing:2", emptyMap())
+    }
+
+    @Test
+    fun `should list the processes the source's cases run among the available ones`() {
+        runningProcesses[source] = mapOf("legacy-process" to "legacy:1")
+
+        assertThat(validator.validate(source, target, component("verhuizing-proces", "verhuizing-process")))
+            .singleElement().asString()
+            .contains("'verhuizing-proces' is not a process of 'verhuizing:1.0.0'")
+            .contains("Available: 'legacy-process', 'verhuizing-process'")
+    }
+
+    @Test
+    fun `should not look for running processes when the source deploys every named key`() {
+        assertThat(validator.validate(source, target, component("verhuizing-process", "verhuizing-process"))).isEmpty()
+        assertThat(runningLookups).isEmpty()
+    }
+
+    @Test
+    fun `should refuse a key nothing deploys or runs when no running resolver is present`() {
+        val withoutResolvers = ProcessMigrationComponentValidator(
+            listOf(object : ProcessDefinitionBlueprintResolver {
+                override fun supports(blueprintType: BlueprintType) = blueprintType == BlueprintType.CASE
+                override fun resolveProcessDefinitions(blueprintId: BlueprintId) =
+                    deployedProcesses[blueprintId].orEmpty()
+            }),
+            activityValidator,
+            objectMapper,
+        )
+        runningProcesses[source] = mapOf("legacy-process" to "legacy:1")
+
+        assertThat(withoutResolvers.validate(source, target, component("legacy-process", "verhuizing-process")))
+            .singleElement().asString()
+            .contains("'legacy-process' is not a process of 'verhuizing:1.0.0'")
     }
 
     @Test

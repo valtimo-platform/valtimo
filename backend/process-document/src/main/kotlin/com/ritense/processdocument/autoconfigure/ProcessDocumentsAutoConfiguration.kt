@@ -41,6 +41,7 @@ import com.ritense.processdocument.repository.OperatonExecutionCaseDefinitionMap
 import com.ritense.processdocument.repository.OperatonExecutionJsonSchemaDocumentMapper
 import com.ritense.processdocument.repository.OperatonProcessDefinitionCaseDefinitionMapper
 import com.ritense.processdocument.migration.CaseProcessDefinitionBlueprintResolver
+import com.ritense.processdocument.migration.CaseUndeployedRunningProcessResolver
 import com.ritense.processdocument.migration.ProcessActivityMapper
 import com.ritense.processdocument.migration.ProcessMigrationActivityValidator
 import com.ritense.processdocument.migration.ProcessMigrationComponentValidator
@@ -81,6 +82,7 @@ import com.ritense.search.repository.SearchFieldV2Repository
 import com.ritense.search.service.SearchFieldV2Service
 import com.ritense.valtimo.contract.annotation.ProcessBean
 import com.ritense.valtimo.contract.blueprint.migration.BlueprintProcessOwnership
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.contract.authentication.TeamManagementService
 import com.ritense.valtimo.contract.authentication.UserManagementService
 import com.ritense.valtimo.contract.case_.CaseDefinitionChecker
@@ -475,6 +477,18 @@ class ProcessDocumentsAutoConfiguration {
     ) = CaseProcessDefinitionBlueprintResolver(processDefinitionCaseDefinitionRepository)
 
     @Bean
+    @ConditionalOnMissingBean(CaseUndeployedRunningProcessResolver::class)
+    fun caseUndeployedRunningProcessResolver(
+        entityManager: EntityManager,
+        queryDialectHelper: QueryDialectHelper,
+        caseProcessDefinitionBlueprintResolver: CaseProcessDefinitionBlueprintResolver,
+    ) = CaseUndeployedRunningProcessResolver(
+        entityManager,
+        queryDialectHelper,
+        caseProcessDefinitionBlueprintResolver,
+    )
+
+    @Bean
     @ConditionalOnMissingBean(ProcessMigrationComponentSuggester::class)
     fun processMigrationComponentSuggester(
         processDefinitionBlueprintResolvers: List<ProcessDefinitionBlueprintResolver>,
@@ -495,10 +509,12 @@ class ProcessDocumentsAutoConfiguration {
         processDefinitionBlueprintResolvers: List<ProcessDefinitionBlueprintResolver>,
         processMigrationActivityValidator: ProcessMigrationActivityValidator,
         objectMapper: ObjectMapper,
+        undeployedRunningProcessResolvers: List<UndeployedRunningProcessResolver>,
     ) = ProcessMigrationComponentValidator(
         processDefinitionBlueprintResolvers,
         processMigrationActivityValidator,
         objectMapper,
+        undeployedRunningProcessResolvers,
     )
 
     @Bean

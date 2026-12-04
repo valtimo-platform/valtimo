@@ -31,6 +31,7 @@ import com.ritense.valtimo.contract.blueprint.migration.BuildingBlockEntryOwners
 import com.ritense.valtimo.contract.blueprint.migration.MigrationComponentSuggester
 import com.ritense.valtimo.contract.blueprint.migration.MigrationComponentValidator
 import com.ritense.valtimo.contract.blueprint.migration.MigrationRunCache
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import org.semver4j.Semver
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -44,6 +45,7 @@ class MigrationSuggestionService(
     private val activityMappingValidators: List<ActivityMappingValidator>,
     private val componentValidators: List<MigrationComponentValidator>,
     private val buildingBlockEntryOwnerships: List<BuildingBlockEntryOwnership> = emptyList(),
+    private val undeployedRunningProcessResolvers: List<UndeployedRunningProcessResolver> = emptyList(),
 ) {
 
     /** A pre-filled plan for [target], migrating from [source] or, failing that, the target's predecessor. Scoped by [MigrationRunCache.inRun] — the suggesters re-ask the same tree walks per entry. */
@@ -215,6 +217,13 @@ class MigrationSuggestionService(
             ?.ownerAsDeclaredIn(source, owner)
             ?: owner
     }
+
+    /** Process key -> definition id of what [source]'s cases run outside [source] — valid plan sources the version's own links do not list. */
+    fun undeployedRunningProcessesOf(source: BlueprintId): Map<String, String> =
+        undeployedRunningProcessResolvers
+            .firstOrNull { it.supports(source.blueprintType()) }
+            ?.resolveUndeployedRunningProcesses(source)
+            .orEmpty()
 
     /** The block versions [owner] links, sorted — what the editor defaults a new entry's version to, so it cannot start on a version the save path refuses. */
     fun linkedBuildingBlocksOf(owner: BlueprintId): List<BuildingBlockDefinitionId> =

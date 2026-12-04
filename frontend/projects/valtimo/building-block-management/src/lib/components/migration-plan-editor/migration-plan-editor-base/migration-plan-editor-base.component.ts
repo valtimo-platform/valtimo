@@ -336,7 +336,7 @@ export abstract class MigrationPlanEditorBaseComponent<
       return;
     }
     this.suggestComponentsFor({key, versionTag});
-    this.linkedProcessDefinitions(key, versionTag)
+    this.sourceProcessDefinitions(key, versionTag)
       .pipe(take(1))
       .subscribe({
         next: defs => this.$sourceProcessDefs.set(defs),
@@ -362,6 +362,14 @@ export abstract class MigrationPlanEditorBaseComponent<
     key: string,
     versionTag: string
   ): Observable<Record<string, string>>;
+
+  /** The processes a plan may name as source: the version's own links, unless a blueprint type knows more. Never used for the target. */
+  protected sourceProcessDefinitions(
+    key: string,
+    versionTag: string
+  ): Observable<Record<string, string>> {
+    return this.linkedProcessDefinitions(key, versionTag);
+  }
 
   protected abstract initBreadcrumbs(): void;
   protected abstract clearBreadcrumbs(): void;

@@ -31,6 +31,12 @@ Each instruction is a collapsible card labelled with the move it makes, for exam
 `verhuizing → verhuizing-v2`. An instruction without a target process cannot be saved.
 
 {% hint style="info" %}
+The **Source process** list also contains processes that cases of the source version still run
+although that version does not contain them, for example processes started before the upgrade to
+Valtimo 13.
+{% endhint %}
+
+{% hint style="info" %}
 Source and target here name process definitions, not versions of the plan. See
 [Source and target](source-and-target.md).
 {% endhint %}

@@ -155,6 +155,23 @@ class CaseMigrationManagementResource(
         return ResponseEntity.ok(suggestion)
     }
 
+    /** Process key -> definition id of what cases of the source run outside that version, such as subprocesses started before the upgrade to 13. The editor offers them as source processes next to the version's own. */
+    @EndpointDescription(
+        en = "List the processes cases of a migration plan's source still run outside that version (management)",
+        nl = "Processen ophalen die dossiers van de bron van een dossiermigratieplan nog buiten die versie uitvoeren (beheer)",
+    )
+    @RunWithoutAuthorization
+    @GetMapping("/suggestion/running-process")
+    fun getRunningProcesses(
+        @PathVariable caseDefinitionKey: String,
+        @PathVariable caseDefinitionVersionTag: String,
+        @RequestParam(required = false) sourceKey: String?,
+        @RequestParam sourceVersionTag: String,
+    ): ResponseEntity<Map<String, String>> {
+        val source = CaseDefinitionId(sourceKey?.takeUnless { it.isBlank() } ?: caseDefinitionKey, sourceVersionTag)
+        return ResponseEntity.ok(migrationSuggestionService.undeployedRunningProcessesOf(source))
+    }
+
     /** The block versions this version links, which an `addBuildingBlock` entry must name; given a source, every block an instance of it can carry, which is what a `removeBuildingBlock` entry may name. */
     @EndpointDescription(
         en = "List the building blocks linked to a case definition version (management)",

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="legacy-global-process-definitions" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="legacy-global-process" name="Legacy global process" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="start-event">
+      <bpmn:outgoing>to-user-task</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="to-user-task" sourceRef="start-event" targetRef="legacy-user-task" />
+    <bpmn:userTask id="legacy-user-task" name="Legacy user task" camunda:candidateGroups="ROLE_USER">
+      <bpmn:incoming>to-user-task</bpmn:incoming>
+      <bpmn:outgoing>to-end-event</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="to-end-event" sourceRef="legacy-user-task" targetRef="end-event" />
+    <bpmn:endEvent id="end-event">
+      <bpmn:incoming>to-end-event</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="legacy-global-process-diagram">
+    <bpmndi:BPMNPlane id="legacy-global-process-plane" bpmnElement="legacy-global-process">
+      <bpmndi:BPMNShape id="start-event-shape" bpmnElement="start-event">
+        <dc:Bounds x="160" y="80" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="legacy-user-task-shape" bpmnElement="legacy-user-task">
+        <dc:Bounds x="260" y="58" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end-event-shape" bpmnElement="end-event">
+        <dc:Bounds x="420" y="80" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="to-user-task-edge" bpmnElement="to-user-task">
+        <di:waypoint x="196" y="98" />
+        <di:waypoint x="260" y="98" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="to-end-event-edge" bpmnElement="to-end-event">
+        <di:waypoint x="360" y="98" />
+        <di:waypoint x="420" y="98" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

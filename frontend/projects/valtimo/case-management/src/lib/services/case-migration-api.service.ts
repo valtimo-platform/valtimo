@@ -16,8 +16,11 @@
 
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {BlueprintMigrationApiService} from '@valtimo/building-block-management';
-import {CaseManagementParams, ConfigService} from '@valtimo/shared';
+import {
+  BlueprintMigrationApiService,
+  MigrationPlanSource,
+} from '@valtimo/building-block-management';
+import {CaseManagementParams, ConfigService, InterceptorSkipHeader} from '@valtimo/shared';
 import {Observable} from 'rxjs';
 import {DryRunStatus, MigrationExecutionStatus, MigrationPlanManagement} from '../models';
 
@@ -47,6 +50,23 @@ export class CaseMigrationApiService extends BlueprintMigrationApiService<
     return this.httpClient.post<MigrationExecutionStatus>(
       `${this.getMigrationUrl(params)}/${migrationKey}/start`,
       {}
+    );
+  }
+
+  /** `key -> processDefinitionId` of what cases of [source] run outside that version, such as subprocesses started before the upgrade to 13. Failures stay silent: the caller falls back to the linked processes. */
+  public getRunningProcessDefinitions(
+    params: CaseManagementParams,
+    source: MigrationPlanSource
+  ): Observable<Record<string, string>> {
+    return this.httpClient.get<Record<string, string>>(
+      `${this.getMigrationUrl(params)}/suggestion/running-process`,
+      {
+        headers: InterceptorSkipHeader,
+        params: {
+          ...(source.key ? {sourceKey: source.key} : {}),
+          sourceVersionTag: source.versionTag ?? '',
+        },
+      }
     );
   }
 

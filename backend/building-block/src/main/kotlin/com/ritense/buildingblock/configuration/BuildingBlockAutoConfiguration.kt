@@ -167,6 +167,7 @@ import com.ritense.processlink.service.ProcessDeploymentService
 import com.ritense.processlink.service.ProcessLinkService
 import com.ritense.valtimo.contract.authentication.TeamManagementService
 import com.ritense.valtimo.contract.authentication.UserManagementService
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
 import com.ritense.valtimo.contract.database.QueryDialectHelper
 import com.ritense.valtimo.contract.document.CaseDocumentResolver
@@ -1153,10 +1154,12 @@ class BuildingBlockAutoConfiguration {
         processDefinitionBlueprintResolvers: List<ProcessDefinitionBlueprintResolver>,
         processMigrationActivityValidator: ProcessMigrationActivityValidator,
         linkedBuildingBlockVersionResolver: LinkedBuildingBlockVersionResolver,
+        undeployedRunningProcessResolvers: List<UndeployedRunningProcessResolver>,
     ) = AddBuildingBlockProcessChecker(
         processDefinitionBlueprintResolvers,
         processMigrationActivityValidator,
         linkedBuildingBlockVersionResolver,
+        undeployedRunningProcessResolvers,
     )
 
     @Bean

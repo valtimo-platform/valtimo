@@ -42,6 +42,12 @@ Each entry is a collapsible card, numbered and labelled with the building block 
 creates. Expand a card to configure it; collapse it to see the plan's entries at a glance.
 
 {% hint style="info" %}
+The case processes to choose from also include processes that cases of the source version still run
+although that version does not contain them, for example processes started before the upgrade to
+Valtimo 13.
+{% endhint %}
+
+{% hint style="info" %}
 Adding a building block does not start a new process. It moves a process that is already running into
 the new building block.
 {% endhint %}
@@ -87,7 +93,7 @@ The remaining limitations:
 | Limitation                                     | Behavior                                                                                                                                                                                                                                                                                                                                              |
 |------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | No running process means no building block     | If a case has no running process for the entry to take over — a closed case, for example — the entry is skipped and no building block is created. The case still migrates and is not reported as failed, but is listed under **Cases with warnings** with the process that was looked for and not found                                               |
-| Every entry needs a process to take over       | An entry that names a building block but no process migration can never create anything, so it is refused on save and again on run. The same applies to an entry naming a process that neither version deploys                                                                                                                                        |
+| Every entry needs a process to take over       | An entry that names a building block but no process migration can never create anything, so it is refused on save and again on run. The same applies to an entry naming a process that neither version deploys and no case of the source version runs                                                                                                  |
 | The target version must use the building block | A plan can only add a building block version that the target case version links, either as a startable item or through a call in one of its processes. Otherwise the building block would be created once and never migrated again by a later plan, because a building block only moves when the version owning it says which version it should be on |
 | Adding happens before removing                 | Within one plan, building blocks are added before any are removed, so an entry cannot take over a process that another entry in the same plan is about to hand back. Use two plans chained with **Run after plan** instead                                                                                                                            |
 | An entry takes over a whole process instance   | There is no way to move only some activities of a running process into a building block                                                                                                                                                                                                                                                               |

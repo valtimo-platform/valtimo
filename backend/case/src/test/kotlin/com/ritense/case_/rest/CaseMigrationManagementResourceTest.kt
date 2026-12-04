@@ -61,6 +61,23 @@ class CaseMigrationManagementResourceTest {
     private val migrationId = BlueprintMigrationId.from(caseDefinitionId, "plan")
 
     @Test
+    fun `running processes default the source key to the plan's own case definition`() {
+        whenever(migrationSuggestionService.undeployedRunningProcessesOf(CaseDefinitionId("woninginspectie", "1.0.3")))
+            .thenReturn(mapOf("legacy" to "legacy:1"))
+
+        val response = resource.getRunningProcesses("woninginspectie", "1.0.4", null, "1.0.3")
+
+        assertThat(response.body).isEqualTo(mapOf("legacy" to "legacy:1"))
+    }
+
+    @Test
+    fun `running processes are looked up for the source key the plan names`() {
+        resource.getRunningProcesses("woninginspectie", "1.0.4", "inspectie", "2.0.0")
+
+        verify(migrationSuggestionService).undeployedRunningProcessesOf(CaseDefinitionId("inspectie", "2.0.0"))
+    }
+
+    @Test
     fun `starting a plan by hand runs it when the plan has the button trigger`() {
         whenever(caseMigrationService.isTriggeredByButton(migrationId)).thenReturn(true)
         whenever(caseMigrationService.getStatus(any())).thenReturn(mock<MigrationExecutionStatusDto>())

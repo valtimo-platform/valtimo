@@ -21,20 +21,22 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.migration.MigrationComponentValidator
+import com.ritense.valtimo.contract.blueprint.migration.UndeployedRunningProcessResolver
 import com.ritense.valtimo.migration.ProcessMigrationComponentDeployer
 import com.ritense.valtimo.migration.domain.ProcessMigrationInstruction
 
-/** Validates `processMigration` on save: the engine judges every activity mapping, and a process key neither blueprint deploys is refused — at execution an unknown source key is skipped in silence. */
+/** Validates `processMigration` on save: the engine judges every activity mapping, and a process key neither blueprint deploys nor the source's cases run is refused — at execution an unknown source key is skipped in silence. */
 class ProcessMigrationComponentValidator(
     private val processDefinitionBlueprintResolvers: List<ProcessDefinitionBlueprintResolver>,
     private val activityValidator: ProcessMigrationActivityValidator,
     private val objectMapper: ObjectMapper,
+    private val undeployedRunningProcessResolvers: List<UndeployedRunningProcessResolver> = emptyList(),
 ) : MigrationComponentValidator {
 
     override fun componentKey() = ProcessMigrationComponentDeployer.PROCESS_MIGRATION_COMPONENT_KEY
 
     override fun validate(source: BlueprintId, target: BlueprintId, component: JsonNode): List<String> {
-        val sourceProcessDefinitions = resolveProcessDefinitions(source) ?: return emptyList()
+        val deployedSourceProcessDefinitions = resolveProcessDefinitions(source) ?: return emptyList()
         val targetProcessDefinitions = resolveProcessDefinitions(target) ?: return emptyList()
 
         // Refused before deserialization, and shared with the building-block validators so their nested copies are refused the same way.
@@ -48,7 +50,10 @@ class ProcessMigrationComponentValidator(
         val missingSource = ProcessMigrationTargetChecker.targetsWithoutSource(component)
         if (missingSource.isNotEmpty()) {
             return missingSource.map { targetKey ->
-                ProcessMigrationTargetChecker.describeMissingSource(targetKey, sourceProcessDefinitions.keys)
+                ProcessMigrationTargetChecker.describeMissingSource(
+                    targetKey,
+                    withUndeployedRunningProcesses(source, deployedSourceProcessDefinitions).keys,
+                )
             }
         }
 
@@ -56,6 +61,13 @@ class ProcessMigrationComponentValidator(
             component,
             object : TypeReference<List<ProcessMigrationInstruction>>() {},
         )
+        // Only queried for a key the source does not deploy: the common save makes no extra query.
+        val sourceProcessDefinitions =
+            if (instructions.all { it.sourceProcessDefinitionKey in deployedSourceProcessDefinitions }) {
+                deployedSourceProcessDefinitions
+            } else {
+                withUndeployedRunningProcesses(source, deployedSourceProcessDefinitions)
+            }
 
         // Accumulated with the rest: the author should see every problem in one save, not the first one.
         val badVariableTargets = ProcessVariableTargetChecker.findNonProcessVariableTargets(component)
@@ -89,6 +101,16 @@ class ProcessMigrationComponentValidator(
         }
     }
 
+
+    /** [deployed] plus what [source]'s cases run outside it — execution matches those too. Deployed wins on a shared key. */
+    private fun withUndeployedRunningProcesses(
+        source: BlueprintId,
+        deployed: Map<String, String>,
+    ): Map<String, String> =
+        undeployedRunningProcessResolvers
+            .firstOrNull { it.supports(source.blueprintType()) }
+            ?.resolveUndeployedRunningProcesses(source)
+            .orEmpty() + deployed
 
     /** Process key -> definition id for the blueprint, or null when no resolver handles its type. */
     private fun resolveProcessDefinitions(blueprintId: BlueprintId): Map<String, String>? =
