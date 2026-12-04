@@ -16,7 +16,7 @@
 
 package com.ritense.processlink.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportService
 import com.ritense.exporter.request.GlobalProcessDefinitionExportRequest
 import com.ritense.importer.ImportService
@@ -47,7 +47,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.http.converter.ByteArrayHttpMessageConverter
 import org.springframework.http.converter.StringHttpMessageConverter
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -111,14 +111,13 @@ internal class ProcessDefinitionManagementResourceTest {
             assembler,
         )
 
-        val mappingJackson2HttpMessageConverter = MappingJackson2HttpMessageConverter()
-        mappingJackson2HttpMessageConverter.objectMapper = objectMapper
+        val mappingJacksonHttpMessageConverter = JacksonHttp.converter(objectMapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)
             // The export endpoint responds with a zip, which needs the byte array converter
             .setMessageConverters(
-                mappingJackson2HttpMessageConverter,
+                mappingJacksonHttpMessageConverter,
                 ByteArrayHttpMessageConverter(),
                 // Multipart parts that are bound to a String, such as pluginConfigurationMappings
                 StringHttpMessageConverter(),

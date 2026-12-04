@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapipreview.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.documentenapipreview.BaseIntegrationTest
 import com.ritense.documentenapipreview.DocumentenApiPreviewPlugin
 import com.ritense.documentenapipreview.domain.PdfArchiveMethod

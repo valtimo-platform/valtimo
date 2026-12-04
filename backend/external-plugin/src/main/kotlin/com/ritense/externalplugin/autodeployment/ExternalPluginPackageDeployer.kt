@@ -16,8 +16,9 @@
 
 package com.ritense.externalplugin.autodeployment
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.domain.ExternalPluginHost
 import com.ritense.externalplugin.service.ExternalPluginHostService
 import com.ritense.externalplugin.service.ExternalPluginPackageInstaller
@@ -84,8 +85,8 @@ class ExternalPluginPackageDeployer(
             true
         } catch (e: HttpClientErrorException.Conflict) {
             val body = parseBody(e.responseBodyAsByteArray)
-            val current = body?.get("currentContentHash")?.asText()
-            val uploaded = body?.get("uploadedContentHash")?.asText()
+            val current = body?.get("currentContentHash")?.asTextLenient()
+            val uploaded = body?.get("uploadedContentHash")?.asTextLenient()
             if (current != null && current == uploaded) {
                 logger.debug {
                     "Plugin package '$fileName' is already installed on host ${host.id} with " +

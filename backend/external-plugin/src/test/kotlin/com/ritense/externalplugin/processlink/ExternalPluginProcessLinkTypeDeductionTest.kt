@@ -16,7 +16,8 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.externalplugin.processlink.web.dto.ExternalPluginProcessLinkCreateRequestDto
 import com.ritense.externalplugin.processlink.web.dto.ExternalPluginProcessLinkUpdateRequestDto
 import com.ritense.externalplugin.processlink.web.dto.ExternalPluginTaskFormProcessLinkCreateRequestDto
@@ -43,9 +44,9 @@ class ExternalPluginProcessLinkTypeDeductionTest {
 
     // Register both mappers' subtypes on one ObjectMapper, exactly as the auto-configuration does, so
     // deduction sees the same candidate set as at runtime.
-    private val mapper = MapperSingleton.get().copy().also {
-        ExternalPluginProcessLinkMapper(it, mock(), mock(), mock())
-        ExternalPluginTaskFormProcessLinkMapper(it, mock(), mock(), mock())
+    private val mapper = MapperSingleton.get().rebuildWith {
+        addModule(ExternalPluginProcessLinkMapper.jacksonModule())
+        addModule(ExternalPluginTaskFormProcessLinkMapper.jacksonModule())
     }
 
     @Test

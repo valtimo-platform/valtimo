@@ -16,16 +16,16 @@
 
 package com.ritense.formflow.expression.spel
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.formflow.json.MapperSingleton
 import org.springframework.expression.EvaluationContext
-import org.springframework.integration.json.JsonPropertyAccessor
+import org.springframework.integration.json.JacksonPropertyAccessor
 import kotlin.reflect.full.declaredFunctions
 import kotlin.reflect.jvm.isAccessible
 
-class WritableJsonPropertyAccessor : JsonPropertyAccessor() {
+class WritableJsonPropertyAccessor : JacksonPropertyAccessor() {
 
 
     override fun canWrite(context: EvaluationContext, target: Any?, name: String): Boolean {
@@ -38,7 +38,7 @@ class WritableJsonPropertyAccessor : JsonPropertyAccessor() {
         val newValueNode = toJsonNode(newValue)
 
         when (targetNode) {
-            is ObjectNode -> targetNode.set<JsonNode>(name, newValueNode)
+            is ObjectNode -> targetNode.set(name, newValueNode)
             is ArrayNode -> targetNode.add(newValueNode)
             else -> throw UnsupportedOperationException("Write to '${targetNode.javaClass}' is not supported")
         }
@@ -54,14 +54,14 @@ class WritableJsonPropertyAccessor : JsonPropertyAccessor() {
 
     private fun isJsonNode(target: Any?): Boolean {
         return target != null && (target is JsonNode ||
-            target.javaClass.name == "org.springframework.integration.json.JsonPropertyAccessor\$ComparableJsonNode")
+            target.javaClass.name == "org.springframework.integration.json.JacksonPropertyAccessor\$ComparableJsonNode")
     }
 
     private fun getJsonNode(target: Any): JsonNode {
         return if (target is JsonNode) {
             target
         } else {
-            val getRealNodeFunction = JsonPropertyAccessor::class
+            val getRealNodeFunction = JacksonPropertyAccessor::class
                 .nestedClasses.single { it.simpleName == "ComparableJsonNode" }
                 .declaredFunctions.single { it.name == "getRealNode" }
             getRealNodeFunction.isAccessible = true

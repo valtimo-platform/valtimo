@@ -1,6 +1,6 @@
 package com.ritense.formflow.repository
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.formflow.domain.instance.FormFlowInstance
 import jakarta.persistence.EntityManager
 import jakarta.persistence.criteria.CriteriaBuilder

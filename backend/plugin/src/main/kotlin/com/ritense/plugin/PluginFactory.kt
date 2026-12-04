@@ -16,9 +16,10 @@
 
 package com.ritense.plugin
 
-import com.fasterxml.jackson.databind.JavaType
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JavaType
+import com.ritense.valtimo.contract.json.textOrNull
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.plugin.annotation.Plugin
 import com.ritense.plugin.annotation.PluginCategory
 import com.ritense.plugin.domain.PluginConfiguration
@@ -81,7 +82,7 @@ abstract class PluginFactory<T : Any>(
 
         val pluginDefinition = configuration.pluginDefinition
         val mapper = pluginService.getObjectMapper()
-        val propertyIterator = configuration.properties!!.fields()
+        val propertyIterator = configuration.properties!!.properties().iterator()
 
         while (propertyIterator.hasNext()) {
             val configuredPropertyEntry = propertyIterator.next()
@@ -115,7 +116,7 @@ abstract class PluginFactory<T : Any>(
             || propertyType.isAnnotationPresent(PluginCategory::class.java)
         ) {
             val pluginConfigurationId =
-                PluginConfigurationId.existingId(UUID.fromString(configuredProperty.textValue()))
+                PluginConfigurationId.existingId(UUID.fromString(configuredProperty.textOrNull()))
 
             pluginService.createInstance(pluginConfigurationId)
         } else if (propertyType.typeParameters.isNotEmpty()) {

@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
@@ -360,7 +360,7 @@ class ExternalPluginServiceTaskStartListenerTest {
             on { version } doReturn "0.2.0"
             on { manifestJson } doReturn objectMapper.readTree(
                 """{"actions":[{"key":"some-other-action"}]}""",
-            ) as com.fasterxml.jackson.databind.node.ObjectNode
+            ) as tools.jackson.databind.node.ObjectNode
         }
         whenever(configurationService.get(staleConfigurationId)).thenReturn(staleConfiguration)
         whenever(definitionService.get(staleDefinitionId)).thenReturn(staleDefinition)
@@ -440,7 +440,7 @@ class ExternalPluginServiceTaskStartListenerTest {
             on { version } doReturn "0.1.0"
             on { manifestJson } doReturn objectMapper.readTree(
                 """{"actions":[{"key":"case-summary","outputs":[$outputsJson]}]}""",
-            ) as com.fasterxml.jackson.databind.node.ObjectNode
+            ) as tools.jackson.databind.node.ObjectNode
         }
         whenever(definitionService.get(definitionId)).thenReturn(definition)
     }
@@ -491,7 +491,7 @@ class ExternalPluginServiceTaskStartListenerTest {
     fun `literal action property with a colon is passed through while resolver-supported values are resolved`() {
         val actionProperties = objectMapper.readTree(
             """{"callbackUrl":"https://example.com/callback","userName":"pv:userName"}""",
-        ) as com.fasterxml.jackson.databind.node.ObjectNode
+        ) as tools.jackson.databind.node.ObjectNode
         val processLink = ExternalPluginProcessLink(
             id = UUID.randomUUID(),
             processDefinitionId = "process-def-id",
@@ -518,7 +518,7 @@ class ExternalPluginServiceTaskStartListenerTest {
 
         listener.notify(OperatonExecutionEvent(execution, "start"))
 
-        val payloadCaptor = argumentCaptor<com.fasterxml.jackson.databind.node.ObjectNode>()
+        val payloadCaptor = argumentCaptor<tools.jackson.databind.node.ObjectNode>()
         verify(hostClient).invokeAction(any(), any(), any(), any(), payloadCaptor.capture(), any())
         val properties = payloadCaptor.firstValue.get("properties")
         assertThat(properties.get("callbackUrl").asText()).isEqualTo("https://example.com/callback")
@@ -552,7 +552,7 @@ class ExternalPluginServiceTaskStartListenerTest {
 
         listener.notify(OperatonExecutionEvent(execution, "start"))
 
-        val payload = argumentCaptor<com.fasterxml.jackson.databind.node.ObjectNode>()
+        val payload = argumentCaptor<tools.jackson.databind.node.ObjectNode>()
         verify(hostClient).invokeAction(any(), any(), any(), any(), payload.capture(), any())
         val handle = replyHandleSigner.verify(payload.firstValue.get("replyHandle").asText(), configurationId)!!
         assertThat(handle.processInstanceId).isEqualTo("process-instance-id")
@@ -569,7 +569,7 @@ class ExternalPluginServiceTaskStartListenerTest {
 
         listener.notify(globalProcessServiceTaskEvent())
 
-        val payload = argumentCaptor<com.fasterxml.jackson.databind.node.ObjectNode>()
+        val payload = argumentCaptor<tools.jackson.databind.node.ObjectNode>()
         verify(hostClient).invokeAction(any(), any(), any(), any(), payload.capture(), any())
         val handle = replyHandleSigner.verify(payload.firstValue.get("replyHandle").asText(), configurationId)!!
         assertThat(handle.businessKey).isNull()

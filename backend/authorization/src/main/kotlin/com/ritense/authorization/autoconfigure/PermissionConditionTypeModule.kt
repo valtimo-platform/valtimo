@@ -16,8 +16,8 @@
 
 package com.ritense.authorization.autoconfigure
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.databind.module.SimpleModule
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.authorization.permission.condition.ContainerPermissionCondition
 import com.ritense.authorization.permission.condition.ExpressionPermissionCondition
 import com.ritense.authorization.permission.condition.FieldPermissionCondition

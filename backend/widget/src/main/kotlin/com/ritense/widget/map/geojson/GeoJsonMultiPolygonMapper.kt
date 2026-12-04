@@ -16,8 +16,8 @@
 
 package com.ritense.widget.map.geojson
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.annotation.AllOpen
 
 @AllOpen
@@ -37,7 +37,7 @@ class GeoJsonMultiPolygonMapper(
     override fun mapToFeatures(node: JsonNode): List<GeoJson.Feature> {
         val geometryNode = objectMapper.createObjectNode().apply {
             put("type", "MultiPolygon")
-            set<JsonNode>("coordinates", node)
+            set("coordinates", node)
         }
         return geometryMapper.mapToFeatures(geometryNode)
     }

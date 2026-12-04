@@ -17,8 +17,9 @@
 package com.ritense.document.domain.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.valtimo.contract.case_.CaseDefinitionId;
 import com.ritense.valtimo.contract.json.MapperSingleton;
 import java.io.IOException;
@@ -40,7 +41,7 @@ class JsonSchemaDocumentDefinitionIdJsonSerializingTest {
     @BeforeEach
     void setUp() {
         ObjectMapper objectMapper = MapperSingleton.INSTANCE.get();
-        JacksonTester.initFields(this, objectMapper);
+        JacksonTester.initFields(this, (JsonMapper) objectMapper);
     }
 
     @Test

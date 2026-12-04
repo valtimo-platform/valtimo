@@ -16,7 +16,8 @@
 
 package com.ritense.form.autoconfigure;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.document.service.DocumentService;
 import com.ritense.form.autodeployment.FormDefinitionDeploymentService;
@@ -47,7 +48,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.ResourceLoader;
@@ -126,11 +127,15 @@ public class FormAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(FormProcessLinkMapper.class)
     public FormProcessLinkMapper formProcessLinkMapper(
-        final ObjectMapper objectMapper,
         final FormDefinitionService formDefinitionService,
         final FormProcessLinkUsageResolver formProcessLinkUsageResolver
     ) {
-        return new FormProcessLinkMapper(objectMapper, formDefinitionService, formProcessLinkUsageResolver);
+        return new FormProcessLinkMapper(formDefinitionService, formProcessLinkUsageResolver);
+    }
+
+    @Bean
+    public JacksonModule formProcessLinkJacksonModule() {
+        return FormProcessLinkMapper.jacksonModule();
     }
 
     @Bean

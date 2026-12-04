@@ -16,8 +16,9 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
@@ -329,7 +330,7 @@ class ExternalPluginContractJobDispatcher(
             put("contract", job.contract)
             put("operation", job.operation)
             put("status", jobService.publicStatus(job))
-            jobService.decryptJson(job.resultPayload)?.let { set<JsonNode>("result", it) }
+            jobService.decryptJson(job.resultPayload)?.let { set("result", it) }
             job.errorCode?.let { put("errorCode", it) }
             job.providerErrorCode?.let { put("providerErrorCode", it) }
             job.errorMessage?.let { put("errorMessage", it) }
@@ -344,7 +345,7 @@ class ExternalPluginContractJobDispatcher(
             hostSecret = encryptionService.decrypt(target.host.secret),
             correlationId = job.id.toString(),
         )
-        val status = response.body?.get("status")?.textValue()
+        val status = response.body?.get("status")?.textOrNull()
         if (response.status in 200..299 && status != ExternalPluginContractService.STATUS_ERROR) {
             if (status == STATUS_IGNORED) {
                 logger.warn {
@@ -355,8 +356,8 @@ class ExternalPluginContractJobDispatcher(
             return ReplyAttempt.Delivered
         }
         val detail = (response.body?.get("errorMessage") ?: response.body?.get("error") ?: response.body?.get("message"))
-            ?.textValue()
-        val code = response.body?.get("errorCode")?.textValue()
+            ?.textOrNull()
+        val code = response.body?.get("errorCode")?.textOrNull()
         val error = "Requester answered ${response.status}" + listOfNotNull(code, detail).joinToString(": ").let {
             if (it.isEmpty()) "" else " ($it)"
         }

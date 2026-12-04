@@ -16,8 +16,8 @@
 
 package com.ritense.resource.service
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
 import com.ritense.resource.domain.MetadataType
 import com.ritense.resource.domain.VirusScanStatus
 import com.ritense.temporaryresource.domain.ResourceStorageMetadata

@@ -16,7 +16,7 @@
 
 package com.ritense.document.importer
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.search.SearchConfigurationDto
 import com.ritense.document.exception.SearchFieldConfigurationDeploymentException

@@ -16,7 +16,7 @@
 
 package com.ritense.widget.map.geojson
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 interface GeoJsonMapper {
 

@@ -4,6 +4,7 @@ import com.jayway.jsonpath.JsonPath
 import com.ritense.form.BaseIntegrationTest
 import com.ritense.form.domain.request.CreateFormDefinitionRequest
 import com.ritense.form.domain.request.ModifyFormDefinitionRequest
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.authentication.ManageableUser
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
@@ -41,6 +42,7 @@ class FormManagementResourceIntTest : BaseIntegrationTest() {
     @BeforeEach
     internal fun init() {
         mockMvc = MockMvcBuilders.standaloneSetup(formManagementResource)
+            .setMessageConverters(*JacksonHttp.serverConverters())
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
             .alwaysDo<StandaloneMockMvcBuilder>(MockMvcResultHandlers.print())
             .build()
@@ -182,7 +184,7 @@ class FormManagementResourceIntTest : BaseIntegrationTest() {
     fun `should delete form for case definition`() {
         val savedFormDefinition = formDefinitionRepository.save(formDefinition())
 
-        Assertions.assertThat(formDefinitionRepository.existsById(savedFormDefinition.id)).isTrue()
+        Assertions.assertThat(formDefinitionRepository.existsById(requireNotNull(savedFormDefinition.id) { "id returned null" })).isTrue()
 
         mockMvc.perform(
             MockMvcRequestBuilders.delete("$BASE_URL/{formDefinitionId}",
@@ -196,7 +198,7 @@ class FormManagementResourceIntTest : BaseIntegrationTest() {
 
         formDefinitionRepository.flush()
 
-        Assertions.assertThat(formDefinitionRepository.existsById(savedFormDefinition.id)).isFalse()
+        Assertions.assertThat(formDefinitionRepository.existsById(requireNotNull(savedFormDefinition.id) { "id returned null" })).isFalse()
     }
 
     companion object {

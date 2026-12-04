@@ -16,8 +16,8 @@
 
 package com.ritense.objectmanagement.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.ValtimoImportTypes.Companion.GLOBAL_FORM
 import com.ritense.importer.ValtimoImportTypes.Companion.OBJECT_MANAGEMENT

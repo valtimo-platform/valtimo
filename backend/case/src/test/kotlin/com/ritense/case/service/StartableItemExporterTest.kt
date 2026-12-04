@@ -16,8 +16,8 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case.domain.StartableItem
 import com.ritense.case.domain.StartableItemId
 import com.ritense.case.repository.StartableItemRepository
@@ -120,7 +120,7 @@ class StartableItemExporterTest(
         val result = exporter.export(StartableItemExportRequest(caseDefinitionId))
 
         val exportedJson = objectMapper.readTree(result.exportFiles.first().content)
-        assertThat(exportedJson.map { it.get("key").asText() })
+        assertThat(exportedJson.values().map { it.get("key").asText() })
             .containsExactly("b", "c", "a")
     }
 }

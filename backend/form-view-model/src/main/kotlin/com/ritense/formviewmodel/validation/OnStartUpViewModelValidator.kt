@@ -16,7 +16,7 @@
 
 package com.ritense.formviewmodel.validation
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.form.domain.FormIoFormDefinition
 import com.ritense.form.service.impl.FormIoFormDefinitionService
 import com.ritense.formviewmodel.submission.FormViewModelStartFormSubmissionHandler

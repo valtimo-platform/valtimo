@@ -16,7 +16,7 @@
 
 package com.ritense.case_.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.case_.service.migration.CaseMigrationRunner
 import com.ritense.case_.service.migration.CaseMigrationService
@@ -151,7 +151,7 @@ class CaseMigrationManagementResource(
             val running = migrationSuggestionService.runningOwnerOf(owner, target, source)
             migrationSuggestionService.suggestBuildingBlockEntry(owner, block, running)
         }
-        suggestion.set<JsonNode>("owner", migrationSuggestionService.describeEntryOwner(owner))
+        suggestion.set("owner", migrationSuggestionService.describeEntryOwner(owner))
         return ResponseEntity.ok(suggestion)
     }
 

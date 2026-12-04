@@ -1,6 +1,6 @@
 package com.ritense.form.domain
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.JsonNodeFactory
 import com.ritense.form.BaseTest
 import com.ritense.form.event.IntermediateSubmissionChangedEvent
 import com.ritense.form.event.IntermediateSubmissionCreatedEvent

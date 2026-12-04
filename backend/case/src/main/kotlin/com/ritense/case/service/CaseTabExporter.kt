@@ -16,7 +16,7 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.deployment.CaseTabDto
 import com.ritense.case.domain.CaseTab
 import com.ritense.case.domain.CaseTabType
@@ -56,7 +56,7 @@ class CaseTabExporter(
 
         val caseTabExport = ExportFile(
             PATH.format(caseDefinitionKey, formattedCaseDefinitionVersion, caseDefinitionKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(caseTabs.map(::toExportDto))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(caseTabs.map(::toExportDto))
         )
 
         return ExportResult(

@@ -16,7 +16,7 @@
 
 package com.ritense.document.opensearch.service
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.permission.ConditionContainer
 import com.ritense.authorization.permission.Permission
@@ -372,9 +372,9 @@ class DocumentOpenSearchBlockerReproIntTest : BaseOpenSearchIntegrationTest() {
     private fun seedPerson(firstName: String, plaats: String, age: Int? = null, bedrag: Int? = null): JsonSchemaDocument {
         val content = objectMapper.createObjectNode().apply {
             put("firstName", firstName)
-            set<ObjectNode>("adres", objectMapper.createObjectNode().put("plaats", plaats))
+            set("adres", objectMapper.createObjectNode().put("plaats", plaats))
             age?.let { put("age", it) }
-            bedrag?.let { set<ObjectNode>("lening", objectMapper.createObjectNode().put("bedrag", it)) }
+            bedrag?.let { set("lening", objectMapper.createObjectNode().put("bedrag", it)) }
         }
         val document = runWithoutAuthorization {
             documentService.createDocument(NewDocumentRequest("person", "person", "1.0.0", content)).resultingDocument().get()

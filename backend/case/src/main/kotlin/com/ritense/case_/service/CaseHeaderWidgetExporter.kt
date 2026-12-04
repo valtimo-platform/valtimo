@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case_.repository.CaseHeaderWidgetRepository
 import com.ritense.case_.rest.dto.CaseHeaderWidgetCreateDto
 import com.ritense.exporter.ExportFile
@@ -54,7 +54,7 @@ class CaseHeaderWidgetExporter(
 
         val file = ExportFile(
             PATH.format(caseDefinitionKey, formattedCaseDefinitionVersion, caseDefinitionKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(dto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(dto)
         )
 
         return ExportResult(file)

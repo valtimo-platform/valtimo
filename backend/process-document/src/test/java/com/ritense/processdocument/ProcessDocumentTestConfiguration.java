@@ -18,7 +18,7 @@ package com.ritense.processdocument;
 
 import static org.mockito.Mockito.mock;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.document.service.DocumentService;
 import com.ritense.processdocument.config.DeadlockService;
 import com.ritense.resource.service.ResourceService;

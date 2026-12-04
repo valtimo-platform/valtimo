@@ -1,6 +1,6 @@
 package com.ritense.exact.client.endpoints
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import org.operaton.bpm.engine.delegate.DelegateExecution
 
 interface ExactPostRequest {

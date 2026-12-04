@@ -17,7 +17,7 @@
 package com.ritense.case.service
 
 import CaseDefinitionDto
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.web.rest.dto.CaseDefinitionImportPreviewResponse
 import com.ritense.case.web.rest.dto.PluginConfigurationPreviewDto
 import com.ritense.importer.exception.ImportServiceException

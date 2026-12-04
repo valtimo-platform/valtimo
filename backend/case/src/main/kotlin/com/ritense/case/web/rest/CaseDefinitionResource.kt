@@ -16,8 +16,8 @@
 
 package com.ritense.case.web.rest
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.case.exception.UnknownCaseDefinitionException
 import com.ritense.case.repository.CaseDefinitionConfigurationIssueRepository
@@ -101,8 +101,8 @@ class CaseDefinitionResource(
         @LoggableResource("versionTag") @PathVariable versionTag: String,
     ): ResponseEntity<CaseDefinitionResponseDto> {
         val caseDefinition = service.getCaseDefinition(CaseDefinitionId.of(caseDefinitionKey, versionTag))
-        val similarCaseDefinitions = caseDefinition.basedOnVersionTag?.let {
-            service.getCaseDefinitionsBasedOnVersion(caseDefinitionKey, caseDefinition.basedOnVersionTag)
+        val similarCaseDefinitions = caseDefinition.basedOnVersionTag?.let { basedOnVersionTag ->
+            service.getCaseDefinitionsBasedOnVersion(caseDefinitionKey, basedOnVersionTag)
                 .filter { it.id != caseDefinition.id }
         } ?: emptyList()
         val conflictingVersions = if (similarCaseDefinitions.isNotEmpty()) {

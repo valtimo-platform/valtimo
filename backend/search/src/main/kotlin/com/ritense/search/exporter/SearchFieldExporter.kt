@@ -16,7 +16,7 @@
 
 package com.ritense.search.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -45,7 +45,7 @@ abstract class SearchFieldExporter(
 
         val caseTaskListExport = ExportFile(
             getPath(request),
-            objectMapper.writer(ExportPrettyPrinter())
+            objectMapper.writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(searchFields.map { ReadFileSearchFieldDto.from(it) })
         )
 

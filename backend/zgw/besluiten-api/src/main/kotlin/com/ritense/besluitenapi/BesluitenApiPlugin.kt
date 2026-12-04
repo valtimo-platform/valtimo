@@ -16,7 +16,7 @@
 
 package com.ritense.besluitenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.besluitenapi.client.Besluit
 import com.ritense.besluitenapi.client.BesluitNotFoundException
 import com.ritense.besluitenapi.client.BesluitUrlNotAllowedException
@@ -33,6 +33,7 @@ import com.ritense.plugin.annotation.PluginProperty
 import com.ritense.plugin.domain.PluginDependency
 import com.ritense.processdocument.helper.GetJsonSchemaDocumentHelper.getJsonSchemaDocumentId
 import com.ritense.processlink.domain.ActivityTypeWithEventName.SERVICE_TASK_START
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
 import com.ritense.valtimo.contract.validation.Url
 import com.ritense.zakenapi.ZaakUrlProvider
 import com.ritense.zgw.LoggingConstants.BESLUITEN_API
@@ -198,7 +199,8 @@ class BesluitenApiPlugin(
         }
 
         resultProcessVariable.let { name ->
-            execution.setVariable(name, objectMapper.valueToTree(besluit))
+            // Jackson 2 node, as Valtimo 13 stored it: existing variables share the type and a rollback to 13 can read it
+            execution.setVariable(name, LegacyJsonNodes.toJackson2(objectMapper.valueToTree(besluit)))
         }
 
         logger.info { "Besluit retrieved with besluitUrl '$besluitUrl' for document '$documentId'" }

@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.case_.service.migration.CaseMigrationService
 import com.ritense.case_.service.migration.MigrationExecutionStatusDto
@@ -148,7 +148,7 @@ class BuildingBlockMigrationManagementResource(
             val running = migrationSuggestionService.runningOwnerOf(owner, target, source)
             migrationSuggestionService.suggestBuildingBlockEntry(owner, nested, running)
         }
-        suggestion.set<JsonNode>("owner", migrationSuggestionService.describeEntryOwner(owner))
+        suggestion.set("owner", migrationSuggestionService.describeEntryOwner(owner))
         return ResponseEntity.ok(suggestion)
     }
 

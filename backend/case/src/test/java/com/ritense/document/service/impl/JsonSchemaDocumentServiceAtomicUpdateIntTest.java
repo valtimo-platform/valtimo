@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.BaseIntegrationTest;
 import com.ritense.document.domain.impl.JsonDocumentContent;
 import com.ritense.document.domain.impl.JsonSchemaDocument;
@@ -87,7 +87,7 @@ class JsonSchemaDocumentServiceAtomicUpdateIntTest extends BaseIntegrationTest {
                 JsonSchemaDocument jsonDoc = (JsonSchemaDocument) document;
                 try {
                     var contentNode = objectMapper.readTree(jsonDoc.content().asJson().toString());
-                    ((com.fasterxml.jackson.databind.node.ObjectNode) contentNode).put("person.firstName", "Jane");
+                    ((tools.jackson.databind.node.ObjectNode) contentNode).put("person.firstName", "Jane");
                     var newContent = JsonDocumentContent.build(
                         jsonDoc.content().asJson(),
                         contentNode,
@@ -132,7 +132,7 @@ class JsonSchemaDocumentServiceAtomicUpdateIntTest extends BaseIntegrationTest {
                             try {
                                 var contentNode = objectMapper.readTree(jsonDoc.content().asJson().toString());
                                 int currentCounter = contentNode.get("counter").asInt();
-                                ((com.fasterxml.jackson.databind.node.ObjectNode) contentNode).put(
+                                ((tools.jackson.databind.node.ObjectNode) contentNode).put(
                                     "counter",
                                     currentCounter + 1
                                 );

@@ -16,7 +16,8 @@
 
 package com.ritense.widget.map.geojson
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.valtimo.contract.annotation.AllOpen
 
 @AllOpen
@@ -26,7 +27,7 @@ class GeoJsonGeometryCollectionMapper(
 
     private var geoJsonMappers: List<GeoJsonMapper> = listOf(geometryMapper, this)
 
-    override fun supports(node: JsonNode) = node.isObject && node["type"]?.textValue() == "GeometryCollection"
+    override fun supports(node: JsonNode) = node.isObject && node["type"]?.textOrNull() == "GeometryCollection"
 
     override fun mapToFeatures(node: JsonNode): List<GeoJson.Feature> {
         val geometriesNode =

@@ -16,11 +16,11 @@
 
 package com.ritense.valueresolver
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.treeToValue
-import com.flipkart.zjsonpatch.JsonPatch
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.treeToValue
+import com.flipkart.zjsonpatch.Jackson3JsonPatch
 import com.ritense.valtimo.contract.json.patch.JsonPatchBuilder
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.UUID
@@ -124,7 +124,8 @@ class ProcessVariableValueResolverFactory(
         buildJsonPatch(root, values)
         val newValues = objectMapper.treeToValue<Map<String, Any?>>(root)
 
-        runtimeService.setVariables(processInstanceId, newValues)
+        @Suppress("UNCHECKED_CAST")
+        runtimeService.setVariables(processInstanceId, newValues as Map<String, Any>)
     }
 
     @Deprecated("Replaced by preProcessValuesForNewDocument", level = DeprecationLevel.WARNING)
@@ -140,7 +141,7 @@ class ProcessVariableValueResolverFactory(
             val valueNode = objectMapper.valueToTree<JsonNode>(it.value)
             val jsonPatchBuilder = JsonPatchBuilder()
             jsonPatchBuilder.addJsonNodeValue(jsonNode, jsonPointer, valueNode)
-            JsonPatch.applyInPlace(jsonPatchBuilder.build().toJson(), jsonNode)
+            Jackson3JsonPatch.applyInPlace(jsonPatchBuilder.build().toJson(), jsonNode)
         }
     }
 

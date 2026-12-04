@@ -16,8 +16,9 @@
 
 package com.ritense.authorization.permission.condition
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.permission.condition.PermissionConditionOperator.EQUAL_TO
 import com.ritense.authorization.permission.condition.PermissionConditionOperator.LIST_CONTAINS
 import com.ritense.authorization.testimpl.TestChildEntity
@@ -40,7 +41,7 @@ class ExpressionPermissionConditionTest {
 
     @BeforeEach
     fun setup() {
-        mapper = MapperSingleton.get().copy().apply {
+        mapper = MapperSingleton.get().rebuildWith {
             this.registerSubtypes(ExpressionPermissionCondition::class.java)
         }
         //TODO: The entity or child objects can't be a Map, don't we want to support this?

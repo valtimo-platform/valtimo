@@ -16,7 +16,7 @@
 
 package com.ritense.iko.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.iko.authorization.IkoViewActionProvider
 import com.ritense.iko.authorization.IkoViewActionProvider.Companion.VIEW

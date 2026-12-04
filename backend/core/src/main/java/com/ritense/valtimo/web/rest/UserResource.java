@@ -19,9 +19,9 @@ package com.ritense.valtimo.web.rest;
 import jakarta.validation.Valid;
 import static com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.valtimo.contract.annotation.SkipComponentScan;
 import com.ritense.valtimo.contract.authentication.ManageableUser;
 import com.ritense.valtimo.contract.authentication.UserManagementService;
@@ -211,7 +211,7 @@ public class UserResource {
         nl = "Instellingen van huidige gebruiker ophalen"
     )
     @GetMapping("/v1/user/settings")
-    public ResponseEntity<String> getCurrentUserSettings() throws JsonProcessingException {
+    public ResponseEntity<String> getCurrentUserSettings() throws JacksonException {
         logger.debug("Request to get current user settings");
         var result = userSettingsService.findUserSettings(userManagementService.getCurrentUser());
         Map<String, Object> settings = Map.of();

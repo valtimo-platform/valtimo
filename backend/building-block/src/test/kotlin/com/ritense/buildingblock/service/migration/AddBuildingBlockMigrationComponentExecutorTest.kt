@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.buildingblock.domain.migration.AddBuildingBlockConfiguration
 import com.ritense.buildingblock.domain.migration.AddBuildingBlockInstruction
 import com.ritense.buildingblock.repository.AddBuildingBlockConfigurationRepository

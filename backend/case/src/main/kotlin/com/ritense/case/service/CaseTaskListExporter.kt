@@ -16,7 +16,7 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -49,7 +49,7 @@ class CaseTaskListExporter(
 
         val caseTaskListExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(caseTaskList)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(caseTaskList)
         )
 
         return ExportResult(

@@ -16,7 +16,7 @@
 
 package com.ritense.exporter.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportService
 import com.ritense.exporter.Exporter
 import com.ritense.exporter.ValtimoExportService

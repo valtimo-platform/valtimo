@@ -16,12 +16,11 @@
 
 package com.ritense.externalplugin.service.schema
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.networknt.schema.JsonSchema
-import com.networknt.schema.JsonSchemaFactory
-import com.networknt.schema.SchemaValidatorsConfig
-import com.networknt.schema.SpecVersion
-import com.networknt.schema.resource.DisallowSchemaLoader
+import com.networknt.schema.Schema
+import com.networknt.schema.SchemaRegistry
+import com.networknt.schema.SchemaRegistryConfig
+import com.networknt.schema.SpecificationVersion
+import tools.jackson.databind.JsonNode
 import com.ritense.externalplugin.domain.ExternalPluginManifestContracts
 import java.time.Duration
 
@@ -35,7 +34,7 @@ class ExternalPluginSchemaValidator(
     private val maxCachedSchemas: Int = DEFAULT_MAX_CACHED_SCHEMAS,
 ) {
     sealed interface Compiled {
-        data class Ok(val schema: JsonSchema) : Compiled
+        data class Ok(val schema: Schema) : Compiled
         data class Invalid(val reason: String) : Compiled
     }
 
@@ -92,7 +91,7 @@ class ExternalPluginSchemaValidator(
         }
 
     private fun compileUncached(schema: JsonNode): Compiled = try {
-        Compiled.Ok(FACTORY.getSchema(schema, CONFIG).also { it.initializeValidators() })
+        Compiled.Ok(REGISTRY.getSchema(schema).also { it.initializeValidators() })
     } catch (e: Exception) {
         Compiled.Invalid(e.message ?: e.javaClass.simpleName)
     }
@@ -102,10 +101,38 @@ class ExternalPluginSchemaValidator(
         const val DEFAULT_MAX_SCHEMA_BYTES = 65_536
         const val DEFAULT_MAX_CACHED_SCHEMAS = 512
 
-        // Remote `$ref`s are refused: a provider manifest must not make GZAC fetch arbitrary URLs.
-        private val FACTORY = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012) { builder ->
-            builder.schemaLoaders { it.add(DisallowSchemaLoader.getInstance()) }
+        // A provider manifest must not make GZAC load anything: only the bundled meta-schemas resolve.
+        private val REGISTRY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12) { builder ->
+            builder
+                .schemaLoader { it.block { iri -> !isBundledMetaSchema(iri.toString()) } }
+                .schemaRegistryConfig(
+                    SchemaRegistryConfig.builder().regularExpressionFactory(BoundedRegularExpressionFactory).build()
+                )
         }
-        private val CONFIG = SchemaValidatorsConfig.builder().regularExpressionFactory(BoundedRegularExpressionFactory).build()
+
+        // The library maps any json-schema.org address to the classpath, so allow only the files it bundles
+        private val BUNDLED_META_SCHEMAS = listOf(
+            "draft-04/schema",
+            "draft-06/schema",
+            "draft-07/schema",
+            "draft/2019-09/schema",
+            "draft/2019-09/meta/applicator",
+            "draft/2019-09/meta/content",
+            "draft/2019-09/meta/core",
+            "draft/2019-09/meta/format",
+            "draft/2019-09/meta/meta-data",
+            "draft/2019-09/meta/validation",
+            "draft/2020-12/schema",
+            "draft/2020-12/meta/applicator",
+            "draft/2020-12/meta/content",
+            "draft/2020-12/meta/core",
+            "draft/2020-12/meta/format-annotation",
+            "draft/2020-12/meta/format-assertion",
+            "draft/2020-12/meta/meta-data",
+            "draft/2020-12/meta/unevaluated",
+            "draft/2020-12/meta/validation",
+        ).flatMap { listOf("https://json-schema.org/$it", "http://json-schema.org/$it") }.toSet()
+
+        private fun isBundledMetaSchema(iri: String) = iri.removeSuffix("#") in BUNDLED_META_SCHEMAS
     }
 }

@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.documentenapi.repository.ZgwDocumentTrefwoordRepository
 import com.ritense.documentenapi.service.ZgwDocumentTrefwoordExporter
 import com.ritense.documentenapi.service.ZgwDocumentTrefwoordImporter
@@ -24,7 +24,7 @@ import com.ritense.documentenapi.service.ZgwDocumentTrefwoordService
 import com.ritense.documentenapi.web.rest.ZgwDocumentTrefwoordResource
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 
 @AutoConfiguration

@@ -16,7 +16,7 @@
 
 package com.ritense.processdocument.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.request.NewDocumentRequest
 import com.ritense.document.service.DocumentService
@@ -101,9 +101,9 @@ class UnlinkedProcessStartIntTest : BaseIntegrationTest() {
         ).resultingDocument().orElseThrow()
     }.id()
 
-    private fun startedDefinitionIdOf(processInstanceId: String) = runtimeService.createProcessInstanceQuery()
+    private fun startedDefinitionIdOf(processInstanceId: String) = requireNotNull(runtimeService.createProcessInstanceQuery()
         .processInstanceId(processInstanceId)
-        .singleResult()
+        .singleResult()) { "singleResult returned null" }
         .processDefinitionId
 
     private companion object {

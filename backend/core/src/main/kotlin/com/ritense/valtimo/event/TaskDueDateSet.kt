@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.event
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.outbox.domain.BaseEvent
 
 class TaskDueDateSet(taskId: String, task: ObjectNode) : BaseEvent(

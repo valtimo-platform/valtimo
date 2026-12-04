@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.buildingblock.service.migration.LinkedBuildingBlockVersionResolver.LinkOrigin
 import com.ritense.buildingblock.service.migration.LinkedBuildingBlockVersionResolver.LinkedBuildingBlock
 import com.ritense.processdocument.migration.ProcessDefinitionBlueprintResolver
@@ -37,7 +37,7 @@ import org.mockito.kotlin.whenever
 
 class AddBuildingBlockMigrationComponentValidatorTest {
 
-    private val objectMapper = ObjectMapper().registerKotlinModule()
+    private val objectMapper = jacksonObjectMapper()
     private lateinit var linkResolver: LinkedBuildingBlockVersionResolver
     private lateinit var activityValidator: ProcessMigrationActivityValidator
     private lateinit var validator: AddBuildingBlockMigrationComponentValidator

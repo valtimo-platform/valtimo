@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.request.BuildingBlockFormDefinitionExportRequest
 import com.ritense.exporter.request.BuildingBlockFormFlowDefinitionExportRequest
 import com.ritense.formflow.domain.definition.FormFlowDefinition

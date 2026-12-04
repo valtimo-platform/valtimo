@@ -16,21 +16,21 @@
 
 package com.ritense.case_.domain.migration
 
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.annotation.JsonDeserialize
 
 /** One entry in a plan's `conditions`: a single [MigrationCondition], or an [AllOfMigrationCondition] / [AnyOfMigrationCondition] group. The top-level list is itself AND-combined, so the flat form still works. */
 @JsonDeserialize(using = MigrationConditionNodeDeserializer::class)
 sealed interface MigrationConditionNode
 
 /** A group that holds when *all* of its [allOf] entries hold. `JsonDeserialize` is switched off, or deserializing would loop back into the deserializer that produced it. */
-@JsonDeserialize(using = JsonDeserializer.None::class)
+@JsonDeserialize(using = ValueDeserializer.None::class)
 data class AllOfMigrationCondition(
     val allOf: List<MigrationConditionNode>,
 ) : MigrationConditionNode
 
 /** A group that holds when *any* of its [anyOf] entries holds. */
-@JsonDeserialize(using = JsonDeserializer.None::class)
+@JsonDeserialize(using = ValueDeserializer.None::class)
 data class AnyOfMigrationCondition(
     val anyOf: List<MigrationConditionNode>,
 ) : MigrationConditionNode

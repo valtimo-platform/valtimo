@@ -16,8 +16,9 @@
 
 package com.ritense.gzac.demo
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.asBooleanLenient
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.request.NewDocumentRequest
@@ -115,7 +116,7 @@ class BezwaarImageDemoDataService(
 
     private fun findDemoCase(): Document? =
         documentService.getAllByDocumentDefinitionName(PageRequest.of(0, 500), DOCUMENT_DEFINITION_KEY)
-            .firstOrNull { it.content().asJson().path(DEMO_MARKER_FIELD).asBoolean(false) }
+            .firstOrNull { it.content().asJson().path(DEMO_MARKER_FIELD).asBooleanLenient(false) }
 
     private fun hasImages(document: Document): Boolean =
         document.content().asJson().path("afbeeldingen").let { it.isArray && it.size() > 0 }

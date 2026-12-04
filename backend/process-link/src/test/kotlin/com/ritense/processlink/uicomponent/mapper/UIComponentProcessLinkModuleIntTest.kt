@@ -16,7 +16,8 @@
 
 package com.ritense.processlink.uicomponent.mapper
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import org.assertj.core.api.Assertions.assertThat
 import com.ritense.processlink.BaseIntegrationTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -30,6 +31,6 @@ class UIComponentProcessLinkModuleIntTest @Autowired constructor(
 
     @Test
     fun `application should register module on objectmapper`() {
-        objectMapper.registeredModuleIds.contains(UIComponentProcessLinkModule.MODULE_NAME)
+        assertThat(objectMapper.registeredModules().map { it.moduleName }).contains(UIComponentProcessLinkModule.MODULE_NAME)
     }
 }

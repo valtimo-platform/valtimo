@@ -16,9 +16,9 @@
 
 package com.ritense.valtimo.jackson
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.DateTimeException
 import java.time.LocalDateTime

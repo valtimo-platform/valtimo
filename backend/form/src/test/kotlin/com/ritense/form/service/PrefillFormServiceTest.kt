@@ -16,9 +16,9 @@
 
 package com.ritense.form.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationService
 import com.ritense.document.domain.DocumentDefinition
 import com.ritense.document.domain.impl.JsonDocumentContent
@@ -114,7 +114,7 @@ class PrefillFormServiceTest : BaseTest() {
             requestedValues.associateWith(dataMap::get)
         }
 
-        val prefilledFormDefinition = prefillFormService.getPrefilledFormDefinition(formDefinition.id!!, document.id.id)
+        val prefilledFormDefinition = prefillFormService.getPrefilledFormDefinition(formDefinition.id!!, requireNotNull(document.id) { "id returned null" }.id)
         assertThat(prefilledFormDefinition).isNotNull
 
         val inputFields = prefilledFormDefinition.inputFields
@@ -315,7 +315,7 @@ class PrefillFormServiceTest : BaseTest() {
         val placeholders = JsonNodeFactory.instance.objectNode()
         val jsonNode = JsonNodeFactory.instance.objectNode()
         jsonNode.put("breadId", "2")
-        placeholders.set<JsonNode>("pv", jsonNode)
+        placeholders.set("pv", jsonNode)
         return placeholders
     }
 
@@ -332,7 +332,7 @@ class PrefillFormServiceTest : BaseTest() {
         pitaBread.put("name", "Pita bread")
         pitaBread.put("size", "small")
         breads.add(pitaBread)
-        source.set<JsonNode>("favorites", breads)
+        source.set("favorites", breads)
         return source
     }
 

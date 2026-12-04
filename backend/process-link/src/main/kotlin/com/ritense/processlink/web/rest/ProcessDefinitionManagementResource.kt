@@ -16,9 +16,9 @@
 
 package com.ritense.processlink.web.rest
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.exporter.ExportService
 import com.ritense.exporter.request.GlobalProcessDefinitionExportRequest
@@ -330,7 +330,7 @@ class ProcessDefinitionManagementResource(
 
             val pluginConfigurationMappings: Map<UUID, UUID?>? = try {
                 pluginConfigurationMappingsJson?.let { objectMapper.readValue<Map<UUID, UUID?>>(it) }
-            } catch (exception: JsonProcessingException) {
+            } catch (exception: JacksonException) {
                 logger.info(exception) { "Could not read the plugin configuration mappings" }
                 return ResponseEntity.badRequest().build()
             }

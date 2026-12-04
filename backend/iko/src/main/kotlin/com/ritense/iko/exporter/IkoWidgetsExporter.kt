@@ -16,7 +16,7 @@
 
 package com.ritense.iko.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -52,7 +52,7 @@ class IkoWidgetsExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.ikoViewKey, request.tabKey),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoWidgetsDto)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoWidgetsDto)
             )
         )
     }

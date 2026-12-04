@@ -16,9 +16,9 @@
 
 package com.ritense.search.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.ritense.search.ObjectMapperConfigurer
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.jsontype.NamedType
+import com.ritense.search.DisplayTypeParameterJacksonModule
 import com.ritense.search.autodeployment.SearchListColumnDefinitionDeploymentService
 import com.ritense.search.domain.BooleanDisplayTypeParameter
 import com.ritense.search.domain.DateFormatDisplayTypeParameter
@@ -35,7 +35,7 @@ import com.ritense.search.web.rest.SearchListColumnResource
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
 import org.springframework.core.annotation.Order
@@ -131,12 +131,9 @@ class SearchAutoConfiguration {
     }
 
     @Bean
-    fun searchObjectMapper(
-        objectMapper: ObjectMapper,
+    fun displayTypeParameterJacksonModule(
         displayTypeParameterTypes: Collection<NamedType>
-    ): ObjectMapperConfigurer {
-        return ObjectMapperConfigurer(objectMapper, displayTypeParameterTypes)
-    }
+    ) = DisplayTypeParameterJacksonModule(displayTypeParameterTypes)
 
     @Bean
     @ConditionalOnProperty(prefix = "valtimo.bootstrap", name = ["enabled"], havingValue = "true", matchIfMissing = true)

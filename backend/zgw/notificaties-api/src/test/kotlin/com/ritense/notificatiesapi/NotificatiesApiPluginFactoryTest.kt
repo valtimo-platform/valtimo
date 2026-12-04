@@ -17,6 +17,7 @@
 package com.ritense.notificatiesapi
 
 import com.ritense.notificatiesapi.client.NotificatiesApiClient
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.domain.PluginDefinition
@@ -58,7 +59,7 @@ internal class NotificatiesApiPluginFactoryTest {
             "title",
             MapperSingleton.get()
                 .readTree(notificatiesApiPluginProperties)
-                .deepCopy(),
+                .deepCopy() as ObjectNode,
             pluginDefinition
         )
         val plugin = factory.create(pluginConfiguration)

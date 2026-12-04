@@ -17,10 +17,11 @@
 package com.ritense.externalplugin.service
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.NullNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import com.ritense.valtimo.contract.json.textOrNull
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.NullNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.client.ExternalPluginHostClient.ActionResponse
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
@@ -296,7 +297,7 @@ class ExternalPluginContractService(
             put("version", target.callerDefinition.version)
             put("configurationId", target.caller.id.toString())
         }
-        set<JsonNode>("payload", payload)
+        set("payload", payload)
         if (jobId != null) put("jobId", jobId.toString())
         if (deadline != null) put("deadline", deadline.toString())
         if (timeoutMs != null) put("timeoutMs", timeoutMs)
@@ -332,8 +333,8 @@ class ExternalPluginContractService(
         job: Boolean,
     ): ProviderReply {
         val body = response.body
-        val hostCode = body?.get("errorCode")?.textValue()?.takeIf { it.isNotBlank() }
-        val hostMessage = (body?.get("errorMessage") ?: body?.get("error") ?: body?.get("message"))?.textValue()
+        val hostCode = body?.get("errorCode")?.textOrNull()?.takeIf { it.isNotBlank() }
+        val hostMessage = (body?.get("errorMessage") ?: body?.get("error") ?: body?.get("message"))?.textOrNull()
         val status = response.status
         return when {
             status in 200..299 -> interpretAnswer(body, operation, job)
@@ -378,7 +379,7 @@ class ExternalPluginContractService(
         body: JsonNode?,
         operation: ExternalPluginManifestContracts.Operation,
         job: Boolean,
-    ): ProviderReply = when (body?.get("status")?.textValue()) {
+    ): ProviderReply = when (body?.get("status")?.textOrNull()) {
         STATUS_COMPLETED -> {
             val result = body.get("result")
             resultViolation(operation, result)
@@ -392,8 +393,8 @@ class ExternalPluginContractService(
         }
         STATUS_ERROR -> ProviderReply.Failure(
             ContractErrorCodes.PROVIDER_ERROR,
-            body.get("errorMessage")?.textValue() ?: "The provider reported an error",
-            providerErrorCode = body.get("errorCode")?.textValue()?.takeIf { it.isNotBlank() },
+            body.get("errorMessage")?.textOrNull() ?: "The provider reported an error",
+            providerErrorCode = body.get("errorCode")?.textOrNull()?.takeIf { it.isNotBlank() },
         )
         else -> ProviderReply.Failure(
             ContractErrorCodes.PROVIDER_INVALID_RESULT,
