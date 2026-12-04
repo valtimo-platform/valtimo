@@ -26,12 +26,14 @@ import {
   TextTemplatePluginModule,
   textTemplatePluginSpecification,
 } from '@valtimo-plugins/freemarker';
+import {EpistolaPluginModule, epistolaPluginSpecification} from '@epistola.app/valtimo-plugin';
 
 export const pluginImports = [
   SmtpMailPluginModule,
   DocumentGeneratorPluginModule,
   MailTemplatePluginModule,
   TextTemplatePluginModule,
+  EpistolaPluginModule
 ];
 
 export const pluginSpecifications = [
@@ -39,4 +41,5 @@ export const pluginSpecifications = [
   documentGeneratorPluginSpecification,
   mailTemplatePluginSpecification,
   textTemplatePluginSpecification,
+  epistolaPluginSpecification
 ];
