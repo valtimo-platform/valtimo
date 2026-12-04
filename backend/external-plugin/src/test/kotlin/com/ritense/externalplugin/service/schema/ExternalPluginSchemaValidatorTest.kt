@@ -96,6 +96,16 @@ class ExternalPluginSchemaValidatorTest {
     }
 
     @Test
+    fun `a violation names the field it is about`() {
+        val outcome = validateWithin2s(
+            """{"type":"object","properties":{"port":{"type":"integer"}}}""",
+            json("""{"port":"x"}"""),
+        )
+
+        assertThat((outcome as Outcome.Violations).messages).containsExactly("/port: string found, integer expected")
+    }
+
+    @Test
     fun `a remote reference is an invalid schema`() {
         val outcome = validateWithin2s("""{"${'$'}ref":"https://schemas.example.com/plan.json"}""", objectMapper.valueToTree("x"))
 

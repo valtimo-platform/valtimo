@@ -63,7 +63,7 @@ class ExternalPluginSchemaValidator(
             is Compiled.Ok -> c.schema
         }
         return try {
-            val messages = BoundedRegularExpressionFactory.within(budget) { compiled.validate(value) }.map { it.message }
+            val messages = BoundedRegularExpressionFactory.within(budget) { compiled.validate(value) }.map { it.toString() }
             if (messages.isEmpty()) Outcome.Valid else Outcome.Violations(messages)
         } catch (e: SchemaBudgetExceededException) {
             Outcome.Unverifiable("checking it took longer than ${budget.toMillis()} ms")
