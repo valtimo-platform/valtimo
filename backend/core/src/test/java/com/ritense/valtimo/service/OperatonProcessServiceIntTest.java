@@ -31,6 +31,7 @@ import com.ritense.valtimo.operaton.domain.OperatonProcessDefinition;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -267,6 +268,47 @@ class OperatonProcessServiceIntTest extends BaseIntegrationTest {
                 return null;
             });
         });
+    }
+
+    @Test
+    void shouldDeployBuildingBlockProcessFileAsGlobalProcessWhenNoBlueprintIsGiven() {
+        String processKey = "gh1047-bb-file-process";
+        BuildingBlockDefinitionId buildingBlockId = new BuildingBlockDefinitionId("some-building-block", "1.0.0");
+        String buildingBlockTag = OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX + buildingBlockId;
+        BpmnModelInstance model = Bpmn.createExecutableProcess(processKey).startEvent().endEvent().done();
+
+        String buildingBlockDefinitionId = AuthorizationContext.runWithoutAuthorization(() ->
+            operatonProcessService.deploy(buildingBlockId, processKey + ".bpmn", toStream(model))
+                .getDeployedProcessDefinitions().get(0).getId()
+        );
+        byte[] buildingBlockXml = AuthorizationContext.runWithoutAuthorization(() ->
+            Bpmn.convertToString(operatonProcessService.getBpmnModelInstanceByProcessDefinitionId(buildingBlockDefinitionId))
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        assertThat(new String(buildingBlockXml, StandardCharsets.UTF_8)).contains(buildingBlockTag);
+
+        AuthorizationContext.runWithoutAuthorization(() ->
+            operatonProcessService.deploy(null, processKey + ".bpmn", new ByteArrayInputStream(buildingBlockXml))
+        );
+
+        List<ProcessDefinition> buildingBlockDefinitions = repositoryService.createProcessDefinitionQuery()
+            .processDefinitionKey(processKey)
+            .versionTag(buildingBlockTag)
+            .list();
+        assertThat(buildingBlockDefinitions).extracting(ProcessDefinition::getId).containsExactly(buildingBlockDefinitionId);
+
+        List<ProcessDefinition> otherDefinitions = repositoryService.createProcessDefinitionQuery()
+            .processDefinitionKey(processKey)
+            .list()
+            .stream()
+            .filter(definition -> !definition.getId().equals(buildingBlockDefinitionId))
+            .toList();
+        assertThat(otherDefinitions).hasSize(1);
+        assertThat(BuildingBlockDefinitionId.fromProcessVersionTag(otherDefinitions.get(0).getVersionTag())).isNull();
+    }
+
+    private ByteArrayInputStream toStream(BpmnModelInstance model) {
+        return new ByteArrayInputStream(Bpmn.convertToString(model).getBytes(StandardCharsets.UTF_8));
     }
 
     @Test

@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Processes | Admin > Processes now only shows, deletes and saves global processes. Processes of a case definition or building block with the same key no longer appear in the editor, are no longer deleted with the global process, and saving a building block BPMN file there now creates a global process. |

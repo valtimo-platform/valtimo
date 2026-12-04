@@ -474,13 +474,11 @@ public class OperatonProcessService {
         denyAuthorization();
         return AuthorizationContext.runWithoutAuthorization(() ->
             operatonRepositoryService.findProcessDefinitions(
-                    byKey(processDefinitionKey),
-                    Sort.by(NAME)
-                ).stream()
-                .filter(def -> def.getVersionTag() == null || !def.getVersionTag()
-                    .startsWith(OPERATON_CASE_DEFINITION_VERSION_TAG_PREFIX) || !def.getVersionTag()
-                    .startsWith(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX))
-                .collect(Collectors.toList())
+                byKey(processDefinitionKey)
+                    .and(byNotLinkedToCaseDefinition())
+                    .and(byNotLinkedToBuildingBlock()),
+                Sort.by(NAME)
+            )
         );
     }
 
@@ -952,7 +950,17 @@ public class OperatonProcessService {
     ) {
         if (blueprintId != null && blueprintId.getTagPrefix().equals(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX)) {
             setBuildingBlockDefinitionProcessesVersionTags(bpmnModel, (BuildingBlockDefinitionId) blueprintId);
+        } else if (blueprintId == null) {
+            clearBuildingBlockDefinitionProcessesVersionTags(bpmnModel);
         }
+    }
+
+    private void clearBuildingBlockDefinitionProcessesVersionTags(BpmnModelInstance bpmnModel) {
+        bpmnModel.getDefinitions().getChildElementsByType(Process.class).forEach(process -> {
+            if (BuildingBlockDefinitionId.fromProcessVersionTag(process.getOperatonVersionTag()) != null) {
+                process.setOperatonVersionTag(null);
+            }
+        });
     }
 
     private void setCaseDefinitionProcessesVersionTags(BpmnModelInstance bpmnModel, CaseDefinitionId caseDefinitionId) {
