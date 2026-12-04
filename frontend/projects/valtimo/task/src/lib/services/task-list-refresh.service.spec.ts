@@ -59,20 +59,43 @@ describe('TaskListRefreshService', () => {
     expect(latestAutoRefresh()).toBeTrue();
   });
 
-  it('follows the admin default when the user has no preference', () => {
+  it('copies a manual toggle into the setting of a user without a preference', () => {
     manualByDefault$.next(true);
     service.loadPreference();
     userSettings$.next({});
 
     expect(latestAutoRefresh()).toBeFalse();
+    expect(userSettingsService.saveUserSettings).toHaveBeenCalledOnceWith({
+      taskListAutoRefresh: false,
+    });
   });
 
-  it('uses the user preference over the admin default', () => {
+  it('copies automatic refresh for a user without a preference when the toggle is off', () => {
+    service.loadPreference();
+    userSettings$.next({});
+
+    expect(latestAutoRefresh()).toBeTrue();
+    expect(userSettingsService.saveUserSettings).toHaveBeenCalledOnceWith({
+      taskListAutoRefresh: true,
+    });
+  });
+
+  it('uses the user preference over the toggle without saving it again', () => {
     manualByDefault$.next(true);
     service.loadPreference();
     userSettings$.next({taskListAutoRefresh: true});
 
     expect(latestAutoRefresh()).toBeTrue();
+    expect(userSettingsService.saveUserSettings).not.toHaveBeenCalled();
+  });
+
+  it('keeps the copied value when the toggle changes later', () => {
+    manualByDefault$.next(true);
+    service.loadPreference();
+    userSettings$.next({});
+    manualByDefault$.next(false);
+
+    expect(latestAutoRefresh()).toBeFalse();
   });
 
   it('saves only its own setting so other user settings are kept', () => {
@@ -87,9 +110,11 @@ describe('TaskListRefreshService', () => {
   it('keeps a choice made before the saved preference has loaded', () => {
     service.loadPreference();
     service.setAutoRefresh(false);
-    userSettings$.next({taskListAutoRefresh: true});
+    userSettings$.next({});
 
     expect(latestAutoRefresh()).toBeFalse();
+    expect(userSettingsService.saveUserSettings).toHaveBeenCalledOnceWith({
+      taskListAutoRefresh: false,
+    });
   });
-
 });

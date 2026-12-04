@@ -109,7 +109,26 @@ test.describe('3.7 — Automatic task list refresh per user', () => {
     }
   });
 
-  test('manual refresh shows changes, and the user choice survives a reload', async ({page}) => {
+  test('a user without a choice gets the deprecated toggle value saved as their own', async ({
+    page,
+  }) => {
+    taskListPage = new TaskListPage(page);
+    await setAutoRefreshSettingViaApi(null);
+
+    const saved = page.waitForResponse(
+      response =>
+        response.url().endsWith('/api/v1/user/settings') && response.request().method() === 'PUT'
+    );
+    await page.goto('/tasks');
+    await taskListPage.waitForTaskListLoaded();
+    await saved;
+
+    // Dev app leaves the toggle off, so automatic refresh is copied
+    expect(await getAutoRefreshSettingViaApi()).toBe(true);
+    await expect(taskListPage.refreshTasksButton).toBeHidden();
+  });
+
+  test('manual refresh only on request, and the user choice survives a reload', async ({page}) => {
     test.slow();
     taskListPage = new TaskListPage(page);
     await setAutoRefreshSettingViaApi(false);
@@ -117,17 +136,39 @@ test.describe('3.7 — Automatic task list refresh per user', () => {
     await page.goto('/tasks');
     await taskListPage.waitForTaskListLoaded();
     await expect(taskListPage.refreshTasksButton).toBeVisible();
-    await expect(taskListPage.tasksChangedNotice).toBeHidden();
+    await expect(taskListPage.lastUpdated).toHaveText(/Last updated \d{2}:\d{2}/);
 
-    // Manual: a task change shows the notice instead of reloading
+    // Manual: a task change does not reload the list. No UI signal to wait on, so allow
+    // time for the SSE event plus the reload debounce
+    let taskQueries = 0;
+    page.on('request', request => {
+      if (request.url().includes('/api/v3/task')) taskQueries++;
+    });
     await startAutoAssignCase();
-    await expect(taskListPage.tasksChangedNotice).toBeVisible({timeout: 15_000});
+    await page.waitForTimeout(3_000);
+    expect(taskQueries).toBe(0);
+
+    // Hold the task query so the refreshing state is observable
+    let releaseTaskQuery!: () => void;
+    const taskQueryHeld = new Promise<void>(resolve => (releaseTaskQuery = resolve));
+    await page.route('**/api/v3/task**', async route => {
+      await taskQueryHeld;
+      await route.continue();
+    });
 
     await taskListPage.refreshTasksButton.click();
-    await expect(taskListPage.tasksChangedNotice).toBeHidden();
+    await expect(taskListPage.refreshTasksButton).toBeDisabled();
+    await expect(taskListPage.refreshTasksButton).toContainText('Refreshing…');
+
+    const refreshed = page.waitForResponse(response => response.url().includes('/api/v3/task'));
+    releaseTaskQuery();
+    await refreshed;
+    await page.unroute('**/api/v3/task**');
+    await expect(taskListPage.refreshTasksButton).toBeEnabled();
+    expect(taskQueries).toBe(1);
 
     // Switch to automatic via the menu
-    await taskListPage.openRefreshSettings();
+    await taskListPage.openMoreMenu();
     await taskListPage.assertAutoRefreshOption(false);
     const saved = page.waitForResponse(
       response =>
@@ -142,7 +183,7 @@ test.describe('3.7 — Automatic task list refresh per user', () => {
     await page.reload();
     await taskListPage.waitForTaskListLoaded();
     await expect(taskListPage.refreshTasksButton).toBeHidden();
-    await taskListPage.openRefreshSettings();
+    await taskListPage.openMoreMenu();
     await taskListPage.assertAutoRefreshOption(true);
 
     // Back to manual

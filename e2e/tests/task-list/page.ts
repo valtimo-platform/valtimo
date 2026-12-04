@@ -59,12 +59,12 @@ export class TaskListPage {
     return this.page.getByTestId(TASK_LIST_TEST_IDS.autoRefreshOption);
   }
 
-  get refreshSettingsMenu() {
-    return this.page.getByTestId(TASK_LIST_TEST_IDS.refreshSettingsMenu);
+  get moreButton() {
+    return this.page.getByTestId(TASK_LIST_TEST_IDS.moreButton);
   }
 
-  get tasksChangedNotice() {
-    return this.page.getByTestId(TASK_LIST_TEST_IDS.tasksChangedNotice);
+  get lastUpdated() {
+    return this.page.getByTestId(TASK_LIST_TEST_IDS.lastUpdated);
   }
 
   get refreshTasksButton() {
@@ -192,10 +192,10 @@ export class TaskListPage {
 
   // ─── Auto refresh ──────────────────────────────────────────────────
 
-  async openRefreshSettings() {
+  async openMoreMenu() {
     await expect(async () => {
       if (!(await this.autoRefreshOption.isVisible())) {
-        await this.refreshSettingsMenu.click({timeout: 5_000});
+        await this.moreButton.click({timeout: 5_000});
       }
       await expect(this.autoRefreshOption).toBeVisible({timeout: 3_000});
     }).toPass({timeout: 15_000});

@@ -17,15 +17,19 @@
 import {Injectable} from '@angular/core';
 import {ConfigService, UserSettingsService} from '@valtimo/shared';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
-import {distinctUntilChanged, map} from 'rxjs/operators';
+import {distinctUntilChanged, map, take} from 'rxjs/operators';
 
 @Injectable()
 export class TaskListRefreshService {
   private readonly _userAutoRefresh$ = new BehaviorSubject<boolean | null>(null);
 
+  private readonly _manualByDefault$ = this.configService.getFeatureToggleObservable(
+    'enableManualTaskListRefresh'
+  );
+
   public readonly autoRefresh$: Observable<boolean> = combineLatest([
     this._userAutoRefresh$,
-    this.configService.getFeatureToggleObservable('enableManualTaskListRefresh'),
+    this._manualByDefault$,
   ]).pipe(
     map(([userAutoRefresh, manualByDefault]) => userAutoRefresh ?? !manualByDefault),
     distinctUntilChanged()
@@ -37,13 +41,20 @@ export class TaskListRefreshService {
   ) {}
 
   public loadPreference(): void {
-    this.userSettingsService.getUserSettings().subscribe(settings => {
+    combineLatest([
+      this.userSettingsService.getUserSettings(),
+      this._manualByDefault$.pipe(take(1)),
+    ]).subscribe(([settings, manualByDefault]) => {
       // Keep a choice made while loading
       if (this._userAutoRefresh$.getValue() !== null) return;
 
       if (typeof settings?.taskListAutoRefresh === 'boolean') {
         this._userAutoRefresh$.next(settings.taskListAutoRefresh);
+        return;
       }
+
+      // Copy deprecated toggle into own setting; removing it in 14 then changes nothing
+      this.setAutoRefresh(!manualByDefault);
     });
   }
 

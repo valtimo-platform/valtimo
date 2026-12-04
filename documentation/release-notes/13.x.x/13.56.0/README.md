@@ -20,7 +20,7 @@ External plugins can now work together. One plugin can offer a service, such as 
 - Requests that take longer are tracked as contract jobs. The new **Contract jobs** page under **Admin > Integrations** shows their status. From there you can cancel a job that is still running, stop delivering a reply, or deliver a reply again.
 - Opening the request and result of a job is recorded in the audit log, because they can contain personal data.
 - A plugin configuration cannot be deleted while another configuration is bound to it, or while it has an open contract job.
-- Contracts need plugin host 1.1.0. Plugins that use contracts are built with plugin SDK 1.1.0.
+- Contracts need plugin host 1.1.0. Plugins that use contracts are built with plugin SDK 1.1.0. See the [plugin host and plugin SDK release notes](https://ritense-1.gitbook.io/valtimo-dev-docs/external-plugins/release-notes).
 
 More information: [Contracts between plugins](../../../configuration-guides/plugins/external-plugins/contracts.md).
 
@@ -31,16 +31,6 @@ More information: [Contracts between plugins](../../../configuration-guides/plug
 ### External plugin screens can open a case page
 
 A screen of an external plugin can now open a case page, for example through a **Dossier** button in a side panel. The page only opens after the user clicks in the plugin screen, and the usual permissions of the case page apply.
-
-### Automatic task list refresh per user
-
-Each user can now choose whether their task list refreshes automatically when tasks change. Open the menu (⋮) in the task list toolbar and choose **Turn on automatic refresh** or **Turn off automatic refresh**. The choice is saved for each user and applies to every task list.
-
-With automatic refresh off, the list stays as it is while you work. When tasks change, the toolbar shows **Tasks have changed**, and you update the list with **Refresh tasks**.
-
-The task list also refreshes once for a burst of task changes, instead of once per change.
-
-The **Refresh task list manually by default** feature toggle under **Admin** > **Settings** > **Feature toggles**, previously called **Enable manual task list refresh**, now only sets the default for users who have not made a choice yet.
 
 ### Plugin settings screens fit their content
 

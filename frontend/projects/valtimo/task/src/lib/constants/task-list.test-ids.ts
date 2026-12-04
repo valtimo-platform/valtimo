@@ -16,9 +16,9 @@
 
 const TASK_LIST_TEST_IDS = {
   autoRefreshOption: 'taskListAutoRefreshOption',
-  refreshSettingsMenu: 'taskListRefreshSettingsMenu',
+  lastUpdated: 'taskListLastUpdated',
+  moreButton: 'taskListMoreButton',
   refreshTasksButton: 'taskListRefreshTasksButton',
-  tasksChangedNotice: 'taskListTasksChangedNotice',
 } as const;
 
 export {TASK_LIST_TEST_IDS};

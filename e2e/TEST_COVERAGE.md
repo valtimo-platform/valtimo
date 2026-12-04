@@ -77,7 +77,7 @@
 | 3.4 | Claim task               | Claim an unassigned task                        |    ✅    | task-list.spec.ts                               |
 | 3.5 | Execute task (fill form) | Fill in task form fields                        |    ✅    | task-list.spec.ts                               |
 | 3.6 | Complete task            | Submit and complete task                        |    ✅    | task-list.spec.ts                               |
-| 3.7 | Auto refresh per user    | Manual: notice on task change, cleared by Refresh tasks · Turn automatic refresh on/off via menu · Choice kept after reload |    ✅    | task-list.spec.ts                               |
+| 3.7 | Auto refresh per user    | Manual: no reload on task change, Refresh tasks reloads · Button disabled while refreshing · Last updated time · Turn automatic refresh on/off via More menu · Choice kept after reload · Deprecated toggle copied for users without a choice |    ✅    | task-list.spec.ts                               |
 
 ---
 

@@ -91,7 +91,7 @@ import {OverflowMenuVertical16, Renew16} from '@carbon/icons';
 import {IconService, ListItem} from 'carbon-components-angular';
 import {TranslateService} from '@ngx-translate/core';
 import {TaskListSortService} from '../../services/task-list-sort.service';
-import {CarbonListNoResultsMessage, PageTitleService} from '@valtimo/components';
+import {CarbonListNoResultsMessage, PageHeaderService, PageTitleService} from '@valtimo/components';
 import {TASK_LIST_NO_SEARCH_RESULTS_MESSAGE, TASK_LIST_TEST_IDS} from '../../constants';
 
 moment.locale(localStorage.getItem('langKey') || '');
@@ -132,6 +132,9 @@ export class TaskListComponent implements OnInit, OnDestroy {
   public readonly ALL_CASES_ID = this.taskListService.ALL_CASES_ID;
 
   private readonly TASK_UPDATE_DEBOUNCE_MS = 500;
+
+  // Keeps the refreshing state long enough to notice on fast responses
+  private readonly MIN_REFRESHING_MS = 600;
 
   public readonly selectedTaskType$ = this.taskListService.selectedTaskType$;
 
@@ -184,7 +187,15 @@ export class TaskListComponent implements OnInit, OnDestroy {
 
   public readonly autoRefresh$ = this.taskListRefreshService.autoRefresh$;
 
-  public readonly $tasksChanged = signal<boolean>(false);
+  public readonly $lastUpdated = signal<Date | null>(null);
+
+  public readonly $refreshing = signal<boolean>(false);
+
+  private _refreshStartedAt = 0;
+
+  private _refreshEndTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  public readonly compactMode$ = this.pageHeaderService.compactMode$;
 
   protected readonly testIds = TASK_LIST_TEST_IDS;
 
@@ -258,7 +269,8 @@ export class TaskListComponent implements OnInit, OnDestroy {
     tap(tasks => {
       this.cachedTasks$.next(tasks);
       this.loadingTasks$.next(false);
-      this.$tasksChanged.set(false);
+      this.$lastUpdated.set(new Date());
+      this.endRefreshing();
       this.disableLoadingAnimation();
 
       this.taskListSearchService.otherFilters$.pipe(take(1)).subscribe(otherFilters => {
@@ -266,7 +278,8 @@ export class TaskListComponent implements OnInit, OnDestroy {
           otherFilters?.length > 0 ? TASK_LIST_NO_SEARCH_RESULTS_MESSAGE : null
         );
       });
-    })
+    }),
+    tap({error: () => this.endRefreshing()})
   );
 
   public readonly loadingCaseListItems$ = new BehaviorSubject<boolean>(true);
@@ -323,6 +336,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
     private readonly taskListSortService: TaskListSortService,
     private readonly taskListSearchService: TaskListSearchService,
     private readonly taskListQueryParamService: TaskListQueryParamService,
+    private readonly pageHeaderService: PageHeaderService,
     private readonly pageTitleService: PageTitleService,
     private readonly quickSearchStateService: QuickSearchStateService,
     private readonly sseService: SseService,
@@ -362,7 +376,6 @@ export class TaskListComponent implements OnInit, OnDestroy {
         )
         .subscribe(([, autoRefresh]) => {
           if (autoRefresh) this.reload(true);
-          else this.$tasksChanged.set(true);
         })
     );
   }
@@ -370,6 +383,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
   public ngOnDestroy(): void {
     this.pageTitleService.enableReset();
     this._subscriptions.unsubscribe();
+    if (this._refreshEndTimeout) clearTimeout(this._refreshEndTimeout);
   }
 
   public paginationClicked(page: number, type: TaskListTab | string): void {
@@ -458,7 +472,21 @@ export class TaskListComponent implements OnInit, OnDestroy {
   }
 
   public onRefreshTasksClick(): void {
+    this._refreshStartedAt = Date.now();
+    this.$refreshing.set(true);
     this.reload(true);
+  }
+
+  private endRefreshing(): void {
+    if (!this.$refreshing()) return;
+
+    const remaining = this.MIN_REFRESHING_MS - (Date.now() - this._refreshStartedAt);
+
+    if (this._refreshEndTimeout) clearTimeout(this._refreshEndTimeout);
+    this._refreshEndTimeout = setTimeout(() => {
+      this._refreshEndTimeout = null;
+      this.$refreshing.set(false);
+    }, Math.max(0, remaining));
   }
 
   public search(searchFieldValues: SearchFieldValues): void {

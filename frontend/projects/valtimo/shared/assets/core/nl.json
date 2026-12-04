@@ -2262,9 +2262,10 @@
     "allCases": "Alle dossiers",
     "noSearchResultsTitle": "Geen taken gevonden",
     "noSearchResultsDescription": "Er zijn geen taken die aan je zoekcriteria voldoen.",
+    "lastUpdated": "Laatst bijgewerkt {{time}}",
+    "more": "Meer",
     "refreshTasks": "Taken verversen",
-    "refreshSettings": "Instellingen voor verversen",
-    "tasksChanged": "Taken zijn gewijzigd",
+    "refreshing": "Verversen…",
     "turnOffAutoRefresh": "Automatisch verversen uitzetten",
     "turnOnAutoRefresh": "Automatisch verversen aanzetten"
   },
@@ -4690,10 +4691,6 @@
         "showAllCaseDefinitionsInMenu": {
           "title": "Alle dossiertypen in het menu tonen",
           "description": "Toon elk dossiertype waar de gebruiker toegang toe heeft in het Dossiers-menu, in plaats van alleen de vastgezette dossiergroepen en dossiertypen. Vastzetten is dan uitgeschakeld."
-        },
-        "enableManualTaskListRefresh": {
-          "title": "Takenlijst standaard handmatig verversen",
-          "description": "Standaard ververst de takenlijst niet vanzelf. De lijst laat zien dat taken zijn gewijzigd en gebruikers verversen met een knop. Elke gebruiker kan automatisch verversen in de eigen takenlijst aan- of uitzetten."
         }
       }
     },

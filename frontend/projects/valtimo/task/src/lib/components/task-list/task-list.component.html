@@ -31,7 +31,6 @@
     loadingSearchFields: loadingSearchFields$ | async,
     caseDefinitionKey: caseDefinitionKey$ | async,
     noResultsMessage: noResultsMessage$ | async,
-    autoRefresh: autoRefresh$ | async,
   } as obs"
   class="main-content"
 >
@@ -149,56 +148,12 @@
     </div>
 
     <div carbonToolbarContent class="valtimo-task-list__toolbar-content">
-      @if (!obs.autoRefresh) {
-        @if ($tasksChanged()) {
-          <span
-            aria-live="polite"
-            class="valtimo-task-list__tasks-changed"
-            [attr.data-test-id]="testIds.tasksChangedNotice"
-          >
-            {{ 'task-list.tasksChanged' | translate }}
-          </span>
-        }
-
-        <button
-          [cdsButton]="$tasksChanged() ? 'tertiary' : 'ghost'"
-          (click)="onRefreshTasksClick()"
-          [attr.data-test-id]="testIds.refreshTasksButton"
-        >
-          {{ 'task-list.refreshTasks' | translate }}
-
-          <svg class="cds--btn__icon" cdsIcon="renew" size="16"></svg>
-        </button>
-      }
-
       <valtimo-list-column-view
         *ngIf="obs.caseDefinitionKey && obs.caseDefinitionKey !== ALL_CASES_ID"
         [availableFields]="obs.availableFields"
         [hiddenColumns]="obs.hiddenColumns"
         (viewUpdateEvent)="onViewUpdateEvent($event)"
       ></valtimo-list-column-view>
-
-      <v-overflow-menu [menuWidth]="240" placement="bottom-end">
-        <button
-          overflowTrigger
-          cdsButton="ghost"
-          [iconOnly]="true"
-          [attr.aria-label]="'task-list.refreshSettings' | translate"
-          [attr.data-test-id]="testIds.refreshSettingsMenu"
-        >
-          <svg cdsIcon="overflow-menu--vertical" size="16"></svg>
-        </button>
-
-        <v-overflow-menu-option
-          [testId]="testIds.autoRefreshOption"
-          (selected)="onAutoRefreshChange(!obs.autoRefresh)"
-        >
-          {{
-            (obs.autoRefresh ? 'task-list.turnOffAutoRefresh' : 'task-list.turnOnAutoRefresh')
-              | translate
-          }}
-        </v-overflow-menu-option>
-      </v-overflow-menu>
     </div>
 
     <valtimo-no-results
@@ -261,18 +216,93 @@
 
 <ng-container renderInPageHeader [fullWidth]="true">
   <ng-template>
-    <cds-dropdown
-      class="case-definition-selection"
+    <div
       *ngIf="{
-        loadingCaseListItems: loadingCaseListItems$ | async,
+        autoRefresh: autoRefresh$ | async,
         caseListItems: caseListItems$ | async,
+        compactMode: compactMode$ | async,
+        loadingCaseListItems: loadingCaseListItems$ | async,
       } as obs"
-      [attr.data-testid]="'task-list-case-dropdown'"
-      [disabled]="obs.loadingCaseListItems || (obs.caseListItems || []).length === 1"
-      [skeleton]="obs.loadingCaseListItems"
-      (selected)="setCaseDefinition($event)"
+      class="valtimo-task-list__header"
     >
-      <cds-dropdown-list [items]="obs.caseListItems || []"></cds-dropdown-list>
-    </cds-dropdown>
+      <cds-dropdown
+        class="case-definition-selection"
+        [attr.data-testid]="'task-list-case-dropdown'"
+        [disabled]="obs.loadingCaseListItems || (obs.caseListItems || []).length === 1"
+        [skeleton]="obs.loadingCaseListItems"
+        (selected)="setCaseDefinition($event)"
+      >
+        <cds-dropdown-list [items]="obs.caseListItems || []"></cds-dropdown-list>
+      </cds-dropdown>
+
+      <div class="valtimo-task-list__header-actions">
+        @if (!obs.autoRefresh) {
+          <button
+            cdsButton="ghost"
+            [attr.aria-busy]="$refreshing()"
+            [attr.aria-label]="
+              ($refreshing() ? 'task-list.refreshing' : 'task-list.refreshTasks') | translate
+            "
+            [attr.data-test-id]="testIds.refreshTasksButton"
+            [disabled]="$refreshing()"
+            [size]="obs.compactMode ? 'sm' : 'md'"
+            (click)="onRefreshTasksClick()"
+            aria-describedby="valtimo-task-list-last-updated"
+            class="valtimo-task-list__refresh-button"
+          >
+            <span
+              class="valtimo-task-list__refresh-label"
+              [class.valtimo-task-list__refresh-label--refreshing]="$refreshing()"
+            >
+              <span
+                class="valtimo-task-list__refresh-label-resting"
+                [attr.data-test-id]="testIds.lastUpdated"
+                id="valtimo-task-list-last-updated"
+              >
+                {{ 'task-list.lastUpdated' | translate: {time: ($lastUpdated() | date: 'HH:mm')} }}
+              </span>
+
+              <span class="valtimo-task-list__refresh-label-hover">
+                {{ 'task-list.refreshTasks' | translate }}
+              </span>
+
+              <span class="valtimo-task-list__refresh-label-refreshing">
+                {{ 'task-list.refreshing' | translate }}
+              </span>
+            </span>
+
+            <svg
+              class="cds--btn__icon"
+              [class.valtimo-task-list__refresh-icon--spinning]="$refreshing()"
+              cdsIcon="renew"
+              size="16"
+            ></svg>
+          </button>
+        }
+
+        <v-overflow-menu [menuWidth]="250" placement="bottom-end">
+          <button
+            overflowTrigger
+            cdsButton="tertiary"
+            [attr.data-test-id]="testIds.moreButton"
+            [size]="obs.compactMode ? 'sm' : 'md'"
+          >
+            {{ 'task-list.more' | translate }}
+
+            <svg class="cds--btn__icon" cdsIcon="overflow-menu--vertical" size="16"></svg>
+          </button>
+
+          <v-overflow-menu-option
+            [testId]="testIds.autoRefreshOption"
+            (selected)="onAutoRefreshChange(!obs.autoRefresh)"
+          >
+            {{
+              (obs.autoRefresh ? 'task-list.turnOffAutoRefresh' : 'task-list.turnOnAutoRefresh')
+                | translate
+            }}
+          </v-overflow-menu-option>
+        </v-overflow-menu>
+      </div>
+    </div>
   </ng-template>
 </ng-container>
