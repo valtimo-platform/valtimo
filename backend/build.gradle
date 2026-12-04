@@ -17,6 +17,7 @@
 
 import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
@@ -147,7 +148,8 @@ allprojects {
         apply plugin: "org.springframework.boot"
         apply plugin: "io.spring.dependency-management"
 
-        // Boot's BOM manages Kotlin 2.3.21; CVE-2026-53914 is fixed from 2.4.20
+        // Valtimo's own build only: Boot's BOM manages Kotlin 2.3.21; CVE-2026-53914 is fixed from 2.4.20.
+        // The published dependency-versions platform leaves Kotlin to Boot.
         ext["kotlin.version"] = kotlinVersion
         // CVE overrides of Boot-managed versions; drop each once Boot manages a fixed one
         ext["tomcat.version"] = tomcatVersion
@@ -268,6 +270,11 @@ subprojects { subproject ->
                 jvmTarget = JvmTarget.JVM_21
                 freeCompilerArgs.add("-Xemit-jvm-type-annotations")
                 freeCompilerArgs.add("-Xannotation-default-target=first-only")
+                // Published classes stay usable from Boot's Kotlin (2.3); tests keep 2.4
+                if (name == "compileKotlin") {
+                    apiVersion = KotlinVersion.KOTLIN_2_3
+                    languageVersion = KotlinVersion.KOTLIN_2_3
+                }
             }
         }
 

@@ -19,8 +19,6 @@ javaPlatform {
 }
 
 dependencies {
-    // Before Boot's BOM: Maven takes the first import that manages an artifact
-    api(platform("org.jetbrains.kotlin:kotlin-bom:${kotlinVersion}"))
     api(platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}"))
     api(platform("software.amazon.awssdk:bom:${awssdkVersion}"))
     constraints {
