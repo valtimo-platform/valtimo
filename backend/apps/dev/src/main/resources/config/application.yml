@@ -203,6 +203,10 @@ valtimo:
     external-plugin:
         service-token:
             ttl: PT12H # 12 hours
+        # Hosts from global/external-plugin/dev.externalplugin.json. Empty = every host refused.
+        allowed-host-origins:
+            - http://localhost:8090
+            - http://localhost:8095
 
     notificaties-api:
         processing:

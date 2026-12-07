@@ -105,6 +105,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.convert.DurationStyle
 import org.springframework.boot.web.client.RestTemplateBuilder
 import org.springframework.boot.web.servlet.FilterRegistrationBean
@@ -127,6 +128,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @EnableScheduling
 @EntityScan("com.ritense.externalplugin.domain")
 @EnableJpaRepositories("com.ritense.externalplugin.repository")
+@EnableConfigurationProperties(ExternalPluginHostSecurityProperties::class)
 class ExternalPluginAutoConfiguration {
 
     /**
@@ -215,9 +217,7 @@ class ExternalPluginAutoConfiguration {
         encryptionService: EncryptionService,
         hostClient: ExternalPluginHostClient,
         hostUsageResolver: ExternalPluginHostUsageResolver,
-        @Value("\${valtimo.external-plugin.allowed-host-origins:}") allowedHostOrigins: List<String>,
-        @Value("\${valtimo.external-plugin.allow-plaintext-host-transport:false}")
-        allowPlaintextHostTransport: Boolean,
+        hostSecurityProperties: ExternalPluginHostSecurityProperties,
     ) = ExternalPluginHostService(
         hostRepository,
         definitionRepository,
@@ -229,8 +229,9 @@ class ExternalPluginAutoConfiguration {
         encryptionService,
         hostClient,
         hostUsageResolver,
-        allowedHostOrigins.filter { it.isNotBlank() },
-        allowPlaintextHostTransport,
+        hostSecurityProperties.effectiveAllowedHostOrigins,
+        hostSecurityProperties.allowPlaintextHostTransport,
+        hostSecurityProperties.effectiveAllowAnyHostOrigin,
     )
 
     @Bean

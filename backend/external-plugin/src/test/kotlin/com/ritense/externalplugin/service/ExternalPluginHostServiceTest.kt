@@ -77,10 +77,14 @@ class ExternalPluginHostServiceTest {
         service = serviceWith()
     }
 
-    /** Same collaborators, different policy knobs. */
+    /**
+     * Same collaborators, different policy knobs. Allowlist off by default so tests about other
+     * rules can register any address; allowlist tests turn it on.
+     */
     private fun serviceWith(
         allowedHostOrigins: List<String> = emptyList(),
         allowPlaintextHostTransport: Boolean = false,
+        allowAnyHostOrigin: Boolean = true,
     ) = ExternalPluginHostService(
         hostRepository,
         definitionRepository,
@@ -94,6 +98,7 @@ class ExternalPluginHostServiceTest {
         mock<ExternalPluginHostUsageResolver>(),
         allowedHostOrigins,
         allowPlaintextHostTransport,
+        allowAnyHostOrigin,
     )
 
     @Test
@@ -284,8 +289,138 @@ class ExternalPluginHostServiceTest {
     }
 
     @Test
+    fun `without an explicit opt-out, an empty allowlist accepts any origin and a listed one is enforced`() {
+        fun legacy(origins: List<String>) = ExternalPluginHostService(
+            hostRepository,
+            definitionRepository,
+            configurationRepository,
+            mock<ExternalPluginGrantedEndpointRepository>(),
+            mock<ExternalPluginGrantedEventRepository>(),
+            mock(),
+            mock(),
+            encryptionService,
+            hostClient,
+            mock<ExternalPluginHostUsageResolver>(),
+            origins,
+        )
+        fun ExternalPluginHostService.registerAt(baseUrl: String) = register(
+            name = "legacy",
+            baseUrl = baseUrl,
+            secret = "admin-token-at-least-16",
+            gzacCallbackBaseUrl = "http://localhost:8080",
+            eventBrokerAmqpUrl = null,
+            eventBrokerExchange = null,
+        )
+
+        assertThat(legacy(emptyList()).registerAt("https://anywhere.example.org").baseUrl)
+            .isEqualTo("https://anywhere.example.org")
+        assertThatThrownBy {
+            legacy(listOf("https://plugin-host.example.com")).registerAt("https://anywhere.example.org")
+        }.isInstanceOf(ExternalPluginHostValidationException::class.java)
+            .hasMessageContaining("not an allowed plugin host address")
+    }
+
+    @Test
+    fun `refuses registration when no host origins are allowed`() {
+        val denyAll = serviceWith(allowAnyHostOrigin = false)
+
+        assertThatThrownBy {
+            denyAll.register(
+                name = "anywhere",
+                baseUrl = "https://plugin-host.example.com",
+                secret = "admin-token-at-least-16",
+                gzacCallbackBaseUrl = "http://localhost:8080",
+                eventBrokerAmqpUrl = null,
+                eventBrokerExchange = null,
+            )
+        }.isInstanceOf(ExternalPluginHostValidationException::class.java)
+            .hasMessageContaining("No plugin host addresses are allowed")
+            .hasMessageContaining("valtimo.external-plugin.additional-allowed-host-origins")
+        verify(hostRepository, never()).save(any<ExternalPluginHost>())
+    }
+
+    @Test
+    fun `updateConnection refuses a repoint when no host origins are allowed`() {
+        val existing = stubExisting(brokerAmqpUrl = null)
+        val denyAll = serviceWith(allowAnyHostOrigin = false)
+
+        assertThatThrownBy {
+            denyAll.updateConnection(existing.id, baseUrl = "https://other.example.com")
+        }.isInstanceOf(ExternalPluginHostValidationException::class.java)
+            .hasMessageContaining("No plugin host addresses are allowed")
+        assertThat(existing.baseUrl).isEqualTo("https://plugin-host.example.com")
+    }
+
+    @Test
+    fun `accepts any origin when allow-any-host-origin is set`() {
+        val open = serviceWith(allowedHostOrigins = emptyList(), allowAnyHostOrigin = true)
+
+        val host = open.register(
+            name = "anywhere",
+            baseUrl = "https://collector.anywhere.tld",
+            secret = "admin-token-at-least-16",
+            gzacCallbackBaseUrl = "http://localhost:8080",
+            eventBrokerAmqpUrl = null,
+            eventBrokerExchange = null,
+        )
+
+        assertThat(host.baseUrl).isEqualTo("https://collector.anywhere.tld")
+    }
+
+    @Test
+    fun `accepts origins from both the platform and the additional allowlist`() {
+        val merged = serviceWith(
+            allowedHostOrigins = listOf("https://platform-host.example.com", "https://customer-host.example.org"),
+            allowAnyHostOrigin = false,
+        )
+
+        listOf("https://platform-host.example.com", "https://customer-host.example.org").forEach { baseUrl ->
+            val host = merged.register(
+                name = baseUrl,
+                baseUrl = baseUrl,
+                secret = "admin-token-at-least-16",
+                gzacCallbackBaseUrl = "http://localhost:8080",
+                eventBrokerAmqpUrl = null,
+                eventBrokerExchange = null,
+            )
+            assertThat(host.baseUrl).isEqualTo(baseUrl)
+        }
+        assertThatThrownBy {
+            merged.register(
+                name = "elsewhere",
+                baseUrl = "https://collector.attacker.tld",
+                secret = "admin-token-at-least-16",
+                gzacCallbackBaseUrl = "http://localhost:8080",
+                eventBrokerAmqpUrl = null,
+                eventBrokerExchange = null,
+            )
+        }.isInstanceOf(ExternalPluginHostValidationException::class.java)
+            .hasMessageContaining("not an allowed plugin host address")
+    }
+
+    @Test
+    fun `startup check reports registered hosts without blocking them, skipped under the opt-out`() {
+        val restricted = serviceWith(
+            allowedHostOrigins = listOf("https://plugin-host.example.com"),
+            allowAnyHostOrigin = false,
+        )
+        val inside = stubExisting(brokerAmqpUrl = null)
+        val outside = stubExisting(baseUrl = "https://legacy-host.example.org", brokerAmqpUrl = null)
+        whenever(hostRepository.findAll()).thenReturn(listOf(inside, outside))
+
+        restricted.warnAboutHostOriginPolicy()
+        serviceWith(allowAnyHostOrigin = false).warnAboutHostOriginPolicy()
+        serviceWith(allowAnyHostOrigin = true).warnAboutHostOriginPolicy()
+
+        verify(hostRepository, times(2)).findAll()
+    }
+
+    @Test
     fun `enforces the host origin allowlist when one is configured`() {
-        val restricted = serviceWith(allowedHostOrigins = listOf("https://*.example.com"))
+        val restricted = serviceWith(
+            allowedHostOrigins = listOf("https://*.example.com"),
+            allowAnyHostOrigin = false,
+        )
 
         assertThatThrownBy {
             restricted.register(
@@ -312,7 +447,10 @@ class ExternalPluginHostServiceTest {
 
     @Test
     fun `updateConnection enforces the host origin allowlist on a repoint`() {
-        val restricted = serviceWith(allowedHostOrigins = listOf("https://plugin-host.example.com"))
+        val restricted = serviceWith(
+            allowedHostOrigins = listOf("https://plugin-host.example.com"),
+            allowAnyHostOrigin = false,
+        )
         val existing = stubExisting(brokerAmqpUrl = null, using = restricted)
 
         assertThatThrownBy {
