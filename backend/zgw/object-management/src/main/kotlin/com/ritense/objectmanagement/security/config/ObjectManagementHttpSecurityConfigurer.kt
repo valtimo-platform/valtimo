@@ -19,34 +19,34 @@ package com.ritense.objectmanagement.security.config
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.ADMIN
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class ObjectManagementHttpSecurityConfigurer : HttpSecurityConfigurer {
 
     override fun configure(http: HttpSecurity) {
         try {
             http.authorizeHttpRequests { requests ->
-                requests.requestMatchers(antMatcher(POST, CONFIGURATION_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "$CONFIGURATION_URL/{id}")).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, CONFIGURATION_URL)).authenticated()
-                    .requestMatchers(antMatcher(PUT, CONFIGURATION_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(DELETE, "$CONFIGURATION_URL/{id}")).hasAuthority(ADMIN)
+                requests.requestMatchers(pathPattern(POST, CONFIGURATION_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "$CONFIGURATION_URL/{id}")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, CONFIGURATION_URL)).authenticated()
+                    .requestMatchers(pathPattern(PUT, CONFIGURATION_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(DELETE, "$CONFIGURATION_URL/{id}")).hasAuthority(ADMIN)
                     // Deprecated user object-instances endpoints (moved to OBJECT_MANAGEMENT_URL); kept authenticated.
-                    .requestMatchers(antMatcher(GET, "$CONFIGURATION_URL/{id}/object")).authenticated()
-                    .requestMatchers(antMatcher(POST, "$CONFIGURATION_URL/{id}/object")).authenticated()
+                    .requestMatchers(pathPattern(GET, "$CONFIGURATION_URL/{id}/object")).authenticated()
+                    .requestMatchers(pathPattern(POST, "$CONFIGURATION_URL/{id}/object")).authenticated()
 
-                    .requestMatchers(antMatcher(GET, CONFIGURATION_MANAGEMENT_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, CONFIGURATION_MANAGEMENT_URL)).hasAuthority(ADMIN)
 
                     // User-facing controller (ObjectManagementConsumerResource): authenticated, PBAC in the service.
-                    .requestMatchers(antMatcher(GET, "$OBJECT_MANAGEMENT_URL/objects")).authenticated()
-                    .requestMatchers(antMatcher(GET, "$OBJECT_MANAGEMENT_URL/configuration")).authenticated()
-                    .requestMatchers(antMatcher(GET, "$OBJECT_MANAGEMENT_URL/configuration/{id}/object")).authenticated()
-                    .requestMatchers(antMatcher(POST, "$OBJECT_MANAGEMENT_URL/configuration/{id}/object")).authenticated()
+                    .requestMatchers(pathPattern(GET, "$OBJECT_MANAGEMENT_URL/objects")).authenticated()
+                    .requestMatchers(pathPattern(GET, "$OBJECT_MANAGEMENT_URL/configuration")).authenticated()
+                    .requestMatchers(pathPattern(GET, "$OBJECT_MANAGEMENT_URL/configuration/{id}/object")).authenticated()
+                    .requestMatchers(pathPattern(POST, "$OBJECT_MANAGEMENT_URL/configuration/{id}/object")).authenticated()
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)

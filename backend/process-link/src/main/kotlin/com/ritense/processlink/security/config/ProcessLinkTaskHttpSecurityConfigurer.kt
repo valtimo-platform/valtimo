@@ -18,9 +18,9 @@ package com.ritense.processlink.security.config
 
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.GET
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 /**
  * Secures the runtime, task-facing process-link surface served by `ProcessLinkTaskResource`: these
@@ -32,10 +32,10 @@ class ProcessLinkTaskHttpSecurityConfigurer : HttpSecurityConfigurer {
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, "/api/v2/process-link/task/{taskId}")).authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/v1/process-definition/{processDefinitionId}/start-form"))
+                    .requestMatchers(pathPattern(GET, "/api/v2/process-link/task/{taskId}")).authenticated()
+                    .requestMatchers(pathPattern(GET, "/api/v1/process-definition/{processDefinitionId}/start-form"))
                     .authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/v1/process/{processInstanceId}/tasks/process-link"))
+                    .requestMatchers(pathPattern(GET, "/api/v1/process/{processInstanceId}/tasks/process-link"))
                     .authenticated()
             }
         } catch (e: Exception) {

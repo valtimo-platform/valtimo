@@ -14,21 +14,22 @@
  * limitations under the License.
  */
 
-package com.ritense.valtimo.contract.security.matcher
+package com.ritense.valtimo.contract.security.config
 
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
-class SecurityRequestMatchersTest {
+// Pins the PathPattern rules every HttpSecurityConfigurer relies on.
+class PathPatternRequestMatcherTest {
 
     @Test
     fun `matches exact path and method`() {
-        val matcher = antMatcher(GET, "/api/v1/case")
+        val matcher = pathPattern(GET, "/api/v1/case")
 
         assertThat(matcher.matches(request("GET", "/api/v1/case"))).isTrue()
         assertThat(matcher.matches(request("POST", "/api/v1/case"))).isFalse()
@@ -38,7 +39,7 @@ class SecurityRequestMatchersTest {
 
     @Test
     fun `matches any method when none is given`() {
-        val matcher = antMatcher("/api/v1/case")
+        val matcher = pathPattern("/api/v1/case")
 
         assertThat(matcher.matches(request("GET", "/api/v1/case"))).isTrue()
         assertThat(matcher.matches(request("DELETE", "/api/v1/case"))).isTrue()
@@ -46,8 +47,8 @@ class SecurityRequestMatchersTest {
 
     @Test
     fun `path variable and single star match exactly one segment`() {
-        val variable = antMatcher(GET, "/api/v1/case/{id}")
-        val star = antMatcher(GET, "/api/v1/case/*")
+        val variable = pathPattern(GET, "/api/v1/case/{id}")
+        val star = pathPattern(GET, "/api/v1/case/*")
 
         listOf(variable, star).forEach { matcher ->
             assertThat(matcher.matches(request("GET", "/api/v1/case/a.b@c.nl"))).isTrue()
@@ -58,7 +59,7 @@ class SecurityRequestMatchersTest {
 
     @Test
     fun `trailing double star matches the base path and everything below it`() {
-        val matcher = antMatcher(POST, "/api/v1/case/**")
+        val matcher = pathPattern(POST, "/api/v1/case/**")
 
         assertThat(matcher.matches(request("POST", "/api/v1/case"))).isTrue()
         assertThat(matcher.matches(request("POST", "/api/v1/case/1/note/2"))).isTrue()
@@ -67,7 +68,7 @@ class SecurityRequestMatchersTest {
 
     @Test
     fun `matches the path below the context path`() {
-        val matcher = antMatcher(GET, "/api/v1/case")
+        val matcher = pathPattern(GET, "/api/v1/case")
         val request = request("GET", "/valtimo/api/v1/case").apply { contextPath = "/valtimo" }
 
         assertThat(matcher.matches(request)).isTrue()
@@ -75,11 +76,11 @@ class SecurityRequestMatchersTest {
 
     @Test
     fun `rejects patterns PathPattern cannot parse`() {
-        assertThatThrownBy { antMatcher(GET, "/api/**/case") }
+        assertThatThrownBy { pathPattern(GET, "/api/**/case") }
             .isInstanceOf(IllegalArgumentException::class.java)
-        assertThatThrownBy { antMatcher(GET, "/api/v1/case/{key}/note/{key}") }
+        assertThatThrownBy { pathPattern(GET, "/api/v1/case/{key}/note/{key}") }
             .isInstanceOf(IllegalArgumentException::class.java)
-        assertThatThrownBy { antMatcher(GET, "api/v1/case") }
+        assertThatThrownBy { pathPattern(GET, "api/v1/case") }
             .isInstanceOf(IllegalArgumentException::class.java)
     }
 

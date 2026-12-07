@@ -19,11 +19,11 @@ package com.ritense.zaakdetails.security
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.ADMIN
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class ZaakDetailsHttpSecurityConfigurer : HttpSecurityConfigurer {
 
@@ -31,12 +31,12 @@ class ZaakDetailsHttpSecurityConfigurer : HttpSecurityConfigurer {
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, SYNC_MANAGEMENT_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(PUT, SYNC_MANAGEMENT_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(DELETE, SYNC_MANAGEMENT_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/case/{caseId}/zgw/zaakdetails")).authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/case/{caseId}/zgw/zaakdetails/object")).authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/case/{caseId}/zgw/zaakobject/resolve")).authenticated()
+                    .requestMatchers(pathPattern(GET, SYNC_MANAGEMENT_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(PUT, SYNC_MANAGEMENT_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(DELETE, SYNC_MANAGEMENT_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/case/{caseId}/zgw/zaakdetails")).authenticated()
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/case/{caseId}/zgw/zaakdetails/object")).authenticated()
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/case/{caseId}/zgw/zaakobject/resolve")).authenticated()
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)

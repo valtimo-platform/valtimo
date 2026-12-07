@@ -19,24 +19,24 @@ package com.ritense.catalogiapi.security
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.ADMIN
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.GET
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class CatalogiApiHttpSecurityConfigurer : HttpSecurityConfigurer {
 
     override fun configure(http: HttpSecurity) {
         try {
             http.authorizeHttpRequests { requests ->
-                requests.requestMatchers(antMatcher(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/documenttype")).authenticated()
-                requests.requestMatchers(antMatcher(GET, "/api/v1/document/{documentId}/zaaktype/documenttype")).authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/v1/case-definition/{caseDefinitionKey}/zaaktype/roltype")).authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/statustype")).authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/resultaattype")).authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/besluittype")).authenticated()
+                requests.requestMatchers(pathPattern(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/documenttype")).authenticated()
+                requests.requestMatchers(pathPattern(GET, "/api/v1/document/{documentId}/zaaktype/documenttype")).authenticated()
+                    .requestMatchers(pathPattern(GET, "/api/v1/case-definition/{caseDefinitionKey}/zaaktype/roltype")).authenticated()
+                    .requestMatchers(pathPattern(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/statustype")).authenticated()
+                    .requestMatchers(pathPattern(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/resultaattype")).authenticated()
+                    .requestMatchers(pathPattern(GET, "/api/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/zaaktype/besluittype")).authenticated()
 
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/zgw/zaaktype")).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/catalogi-eigenschappen")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/zgw/zaaktype")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/case-definition/{caseDefinitionKey}/version/{versionTag}/catalogi-eigenschappen")).hasAuthority(ADMIN)
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)
