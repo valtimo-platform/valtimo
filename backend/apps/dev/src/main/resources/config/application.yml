@@ -203,6 +203,9 @@ valtimo:
     external-plugin:
         service-token:
             ttl: PT12H # 12 hours
+        allowed-host-origins:
+            - http://localhost:8090
+            - http://localhost:8095
 
     notificaties-api:
         processing:
