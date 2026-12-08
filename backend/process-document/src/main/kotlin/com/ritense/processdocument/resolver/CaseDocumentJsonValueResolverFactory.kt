@@ -265,6 +265,16 @@ class CaseDocumentJsonValueResolverFactory(
         return emptyDocumentContent
     }
 
+    override fun preProcessValuesForNewDocument(values: Map<String, Any?>, blueprintId: BlueprintId): ObjectNode {
+        val emptyDocumentContent = objectMapper.createObjectNode()
+        // The newest version by name may have another schema than the version that is about to be created.
+        val definition = AuthorizationContext.runWithoutAuthorization {
+            documentDefinitionService.findByBlueprintId(blueprintId).orElse(null)
+        }
+        buildJsonPatch(emptyDocumentContent, values) { definition?.schema?.schema }
+        return emptyDocumentContent
+    }
+
     override fun getResolvableKeyOptions(caseDefinitionId: CaseDefinitionId): List<ValueResolverOption> {
         val documentDefinition = documentDefinitionService.findByBlueprintId(caseDefinitionId).orElseThrow()
         return documentDefinition.schema.schema.collectValueResolverOptions("$PREFIX:")

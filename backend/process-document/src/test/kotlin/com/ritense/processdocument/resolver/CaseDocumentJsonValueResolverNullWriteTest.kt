@@ -34,6 +34,7 @@ import com.ritense.document.service.result.ModifyDocumentResult
 import com.ritense.document.service.DocumentService
 import com.ritense.document.service.impl.JsonSchemaDocumentDefinitionService
 import com.ritense.processdocument.service.ProcessDocumentService
+import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valueresolver.exception.ValueResolverValidationException
@@ -284,6 +285,20 @@ internal class CaseDocumentJsonValueResolverNullWriteTest {
         val content = resolver.preProcessValuesForNewDocument(mapOf("doc:/firstName" to null), "unknown")
 
         assertThat(content.at("/firstName")).isEqualTo(NullNode.instance)
+    }
+
+    @Test
+    fun `preProcessValuesForNewDocument should use the schema of the given blueprint version, not the newest`() {
+        val oldVersion = BuildingBlockDefinitionId.of("test", "1.0.0")
+        whenever(documentDefinitionService.findByBlueprintId(oldVersion))
+            .thenReturn(Optional.of(buildDefinition(""""bijlagen": { "type": "array" }""", null)))
+        // The newest version allows null; it must not decide how a null is written into the old one.
+        mockActiveDefinition(""""bijlagen": { "type": ["array", "null"] }""")
+
+        val content = resolver.preProcessValuesForNewDocument(mapOf("doc:/bijlagen" to null), oldVersion)
+
+        assertThat(content.at("/bijlagen")).isEqualTo(MissingNode.getInstance())
+        verify(documentDefinitionService, never()).findActiveByName(any())
     }
 
     private val definitionId = JsonSchemaDocumentDefinitionId.of("test", CaseDefinitionId("test", "1.0.0"))

@@ -108,7 +108,7 @@ class BuildingBlockStartEventListener(
         val valuesToHandle = link.inputMappings.associate { it.getPrefixedTarget() to resolvedValues[it.source] }
         val preProcessValues = valueResolverService.preProcessValuesForNewDocument(
             valuesToHandle,
-            buildingBlockDefinitionId.key
+            buildingBlockDefinitionId
         )
         val documentContent = objectMapper.valueToTree<JsonNode>(preProcessValues[DOC_PREFIX])
 

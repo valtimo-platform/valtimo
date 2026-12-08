@@ -273,7 +273,7 @@ class BuildingBlockCallActivityListener(
         }
         val preProcessValues = valueResolverService.preProcessValuesForNewDocument(
             valuesToHandle,
-            buildingBlockProcessLink.buildingBlockDefinitionId.key
+            buildingBlockProcessLink.buildingBlockDefinitionId
         )
         val documentContent = objectMapper.valueToTree<JsonNode>(preProcessValues[DOC_PREFIX])
 

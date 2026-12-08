@@ -231,6 +231,41 @@ class BuildingBlockCallActivityListenerIT @Autowired constructor(
     }
 
     @Test
+    fun `should decide how to write null with the schema of the linked building block version`() {
+        // 1.0.0 does not allow null for 'bijlagen', the newer 1.1.0 does: a null mapping into 1.0.0
+        // must leave the property out instead of writing a null that 1.0.0 rejects.
+        val buildingBlockDefinitionId = BuildingBlockDefinitionId.of(VERSIONED_BUILDING_BLOCK_KEY, "1.0.0")
+
+        processLinkRepository.save(
+            BuildingBlockProcessLink(
+                id = UUID.randomUUID(),
+                processDefinitionId = processDefinitionId(VERSIONED_PROCESS_KEY),
+                activityId = CALL_ACTIVITY_ID,
+                activityType = ActivityTypeWithEventName.CALL_ACTIVITY_START,
+                buildingBlockDefinitionId = buildingBlockDefinitionId,
+                pluginConfigurationMappings = emptyMap(),
+                inputMappings = listOf(
+                    BuildingBlockInputMapping(
+                        source = "pv:bijlagen",
+                        target = "bijlagen"
+                    )
+                )
+            )
+        )
+
+        startCase(objectMapper.createObjectNode(), VERSIONED_PROCESS_KEY)
+
+        val instance = buildingBlockInstanceRepository.findAll().single()
+        assertThat(instance.definition.id).isEqualTo(buildingBlockDefinitionId)
+        val buildingBlockDocument = runWithoutAuthorization {
+            documentService.get(instance.documentId.toString())
+        } as JsonSchemaDocument
+        assertThat(buildingBlockDocument.content().asJson().has("bijlagen")).isFalse()
+
+        runtimeService.correlateMessage("test-ready", instance.documentId.toString())
+    }
+
+    @Test
     fun `should fail the call activity when the business key mapping is wrong`() {
         val buildingBlockDefinitionId = BuildingBlockDefinitionId.of(BUILDING_BLOCK_KEY, BUILDING_BLOCK_VERSION)
 
@@ -391,6 +426,8 @@ class BuildingBlockCallActivityListenerIT @Autowired constructor(
         private const val WRONG_KEY_PROCESS_KEY = "building-block-call-activity-main-wrong-key"
         private const val DUAL_NS_PROCESS_KEY = "building-block-call-activity-main-dual-ns"
         private const val SUB_PROCESS_KEY = "building-block-process"
+        private const val VERSIONED_BUILDING_BLOCK_KEY = "versioned-attachments"
+        private const val VERSIONED_PROCESS_KEY = "building-block-call-activity-versioned"
         private const val CALL_ACTIVITY_ID = "callActivity"
         private const val SEND_MAIL_TASK_ID = "SendMailTask"
         private const val TEST_MAIL_PLUGIN_KEY = "test-mail-plugin"

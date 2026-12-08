@@ -534,7 +534,7 @@ class AddBuildingBlockMigrationComponentExecutor(
 
         val valuesToHandle = mapped.associate { it.getPrefixedTarget() to resolvedValues[it.source] }
         val preProcessValues = valueResolverService.preProcessValuesForNewDocument(
-            valuesToHandle, link.buildingBlockDefinitionId.key
+            valuesToHandle, link.buildingBlockDefinitionId
         )
         val documentContent = objectMapper.valueToTree<JsonNode>(preProcessValues[DOC_PREFIX])
 
