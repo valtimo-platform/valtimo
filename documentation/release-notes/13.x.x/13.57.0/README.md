@@ -26,13 +26,17 @@ Both properties now accept every standard Spring list form: a comma-separated va
 
 More information: [Plugin host deployment, security considerations](https://ritense-1.gitbook.io/valtimo-dev-docs/operations/plugin-host-deployment#security-considerations).
 
+### Timer start events create a case
+
+A process with a timer start event, linked to a case definition with **Process creates new case** on, now creates a new, empty case every time the timer fires. Before, only the process started, and the first step that needed a case failed.
+
 ---
 
 ## Bugfixes
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Case | The case log now shows the team name when a team is assigned to a case, instead of an unresolved `{{assigneeName}}` placeholder. |
 
 ---
 
