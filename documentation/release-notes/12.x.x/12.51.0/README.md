@@ -14,7 +14,7 @@
 
 ## Bugfixes
 
-* New bugfix.
+* A long dashboard widget subtitle is now cut off with an ellipsis instead of running out of the widget, and the full title and subtitle show on hover.
 
 ## Security
 
