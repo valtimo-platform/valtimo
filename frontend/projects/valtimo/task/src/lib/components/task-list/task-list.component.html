@@ -235,74 +235,87 @@
         <cds-dropdown-list [items]="obs.caseListItems || []"></cds-dropdown-list>
       </cds-dropdown>
 
-      <div class="valtimo-task-list__header-actions">
-        @if (!obs.autoRefresh) {
-          <button
-            cdsButton="ghost"
-            [attr.aria-busy]="$refreshing()"
-            [attr.aria-label]="
-              ($refreshing() ? 'task-list.refreshing' : 'task-list.refreshTasks') | translate
-            "
-            [attr.data-test-id]="testIds.refreshTasksButton"
-            [disabled]="$refreshing()"
-            [size]="obs.compactMode ? 'sm' : 'md'"
-            (click)="onRefreshTasksClick()"
-            aria-describedby="valtimo-task-list-last-updated"
-            class="valtimo-task-list__refresh-button"
-          >
-            <span
-              class="valtimo-task-list__refresh-label"
-              [class.valtimo-task-list__refresh-label--refreshing]="$refreshing()"
+      @if (obs.autoRefresh !== null) {
+        <div class="valtimo-task-list__header-actions">
+          @if (obs.autoRefresh === false) {
+            @let refreshTasksLabel = 'task-list.refreshTasks' | translate;
+
+            @let lastUpdatedLabel =
+              $lastUpdated()
+                ? ('task-list.lastUpdated'
+                  | translate: {time: ($lastUpdated() | date: $lastUpdatedFormat())})
+                : null;
+
+            <!-- aria-disabled, not [disabled]: keyboard focus must survive the refresh -->
+            <button
+              cdsButton="ghost"
+              [attr.aria-busy]="$refreshing()"
+              [attr.aria-disabled]="$refreshing()"
+              [attr.aria-label]="
+                $refreshing()
+                  ? ('task-list.refreshing' | translate)
+                  : lastUpdatedLabel
+                    ? refreshTasksLabel + ', ' + lastUpdatedLabel
+                    : refreshTasksLabel
+              "
+              [attr.data-test-id]="testIds.refreshTasksButton"
+              [size]="obs.compactMode ? 'sm' : 'md'"
+              (click)="onRefreshTasksClick($event)"
+              class="valtimo-task-list__refresh-button"
             >
               <span
-                class="valtimo-task-list__refresh-label-resting"
-                [attr.data-test-id]="testIds.lastUpdated"
-                id="valtimo-task-list-last-updated"
+                class="valtimo-task-list__refresh-label"
+                [class.valtimo-task-list__refresh-label--refreshing]="$refreshing()"
               >
-                {{ 'task-list.lastUpdated' | translate: {time: ($lastUpdated() | date: 'HH:mm')} }}
+                <span
+                  class="valtimo-task-list__refresh-label-resting"
+                  [attr.data-test-id]="testIds.lastUpdated"
+                >
+                  {{ lastUpdatedLabel ?? refreshTasksLabel }}
+                </span>
+
+                <span class="valtimo-task-list__refresh-label-hover">
+                  {{ 'task-list.refreshTasks' | translate }}
+                </span>
+
+                <span class="valtimo-task-list__refresh-label-refreshing">
+                  {{ 'task-list.refreshing' | translate }}
+                </span>
               </span>
 
-              <span class="valtimo-task-list__refresh-label-hover">
-                {{ 'task-list.refreshTasks' | translate }}
-              </span>
+              <svg
+                class="cds--btn__icon"
+                [class.valtimo-task-list__refresh-icon--spinning]="$refreshing()"
+                cdsIcon="renew"
+                size="16"
+              ></svg>
+            </button>
+          }
 
-              <span class="valtimo-task-list__refresh-label-refreshing">
-                {{ 'task-list.refreshing' | translate }}
-              </span>
-            </span>
+          <v-overflow-menu [menuWidth]="250" placement="bottom-end">
+            <button
+              overflowTrigger
+              cdsButton="tertiary"
+              [attr.data-test-id]="testIds.moreButton"
+              [size]="obs.compactMode ? 'sm' : 'md'"
+            >
+              {{ 'task-list.more' | translate }}
 
-            <svg
-              class="cds--btn__icon"
-              [class.valtimo-task-list__refresh-icon--spinning]="$refreshing()"
-              cdsIcon="renew"
-              size="16"
-            ></svg>
-          </button>
-        }
+              <svg class="cds--btn__icon" cdsIcon="overflow-menu--vertical" size="16"></svg>
+            </button>
 
-        <v-overflow-menu [menuWidth]="250" placement="bottom-end">
-          <button
-            overflowTrigger
-            cdsButton="tertiary"
-            [attr.data-test-id]="testIds.moreButton"
-            [size]="obs.compactMode ? 'sm' : 'md'"
-          >
-            {{ 'task-list.more' | translate }}
-
-            <svg class="cds--btn__icon" cdsIcon="overflow-menu--vertical" size="16"></svg>
-          </button>
-
-          <v-overflow-menu-option
-            [testId]="testIds.autoRefreshOption"
-            (selected)="onAutoRefreshChange(!obs.autoRefresh)"
-          >
-            {{
-              (obs.autoRefresh ? 'task-list.turnOffAutoRefresh' : 'task-list.turnOnAutoRefresh')
-                | translate
-            }}
-          </v-overflow-menu-option>
-        </v-overflow-menu>
-      </div>
+            <v-overflow-menu-option
+              [testId]="testIds.autoRefreshOption"
+              (selected)="onAutoRefreshChange(!obs.autoRefresh)"
+            >
+              {{
+                (obs.autoRefresh ? 'task-list.turnOffAutoRefresh' : 'task-list.turnOnAutoRefresh')
+                  | translate
+              }}
+            </v-overflow-menu-option>
+          </v-overflow-menu>
+        </div>
+      }
     </div>
   </ng-template>
 </ng-container>

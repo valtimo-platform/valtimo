@@ -17,6 +17,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   HostListener,
   Inject,
   OnDestroy,
@@ -26,6 +27,7 @@ import {
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {Router} from '@angular/router';
 import {TaskService} from '../../services/task.service';
 import moment from 'moment';
@@ -48,6 +50,7 @@ import {
   Subscription,
   switchMap,
   tap,
+  timer,
 } from 'rxjs';
 import {
   ConfigService,
@@ -188,6 +191,15 @@ export class TaskListComponent implements OnInit, OnDestroy {
   public readonly autoRefresh$ = this.taskListRefreshService.autoRefresh$;
 
   public readonly $lastUpdated = signal<Date | null>(null);
+
+  // Ticks so the format still adds the date after midnight on an idle list
+  private readonly _$now = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
+
+  public readonly $lastUpdatedFormat = computed<string>(() =>
+    this.$lastUpdated()?.toDateString() === this._$now().toDateString() ? 'HH:mm' : 'd MMM HH:mm'
+  );
 
   public readonly $refreshing = signal<boolean>(false);
 
@@ -471,7 +483,12 @@ export class TaskListComponent implements OnInit, OnDestroy {
     if (autoRefresh) this.reload(true);
   }
 
-  public onRefreshTasksClick(): void {
+  public onRefreshTasksClick(event: MouseEvent): void {
+    // Mouse click (detail > 0): drop focus; keyboard keeps it
+    if (event.detail > 0) (event.currentTarget as HTMLElement).blur();
+
+    if (this.$refreshing()) return;
+
     this._refreshStartedAt = Date.now();
     this.$refreshing.set(true);
     this.reload(true);

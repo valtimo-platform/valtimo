@@ -16,8 +16,8 @@
 
 import {Injectable} from '@angular/core';
 import {ConfigService, UserSettingsService} from '@valtimo/shared';
-import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
-import {distinctUntilChanged, map, take} from 'rxjs/operators';
+import {BehaviorSubject, combineLatest, Observable, of} from 'rxjs';
+import {catchError, distinctUntilChanged, filter, take} from 'rxjs/operators';
 
 @Injectable()
 export class TaskListRefreshService {
@@ -27,11 +27,9 @@ export class TaskListRefreshService {
     'enableManualTaskListRefresh'
   );
 
-  public readonly autoRefresh$: Observable<boolean> = combineLatest([
-    this._userAutoRefresh$,
-    this._manualByDefault$,
-  ]).pipe(
-    map(([userAutoRefresh, manualByDefault]) => userAutoRefresh ?? !manualByDefault),
+  // Silent until the preference is known, so the list never briefly uses the wrong mode
+  public readonly autoRefresh$: Observable<boolean> = this._userAutoRefresh$.pipe(
+    filter((autoRefresh): autoRefresh is boolean => autoRefresh !== null),
     distinctUntilChanged()
   );
 
@@ -42,24 +40,33 @@ export class TaskListRefreshService {
 
   public loadPreference(): void {
     combineLatest([
-      this.userSettingsService.getUserSettings(),
+      this.userSettingsService.getUserSettings().pipe(catchError(() => of(null))),
       this._manualByDefault$.pipe(take(1)),
     ]).subscribe(([settings, manualByDefault]) => {
-      // Keep a choice made while loading
-      if (this._userAutoRefresh$.getValue() !== null) return;
-
       if (typeof settings?.taskListAutoRefresh === 'boolean') {
         this._userAutoRefresh$.next(settings.taskListAutoRefresh);
         return;
       }
 
-      // Copy deprecated toggle into own setting; removing it in 14 then changes nothing
-      this.setAutoRefresh(!manualByDefault);
+      this._userAutoRefresh$.next(!manualByDefault);
+
+      // Copy deprecated toggle into own setting; removing it in 14 then changes nothing.
+      // Settings failed to load: save nothing, try again next time.
+      if (settings) this.saveAutoRefresh(!manualByDefault).subscribe();
     });
   }
 
   public setAutoRefresh(autoRefresh: boolean): void {
+    const previous = this._userAutoRefresh$.getValue();
+
     this._userAutoRefresh$.next(autoRefresh);
-    this.userSettingsService.saveUserSettings({taskListAutoRefresh: autoRefresh}).subscribe();
+    // Error toast comes from the HTTP interceptor; show the stored value again
+    this.saveAutoRefresh(autoRefresh).subscribe({
+      error: () => this._userAutoRefresh$.next(previous),
+    });
+  }
+
+  private saveAutoRefresh(autoRefresh: boolean): Observable<unknown> {
+    return this.userSettingsService.saveUserSettings({taskListAutoRefresh: autoRefresh});
   }
 }

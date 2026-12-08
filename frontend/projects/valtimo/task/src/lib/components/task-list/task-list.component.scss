@@ -58,8 +58,8 @@
   visibility: hidden;
 }
 
-.valtimo-task-list__refresh-button:not(:disabled):hover,
-.valtimo-task-list__refresh-button:not(:disabled):focus-visible {
+.valtimo-task-list__refresh-button:not([aria-disabled='true']):hover,
+.valtimo-task-list__refresh-button:not([aria-disabled='true']):focus-visible {
   .valtimo-task-list__refresh-label-resting {
     opacity: 0;
     visibility: hidden;
@@ -68,6 +68,20 @@
   .valtimo-task-list__refresh-label-hover {
     opacity: 1;
     visibility: visible;
+  }
+}
+
+.valtimo-task-list__refresh-button[aria-disabled='true'] {
+  &,
+  &:hover,
+  &:active {
+    background-color: transparent;
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .cds--btn__icon {
+    fill: var(--cds-icon-disabled);
   }
 }
 

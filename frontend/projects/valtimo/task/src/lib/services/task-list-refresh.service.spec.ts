@@ -16,7 +16,7 @@
 
 import {TestBed} from '@angular/core/testing';
 import {ConfigService, UserSettings, UserSettingsService} from '@valtimo/shared';
-import {BehaviorSubject, of, Subject} from 'rxjs';
+import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {TaskListRefreshService} from './task-list-refresh.service';
 
 describe('TaskListRefreshService', () => {
@@ -55,8 +55,10 @@ describe('TaskListRefreshService', () => {
     service = TestBed.inject(TaskListRefreshService);
   });
 
-  it('refreshes automatically when neither the admin nor the user chose otherwise', () => {
-    expect(latestAutoRefresh()).toBeTrue();
+  it('emits nothing until the preference has loaded', () => {
+    service.loadPreference();
+
+    expect(latestAutoRefresh()).toBeUndefined();
   });
 
   it('copies a manual toggle into the setting of a user without a preference', () => {
@@ -99,6 +101,8 @@ describe('TaskListRefreshService', () => {
   });
 
   it('saves only its own setting so other user settings are kept', () => {
+    service.loadPreference();
+    userSettings$.next({taskListAutoRefresh: true});
     service.setAutoRefresh(false);
 
     expect(userSettingsService.saveUserSettings).toHaveBeenCalledOnceWith({
@@ -107,14 +111,23 @@ describe('TaskListRefreshService', () => {
     expect(latestAutoRefresh()).toBeFalse();
   });
 
-  it('keeps a choice made before the saved preference has loaded', () => {
+  it('shows the stored choice again when saving a new one fails', () => {
     service.loadPreference();
+    userSettings$.next({taskListAutoRefresh: true});
+    userSettingsService.saveUserSettings.and.returnValue(
+      throwError(() => new Error('save failed'))
+    );
     service.setAutoRefresh(false);
-    userSettings$.next({});
+
+    expect(latestAutoRefresh()).toBeTrue();
+  });
+
+  it('falls back to the toggle without saving when the settings cannot load', () => {
+    manualByDefault$.next(true);
+    service.loadPreference();
+    userSettings$.error(new Error('load failed'));
 
     expect(latestAutoRefresh()).toBeFalse();
-    expect(userSettingsService.saveUserSettings).toHaveBeenCalledOnceWith({
-      taskListAutoRefresh: false,
-    });
+    expect(userSettingsService.saveUserSettings).not.toHaveBeenCalled();
   });
 });
