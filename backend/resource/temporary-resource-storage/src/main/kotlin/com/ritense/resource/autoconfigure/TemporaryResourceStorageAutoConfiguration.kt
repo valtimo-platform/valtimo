@@ -17,6 +17,7 @@
 package com.ritense.resource.autoconfigure
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.ritense.resource.security.TemporaryResourceJsonUploadSizeFilter
 import com.ritense.resource.security.config.TemporaryResourceStorageHttpSecurityConfigurer
 import com.ritense.resource.service.ResourceStorageDelegate
 import com.ritense.resource.service.TemporaryResourceStorageDeletionService
@@ -92,8 +93,12 @@ class TemporaryResourceStorageAutoConfiguration {
     @Order(490)
     @Bean
     @ConditionalOnMissingBean(TemporaryResourceStorageHttpSecurityConfigurer::class)
-    fun temporaryResourceStorageHttpSecurityConfigurer(): TemporaryResourceStorageHttpSecurityConfigurer {
-        return TemporaryResourceStorageHttpSecurityConfigurer()
+    fun temporaryResourceStorageHttpSecurityConfigurer(
+        @Value("\${valtimo.temporaryResourceStorage.maxJsonUploadSizeInBytes:10485760}") maxJsonUploadSizeInBytes: Long,
+    ): TemporaryResourceStorageHttpSecurityConfigurer {
+        return TemporaryResourceStorageHttpSecurityConfigurer(
+            TemporaryResourceJsonUploadSizeFilter(maxJsonUploadSizeInBytes)
+        )
     }
 
     @Bean
