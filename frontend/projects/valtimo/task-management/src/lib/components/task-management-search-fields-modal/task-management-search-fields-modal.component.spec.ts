@@ -15,6 +15,7 @@
  */
 import {FormBuilder} from '@angular/forms';
 import {
+  TaskListSearchDropdownDataProvider,
   TaskListSearchField,
   TaskListSearchFieldDataType,
   TaskListSearchFieldFieldType,
@@ -63,5 +64,32 @@ describe('TaskManagementSearchFieldsModalComponent', () => {
     component.onSave();
 
     expect(emitted[0]?.title).toBe('First name');
+  });
+
+  [
+    {
+      fieldType: TaskListSearchFieldFieldType.SINGLE_SELECT_DROPDOWN,
+      expected: 'single-select-dropdown',
+    },
+    {
+      fieldType: TaskListSearchFieldFieldType.MULTI_SELECT_DROPDOWN,
+      expected: 'multi-select-dropdown',
+    },
+  ].forEach(({fieldType, expected}) => {
+    it(`emits the ${expected} field type the backend accepts`, () => {
+      component.form.patchValue({
+        fieldType: {content: expected, id: fieldType, selected: true},
+        dropdownDataProvider: {
+          content: 'database',
+          id: TaskListSearchDropdownDataProvider.DATABASE,
+          selected: true,
+        },
+      });
+      component.addDropdownValue({key: 'open', value: 'Open'});
+
+      component.onSave();
+
+      expect(emitted[0]?.fieldType as string).toBe(expected);
+    });
   });
 });
