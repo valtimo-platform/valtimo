@@ -34,6 +34,9 @@ object Config {
     /** Rebuild the perf-case OpenSearch index before searching, needed after restoring a database dump */
     val rebuildIndex: Boolean = prop("rebuildIndex", "false").toBoolean()
 
+    /** How long to wait for OpenSearch to catch up before giving up */
+    val openSearchWait: Duration = Duration.ofSeconds(prop("openSearchWaitSeconds", "1200").toLong())
+
     /** Comma separated search groups (S1..S10) for SearchSimulation */
     val groups: List<String> = prop("groups", "S1").split(",").map { it.trim().uppercase() }.filter { it.isNotEmpty() }
     /** Latency summary written by measured simulations; the harness points this into the results directory */

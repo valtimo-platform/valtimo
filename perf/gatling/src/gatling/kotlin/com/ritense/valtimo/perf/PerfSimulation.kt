@@ -36,6 +36,7 @@ abstract class PerfSimulation(private val scenario: String) : Simulation() {
                 "users" to Config.users,
                 "warmupSeconds" to Config.warmup.seconds,
                 "durationSeconds" to Config.duration.seconds,
+                "engine" to Config.engine,
             ) + metadata(),
         )
     }

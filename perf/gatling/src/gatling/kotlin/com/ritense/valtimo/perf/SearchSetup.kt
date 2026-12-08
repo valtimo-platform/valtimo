@@ -27,8 +27,7 @@ object SearchSetup {
             if (Config.rebuildIndex) {
                 PerfApi.rebuildOpenSearchIndex()
             }
-            val problems = PerfApi.openSearchProblems()
-            check(problems.isEmpty()) { "OpenSearch would fall back to PostgreSQL: $problems" }
+            PerfApi.awaitOpenSearchServing()
         }
         val documentCount = PerfApi.countDocuments().toInt()
         check(documentCount > 0) { "No perf-case documents; run SeedSimulation first" }

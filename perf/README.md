@@ -40,7 +40,13 @@ Prerequisites:
 - Nothing listens on port 8080.
 - The baseline is checked out in a second worktree, for example `git worktree add ../valtimo-baseline next-minor`.
 
-**Warning:** `run.sh` drops and recreates the local `gzac` database.
+**Warning:** `run.sh` changes the local stack:
+
+- It drops and recreates the local `gzac` database.
+- It empties the RabbitMQ queue `valtimo-audit`.
+- It limits the stream `valtimo-inbox` to 1 GB with the policy `perf-valtimo-inbox-retention`. To remove the limit, run `rabbitmqctl clear_policy perf-valtimo-inbox-retention`.
+
+Nothing in the dev stack reads these queues. Without this, a run's outbox events pile up and fill the Docker disk.
 
 ```bash
 # Seed once per checkout (about 15 minutes for 20,000 documents); keeps results/seed-<label>.dump
@@ -83,8 +89,11 @@ All settings are environment variables of `run.sh`:
 | `PERF_ENGINES` | `POSTGRES OPENSEARCH` | Engines for the search groups |
 | `PERF_DEFAULT_ENGINE` | `OPENSEARCH` | Engine during D1, W1, R1, L1 and M1 |
 | `PERF_SEARCH_GROUPS` / `PERF_OTHER` | per profile | Override the scenario list |
+| `PERF_PURGE_QUEUES` | `valtimo-audit` | RabbitMQ queues to empty on every reset |
+| `PERF_CAPPED_STREAMS` | `valtimo-inbox` | RabbitMQ streams to limit to 1 GB; streams cannot be emptied |
 | `PERF_SEED_COUNT` | `20000` | Documents to seed |
 | `PERF_JVM_OPTS` | `-Xms2g -Xmx2g -XX:+UseG1GC` | App JVM options. A JFR recording is always written to `app.jfr` |
+| `PERF_APP_PROPS` | log levels WARN | App properties. By default the dev app logs at DEBUG level to the console and the database. That drowns the measurement and fills the Docker disk |
 
 A full run takes about 25 scenario runs × 2 user levels × (warmup + duration), roughly two hours per repetition with
 the defaults. `PERF_PROFILE=quick PERF_USERS=20` takes about 20 minutes.

@@ -35,5 +35,10 @@ class SearchSimulation : PerfSimulation("search") {
             .assertions(global().failedRequests().percent().lt(1.0))
     }
 
-    override fun metadata() = mapOf("groups" to Config.groups, "engine" to engine)
+    // OpenSearch can start routing to PostgreSQL during a run, for example when the reconciler falls behind
+    override fun metadata() = mapOf(
+        "groups" to Config.groups,
+        "engine" to engine,
+        "openSearchProblemsAtEnd" to if (engine == "OPENSEARCH") PerfApi.openSearchProblems() else emptyList(),
+    )
 }

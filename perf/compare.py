@@ -47,8 +47,9 @@ def load_label(results: Path, label: str):
             pg = pg_delta(rep / f"{scenario}.pg-before.json", rep / f"{scenario}.pg-after.json")
             runs.setdefault(scenario, []).append({"stats": stats, "pg": pg, "rep": rep.name})
     counts = {}
-    for counts_file in reps[0].glob("counts-*.json"):
-        counts[counts_file.stem.removeprefix("counts-")] = json.loads(counts_file.read_text())
+    for rep in reps:
+        for counts_file in rep.glob("counts-*.json"):
+            counts.setdefault(counts_file.stem.removeprefix("counts-"), json.loads(counts_file.read_text()))
     return reps, runs, counts
 
 
@@ -226,7 +227,7 @@ def main():
                if scan_rows else ["None.", ""])
 
     out.extend(["## Search result counts", "",
-                "From the smoke run of each label's first repetition. Every difference means the two branches "
+                "From the first smoke run per engine of each label. Every difference means the two branches "
                 "answered a search differently.", ""])
     count_rows = []
     for engine in sorted(set(base_counts) | set(cand_counts)):

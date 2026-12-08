@@ -129,9 +129,20 @@ object PerfApi {
     }
 
     /**
-     * OpenSearch quietly routes searches to PostgreSQL while a reindex runs or its topology is stale, so check that it
-     * can actually serve perf-case before measuring it.
+     * OpenSearch quietly routes searches to PostgreSQL while a reindex runs, its topology is stale, or the reconciler
+     * (every 2 minutes) has not caught up, for example right after a database restore. Wait until it serves perf-case.
      */
+    fun awaitOpenSearchServing() {
+        val deadline = System.currentTimeMillis() + Config.openSearchWait.toMillis()
+        var problems = openSearchProblems()
+        while (problems.isNotEmpty()) {
+            check(System.currentTimeMillis() < deadline) { "OpenSearch would fall back to PostgreSQL: $problems" }
+            println("Waiting for OpenSearch to serve perf-case: $problems")
+            Thread.sleep(5000)
+            problems = openSearchProblems()
+        }
+    }
+
     fun openSearchProblems(): List<String> {
         val topology = mapper.readTree(send(get("/api/management/v1/document-opensearch/topology")).body())
         val reindex = send(get("/api/management/v1/document-opensearch/reindex/status")).body()
