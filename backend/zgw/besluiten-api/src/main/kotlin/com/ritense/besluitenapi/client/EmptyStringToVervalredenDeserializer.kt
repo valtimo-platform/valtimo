@@ -16,22 +16,23 @@
 
 package com.ritense.besluitenapi.client
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.core.JsonParser
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.JsonNode
 import java.io.IOException
 
 
-class EmptyStringToVervalredenDeserializer :  JsonDeserializer<Vervalreden?>() {
-    @Throws(IOException::class, JsonProcessingException::class)
+class EmptyStringToVervalredenDeserializer :  ValueDeserializer<Vervalreden?>() {
+    @Throws(IOException::class, JacksonException::class)
 
     override fun deserialize(jsonParser: JsonParser, context: DeserializationContext?): Vervalreden? {
         val node: JsonNode = jsonParser.readValueAsTree()
-        if (node.asText().isEmpty()) {
+        if (node.asTextLenient().isEmpty()) {
             return null
         }
-        return Vervalreden.valueOf(node.asText().uppercase())
+        return Vervalreden.valueOf(node.asTextLenient().uppercase())
     }
 }

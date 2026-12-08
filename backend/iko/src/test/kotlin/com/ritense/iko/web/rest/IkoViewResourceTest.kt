@@ -32,7 +32,7 @@ import org.springframework.aop.framework.ProxyFactory
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
@@ -60,7 +60,7 @@ internal class IkoViewResourceTest {
         }.proxy as IkoViewResource
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(MapperSingleton.get()))
+            .setMessageConverters(JacksonHttp.converter(MapperSingleton.get()))
             .setValidator(validator)
             .setControllerAdvice(ExceptionTranslator(Optional.empty()))
             .build();

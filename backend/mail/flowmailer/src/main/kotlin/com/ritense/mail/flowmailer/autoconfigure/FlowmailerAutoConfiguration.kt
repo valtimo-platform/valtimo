@@ -16,7 +16,7 @@
 
 package com.ritense.mail.flowmailer.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.mail.MailDispatcher
 import com.ritense.mail.flowmailer.config.FlowmailerProperties
 import com.ritense.mail.flowmailer.service.FlowmailerMailDispatcher
@@ -24,7 +24,7 @@ import com.ritense.mail.flowmailer.service.FlowmailerTokenService
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties
-import org.springframework.boot.web.client.RestTemplateBuilder
+import org.springframework.boot.restclient.RestTemplateBuilder
 import org.springframework.context.annotation.Bean
 import org.springframework.web.client.RestTemplate
 
@@ -34,8 +34,8 @@ class FlowmailerAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(RestTemplate::class)
-    fun restTemplate(): RestTemplate {
-        return RestTemplateBuilder().build()
+    fun restTemplate(restTemplateBuilder: RestTemplateBuilder): RestTemplate {
+        return restTemplateBuilder.build()
     }
 
     @Bean

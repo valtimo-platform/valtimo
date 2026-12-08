@@ -16,7 +16,7 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.deployment.StartableItemDeploymentDto
 import com.ritense.case.repository.StartableItemRepository
 import com.ritense.exporter.ExportFile
@@ -50,7 +50,7 @@ class StartableItemExporter(
         val exportFile = ExportFile(
             PATH.format(caseDefinitionKey, formattedVersion, caseDefinitionKey),
             objectMapper
-                .writer(ExportPrettyPrinter())
+                .writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(dtos)
         )
 

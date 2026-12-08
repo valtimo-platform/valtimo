@@ -16,8 +16,8 @@
 
 package com.ritense.document.web.rest
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.BaseTest
 import com.ritense.document.domain.InternalCaseStatus
 import com.ritense.document.domain.InternalCaseStatusColor
@@ -37,7 +37,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -67,7 +67,7 @@ class InternalCaseStatusResourceTest : BaseTest() {
         val internalCaseStatusResource = InternalCaseStatusResource(internalCaseStatusService)
         mockMvc = MockMvcBuilders.standaloneSetup(internalCaseStatusResource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(MapperSingleton.get()))
+            .setMessageConverters(JacksonHttp.converter(MapperSingleton.get()))
             .setValidator(LocalValidatorFactoryBean().apply { afterPropertiesSet() })
             .build()
 

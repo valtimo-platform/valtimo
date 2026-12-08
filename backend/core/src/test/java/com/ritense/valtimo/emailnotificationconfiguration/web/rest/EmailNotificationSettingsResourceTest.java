@@ -28,7 +28,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import com.ritense.valtimo.contract.json.MapperSingleton;
 import com.ritense.valtimo.emailnotificationsettings.domain.request.impl.EmailNotificationSettings;
 import com.ritense.valtimo.emailnotificationsettings.domain.request.impl.EmailNotificationSettingsRequestImpl;
@@ -62,6 +63,7 @@ class EmailNotificationSettingsResourceTest {
         emailNotificationSettingsResource = new EmailNotificationSettingsResource(emailNotificationService);
         mockMvc = MockMvcBuilders
             .standaloneSetup(emailNotificationSettingsResource)
+            .setMessageConverters(JacksonHttp.serverConverters())
             .build();
     }
 

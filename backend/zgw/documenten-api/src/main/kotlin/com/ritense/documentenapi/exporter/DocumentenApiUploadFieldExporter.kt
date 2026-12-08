@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.documentenapi.deployment.ZgwDocumentUploadField
 import com.ritense.documentenapi.repository.DocumentenApiUploadFieldRepository
 import com.ritense.exporter.ExportFile
@@ -48,7 +48,7 @@ class DocumentenApiUploadFieldExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(fields)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(fields)
             )
         )
     }

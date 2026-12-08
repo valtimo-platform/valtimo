@@ -34,13 +34,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.BaseIntegrationTest;
 import com.ritense.document.domain.impl.JsonDocumentContent;
 import com.ritense.document.domain.impl.JsonSchemaDocument;
 import com.ritense.document.domain.impl.request.AssignToDocumentsRequest;
 import com.ritense.document.web.rest.impl.JsonSchemaDocumentResource;
 import com.ritense.outbox.domain.BaseEvent;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import com.ritense.valtimo.contract.authentication.Team;
 import com.ritense.valtimo.contract.event.DocumentDeletedEvent;
 import java.util.List;
@@ -84,6 +85,7 @@ class JsonSchemaDocumentResourceIntegrationTest extends BaseIntegrationTest {
         jsonSchemaDocumentResource = new JsonSchemaDocumentResource(documentService);
         mockMvc = MockMvcBuilders
             .standaloneSetup(jsonSchemaDocumentResource)
+            .setMessageConverters(JacksonHttp.serverConverters())
             .setCustomArgumentResolvers(new org.springframework.data.web.PageableHandlerMethodArgumentResolver())
             .build();
     }

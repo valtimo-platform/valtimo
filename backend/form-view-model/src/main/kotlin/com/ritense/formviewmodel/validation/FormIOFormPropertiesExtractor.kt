@@ -16,7 +16,8 @@
 
 package com.ritense.formviewmodel.validation
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 
 object FormIOFormPropertiesExtractor {
     fun extractProperties(formDefinition: JsonNode): List<String> {
@@ -26,7 +27,7 @@ object FormIOFormPropertiesExtractor {
 
         fun extractKeys(node: JsonNode, prefix: String = "") {
             for (element in node) {
-                val key = element["key"].asText()
+                val key = element["key"].asTextLenient()
                 if (key == "submit") {
                     continue
                 }

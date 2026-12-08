@@ -16,17 +16,16 @@
 
 package com.ritense.formflow.domain.instance
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.ValueNode
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ValueNode
+import tools.jackson.module.kotlin.readValue
 import com.ritense.formflow.domain.definition.FormFlowNextStep
 import com.ritense.formflow.domain.definition.FormFlowStep
 import com.ritense.formflow.event.ApplicationEventPublisherHolder
 import com.ritense.formflow.event.FormFlowStepCompletedEvent
 import com.ritense.formflow.expression.ExpressionProcessorFactoryHolder
 import com.ritense.formflow.json.MapperSingleton
-import io.hypersistence.utils.hibernate.type.json.JsonType
 import jakarta.persistence.Column
 import jakarta.persistence.EmbeddedId
 import jakarta.persistence.Entity
@@ -34,8 +33,9 @@ import jakarta.persistence.FetchType
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
-import org.hibernate.annotations.Type
+import org.hibernate.annotations.JdbcTypeCode
 import java.util.Objects
+import org.hibernate.type.SqlTypes
 
 @Entity
 @Table(name = "form_flow_step_instance")
@@ -51,10 +51,10 @@ data class FormFlowStepInstance(
     val order: Int,
     @Column(name = "form_flow_step_instance_submission_order", nullable = false)
     var submissionOrder: Int,
-    @Type(value = JsonType::class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "submission_data")
     var submissionData: String? = null,
-    @Type(value = JsonType::class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "temporary_submission_data")
     var temporarySubmissionData: String? = null
     // On complete, clear temporary submission from the current step
@@ -161,7 +161,7 @@ data class FormFlowStepInstance(
     private fun merge(target: JsonNode?, source: JsonNode?): JsonNode? {
         return if (target is ObjectNode && source is ObjectNode) {
             source.properties().forEach { (key, sourceValue) ->
-                target.set<JsonNode>(key, merge(target[key], sourceValue))
+                target.set(key, merge(target[key], sourceValue))
             }
             target
         } else {

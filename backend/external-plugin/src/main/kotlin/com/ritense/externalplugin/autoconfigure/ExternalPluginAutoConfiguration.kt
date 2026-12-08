@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.repository.CaseTabRepository
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.case_.repository.CaseExternalPluginTabRepository
@@ -104,9 +104,9 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.boot.convert.DurationStyle
-import org.springframework.boot.web.client.RestTemplateBuilder
+import org.springframework.boot.restclient.RestTemplateBuilder
 import org.springframework.boot.web.servlet.FilterRegistrationBean
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
@@ -743,11 +743,13 @@ class ExternalPluginAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(ExternalPluginProcessLinkMapper::class)
     fun externalPluginProcessLinkMapper(
-        objectMapper: ObjectMapper,
         configurationRepository: ExternalPluginConfigurationRepository,
         definitionRepository: ExternalPluginDefinitionRepository,
         processLinkRepository: ExternalPluginProcessLinkRepository,
-    ) = ExternalPluginProcessLinkMapper(objectMapper, configurationRepository, definitionRepository, processLinkRepository)
+    ) = ExternalPluginProcessLinkMapper(configurationRepository, definitionRepository, processLinkRepository)
+
+    @Bean
+    fun externalPluginProcessLinkJacksonModule() = ExternalPluginProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(40)
@@ -757,11 +759,13 @@ class ExternalPluginAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(ExternalPluginTaskFormProcessLinkMapper::class)
     fun externalPluginTaskFormProcessLinkMapper(
-        objectMapper: ObjectMapper,
         configurationRepository: ExternalPluginConfigurationRepository,
         definitionRepository: ExternalPluginDefinitionRepository,
         taskFormProcessLinkRepository: ExternalPluginTaskFormProcessLinkRepository,
-    ) = ExternalPluginTaskFormProcessLinkMapper(objectMapper, configurationRepository, definitionRepository, taskFormProcessLinkRepository)
+    ) = ExternalPluginTaskFormProcessLinkMapper(configurationRepository, definitionRepository, taskFormProcessLinkRepository)
+
+    @Bean
+    fun externalPluginTaskFormProcessLinkJacksonModule() = ExternalPluginTaskFormProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(41)

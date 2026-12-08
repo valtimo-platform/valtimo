@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.service.BuildingBlockDocumentDefinitionService
 import com.ritense.document.domain.impl.JsonSchema

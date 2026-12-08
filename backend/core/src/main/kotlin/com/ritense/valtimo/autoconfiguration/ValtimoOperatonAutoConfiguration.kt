@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.autoconfiguration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.valtimo.operaton.authorization.OperatonExecutionProcessDefinitionMapper
 import com.ritense.valtimo.operaton.authorization.OperatonExecutionSpecificationFactory
@@ -61,7 +61,7 @@ import org.operaton.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Lazy
 import org.springframework.core.annotation.Order

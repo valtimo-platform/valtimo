@@ -16,7 +16,7 @@
 
 package com.ritense.outbox
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.outbox.domain.BaseEvent
 import com.ritense.outbox.domain.CloudEventData
 import io.cloudevents.CloudEvent

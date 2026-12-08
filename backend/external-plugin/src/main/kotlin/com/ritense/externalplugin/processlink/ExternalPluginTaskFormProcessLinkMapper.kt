@@ -16,8 +16,9 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginTaskFormProcessLink
 import com.ritense.externalplugin.domain.ExternalPluginTaskFormProcessLink.Companion.PROCESS_LINK_TYPE
 import com.ritense.externalplugin.processlink.web.dto.ExternalPluginTaskFormProcessLinkCreateRequestDto
@@ -54,21 +55,10 @@ import java.util.UUID
  * fallback when the configuration can no longer be resolved.
  */
 class ExternalPluginTaskFormProcessLinkMapper(
-    objectMapper: ObjectMapper,
     private val configurationRepository: ExternalPluginConfigurationRepository,
     private val definitionRepository: ExternalPluginDefinitionRepository,
     private val processLinkRepository: ExternalPluginTaskFormProcessLinkRepository,
 ) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            ExternalPluginTaskFormProcessLinkCreateRequestDto::class.java,
-            ExternalPluginTaskFormProcessLinkUpdateRequestDto::class.java,
-            ExternalPluginTaskFormProcessLinkResponseDto::class.java,
-            ExternalPluginTaskFormProcessLinkDeployDto::class.java,
-            ExternalPluginTaskFormProcessLinkExportResponseDto::class.java,
-        )
-    }
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE
 
@@ -218,6 +208,16 @@ class ExternalPluginTaskFormProcessLinkMapper(
     }
 
     companion object {
+        /** DTO subtypes of this link type, as a module: Jackson 3 mappers can't change once built. */
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("ExternalPluginTaskFormProcessLinkMapper").registerSubtypes(
+            ExternalPluginTaskFormProcessLinkCreateRequestDto::class.java,
+            ExternalPluginTaskFormProcessLinkUpdateRequestDto::class.java,
+            ExternalPluginTaskFormProcessLinkResponseDto::class.java,
+            ExternalPluginTaskFormProcessLinkDeployDto::class.java,
+            ExternalPluginTaskFormProcessLinkExportResponseDto::class.java,
+        )
+
         const val ISSUE_TYPE = "external-plugin-task-form"
     }
 }

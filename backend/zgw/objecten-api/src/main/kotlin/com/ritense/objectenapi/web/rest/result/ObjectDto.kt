@@ -17,6 +17,7 @@
 package com.ritense.objectenapi.web.rest.result
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.objectenapi.client.ObjectWrapper
 import java.net.URI
 import java.time.LocalDate
@@ -35,7 +36,7 @@ class ObjectDto(
                 objectWrapper.record.index,
                 objectWrapper.record.registrationAt,
                 if (objectWrapper.record.data?.get("title")?.isTextual == true) {
-                    objectWrapper.record.data.get("title").asText()
+                    objectWrapper.record.data.get("title").asTextLenient()
                 } else {
                     null
                 }

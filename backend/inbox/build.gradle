@@ -28,19 +28,21 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter"
     implementation("org.springframework.security:spring-security-core")
 
-    implementation "com.fasterxml.jackson.module:jackson-module-kotlin"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-kotlin"
     implementation "io.github.oshai:kotlin-logging:$kotlinLoggingVersion"
 
     implementation "io.cloudevents:cloudevents-core:$cloudEventsCoreVersion"
-    implementation "io.cloudevents:cloudevents-json-jackson:$cloudEventsCoreVersion"
+    implementation "io.cloudevents:cloudevents-json-jackson3:$cloudEventsCoreVersion"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation(project(":backend:test-utils-common")) {
+        transitive = false
+    }
     testImplementation "org.mockito.kotlin:mockito-kotlin:$mockitoKotlinVersion"
     testImplementation "org.springframework.security:spring-security-test"
     // Spring cloud stream RabbitMQ
     testImplementation "org.springframework.cloud:spring-cloud-starter-stream-rabbit:${springCloudStreamVersion}"
-    testImplementation "com.rabbitmq:amqp-client:$amqpCLientVersion"
+    testImplementation "com.rabbitmq:amqp-client"
     testImplementation 'org.awaitility:awaitility:4.2.0'
 
     jar {

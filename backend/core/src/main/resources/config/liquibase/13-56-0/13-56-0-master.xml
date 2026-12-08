@@ -22,5 +22,6 @@ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liqui
 
     <include file="20261014-external-plugin-contract-binding.xml" relativeToChangelogFile="true"/>
     <include file="20261014-external-plugin-contract-job.xml" relativeToChangelogFile="true"/>
+    <include file="20261124-operaton-upgrade-2-2-2.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

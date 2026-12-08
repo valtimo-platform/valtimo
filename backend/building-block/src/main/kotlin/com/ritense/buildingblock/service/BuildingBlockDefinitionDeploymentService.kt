@@ -16,8 +16,9 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.node.ArrayNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.importer.ValtimoImportService
@@ -175,10 +176,10 @@ class BuildingBlockDefinitionDeploymentService(
         if (jsonTree !is ArrayNode) return emptySet()
 
         return jsonTree.mapNotNull { node ->
-            if (node.get("processLinkType")?.asText() != "building-block") return@mapNotNull null
+            if (node.get("processLinkType")?.asTextLenient() != "building-block") return@mapNotNull null
 
-            val key = node.get("buildingBlockDefinitionKey")?.asText() ?: return@mapNotNull null
-            val versionTag = node.get("buildingBlockDefinitionVersionTag")?.asText() ?: return@mapNotNull null
+            val key = node.get("buildingBlockDefinitionKey")?.asTextLenient() ?: return@mapNotNull null
+            val versionTag = node.get("buildingBlockDefinitionVersionTag")?.asTextLenient() ?: return@mapNotNull null
 
             BuildingBlockDefinitionId.of(key, versionTag)
         }.toSet()

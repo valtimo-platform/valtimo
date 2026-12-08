@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.event
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.formflow.event.FormFlowStepCompletedEvent
 import com.ritense.outbox.OutboxService
 import org.springframework.context.event.EventListener

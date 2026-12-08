@@ -20,4 +20,9 @@ class EmptyDisplayTypeParameter : DisplayTypeParameter {
     override fun validate(): Boolean {
         return true
     }
+
+    // Value equality: Hibernate dirty-checks the display_type JSON column with equals
+    override fun equals(other: Any?) = other is EmptyDisplayTypeParameter
+
+    override fun hashCode() = javaClass.hashCode()
 }

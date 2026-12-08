@@ -18,7 +18,7 @@
 
 package com.ritense.document.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.DocumentMigrationPatch
 import com.ritense.document.domain.DocumentMigrationRequest

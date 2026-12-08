@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.event.DocumentExpired
 import com.ritense.document.repository.impl.JsonSchemaDocumentRepository

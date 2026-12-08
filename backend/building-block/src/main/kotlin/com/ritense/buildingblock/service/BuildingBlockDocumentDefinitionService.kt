@@ -16,8 +16,9 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.document.domain.impl.JsonSchema
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinition
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinitionId
@@ -93,7 +94,7 @@ class BuildingBlockDocumentDefinitionService(
             JsonSchemaDocumentDefinition::class.java,
             documentDefinition.id.toString(),
             {
-                definitionChecker.assertCanUpdateBuildingBlockDefinition(documentDefinition.id.buildingBlockDefinitionId())
+                definitionChecker.assertCanUpdateBuildingBlockDefinition(documentDefinition.id().buildingBlockDefinitionId())
 
                 repository.saveAndFlush(documentDefinition)
             }
@@ -102,7 +103,7 @@ class BuildingBlockDocumentDefinitionService(
 
     private fun applyKeyOverride(jsonSchema: JsonSchema, key: String): JsonSchema {
         val json = jsonSchema.asJson()
-        val currentName = json.get("\$id")?.asText()?.replace(".schema", "")
+        val currentName = json.get("\$id")?.asTextLenient()?.replace(".schema", "")
         return if (currentName == key) {
             jsonSchema
         } else {

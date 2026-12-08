@@ -70,7 +70,6 @@ internal class FormProcessLinkMapperTest {
     fun beforeEach() {
         MockitoAnnotations.openMocks(this)
         formProcessLinkMapper = FormProcessLinkMapper(
-            MapperSingleton.get(),
             formDefinitionService,
             formProcessLinkUsageResolver,
         )
@@ -222,7 +221,7 @@ internal class FormProcessLinkMapperTest {
             processDefinitionId = "processDefinitionId",
             activityId = "activityId",
             activityType = USER_TASK_CREATE,
-            formDefinitionId = formDefinition.id,
+            formDefinitionId = requireNotNull(formDefinition.id) { "id returned null" },
             viewModelEnabled = false
         )
 
@@ -249,7 +248,7 @@ internal class FormProcessLinkMapperTest {
             processDefinitionId = "processDefinitionId",
             activityId = "activityId",
             activityType = USER_TASK_CREATE,
-            formDefinitionId = formDefinition.id,
+            formDefinitionId = requireNotNull(formDefinition.id) { "id returned null" },
             viewModelEnabled = false
         )
 

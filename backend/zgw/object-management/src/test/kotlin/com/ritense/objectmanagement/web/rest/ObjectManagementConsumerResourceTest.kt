@@ -16,7 +16,7 @@
 
 package com.ritense.objectmanagement.web.rest
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.JsonNodeFactory
 import com.ritense.objectenapi.client.ObjectRecord
 import com.ritense.objectenapi.client.ObjectWrapper
 import com.ritense.objectmanagement.domain.ObjectManagementDto
@@ -34,7 +34,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
@@ -59,13 +59,12 @@ internal class ObjectManagementConsumerResourceTest {
         objectManagementService = mock()
         objectManagementConsumerResource = ObjectManagementConsumerResource(objectManagementService)
 
-        val mappingJackson2HttpMessageConverter = MappingJackson2HttpMessageConverter()
-        mappingJackson2HttpMessageConverter.objectMapper = MapperSingleton.get()
+        val mappingJacksonHttpMessageConverter = JacksonHttp.converter(MapperSingleton.get())
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(objectManagementConsumerResource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(mappingJackson2HttpMessageConverter)
+            .setMessageConverters(mappingJacksonHttpMessageConverter)
             .build()
     }
 

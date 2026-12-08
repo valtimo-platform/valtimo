@@ -16,7 +16,8 @@
 
 package com.ritense.verzoek
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.BaseIntegrationTest
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.case_.domain.definition.CaseDefinition
@@ -202,7 +203,7 @@ internal class VerzoekPluginValidationIntTest : BaseIntegrationTest() {
     private fun createPluginConfiguration(pluginDefinitionKey: String, pluginProperties: String): PluginConfiguration =
         pluginService.createPluginConfiguration(
             "my-configuration-$pluginDefinitionKey-${pluginProperties.hashCode()}",
-            objectMapper.readTree(pluginProperties).deepCopy(),
+            objectMapper.readTree(pluginProperties).deepCopy() as ObjectNode,
             pluginDefinitionKey
         )
 

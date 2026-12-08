@@ -16,8 +16,8 @@
 
 package com.ritense.zakenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.catalogiapi.CatalogiApiAuthentication
 import com.ritense.document.domain.Document
@@ -152,10 +152,10 @@ class ZakenApiPluginIT : BaseIntegrationTest() {
             }
         """.trimIndent()
 
-        processDefinitionId = repositoryService.createProcessDefinitionQuery()
+        processDefinitionId = requireNotNull(repositoryService.createProcessDefinitionQuery()
             .processDefinitionKey("zaken-api-plugin")
             .latestVersion()
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .id
 
         pluginProcessLinkRepository.save(

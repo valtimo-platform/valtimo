@@ -16,8 +16,9 @@
 
 package com.ritense.klantinteractiesapi.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
+import tools.jackson.databind.jsontype.NamedType
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath
 import com.ritense.klantinteractiesapi.KlantinteractiesApiAuthentication
 import com.ritense.klantinteractiesapi.client.dto.CreatePartijIdentificatorLink
@@ -29,6 +30,7 @@ import com.ritense.klantinteractiesapi.domain.PartijIdentificator
 import com.ritense.klantinteractiesapi.domain.PartijSoort
 import com.ritense.klantinteractiesapi.domain.PersoonPartijIndentificatie
 import com.ritense.klantinteractiesapi.domain.SoortObject
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.json.MapperSingleton
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -39,7 +41,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
 import org.springframework.web.client.RestClient
 import java.net.URI
 
@@ -51,17 +52,11 @@ class KlantinteractiesApiClientTest {
 
     @BeforeAll
     fun setUp() {
-        objectMapper = MapperSingleton.get().copy().apply {
+        objectMapper = MapperSingleton.get().rebuildWith {
             this.registerSubtypes(NamedType(PersoonPartijIndentificatie::class.java))
         }
 
-        restClientBuilder = RestClient.builder().messageConverters { converters ->
-            converters.forEach { converter ->
-                if (converter is MappingJackson2HttpMessageConverter) {
-                    converter.setObjectMapper(objectMapper)
-                }
-            }
-        }
+        restClientBuilder = JacksonHttp.restClientBuilder(objectMapper)
 
         mockApi = MockWebServer()
         mockApi.start()

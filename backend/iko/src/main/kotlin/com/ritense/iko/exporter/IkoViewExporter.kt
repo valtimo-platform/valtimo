@@ -16,7 +16,7 @@
 
 package com.ritense.iko.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -47,7 +47,7 @@ class IkoViewExporter(
 
         val ikoViewExport = ExportFile(
             PATH.format(request.ikoViewKey, request.ikoViewKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoViewDto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoViewDto)
         )
         return ExportResult(
             ikoViewExport, setOf(

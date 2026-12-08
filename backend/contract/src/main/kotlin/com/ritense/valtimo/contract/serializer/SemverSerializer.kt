@@ -16,13 +16,13 @@
 
 package com.ritense.valtimo.contract.serializer
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
 import org.semver4j.Semver
 
-class SemverSerializer : JsonSerializer<Semver>() {
-    override fun serialize(version: Semver, generator: JsonGenerator, provider: SerializerProvider?) {
+class SemverSerializer : ValueSerializer<Semver>() {
+    override fun serialize(version: Semver, generator: JsonGenerator, provider: SerializationContext?) {
         generator.writeString(version.toString())
     }
 }

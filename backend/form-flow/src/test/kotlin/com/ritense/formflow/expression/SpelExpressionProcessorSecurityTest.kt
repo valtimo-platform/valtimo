@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.expression
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.formflow.expression.spel.SpelExpressionProcessorFactory
 import com.ritense.formflow.json.MapperSingleton
 import org.assertj.core.api.Assertions.assertThat

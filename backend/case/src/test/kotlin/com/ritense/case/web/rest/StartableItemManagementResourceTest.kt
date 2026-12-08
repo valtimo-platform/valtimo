@@ -16,7 +16,7 @@
 
 package com.ritense.case.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.service.StartableItemManagementService
 import com.ritense.case.web.rest.dto.ManagementStartableItemDto
 import com.ritense.case.web.rest.dto.StartableItemDto
@@ -32,7 +32,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -59,8 +59,7 @@ class StartableItemManagementResourceTest {
         mapper = MapperSingleton.get()
 
         val resource = StartableItemManagementResource(managementService)
-        val converter = MappingJackson2HttpMessageConverter()
-        converter.objectMapper = mapper
+        val converter = JacksonHttp.converter(mapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)

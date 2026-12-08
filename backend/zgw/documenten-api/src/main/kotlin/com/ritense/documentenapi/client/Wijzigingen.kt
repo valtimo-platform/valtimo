@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi.client
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 data class Wijzigingen(
     val oud: JsonNode? = null,

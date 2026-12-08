@@ -16,8 +16,8 @@
 
 package com.ritense.notificatiesapi.listener
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.case.service.CaseDefinitionService
 import com.ritense.case_.domain.definition.CaseDefinition
 import com.ritense.notificatiesapi.event.NotificatiesApiNotificationReceivedEvent
@@ -261,7 +261,7 @@ class NotificatiesApiNotificationProcessLinkListenerTest {
     fun `should filter by kenmerken`() {
         val kenmerken = objectMapper.createObjectNode().put("bronorganisatie", "123456789")
         val properties = objectMapper.createObjectNode()
-        properties.set<ObjectNode>("kenmerken", kenmerken)
+        properties.set("kenmerken", kenmerken)
         val processLink = createProcessLink(
             activityType = ActivityTypeWithEventName.RECEIVE_TASK_END,
             actionProperties = properties,
@@ -280,7 +280,7 @@ class NotificatiesApiNotificationProcessLinkListenerTest {
     fun `should match when filter kenmerken match event kenmerken`() {
         val kenmerken = objectMapper.createObjectNode().put("bronorganisatie", "123456789")
         val properties = objectMapper.createObjectNode()
-        properties.set<ObjectNode>("kenmerken", kenmerken)
+        properties.set("kenmerken", kenmerken)
         val processLink = createProcessLink(
             activityType = ActivityTypeWithEventName.RECEIVE_TASK_END,
             actionProperties = properties,

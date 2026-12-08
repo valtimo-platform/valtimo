@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.catalogiapi.service.ZaaktypeUrlProvider
 import com.ritense.documentenapi.event.DocumentCreated
 import com.ritense.documentenapi.service.InformatieObjectCaseResolver

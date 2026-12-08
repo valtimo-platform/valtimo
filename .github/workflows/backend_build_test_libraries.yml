@@ -236,6 +236,47 @@ jobs:
       - name: Run MySQL integration test suite
         run: ./gradlew ${{ matrix.integration_test_suite }}Mysql
 
+  integration-testing-postgresql-17:
+    runs-on: ubuntu-22.04
+    needs: [determine-tests, check_cache, build_libraries]
+    # PostgreSQL 15 is the supported minimum (integration-testing); customers run 17.
+    # Same trigger as the MySQL matrix.
+    if: >
+      needs.check_cache.outputs.cache-hit != 'true' &&
+      (
+        (github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/')) ||
+        (
+          github.ref_type == 'branch' &&
+          (
+            startsWith(github.ref_name, 'development/') ||
+            startsWith(github.ref_name, 'rc/') ||
+            startsWith(github.ref_name, 'release/') ||
+            github.ref_name == 'next-minor' ||
+            github.ref_name == 'next-major'
+          )
+        )
+      )
+    strategy:
+      matrix:
+        integration_test_suite: ${{ fromJson(needs.determine-tests.outputs.integration_test_matrix) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: gradle
+      - name: Download built libraries
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-build-output
+          path: .
+      - name: Run integration test suite on PostgreSQL 17
+        env:
+          VALTIMO_TEST_POSTGRES_TAG: "17.4"
+        run: ./gradlew ${{ matrix.integration_test_suite }}
+
   security-testing:
     needs: [determine-tests, check_cache, build_libraries]
     strategy:
@@ -279,12 +320,14 @@ jobs:
       needs.unit-testing.result == 'success' &&
       needs.integration-testing.result == 'success' &&
       (needs.integration-testing-mysql.result == 'success' || needs.integration-testing-mysql.result == 'skipped') &&
+      (needs.integration-testing-postgresql-17.result == 'success' || needs.integration-testing-postgresql-17.result == 'skipped') &&
       (needs.security-testing.result == 'success' || needs.security-testing.result == 'skipped')
     needs:
       - check_cache
       - unit-testing
       - integration-testing
       - integration-testing-mysql
+      - integration-testing-postgresql-17
       - security-testing
       - build_libraries
     steps:

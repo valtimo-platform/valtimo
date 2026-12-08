@@ -16,8 +16,9 @@
 
 package com.ritense.processlink.importer
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.node.ArrayNode
 import com.ritense.authorization.AuthorizationContext
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.ValtimoImportTypes.Companion.GLOBAL_FORM
@@ -81,8 +82,8 @@ class GlobalProcessLinkImporter(
         }
 
         val importedActivities = jsonTree.mapNotNull { node ->
-            val activityId = node.path("activityId").asText(null) ?: return@mapNotNull null
-            val activityType = node.path("activityType").asText(null) ?: return@mapNotNull null
+            val activityId = node.path("activityId").asTextLenient(null) ?: return@mapNotNull null
+            val activityType = node.path("activityType").asTextLenient(null) ?: return@mapNotNull null
             activityId to activityType
         }.toSet()
 

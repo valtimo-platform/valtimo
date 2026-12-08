@@ -16,8 +16,10 @@
 
 package com.ritense.externalplugin.security
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asLongLenient
+import tools.jackson.databind.ObjectMapper
 import java.security.MessageDigest
 import java.time.Clock
 import java.time.Duration
@@ -76,11 +78,11 @@ class ExternalPluginReplyHandleSigner(
         val businessKeyNode = claims.get("bk")
         val businessKey = when {
             businessKeyNode == null || businessKeyNode.isNull -> null
-            businessKeyNode.isTextual -> businessKeyNode.asText()
+            businessKeyNode.isString -> businessKeyNode.asTextLenient()
             else -> return null
         }
         val expiresAt = claims.get("exp")?.takeIf { it.isIntegralNumber && it.canConvertToLong() }
-            ?.let { Instant.ofEpochSecond(it.asLong()) } ?: return null
+            ?.let { Instant.ofEpochSecond(it.asLongLenient()) } ?: return null
 
         if (!expiresAt.isAfter(clock.instant()) || cfg != configurationId) return null
         return ReplyHandle(cfg, processInstanceId, businessKey, expiresAt)
@@ -91,7 +93,7 @@ class ExternalPluginReplyHandleSigner(
     private fun decode(part: String): ByteArray? =
         if (part.isEmpty()) null else runCatching { decoder.decode(part) }.getOrNull()
 
-    private fun JsonNode.text(field: String): String? = get(field)?.takeIf { it.isTextual }?.asText()
+    private fun JsonNode.text(field: String): String? = get(field)?.takeIf { it.isString }?.asTextLenient()
 
     data class ReplyHandle(
         val configurationId: UUID,

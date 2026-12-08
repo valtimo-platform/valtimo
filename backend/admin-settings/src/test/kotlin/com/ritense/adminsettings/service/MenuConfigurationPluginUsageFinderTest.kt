@@ -16,7 +16,8 @@
 
 package com.ritense.adminsettings.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.adminsettings.web.rest.dto.MenuConfigurationDto
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatCode
@@ -34,7 +35,7 @@ import java.util.UUID
  */
 class MenuConfigurationPluginUsageFinderTest {
 
-    private val objectMapper = ObjectMapper()
+    private val objectMapper = MapperSingleton.get()
     private lateinit var menuConfigurationService: MenuConfigurationService
     private lateinit var finder: MenuConfigurationPluginUsageFinder
 

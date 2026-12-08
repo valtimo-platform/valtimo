@@ -16,10 +16,11 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.case_.domain.migration.MigrationTriggers
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.BlueprintType
@@ -59,11 +60,11 @@ class MigrationSuggestionService(
         }
         // A building block plan carries neither; the importer refuses both, so suggesting them would hand the author an unsaveable plan.
         if (target.blueprintType() != BlueprintType.BUILDING_BLOCK) {
-            plan.set<ObjectNode>(
+            plan.set(
                 "migrationTriggers",
                 objectMapper.valueToTree(MigrationTriggers(triggeredByButton = true))
             )
-            plan.set<ObjectNode>("conditions", objectMapper.createArrayNode())
+            plan.set("conditions", objectMapper.createArrayNode())
         }
 
         // Component suggestions only make sense once there is a source to migrate from.
@@ -80,7 +81,7 @@ class MigrationSuggestionService(
                     }
                     .getOrNull()
                     ?.let { suggestion ->
-                        plan.set<ObjectNode>(suggester.componentKey(), objectMapper.valueToTree(suggestion))
+                        plan.set(suggester.componentKey(), objectMapper.valueToTree(suggestion))
                     }
             }
             dropBlankRowsAnEntryHijacks(plan, target)
@@ -93,7 +94,7 @@ class MigrationSuggestionService(
     private fun dropBlankRowsAnEntryHijacks(plan: ObjectNode, target: BlueprintId) {
         val hijacked = (plan.get(ADD_BUILDING_BLOCK) as? ArrayNode)
             ?.flatMap { entry -> (entry.get(PROCESS_MIGRATION) as? ArrayNode)?.toList().orEmpty() }
-            ?.mapNotNull { row -> row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asText() }
+            ?.mapNotNull { row -> row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asTextLenient() }
             ?.toSet()
             .orEmpty()
         val rows = plan.get(PROCESS_MIGRATION) as? ArrayNode
@@ -103,7 +104,7 @@ class MigrationSuggestionService(
 
         val kept = objectMapper.createArrayNode()
         rows.forEach { row ->
-            val source = row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asText()
+            val source = row.get(SOURCE_PROCESS_KEY)?.takeUnless { it.isNull }?.asTextLenient()
             val hasTarget = row.get(TARGET_PROCESS_KEY)?.takeUnless { it.isNull } != null
             if (!hasTarget && source in hijacked) {
                 logger.info {
@@ -116,7 +117,7 @@ class MigrationSuggestionService(
                 kept.add(row)
             }
         }
-        if (kept.isEmpty()) plan.remove(PROCESS_MIGRATION) else plan.set<ObjectNode>(PROCESS_MIGRATION, kept)
+        if (kept.isEmpty()) plan.remove(PROCESS_MIGRATION) else plan.set(PROCESS_MIGRATION, kept)
     }
 
     /** Everything that would stop [plan] migrating onto [target], so the management API can reject it on save. The source is checked here rather than in the importer, where deploy order is not guaranteed. */
@@ -143,9 +144,9 @@ class MigrationSuggestionService(
     /** The blueprint version [plan] declares as its source, or null when it declares none or an unparseable one. */
     private fun declaredSourceOf(target: BlueprintId, plan: JsonNode): BlueprintId? {
         val source = plan.get("source")?.takeUnless { it.isNull } ?: return null
-        val versionTag = source.get("versionTag")?.asText()?.takeUnless { it.isBlank() } ?: return null
+        val versionTag = source.get("versionTag")?.asTextLenient()?.takeUnless { it.isBlank() } ?: return null
         val version = Semver.parse(versionTag) ?: return null
-        val key = source.get("key")?.asText()?.takeUnless { it.isBlank() } ?: target.getIdKey()
+        val key = source.get("key")?.asTextLenient()?.takeUnless { it.isBlank() } ?: target.getIdKey()
         return BlueprintMigrationId.blueprintIdOf(target.blueprintType(), key, version)
     }
 
@@ -189,8 +190,8 @@ class MigrationSuggestionService(
         running: BlueprintId = source,
     ): ObjectNode = MigrationRunCache.inRun {
         val node = objectMapper.createObjectNode()
-        node.set<JsonNode>("dataMigration", copyPatches(suggestEntryComponent(DATA_MIGRATION, source, target, source)))
-        node.set<JsonNode>(
+        node.set("dataMigration", copyPatches(suggestEntryComponent(DATA_MIGRATION, source, target, source)))
+        node.set(
             "processMigration",
             objectMapper.valueToTree(
                 suggestEntryComponent(PROCESS_MIGRATION, source, target, running) ?: emptyList<Any>()

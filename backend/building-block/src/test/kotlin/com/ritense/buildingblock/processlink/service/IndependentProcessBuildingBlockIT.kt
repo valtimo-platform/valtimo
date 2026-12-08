@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.processlink.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.processlink.domain.BuildingBlockInputMapping
@@ -148,7 +148,7 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         // Update building block document with result
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
         }
@@ -156,10 +156,10 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         runtimeService.correlateMessage("test-ready", instance.documentId.toString())
 
         // Use history since process completed
-        val result = historyService.createHistoricVariableInstanceQuery()
+        val result = requireNotNull(historyService.createHistoricVariableInstanceQuery()
             .processInstanceId(processInstance.id)
             .variableName("result")
-            .singleResult()
+            .singleResult()) { "result returned null" }
         assertThat(result.value).isEqualTo("approved")
     }
 
@@ -197,7 +197,7 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         // Update building block document with result mid-flight
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
         }
@@ -261,7 +261,7 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         // Update building block document with output result
         runWithoutAuthorization {
             val doc = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = doc.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = doc.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "processed")
             documentService.modifyDocument(doc, updatedContent)
         }
@@ -269,10 +269,10 @@ class IndependentProcessBuildingBlockIT @Autowired constructor(
         runtimeService.correlateMessage("test-ready", instance.documentId.toString())
 
         // Use history since process completed
-        val outputResult = historyService.createHistoricVariableInstanceQuery()
+        val outputResult = requireNotNull(historyService.createHistoricVariableInstanceQuery()
             .processInstanceId(processInstance.id)
             .variableName("outputResult")
-            .singleResult()
+            .singleResult()) { "outputResult returned null" }
         assertThat(outputResult.value).isEqualTo("processed")
     }
 

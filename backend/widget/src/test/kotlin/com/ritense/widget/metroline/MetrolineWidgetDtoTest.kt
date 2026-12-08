@@ -17,6 +17,7 @@
 package com.ritense.widget.metroline
 
 import com.ritense.valtimo.contract.json.MapperSingleton
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.widget.domain.WidgetColor
 import com.ritense.widget.web.rest.dto.WidgetDto
 import org.assertj.core.api.Assertions.assertThat
@@ -26,7 +27,7 @@ import java.util.UUID
 
 class MetrolineWidgetDtoTest {
 
-    private val objectMapper = MapperSingleton.get().copy().apply {
+    private val objectMapper = MapperSingleton.get().rebuildWith {
         registerSubtypes(MetrolineWidgetDto::class.java)
     }
 

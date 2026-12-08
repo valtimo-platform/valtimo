@@ -16,7 +16,7 @@
 
 package com.ritense.objectenapi.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.form.domain.FormDefinition
 import com.ritense.form.service.FormDefinitionService

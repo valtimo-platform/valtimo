@@ -16,13 +16,13 @@
 
 package com.ritense.plugin.domain
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.plugin.service.EncryptionService
 import com.ritense.plugin.service.PluginConfigurationEntityListener
-import io.hypersistence.utils.hibernate.type.json.JsonType
 import jakarta.persistence.Column
 import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
@@ -32,7 +32,8 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
-import org.hibernate.annotations.Type
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 
 @Entity
 @EntityListeners(PluginConfigurationEntityListener::class)
@@ -53,7 +54,7 @@ class PluginConfiguration(
     var objectMapper: ObjectMapper? = null,
 ) {
     // used to store unencrypted properties without dirtying the managed entity
-    @Type(value = JsonType::class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "properties", columnDefinition = "JSON")
     internal var rawProperties: ObjectNode? = null
 
@@ -66,7 +67,7 @@ class PluginConfiguration(
             }
             return field
         }
-        private set(value) {
+        protected set(value) {
             field = value
         }
 
@@ -79,7 +80,7 @@ class PluginConfiguration(
     fun updateProperties(propertiesForUpdate: ObjectNode) {
         val definedFieldNames = pluginDefinition.properties.map { it.fieldName }.toSet()
 
-        properties?.fieldNames()?.asSequence()?.toList()?.forEach { existingKey ->
+        properties?.propertyNames()?.asSequence()?.toList()?.forEach { existingKey ->
             if (existingKey !in definedFieldNames) {
                 properties?.remove(existingKey)
             }
@@ -131,11 +132,11 @@ class PluginConfiguration(
     private fun encryptProperty(property: JsonNode): JsonNode {
         val serializedValue = objectMapper!!.writeValueAsString(property)
         val encryptedValue = encryptionService!!.encrypt(serializedValue)
-        return TextNode(encryptedValue)
+        return StringNode(encryptedValue)
     }
 
     private fun decryptProperty(property: JsonNode): JsonNode {
-        val serializedValue = property.textValue()
+        val serializedValue = property.stringValue()
         val decryptedValue = encryptionService!!.decrypt(serializedValue)
         return objectMapper!!.readTree(decryptedValue)
     }
@@ -150,6 +151,6 @@ class PluginConfiguration(
 
     private fun nodeIsEmpty(node: JsonNode?): Boolean {
         return node == null || node.isNull ||
-            (node is TextNode && node.textValue() == "")
+            (node is StringNode && node.textOrNull() == "")
     }
 }

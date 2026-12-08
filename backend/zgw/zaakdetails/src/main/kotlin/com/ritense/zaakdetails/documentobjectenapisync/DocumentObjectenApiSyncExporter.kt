@@ -16,7 +16,7 @@
 
 package com.ritense.zaakdetails.documentobjectenapisync
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -44,7 +44,7 @@ class DocumentObjectenApiSyncExporter(
 
         val syncExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(
                 DocumentObjectenApiSyncRequest.of(syncConfig)
             )
         )

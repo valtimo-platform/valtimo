@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.document.domain.impl.JsonSchema
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinition
 import com.ritense.document.repository.impl.JsonSchemaDocumentDefinitionRepository
@@ -75,7 +75,7 @@ class BuildingBlockDocumentDefinitionServiceTest {
         verify(repository).saveAndFlush(captor.capture())
 
         val deployed = captor.firstValue
-        assertThat(deployed.id.name()).isEqualTo("my-block")
+        assertThat(requireNotNull(deployed.id) { "id returned null" }.name()).isEqualTo("my-block")
         assertThat(deployed.getSchema().asJson().get("\$id").asText()).isEqualTo("my-block.schema")
     }
 
@@ -102,7 +102,7 @@ class BuildingBlockDocumentDefinitionServiceTest {
         verify(repository).saveAndFlush(captor.capture())
 
         val deployed = captor.firstValue
-        assertThat(deployed.id.name()).isEqualTo("my-block")
+        assertThat(requireNotNull(deployed.id) { "id returned null" }.name()).isEqualTo("my-block")
         assertThat(deployed.getSchema().asJson().get("\$id").asText()).isEqualTo("my-block.schema")
     }
 }

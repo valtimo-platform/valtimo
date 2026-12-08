@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.processlink.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.TestBpmnErrorPlugin
@@ -213,10 +213,10 @@ class BuildingBlockBpmnErrorIT @Autowired constructor(
     }
 
     private fun processDefinitionId(processKey: String): String =
-        repositoryService.createProcessDefinitionQuery()
+        requireNotNull(repositoryService.createProcessDefinitionQuery()
             .processDefinitionKey(processKey)
             .latestVersion()
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .id
 
     private fun serviceTaskProcess(

@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.contract.iko
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 

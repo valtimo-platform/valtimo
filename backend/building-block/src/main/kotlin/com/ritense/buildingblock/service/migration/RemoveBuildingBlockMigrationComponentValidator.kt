@@ -16,7 +16,8 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.case_.service.migration.DataMigrationComponentValidator
 import com.ritense.case_.service.migration.DataMigrationPatchChecker
 import com.ritense.processdocument.migration.ProcessMigrationTargetChecker
@@ -49,7 +50,7 @@ class RemoveBuildingBlockMigrationComponentValidator(
         }
 
         return component.filter { it.isObject }.mapNotNull { entry ->
-            val key = entry.get("buildingBlockKey")?.takeIf { it.isTextual }?.asText()
+            val key = entry.get("buildingBlockKey")?.takeIf { it.isString }?.asTextLenient()
                 ?.takeUnless { it.isBlank() || it in linkedKeys }
                 ?: return@mapNotNull null
             "removes building block '$key', but '$source' links no version of it, so no case on '$source' " +
@@ -60,7 +61,7 @@ class RemoveBuildingBlockMigrationComponentValidator(
     /** Every nested instruction naming no target, said in terms of its entry — these copies reach no other validator, so a blank target would silently skip a process the entry is dissolving a block around. */
     private fun nestedInstructionsWithoutTarget(component: JsonNode): List<String> =
         component.filter { it.isObject }.flatMap { entry ->
-            val block = entry.get("buildingBlockKey")?.takeIf { it.isTextual }?.asText() ?: "?"
+            val block = entry.get("buildingBlockKey")?.takeIf { it.isString }?.asTextLenient() ?: "?"
             ProcessMigrationTargetChecker.sourcesWithoutTarget(entry.get("processMigration"))
                 .map { sourceKey ->
                     "removes building block '$block': ${ProcessMigrationTargetChecker.describe(sourceKey)}"

@@ -16,7 +16,7 @@
 
 package com.ritense.authorization.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.deployment.PermissionDto
 import com.ritense.authorization.permission.PermissionRepository
 import com.ritense.exporter.ExportFile
@@ -46,7 +46,7 @@ class GlobalPermissionExporter(
         return ExportResult(
             ExportFile(
                 PATH,
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(permissionDtos)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(permissionDtos)
             )
         )
     }

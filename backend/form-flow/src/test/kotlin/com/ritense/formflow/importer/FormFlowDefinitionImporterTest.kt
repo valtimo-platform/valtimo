@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.importer
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.formflow.service.FormFlowService
 import com.ritense.importer.ValtimoImportTypes.Companion.FORM
 import org.assertj.core.api.Assertions.assertThat

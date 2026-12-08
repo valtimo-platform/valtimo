@@ -17,7 +17,7 @@
 package com.ritense.case.service
 
 import CaseDefinitionDto
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case_.domain.definition.CaseDefinition
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.importer.ImportRequest

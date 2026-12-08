@@ -20,9 +20,9 @@ import static com.ritense.authorization.AuthorizationContext.runWithoutAuthoriza
 import static com.ritense.valtimo.contract.authentication.AuthoritiesConstants.ADMIN;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.document.domain.Document;
 import com.ritense.document.domain.DocumentDefinition;
 import com.ritense.document.domain.impl.request.ModifyDocumentRequest;
@@ -74,7 +74,7 @@ class OperatonProcessJsonSchemaDocumentAssociationServiceIntTest extends BaseInt
 
     @Test
     @WithMockUser(username = "john@ritense.com", authorities = ADMIN)
-    public void shouldStartMainProcessAndAssociateCallActivityCalledProcess() throws JsonProcessingException {
+    public void shouldStartMainProcessAndAssociateCallActivityCalledProcess() throws JacksonException {
         String processDocumentDefinitionKey = "call-activity-subprocess-example";
 
         final JsonNode jsonContent = objectMapper.readTree("{\"street\": \"Funenparks\"}");
@@ -138,7 +138,7 @@ class OperatonProcessJsonSchemaDocumentAssociationServiceIntTest extends BaseInt
 
     @Test
     @WithMockUser(username = "john@ritense.com", authorities = ADMIN)
-    public void shouldStartMainProcessAndNotAssociateSubProcess() throws JsonProcessingException {
+    public void shouldStartMainProcessAndNotAssociateSubProcess() throws JacksonException {
         String processDocumentDefinitionKey = "embedded-subprocess-example";
 
         runWithoutAuthorization(() -> {

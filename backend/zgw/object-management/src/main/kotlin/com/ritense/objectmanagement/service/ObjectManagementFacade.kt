@@ -16,7 +16,7 @@
 
 package com.ritense.objectmanagement.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.outbox.OutboxContext.Companion.runWithSuppressedOutbox
 import com.ritense.objectenapi.ObjectenApiPlugin

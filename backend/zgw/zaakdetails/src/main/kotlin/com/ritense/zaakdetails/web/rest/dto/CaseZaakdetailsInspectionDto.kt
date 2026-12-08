@@ -16,7 +16,7 @@
 
 package com.ritense.zaakdetails.web.rest.dto
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import java.net.URI
 import java.util.UUID
 
