@@ -38,10 +38,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 private const val PLATFORM_HOST = "https://platform-host.example.com"
 private const val CUSTOMER_HOST = "https://customer-host.example.org"
 
-/**
- * The allowlist through the real Spring binding: a platform default plus a customer addition, the
- * addition written as a list — the form `@Value` used to drop silently.
- */
+// Addition as a list: the form `@Value` dropped
 @AutoConfigureMockMvc
 @TestPropertySource(
     properties = [

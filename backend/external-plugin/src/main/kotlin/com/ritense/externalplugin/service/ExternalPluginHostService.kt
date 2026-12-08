@@ -61,21 +61,13 @@ class ExternalPluginHostService(
     private val encryptionService: EncryptionService,
     private val hostClient: ExternalPluginHostClient,
     private val hostUsageResolver: ExternalPluginHostUsageResolver,
-    /**
-     * Allowed host origins, `scheme://host[:port]`, optional leading `*.`. Empty = every host
-     * refused, unless [allowAnyHostOrigin].
-     */
     private val allowedHostOrigins: List<String> = emptyList(),
     /** Opt-in: plain HTTP to a non-loopback host. Off by default — pushes carry secrets. */
     private val allowPlaintextHostTransport: Boolean = false,
-    /** Allowlist off: any origin accepted. Default = legacy (on only when no origins are listed). */
     private val allowAnyHostOrigin: Boolean = allowedHostOrigins.isEmpty(),
 ) {
 
-    /**
-     * Startup check of the allowlist. Registered hosts outside it keep working — only a repoint or
-     * re-registration is refused — so they are reported, not blocked.
-     */
+    // Warn only: registered hosts outside the allowlist keep working until repointed
     @EventListener(ApplicationReadyEvent::class)
     @Transactional(readOnly = true)
     fun warnAboutHostOriginPolicy() {
@@ -464,11 +456,7 @@ class ExternalPluginHostService(
         )
     }
 
-    /**
-     * Refuses a base URL outside the operator allowlist; [allowAnyHostOrigin] lifts the check. An
-     * empty allowlist only denies all when the opt-out is explicitly off. Stops a repoint — or a
-     * stolen admin session — from collecting every configuration's secrets.
-     */
+    // Stops a repoint, or a stolen admin session, from collecting every configuration's secrets
     private fun requireAllowedHostOrigin(baseUrl: String) {
         if (allowAnyHostOrigin) return
         if (allowedHostOrigins.any { matchesAllowedOrigin(baseUrl, it) }) return

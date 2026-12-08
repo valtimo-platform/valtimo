@@ -36,7 +36,7 @@ valtimo:
     plugin:
         encryption-secret: "abcdefghijklmnop"
     external-plugin:
-        # Tests register hosts on random localhost ports; the matcher has no port wildcard.
+        # Random test ports; no port wildcard
         allow-any-host-origin: true
         contract-job:
             # Tests drive the dispatcher directly; a scheduled run would race them.

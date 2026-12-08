@@ -18,22 +18,16 @@ package com.ritense.externalplugin.autoconfigure
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 
-/**
- * Which plugin host addresses GZAC may register or repoint to. Bound via the Binder, not `@Value`:
- * `@Value` reads only a comma-separated string and silently drops YAML lists and indexed env vars.
- */
+// Not `@Value`: it drops YAML lists and indexed env vars
 @ConfigurationProperties(prefix = "valtimo.external-plugin")
 data class ExternalPluginHostSecurityProperties(
-    /** Platform default. `scheme://host[:port]`, optional leading `*.`. */
+    /** `scheme://host[:port]`, optional leading `*.`. */
     val allowedHostOrigins: List<String> = emptyList(),
-    /** Customer additions, merged with [allowedHostOrigins] — never replaces it. */
+    /** Added to [allowedHostOrigins], never replaces it. */
     val additionalAllowedHostOrigins: List<String> = emptyList(),
-    /**
-     * `true` accepts any origin, `false` enforces the allowlist even when empty (deny all). Unset =
-     * legacy: an empty allowlist accepts any origin. Next major: unset = `false`.
-     */
+    /** Unset: true only when no origins are listed. Next major: unset = false. */
     val allowAnyHostOrigin: Boolean? = null,
-    /** Opt-in: plain HTTP to a non-loopback host. Off by default — pushes carry secrets. */
+    /** Plain HTTP to a non-loopback host. Off by default: pushes carry secrets. */
     val allowPlaintextHostTransport: Boolean = false,
 ) {
     val effectiveAllowedHostOrigins: List<String>

@@ -77,10 +77,7 @@ class ExternalPluginHostServiceTest {
         service = serviceWith()
     }
 
-    /**
-     * Same collaborators, different policy knobs. Allowlist off by default so tests about other
-     * rules can register any address; allowlist tests turn it on.
-     */
+    // Allowlist off by default; allowlist tests turn it on
     private fun serviceWith(
         allowedHostOrigins: List<String> = emptyList(),
         allowPlaintextHostTransport: Boolean = false,

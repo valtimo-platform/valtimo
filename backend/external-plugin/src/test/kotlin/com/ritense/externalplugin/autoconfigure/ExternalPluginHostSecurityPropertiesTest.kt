@@ -65,7 +65,7 @@ class ExternalPluginHostSecurityPropertiesTest {
 
     @Test
     fun `combines indexed environment variables set in two places of one container`() {
-        // Platform sets _0, customer adds _1: one env, one property source, so Spring merges them.
+        // One property source, so _0 and _1 merge
         val properties = bindEnvironment(
             mapOf(
                 "VALTIMO_EXTERNALPLUGIN_ALLOWEDHOSTORIGINS_0" to "https://platform.example.com",
@@ -161,7 +161,7 @@ class ExternalPluginHostSecurityPropertiesTest {
     private fun bindEnvironment(variables: Map<String, Any>): ExternalPluginHostSecurityProperties {
         val environment = StandardEnvironment()
         environment.propertySources.addFirst(
-            // Spring maps env-var names only for a source named `systemEnvironment` or `*-systemEnvironment`.
+            // Env-var names map only for a source named `*systemEnvironment`
             SystemEnvironmentPropertySource(
                 "test-" + StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
                 variables,

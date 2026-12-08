@@ -18,11 +18,11 @@ New feature explanation.
 
 ## Enhancements
 
-### Allow an extra plugin host without overriding the platform default
+### Add plugin host addresses without replacing the default list
 
-Operators can now allow extra plugin host addresses with the new property `valtimo.external-plugin.additional-allowed-host-origins`. Its entries are added to `valtimo.external-plugin.allowed-host-origins` instead of replacing them, so a platform can ship a default host and a customer can add their own without repeating the platform's value.
+Operators can now allow extra plugin host addresses with the new setting `valtimo.external-plugin.additional-allowed-host-origins`. These addresses are added to the list in `valtimo.external-plugin.allowed-host-origins` instead of replacing it. A platform can ship its own addresses, and a customer can add theirs without copying the platform's.
 
-Both properties now accept every standard Spring list form: a comma-separated value, a YAML list, and indexed environment variables such as `VALTIMO_EXTERNALPLUGIN_ADDITIONALALLOWEDHOSTORIGINS_0`. Before, only the comma-separated form was read and the other forms were silently ignored.
+Both settings now accept the addresses in any form: one value with commas between the addresses, a list, or one environment variable per address. Before, only the value with commas worked, and addresses written in another form were ignored without a warning.
 
 More information: [Plugin host deployment, security considerations](https://ritense-1.gitbook.io/valtimo-dev-docs/operations/plugin-host-deployment#security-considerations).
 
@@ -44,5 +44,5 @@ A process with a timer start event, linked to a case definition with **Process c
 
 | Severity | Fix |
 |----------|-----|
-| Medium | The list of allowed plugin host addresses (`valtimo.external-plugin.allowed-host-origins`) is now also read when it is written as a YAML list or as indexed environment variables. Before, those forms were silently ignored, which left the list empty and allowed every address, so an administrator account could point a plugin host at any server and send it the service token, secret plugin settings and event broker credentials of its configurations. If you configured the list in one of those forms, it is now enforced: check that it contains the addresses of all your plugin hosts and apps (`scheme://host[:port]`). A deployment descriptor (`*.externalplugin.json`) whose host is not on the list stops Valtimo from starting. |
-| Medium | Without a list, Valtimo still accepts every plugin host address, but now logs a warning at startup. **A future major version will refuse every address when no list is configured.** Add your plugin host and app addresses to `valtimo.external-plugin.allowed-host-origins` or `valtimo.external-plugin.additional-allowed-host-origins` now. To refuse every address that is not listed already, set `valtimo.external-plugin.allow-any-host-origin=false`; to keep accepting every address, set it to `true`. Hosts that are already registered keep working in all cases; Valtimo logs a warning for each one outside the list. |
+| Medium | The list of allowed plugin host addresses (`valtimo.external-plugin.allowed-host-origins`) was ignored when it was written as a list or as one environment variable per address. Valtimo then allowed every address, so an administrator account could point a plugin host at any server and send it the secrets of its configurations. The list is now always used. If you wrote it in one of those forms, check that it contains the addresses of all your plugin hosts and apps (`scheme://host[:port]`). Valtimo does not start when a plugin host in a deployment file (`*.externalplugin.json`) is not on the list. |
+| Medium | Without a list, Valtimo still accepts every plugin host address, but now logs a warning at startup. **A future major version will refuse every address when there is no list.** Add your plugin host and app addresses to `valtimo.external-plugin.allowed-host-origins` or `valtimo.external-plugin.additional-allowed-host-origins` now. To refuse unlisted addresses already, set `valtimo.external-plugin.allow-any-host-origin=false`; to keep accepting every address, set it to `true`. Plugin hosts that are already connected keep working either way, and Valtimo logs a warning for each one that is not on the list. |

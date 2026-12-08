@@ -26,10 +26,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.TestPropertySource
 
-/**
- * Nothing configured keeps the pre-13.57 behaviour: any origin is accepted (with a startup
- * warning). Empty value clears the module test config's explicit opt-out.
- */
+// Empty value clears the module test config's opt-out
 @TestPropertySource(properties = ["valtimo.external-plugin.allow-any-host-origin="])
 class ExternalPluginHostAllowlistLegacyIntTest @Autowired constructor(
     private val properties: ExternalPluginHostSecurityProperties,
