@@ -54,6 +54,7 @@
         * [Document columns](configuration-guides/cases/zgw/document-columns.md)
         * [Document upload fields](configuration-guides/cases/zgw/document-upload-fields.md)
         * [Document tags](configuration-guides/cases/zgw/document-tags.md)
+        * [Document versions](configuration-guides/cases/zgw/document-versions.md)
 * [🧱 Building blocks](configuration-guides/building-blocks/README.md)
     * [General](configuration-guides/building-blocks/general.md)
     * [Document](configuration-guides/building-blocks/document.md)
