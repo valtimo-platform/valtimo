@@ -17,7 +17,12 @@
 package com.ritense.buildingblock.repository
 
 import com.ritense.buildingblock.processlink.domain.BuildingBlockProcessLink
+import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID
 
-interface BuildingBlockProcessLinkRepository : JpaRepository<BuildingBlockProcessLink, UUID>
+interface BuildingBlockProcessLinkRepository : JpaRepository<BuildingBlockProcessLink, UUID> {
+    fun findAllByBuildingBlockDefinitionId(
+        buildingBlockDefinitionId: BuildingBlockDefinitionId
+    ): List<BuildingBlockProcessLink>
+}

@@ -26,11 +26,13 @@ import com.ritense.document.domain.impl.listener.RelatedJsonSchemaDocumentAvaila
 import com.ritense.document.domain.impl.sequence.JsonSchemaDocumentDefinitionSequenceRecord;
 import com.ritense.document.exporter.JsonSchemaDocumentDefinitionExporter;
 import com.ritense.document.importer.CaseJsonSchemaDocumentDefinitionImporter;
+import com.ritense.document.listener.DocumentDefinitionBuildingBlockEventListener;
 import com.ritense.document.listener.DocumentDefinitionCaseEventListener;
 import com.ritense.document.listener.JsonSchemaDocumentTeamChangedListener;
 import com.ritense.document.repository.DocumentDefinitionRepository;
 import com.ritense.document.repository.DocumentDefinitionSequenceRepository;
 import com.ritense.document.repository.InternalCaseStatusHistoryRepository;
+import com.ritense.document.repository.impl.JsonSchemaDocumentDefinitionRepository;
 import com.ritense.document.repository.impl.JsonSchemaDocumentRepository;
 import com.ritense.document.service.CaseTagService;
 import com.ritense.document.service.DefaultCaseDocumentResolver;
@@ -272,6 +274,16 @@ public class DocumentAutoConfiguration {
     ) {
         return new DocumentDefinitionCaseEventListener(
             documentDefinitionService
+        );
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DocumentDefinitionBuildingBlockEventListener.class)
+    public DocumentDefinitionBuildingBlockEventListener documentDefinitionBuildingBlockEventListener(
+        JsonSchemaDocumentDefinitionRepository jsonSchemaDocumentDefinitionRepository
+    ) {
+        return new DocumentDefinitionBuildingBlockEventListener(
+            jsonSchemaDocumentDefinitionRepository
         );
     }
 

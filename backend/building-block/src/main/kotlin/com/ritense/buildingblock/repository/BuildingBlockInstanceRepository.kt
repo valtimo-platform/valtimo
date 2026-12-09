@@ -17,6 +17,7 @@
 package com.ritense.buildingblock.repository
 
 import com.ritense.buildingblock.domain.instance.BuildingBlockInstance
+import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID
 
@@ -25,6 +26,7 @@ interface BuildingBlockInstanceRepository :
     fun findByDocumentId(documentId: UUID): BuildingBlockInstance?
     fun findByProcessInstanceId(processInstanceId: String): BuildingBlockInstance?
     fun findAllByCaseDocumentId(caseDocumentId: UUID): List<BuildingBlockInstance>
+    fun countByDefinitionId(definitionId: BuildingBlockDefinitionId): Long
 
     /** The blocks a case owns directly. Nested blocks carry the same `caseDocumentId`, so they are excluded by their parent link and reached from their own parent instead. */
     fun findAllByCaseDocumentIdAndParentBuildingBlockInstanceIdIsNull(

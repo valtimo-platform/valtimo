@@ -48,7 +48,8 @@ class BuildingBlockManagementResourceTest {
             repository,
             managementService,
             importService,
-            exportService
+            exportService,
+            mock(),
         )
 
         val finalDefinition = BuildingBlockDefinition(

@@ -4974,6 +4974,20 @@
       "export": "Export \"{{value}}\"",
       "exportSuccessTitle": "Download will start shortly",
       "preparingDownload": "Preparing download"
+    },
+    "delete": {
+      "action": "Delete building block",
+      "confirmTitle": "Delete building block",
+      "confirmContent": "Are you sure you want to delete version {{versionTag}} of this building block?",
+      "success": "Building block deleted",
+      "blocked": {
+        "title": "Building block is in use",
+        "content": "Remove these references before deleting:",
+        "CASE_LINK": "Case definition {{caseDefinitionKey}} (version {{versionTag}})",
+        "STARTABLE_ITEM": "Case action in {{caseDefinitionKey}} (version {{versionTag}})",
+        "PROCESS_LINK": "Process link in {{processDefinitionId}} (activity {{activityId}})",
+        "INSTANCE": "Running instances: {{count}}"
+      }
     }
   },
   "migrationEditor": {

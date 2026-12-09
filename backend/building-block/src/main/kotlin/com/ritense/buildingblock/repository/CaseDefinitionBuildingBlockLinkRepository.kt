@@ -29,6 +29,10 @@ interface CaseDefinitionBuildingBlockLinkRepository :
 
     fun findAllByCaseDefinitionId(caseDefinitionId: CaseDefinitionId): List<CaseDefinitionBuildingBlockLink>
 
+    fun findAllByBuildingBlockDefinitionId(
+        buildingBlockDefinitionId: BuildingBlockDefinitionId
+    ): List<CaseDefinitionBuildingBlockLink>
+
     fun findByCaseDefinitionIdAndBuildingBlockDefinitionId(
         caseDefinitionId: CaseDefinitionId,
         buildingBlockDefinitionId: BuildingBlockDefinitionId
