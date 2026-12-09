@@ -175,9 +175,10 @@ image ships no plugins — `/data/preinstalled` starts empty (see
 database, the `/data/plugins` volume, and `HOST_ID`.
 
 The container runs as the unprivileged `node` user (uid 1000), so a Kubernetes deployment can set
-`runAsNonRoot`. `/data` is the only path the host writes to and is owned by that uid in the image;
-a mounted `/data/plugins` volume or read-only `/data/preinstalled` directory must be
-readable — and for `/data/plugins`, writable — by uid 1000.
+`runAsNonRoot`. The host writes only to `/data`, owned by that uid in the image, and to `/tmp`,
+where uploads and pre-installed packages are extracted. With a read-only root filesystem, mount a
+writable volume such as an `emptyDir` at `/tmp`. A mounted `/data/plugins` volume or read-only
+`/data/preinstalled` directory must be readable — and for `/data/plugins`, writable — by uid 1000.
 
 Building from a checkout instead: `docker build -f app/Dockerfile -t valtimo-plugin-host .` from
 `plugin-host/` — not `plugin-host/app/`; the context must contain `plugin-sdk/` — or
@@ -340,12 +341,56 @@ expiry are evaluated on GZAC's clock only.
 - **TLS required for non-loopback deployments.** GZAC refuses to register or repoint to a plain-HTTP
   remote address — the configuration push carries a service token, decrypted secret properties, and
   any broker credentials. Set `TLS_CERT_PATH` and `TLS_KEY_PATH`.
-- **GZAC-side switches.** Two Spring properties govern which hosts may be connected:
-  - `valtimo.external-plugin.allowed-host-origins` — comma-separated `scheme://host[:port]` entries;
-    `*.example.com` matches subdomains but not the bare apex; empty = unrestricted. Set it explicitly
-    to confine registration to known addresses.
+- **GZAC-side switches.** These Spring properties govern which hosts may be connected:
+  - `valtimo.external-plugin.allowed-host-origins` — the platform's allowed `scheme://host[:port]`
+    entries. `https://*.example.com` matches subdomains but not the bare apex.
+  - `valtimo.external-plugin.additional-allowed-host-origins` — the customer's extra entries, same
+    format. **Merged with** `allowed-host-origins`, never replaces it, so a customer can allow one
+    more host without knowing or repeating the platform's value.
+  - `valtimo.external-plugin.allow-any-host-origin` — `true` accepts any address (allowlist
+    ignored, startup warning); `false` enforces the allowlist even when it is empty, so every
+    address is refused. Unset: see below.
   - `valtimo.external-plugin.allow-plaintext-host-transport=true` — re-allows plain-HTTP remote hosts
     on a fully trusted network (defaults to strict).
+- **How the host allowlist behaves.** The check runs when a host is registered (admin screen or
+  deployment descriptor) and when its base URL changes. Calls to already registered hosts are never
+  blocked; GZAC logs a startup warning for each registered host outside the list.
+
+  | Configuration | Result |
+  |---|---|
+  | Nothing set | Any address accepted, with a startup warning. **A future major version will refuse every address here.** |
+  | One or both lists set | Only listed origins accepted |
+  | `allow-any-host-origin=true` | Any address accepted, with a startup warning |
+  | `allow-any-host-origin=false`, lists empty | Every address refused |
+
+  A refused deployment descriptor host (`*.externalplugin.json`) **stops GZAC from starting** — the
+  descriptor import runs at startup and fails on it. Add the descriptor's base URL origin to the list.
+  Set the list now; `allow-any-host-origin=false` already gives the future default.
+
+  All standard Spring forms bind:
+
+  ```yaml
+  valtimo:
+      external-plugin:
+          allowed-host-origins: https://plugin-host.platform.example   # comma-separated also works
+          additional-allowed-host-origins:
+              - https://plugin-host.customer.example
+              - https://*.apps.customer.example
+  ```
+
+  ```bash
+  VALTIMO_EXTERNALPLUGIN_ALLOWEDHOSTORIGINS=https://a.example,https://b.example
+  VALTIMO_EXTERNALPLUGIN_ADDITIONALALLOWEDHOSTORIGINS_0=https://c.example
+  # VALTIMO_EXTERNAL_PLUGIN_ADDITIONAL_ALLOWED_HOST_ORIGINS_0 binds too
+  ```
+
+  **Platform and customer both setting env vars.** All env vars of a container are one property
+  source, even when they are configured in two places, so indexed entries combine: platform
+  `VALTIMO_EXTERNALPLUGIN_ALLOWEDHOSTORIGINS_0` plus customer `…_1` allows both. It is fragile: a
+  customer `_0` silently replaces the platform host, a gap (`_0`, `_2`) stops GZAC from starting,
+  and next to a comma-separated platform value a customer `_1` is silently ignored. A list in
+  another source (YAML file, profile, `-D`) replaces the whole list. Customers should therefore use
+  `additional-allowed-host-origins`, which never touches the platform's value.
 - **Secret rotation is two-sided.** The host reads `ADMIN_TOKEN` once at boot. Order that minimises
   the outage: restart the host with the new token first (GZAC's pushes fail as warnings, the host
   may show Unreachable), then update the secret on the GZAC side via **Edit connection** — the next
