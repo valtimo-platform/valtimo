@@ -23,6 +23,7 @@ import com.ritense.documentenapi.client.CreateDocumentRequest
 import com.ritense.documentenapi.client.CreateDocumentResult
 import com.ritense.documentenapi.client.DocumentInformatieObject
 import com.ritense.documentenapi.client.DocumentLock
+import com.ritense.documentenapi.client.DocumentStatusType
 import com.ritense.documentenapi.client.DocumentStatusType.DEFINITIEF
 import com.ritense.documentenapi.client.DocumentStatusType.IN_BEWERKING
 import com.ritense.documentenapi.client.DocumentenApiClient
@@ -31,6 +32,7 @@ import com.ritense.documentenapi.client.ObjectInformatieObjectRequest
 import com.ritense.documentenapi.client.PatchDocumentRequest
 import com.ritense.documentenapi.domain.DocumentenApiVersion
 import com.ritense.documentenapi.event.DocumentCreated
+import com.ritense.documentenapi.exception.DefinitiveDocumentNotModifiableException
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.documentenapi.service.DocumentenApiVersionService.Companion.MINIMUM_VERSION
 import com.ritense.plugin.annotation.Plugin
@@ -38,6 +40,7 @@ import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.domain.PluginDefinition
 import com.ritense.plugin.service.PluginService
+import com.ritense.resource.domain.MetadataType
 import com.ritense.resource.domain.VirusScanResult
 import com.ritense.resource.domain.VirusScanStatus
 import com.ritense.resource.service.TemporaryResourceStorageService
@@ -69,8 +72,10 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal class DocumentenApiPluginTest {
 
@@ -814,10 +819,12 @@ internal class DocumentenApiPluginTest {
         documentenApiVersionService: DocumentenApiVersionService,
         authenticationMock: DocumentenApiAuthentication = mock(),
         apiVersion: String? = null,
+        storageService: TemporaryResourceStorageService = mock(),
+        virusScanEnabled: Boolean = false,
     ): DocumentenApiPlugin {
         val plugin = DocumentenApiPlugin(
             client = client,
-            storageService = mock(),
+            storageService = storageService,
             applicationEventPublisher = mock(),
             objectMapper = MapperSingleton.get(),
             documentDeleteHandlers = listOf(),
@@ -825,7 +832,7 @@ internal class DocumentenApiPluginTest {
             pluginService = pluginService,
             runtimeService = runtimeService,
             virusScanService = virusScanService,
-            virusScanEnabledForDocumentenApiPlugin = false,
+            virusScanEnabledForDocumentenApiPlugin = virusScanEnabled,
             caseDocumentResolver = caseDocumentResolver,
         )
         plugin.url = URI("http://some-url")
@@ -1382,4 +1389,229 @@ internal class DocumentenApiPluginTest {
             exception.message
         )
     }
+
+    @Test
+    fun `should upload new version of document via plugin action`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val storageService: TemporaryResourceStorageService = mock()
+        val documentenApiVersionService: DocumentenApiVersionService = mock()
+        whenever(documentenApiVersionService.getVersionByTag(null)).thenReturn(DocumentenApiVersion(version = "1.0.0"))
+        val plugin = createPlugin(documentenApiVersionService, authenticationMock, storageService = storageService)
+
+        val execution = mock<DelegateExecution>()
+        val caseDocumentId = UUID.fromString("123e4567-e89b-12d3-a456-426655440000")
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(execution.businessKey).thenReturn(caseDocumentId.toString())
+        whenever(execution.getVariable(DOCUMENT_URL_PROCESS_VAR)).thenReturn(documentUrl.toString())
+        whenever(execution.getVariable(RESOURCE_ID_PROCESS_VAR)).thenReturn("tempResourceId")
+        whenever(storageService.getResourceContentAsInputStream("tempResourceId"))
+            .thenReturn("new content".byteInputStream())
+        whenever(storageService.getResourceMetadata("tempResourceId")).thenReturn(
+            mapOf(MetadataType.FILE_NAME.key to "besluit-v2.pdf", MetadataType.FILE_SIZE.key to "11")
+        )
+
+        val current = informatieObject(documentUrl, versie = 1)
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl)).thenReturn(current)
+        whenever(client.lockInformatieObject(authenticationMock, documentUrl)).thenReturn(DocumentLock("lock"))
+        whenever(client.modifyInformatieObject(eq(authenticationMock), eq(documentUrl), any(), any()))
+            .thenReturn(informatieObject(documentUrl, versie = 2))
+
+        plugin.uploadNewDocumentVersion(execution)
+
+        val patchCaptor = argumentCaptor<PatchDocumentRequest>()
+        verify(client).modifyInformatieObject(eq(authenticationMock), eq(documentUrl), patchCaptor.capture(), eq(caseDocumentId))
+        val patch = patchCaptor.firstValue
+        assertEquals("new content", patch.inhoud!!.readAllBytes().decodeToString())
+        assertEquals(11L, patch.bestandsomvang)
+        assertEquals("besluit-v2.pdf", patch.bestandsnaam)
+        assertEquals(current.titel, patch.titel)
+        assertEquals(current.status, patch.status)
+        assertEquals("lock", patch.lock)
+        verify(client).unlockInformatieObject(eq(authenticationMock), eq(documentUrl), any())
+        verify(execution).setVariable(DocumentenApiPlugin.DOCUMENT_VERSION_PROCESS_VAR, 2)
+    }
+
+    @Test
+    fun `should not upload new version of definitive document when version does not support it`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val documentenApiVersionService: DocumentenApiVersionService = mock()
+        whenever(documentenApiVersionService.getVersionByTag("1.0.0"))
+            .thenReturn(DocumentenApiVersion(version = "1.0.0", supportsUpdatingDefinitiveDocument = false))
+        val plugin = createPlugin(documentenApiVersionService, authenticationMock, apiVersion = "1.0.0")
+
+        val caseDocumentId = UUID.randomUUID()
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl))
+            .thenReturn(informatieObject(documentUrl, versie = 1, status = DEFINITIEF))
+        whenever(client.lockInformatieObject(authenticationMock, documentUrl)).thenReturn(DocumentLock("lock"))
+
+        assertThrows<DefinitiveDocumentNotModifiableException> {
+            plugin.uploadNewVersion(caseDocumentId, documentUrl, "x".byteInputStream(), mapOf())
+        }
+
+        verify(client, never()).modifyInformatieObject(any(), any(), any(), any())
+        verify(client).unlockInformatieObject(eq(authenticationMock), eq(documentUrl), any())
+    }
+
+    @Test
+    fun `should unlock document when uploading new version fails`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val documentenApiVersionService: DocumentenApiVersionService = mock()
+        whenever(documentenApiVersionService.getVersionByTag(null)).thenReturn(DocumentenApiVersion(version = "1.0.0"))
+        val plugin = createPlugin(documentenApiVersionService, authenticationMock)
+
+        val caseDocumentId = UUID.randomUUID()
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl))
+            .thenReturn(informatieObject(documentUrl, versie = 1))
+        whenever(client.lockInformatieObject(authenticationMock, documentUrl)).thenReturn(DocumentLock("lock"))
+        whenever(client.modifyInformatieObject(any(), any(), any(), any())).thenThrow(IllegalStateException("boom"))
+
+        assertThrows<IllegalStateException> {
+            plugin.uploadNewVersion(caseDocumentId, documentUrl, "x".byteInputStream(), mapOf())
+        }
+
+        verify(client).unlockInformatieObject(eq(authenticationMock), eq(documentUrl), any())
+    }
+
+    @Test
+    fun `should not lock or modify document when new version contains a virus`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val plugin = createPlugin(mock(), authenticationMock, virusScanEnabled = true)
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(virusScanService.scan(any<ByteArray>()))
+            .thenReturn(VirusScanResult(VirusScanStatus.VIRUS_FOUND, mapOf("stream" to listOf("Eicar-Test-Signature"))))
+
+        assertThrows<VirusDetectedException> {
+            plugin.uploadNewVersion(UUID.randomUUID(), documentUrl, "infected".byteInputStream(), mapOf())
+        }
+
+        verify(client, never()).lockInformatieObject(any(), any())
+        verify(client, never()).modifyInformatieObject(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `should not modify or unlock document when it cannot be locked`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val documentenApiVersionService: DocumentenApiVersionService = mock()
+        whenever(documentenApiVersionService.getVersionByTag(null)).thenReturn(DocumentenApiVersion(version = "1.0.0"))
+        val plugin = createPlugin(documentenApiVersionService, authenticationMock)
+        val caseDocumentId = UUID.randomUUID()
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl))
+            .thenReturn(informatieObject(documentUrl, versie = 1))
+        whenever(client.lockInformatieObject(authenticationMock, documentUrl))
+            .thenThrow(IllegalStateException("already locked"))
+
+        assertThrows<IllegalStateException> {
+            plugin.uploadNewVersion(caseDocumentId, documentUrl, "x".byteInputStream(), mapOf())
+        }
+
+        verify(client, never()).modifyInformatieObject(any(), any(), any(), any())
+        verify(client, never()).unlockInformatieObject(any(), any(), any())
+    }
+
+    @Test
+    fun `should keep current file name and format when new version metadata has none`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val documentenApiVersionService: DocumentenApiVersionService = mock()
+        whenever(documentenApiVersionService.getVersionByTag(null)).thenReturn(DocumentenApiVersion(version = "1.0.0"))
+        val plugin = createPlugin(documentenApiVersionService, authenticationMock)
+        val caseDocumentId = UUID.randomUUID()
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl))
+            .thenReturn(informatieObject(documentUrl, versie = 1))
+        whenever(client.lockInformatieObject(authenticationMock, documentUrl)).thenReturn(DocumentLock("lock"))
+        whenever(client.modifyInformatieObject(any(), any(), any(), any()))
+            .thenReturn(informatieObject(documentUrl, versie = 2))
+
+        plugin.uploadNewVersion(caseDocumentId, documentUrl, "x".byteInputStream(), mapOf())
+
+        val patchCaptor = argumentCaptor<PatchDocumentRequest>()
+        verify(client).modifyInformatieObject(any(), any(), patchCaptor.capture(), any())
+        assertEquals("besluit.pdf", patchCaptor.firstValue.bestandsnaam)
+        assertNull(patchCaptor.firstValue.formaat)
+        assertNull(patchCaptor.firstValue.bestandsomvang)
+    }
+
+    @Test
+    fun `should not serialize content fields in a metadata-only patch`() {
+        val json = MapperSingleton.get().writeValueAsString(
+            PatchDocumentRequest(
+                creatiedatum = LocalDate.of(2026, 1, 1),
+                titel = "titel",
+                auteur = "auteur",
+                taal = "nld",
+            )
+        )
+
+        assertFalse(json.contains("inhoud"))
+        assertFalse(json.contains("bestandsomvang"))
+        assertFalse(json.contains("formaat"))
+    }
+
+    @Test
+    fun `should serialize new version content as base64`() {
+        val json = MapperSingleton.get().writeValueAsString(
+            PatchDocumentRequest(
+                creatiedatum = LocalDate.of(2026, 1, 1),
+                titel = "titel",
+                auteur = "auteur",
+                taal = "nld",
+                inhoud = "nieuw".byteInputStream(),
+                bestandsomvang = 5L,
+            )
+        )
+
+        assertTrue(json.contains("\"inhoud\":\"bmlldXc=\""))
+        assertTrue(json.contains("\"bestandsomvang\":5"))
+    }
+
+    @Test
+    fun `should throw when upload-new-document-version has no temporary document`() {
+        val plugin = createPlugin(mock())
+        val execution = mock<DelegateExecution>()
+        whenever(execution.businessKey).thenReturn(UUID.randomUUID().toString())
+        whenever(execution.getVariable(DOCUMENT_URL_PROCESS_VAR))
+            .thenReturn("http://some-url/enkelvoudiginformatieobjecten/123")
+
+        val exception = assertThrows<IllegalStateException> {
+            plugin.uploadNewDocumentVersion(execution)
+        }
+
+        assertEquals("Failed to store document. No process variable '$RESOURCE_ID_PROCESS_VAR' found.", exception.message)
+        verify(client, never()).lockInformatieObject(any(), any())
+    }
+
+    @Test
+    fun `should throw when upload-new-document-version targets a document of another Documenten API`() {
+        val plugin = createPlugin(mock())
+        val execution = mock<DelegateExecution>()
+        whenever(execution.businessKey).thenReturn(UUID.randomUUID().toString())
+        whenever(execution.getVariable(DOCUMENT_URL_PROCESS_VAR))
+            .thenReturn("http://other-api/enkelvoudiginformatieobjecten/123")
+
+        assertThrows<IllegalStateException> {
+            plugin.uploadNewDocumentVersion(execution)
+        }
+
+        verify(client, never()).lockInformatieObject(any(), any())
+    }
+
+    private fun informatieObject(
+        documentUrl: URI,
+        versie: Int,
+        status: DocumentStatusType = IN_BEWERKING,
+    ) = DocumentInformatieObject(
+        url = documentUrl,
+        bronorganisatie = Rsin("000000000"),
+        creatiedatum = LocalDate.now(),
+        titel = "Besluit",
+        auteur = "auteur",
+        taal = "nld",
+        versie = versie,
+        beginRegistratie = OffsetDateTime.now(),
+        bestandsnaam = "besluit.pdf",
+        status = status,
+    )
 }

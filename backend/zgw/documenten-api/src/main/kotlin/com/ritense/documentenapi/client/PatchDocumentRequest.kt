@@ -18,7 +18,9 @@ package com.ritense.documentenapi.client
 
 import com.fasterxml.jackson.annotation.JsonFormat
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import com.ritense.documentenapi.web.rest.dto.ModifyDocumentRequest
+import java.io.InputStream
 import java.time.LocalDate
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -39,7 +41,11 @@ class PatchDocumentRequest(
     val vertrouwelijkheidaanduiding: String? = null,
     val informatieobjecttype: String? = null,
     val trefwoorden: List<String>? = null,
-    var lock: String? = null
+    var lock: String? = null,
+    @JsonSerialize(using = Base64StreamSerializer::class)
+    val inhoud: InputStream? = null,
+    val bestandsomvang: Long? = null,
+    val formaat: String? = null,
 ) {
     constructor(modifyDocumentRequest: ModifyDocumentRequest) : this(
         modifyDocumentRequest.creatiedatum,

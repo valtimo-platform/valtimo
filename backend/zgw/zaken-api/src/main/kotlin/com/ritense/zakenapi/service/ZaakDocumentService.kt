@@ -499,6 +499,27 @@ class ZaakDocumentService(
         )
     }
 
+    fun uploadNewVersion(
+        pluginConfigurationId: String,
+        caseDocumentId: UUID,
+        documentId: String,
+        content: InputStream,
+        fileName: String?,
+        fileSize: Long,
+        contentType: String?,
+    ): RelatedFile? {
+        getVerifiedInformatieObject(pluginConfigurationId, caseDocumentId, documentId)
+        return documentenApiService.uploadNewVersion(
+            pluginConfigurationId,
+            caseDocumentId,
+            documentId,
+            content,
+            fileName,
+            fileSize,
+            contentType,
+        )
+    }
+
     /**
      * Asserts that the given document is related to the given case, throwing when it is not.
      * Use this from read/download paths (e.g. document preview) that would otherwise serve
