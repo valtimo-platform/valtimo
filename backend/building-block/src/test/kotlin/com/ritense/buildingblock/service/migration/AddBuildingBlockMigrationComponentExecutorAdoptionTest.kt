@@ -242,7 +242,9 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         executor.execute(migrationId, target, caseDocumentId)
 
         val written = argumentCaptor<Map<String, Any?>>()
-        verify(valueResolverService).preProcessValuesForNewDocument(written.capture(), any<BlueprintId>())
+        verify(valueResolverService).preProcessValuesForNewDocument(
+            written.capture(), eq(BuildingBlockDefinitionId.of("bijstand-uitvoeren", "1.0.0"))
+        )
         assertThat(written.lastValue.values).doesNotContainNull()
         assertThat(written.lastValue).hasSize(1)
         assertThat(created).hasSize(1)
