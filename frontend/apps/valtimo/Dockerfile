@@ -1,4 +1,4 @@
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginx/nginx-unprivileged:1.31.10-alpine
 
 COPY --chown=1000:1000 ./deployment/valtimo /usr/share/nginx/html
 COPY ./conf/default.conf /etc/nginx/conf.d/default.conf
