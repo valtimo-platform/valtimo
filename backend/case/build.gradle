@@ -70,7 +70,6 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-autoconfigure"
 
     implementation "org.liquibase:liquibase-core"
-    implementation "org.liquibase.ext:liquibase-hibernate7:${liquibaseHibernate7Version}"
 
     implementation "io.github.oshai:kotlin-logging:${kotlinLoggingVersion}"
     implementation "com.github.erosb:everit-json-schema:${everitJsonSchemaVersion}"

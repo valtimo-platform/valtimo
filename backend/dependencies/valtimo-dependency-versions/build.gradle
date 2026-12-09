@@ -41,6 +41,8 @@ dependencies {
         api("org.jboss.resteasy:resteasy-core:${resteasyVersion}")
         api("org.jboss.resteasy:resteasy-multipart-provider:${resteasyVersion}")
         api("com.github.luben:zstd-jni:${zstdJniVersion}")
+        // Liquibase 5 is FSL-licensed; strictly, because Boot's BOM asks for 5.x
+        api("org.liquibase:liquibase-core") { version { strictly(liquibaseVersion) } }
         api(project(":backend:admin-settings"))
         api(project(":backend:audit"))
         api(project(":backend:authorization"))
@@ -120,8 +122,6 @@ dependencies {
 
         //!GZAC
 
-
-        api("org.liquibase.ext:liquibase-hibernate7:${liquibaseHibernate7Version}")
 
         //ShedLock
         api("net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}")
