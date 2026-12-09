@@ -56,6 +56,22 @@ export class DocumentenApiDocumentService extends BaseApiService {
     );
   }
 
+  public uploadNewVersion(
+    relatedFile: DocumentenApiRelatedFile,
+    newFile: File,
+    caseDocumentId: string
+  ): Observable<DocumentenApiRelatedFile> {
+    const formData = new FormData();
+    formData.append('file', newFile, newFile.name);
+
+    return this.httpClient.post<DocumentenApiRelatedFile>(
+      this.getApiUrl(
+        `/v1/zaken-api/${relatedFile.pluginConfigurationId}/case-document/${caseDocumentId}/files/${relatedFile.fileId}/versions`
+      ),
+      formData
+    );
+  }
+
   public deleteDocument(
     file: DocumentenApiRelatedFile,
     caseDocumentId: string

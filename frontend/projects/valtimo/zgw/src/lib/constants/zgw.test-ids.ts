@@ -47,3 +47,7 @@ export const ZGW_KEYWORDS_TEST_IDS = {
   modalSubmitButton: 'zgwKeywordsModalSubmitButton',
   modalCancelButton: 'zgwKeywordsModalCancelButton',
 } as const;
+
+export const ZGW_DOCUMENTS_TEST_IDS = {
+  newVersionFileInput: 'zgwDocumentsNewVersionFileInput',
+} as const;

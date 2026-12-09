@@ -85,6 +85,10 @@ export interface AddDocumentTrefwoordConfig {
   trefwoord: string;
 }
 
+export interface UploadNewDocumentVersionConfig {
+  localDocumentLocation: string;
+}
+
 export interface DeleteInformatieObjectConfig {
   documentUrl: string;
 }

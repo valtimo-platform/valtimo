@@ -228,7 +228,12 @@
       "uploadSuccessful": "Successfully uploaded document",
       "uploadFailed": "Failed to upload document to case",
       "removeSuccessful": "Successfully removed document from case",
-      "removeFailed": "Failed to remove document from case"
+      "removeFailed": "Failed to remove document from case",
+      "newVersionModal": {
+        "title": "Upload new version",
+        "content": "\"{{newFileName}}\" replaces \"{{currentFileName}}\" as a new version of this document. Earlier versions are kept in the Documenten API.",
+        "confirm": "Upload version"
+      }
     },
     "caseUpdated": "Case updated",
     "startSubProcess": "Start",
@@ -623,7 +628,8 @@
     "image/svg+xml": "SVG",
     "text/csv": "CSV",
     "text/plain": "TXT",
-    "video/mp4": "MP4"
+    "video/mp4": "MP4",
+    "uploadNewVersion": "Upload new version"
   },
   "summary": {
     "userTasksDoneState": "All tasks have been completed",

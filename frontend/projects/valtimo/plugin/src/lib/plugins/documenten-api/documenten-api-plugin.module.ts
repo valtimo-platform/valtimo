@@ -28,6 +28,7 @@ import {DeleteDocumentLinkConfigurationComponent} from './components/delete-docu
 import {GetAuditTrailConfigurationComponent} from './components/get-audit-trail/get-audit-trail-configuration.component';
 import {AddDocumentTrefwoordConfigurationComponent} from './components/add-document-trefwoord/add-document-trefwoord-configuration.component';
 import {DeleteInformatieObjectConfigurationComponent} from './components/delete-informatie-object/delete-informatie-object-configuration.component';
+import {UploadNewDocumentVersionConfigurationComponent} from './components/upload-new-document-version/upload-new-document-version-configuration.component';
 
 @NgModule({
   declarations: [
@@ -50,6 +51,7 @@ import {DeleteInformatieObjectConfigurationComponent} from './components/delete-
     SelectModule,
     ParagraphModule,
     RadioModule,
+    UploadNewDocumentVersionConfigurationComponent,
   ],
   exports: [
     DocumentenApiConfigurationComponent,
@@ -62,6 +64,7 @@ import {DeleteInformatieObjectConfigurationComponent} from './components/delete-
     GetAuditTrailConfigurationComponent,
     AddDocumentTrefwoordConfigurationComponent,
     DeleteInformatieObjectConfigurationComponent,
+    UploadNewDocumentVersionConfigurationComponent,
   ],
 })
 export class DocumentenApiPluginModule {}

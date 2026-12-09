@@ -228,7 +228,12 @@
       "uploadSuccessful": "Document succesvol geüpload",
       "uploadFailed": "Het uploaden van het document naar het dossier is mislukt",
       "removeSuccessful": "Document succesvol uit het dossier verwijderd",
-      "removeFailed": "Het verwijderen van het document uit het dossier is mislukt"
+      "removeFailed": "Het verwijderen van het document uit het dossier is mislukt",
+      "newVersionModal": {
+        "title": "Nieuwe versie uploaden",
+        "content": "\"{{newFileName}}\" vervangt \"{{currentFileName}}\" als nieuwe versie van dit document. Eerdere versies blijven bewaard in de Documenten API.",
+        "confirm": "Versie uploaden"
+      }
     },
     "caseUpdated": "Dossier aangepast",
     "startSubProcess": "Starten",
@@ -623,7 +628,8 @@
     "image/svg+xml": "SVG",
     "text/csv": "CSV",
     "text/plain": "TXT",
-    "video/mp4": "MP4"
+    "video/mp4": "MP4",
+    "uploadNewVersion": "Nieuwe versie uploaden"
   },
   "summary": {
     "userTasksDoneState": "Alle taken zijn voltooid",
