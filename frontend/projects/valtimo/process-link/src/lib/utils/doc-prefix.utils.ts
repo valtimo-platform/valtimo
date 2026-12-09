@@ -26,3 +26,12 @@ export function ensureDocPrefix(value: string): string {
   if (path.startsWith('/')) path = path.substring(1);
   return `${DOC_PREFIX}${path.replace(/\./g, '/')}`;
 }
+
+export function withoutArrayIndices(path: string): string {
+  return path.replace(/\/\d+(?=\/|$)/g, '');
+}
+
+/** Fields list array item paths without index, e.g. `/list/field` for `/list/0/field`. */
+export function matchesBuildingBlockField(path: string, fieldName: string): boolean {
+  return path === fieldName || withoutArrayIndices(path) === fieldName;
+}

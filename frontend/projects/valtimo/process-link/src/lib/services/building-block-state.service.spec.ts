@@ -134,6 +134,21 @@ describe('BuildingBlockStateService', () => {
     ]);
   });
 
+  it('keeps an input mapping with an array index when the new version lists the field without index', () => {
+    configureMappedBuildingBlock(
+      fields('/aanvraaggegevens', '/aanvraaggegevens/burgerservicenummer')
+    );
+    service.setInputMappings([
+      {source: 'doc:/bsn', target: 'doc:/aanvraaggegevens/0/burgerservicenummer'},
+    ]);
+
+    service.changeDefinitionVersionTag('2.0.0');
+
+    expect(service.getInputMappingsSnapshot().map(mapping => mapping.target)).toEqual([
+      'doc:/aanvraaggegevens/0/burgerservicenummer',
+    ]);
+  });
+
   it('should clear the mappings when the version is deselected, as there is nothing to prune against', () => {
     configureMappedBuildingBlock(fields('/number', '/title', '/result', '/summary'));
 

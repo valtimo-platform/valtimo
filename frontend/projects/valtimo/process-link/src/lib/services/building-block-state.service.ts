@@ -24,7 +24,7 @@ import {
 } from '../models';
 import {PluginRequirementSource, RequiredPlugin} from '../models/plugin.model';
 import {ProcessLinkBuildingBlockApiService} from './process-link-building-block-api.service';
-import {ensureDocPrefix} from '../utils';
+import {ensureDocPrefix, withoutArrayIndices} from '../utils';
 
 const EXTERNAL_PLUGIN_MAPPING_KEY_PREFIX = 'external-plugin:';
 
@@ -387,15 +387,17 @@ export class BuildingBlockStateService implements OnDestroy {
    */
   private pruneMappingsToFields(fields: Array<BuildingBlockField>): void {
     const fieldNames = new Set(fields.map(field => field.name));
+    const isField = (path: string): boolean =>
+      fieldNames.has(path) || fieldNames.has(withoutArrayIndices(path));
 
     const inputMappings = this._inputMappings$.getValue();
-    const prunedInputMappings = inputMappings.filter(mapping => fieldNames.has(mapping.target));
+    const prunedInputMappings = inputMappings.filter(mapping => isField(mapping.target));
     if (prunedInputMappings.length !== inputMappings.length) {
       this._inputMappings$.next(prunedInputMappings);
     }
 
     const outputMappings = this._outputMappings$.getValue();
-    const prunedOutputMappings = outputMappings.filter(mapping => fieldNames.has(mapping.source));
+    const prunedOutputMappings = outputMappings.filter(mapping => isField(mapping.source));
     if (prunedOutputMappings.length !== outputMappings.length) {
       this._outputMappings$.next(prunedOutputMappings);
     }

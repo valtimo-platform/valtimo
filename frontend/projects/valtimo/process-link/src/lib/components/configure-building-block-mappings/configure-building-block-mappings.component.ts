@@ -21,6 +21,7 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  signal,
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {
@@ -54,7 +55,7 @@ import {
   ProcessLinkStepService,
 } from '../../services';
 import {BB_MAPPINGS_TEST_IDS} from '../../constants';
-import {ensureDocPrefix} from '../../utils';
+import {ensureDocPrefix, matchesBuildingBlockField} from '../../utils';
 import {
   ButtonModule,
   ComboBoxModule,
@@ -62,6 +63,7 @@ import {
   InputModule,
   LayerModule,
   RadioModule,
+  ToggleModule,
 } from 'carbon-components-angular';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
@@ -93,6 +95,7 @@ import {ActivatedRoute} from '@angular/router';
     IconModule,
     SelectModule,
     LayerModule,
+    ToggleModule,
   ],
 })
 export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -245,6 +248,8 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
       );
     })
   );
+
+  public readonly $manualTargetRows = signal<ReadonlyMap<InputRowFormGroup, boolean>>(new Map());
 
   private readonly _subscriptions = new Subscription();
   private _syncingFromState = false;
@@ -419,11 +424,13 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
   ): void {
     this._syncingFromState = true;
     const requiredTargets = fields.filter(f => f.required).map(f => f.name);
+    const requiredMappings = requiredTargets.map(
+      target =>
+        mappings.find(m => matchesBuildingBlockField(m.target, target)) || {target, source: ''}
+    );
     const allMappings: BuildingBlockInputMapping[] = [
-      ...requiredTargets.map(
-        target => mappings.find(m => m.target === target) || {target: target, source: ''}
-      ),
-      ...mappings.filter(mapping => !requiredTargets.includes(mapping.target)),
+      ...requiredMappings,
+      ...mappings.filter(mapping => !requiredMappings.includes(mapping)),
     ];
 
     this.inputs.clear();
@@ -448,7 +455,9 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
       this.inputs.controls
         .map(group => group.controls.target.value)
         .filter((target): target is string => !!target) ?? [];
-    const missingRequired = requiredTargets.some(target => !currentTargets.includes(target));
+    const missingRequired = requiredTargets.some(
+      target => !currentTargets.some(current => matchesBuildingBlockField(current, target))
+    );
     const shouldSync =
       (this.inputs.length === 0 && (mappings.length > 0 || fields.length > 0)) || missingRequired;
 
@@ -584,7 +593,9 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     });
 
     requiredTargets.forEach(reqTarget => {
-      const match = this.inputs.controls.find(g => g.controls.target.value === reqTarget);
+      const match = this.inputs.controls.find(g =>
+        matchesBuildingBlockField(g.controls.target.value, reqTarget)
+      );
       if (!match || !match.controls.source.value) {
         valid = false;
       }
@@ -732,6 +743,26 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     });
   }
 
+  public isManualTarget(
+    group: InputRowFormGroup,
+    fields: Array<{name: string; required: boolean}> | null
+  ): boolean {
+    const chosenMode = this.$manualTargetRows().get(group);
+    if (chosenMode !== undefined) return chosenMode;
+    const target = group.controls.target.value;
+    return !!target && !!fields?.length && !fields.some(field => field.name === target);
+  }
+
+  public onTargetModeChange(group: InputRowFormGroup, toDropdownMode: boolean): void {
+    const fieldNames = this.buildingBlockStateService
+      .getBuildingBlockFieldsSnapshot()
+      .map(field => field.name);
+    if (toDropdownMode && !fieldNames.includes(group.controls.target.value)) {
+      group.controls.target.setValue('');
+    }
+    this.$manualTargetRows.update(rows => new Map(rows).set(group, !toDropdownMode));
+  }
+
   public isRequiredTarget(
     fields: Array<{name: string; required: boolean}> | null,
     target: string
@@ -739,5 +770,4 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     if (!fields) return false;
     return fields.some(field => field.required && field.name === target);
   }
-
 }

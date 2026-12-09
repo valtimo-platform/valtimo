@@ -56,11 +56,7 @@
 
       <div formArrayName="inputs">
         @for (group of inputs.controls; let inputIndex = $index; track inputIndex) {
-          <div
-            class="mapping-row input"
-            [formGroup]="group"
-            [attr.data-test-id]="testIds.inputRow"
-          >
+          <div class="mapping-row input" [formGroup]="group" [attr.data-test-id]="testIds.inputRow">
             <div class="mapping-part">
               @if (obs.sourceIsIndependent) {
                 <input [cdsLayer]="2" cdsText formControlName="source" [placeholder]="'pv:'" />
@@ -88,22 +84,46 @@
             <div class="mapping-part">
               <div class="mapping-cell" [attr.data-test-id]="testIds.inputTargetSelectWrapper">
                 @if (isRequiredTarget(obs.fields, group.get('target')?.value)) {
-                  <div class="required-target" [attr.data-test-id]="testIds.inputRequiredTargetLabel">
+                  <div
+                    class="required-target"
+                    [attr.data-test-id]="testIds.inputRequiredTargetLabel"
+                  >
                     {{ group.get('target')?.value }}
                   </div>
                 } @else {
-                  <v-select
-                    [cdsLayer]="2"
-                    [appendInline]="false"
-                    formControlName="target"
-                    [placeholder]="
-                      'processLinkConfiguration.buildingBlock.selectedBuildingBlockFieldPlaceholder'
-                        | translate
-                    "
-                    [items]="getBuildingBlockFieldItemsForRow$(group) | async"
-                    [dropUp]="false"
-                  >
-                  </v-select>
+                  <div class="target-selector">
+                    <cds-toggle
+                      size="sm"
+                      [attr.data-test-id]="testIds.inputTargetModeToggle"
+                      [onText]="'valuePathSelector.dropdown' | translate"
+                      [offText]="'valuePathSelector.manual' | translate"
+                      [checked]="!isManualTarget(group, obs.fields)"
+                      (checkedChange)="onTargetModeChange(group, $event)"
+                    ></cds-toggle>
+
+                    @if (isManualTarget(group, obs.fields)) {
+                      <input
+                        [cdsLayer]="2"
+                        cdsText
+                        formControlName="target"
+                        placeholder="doc:/"
+                        [attr.data-test-id]="testIds.inputTargetManualInput"
+                      />
+                    } @else {
+                      <v-select
+                        [cdsLayer]="2"
+                        [appendInline]="false"
+                        formControlName="target"
+                        [placeholder]="
+                          'processLinkConfiguration.buildingBlock.selectedBuildingBlockFieldPlaceholder'
+                            | translate
+                        "
+                        [items]="getBuildingBlockFieldItemsForRow$(group) | async"
+                        [dropUp]="false"
+                      >
+                      </v-select>
+                    }
+                  </div>
                 }
               </div>
 
@@ -119,7 +139,10 @@
                     <svg cdsIcon="trash-can" class="cds--btn__icon" size="16"></svg>
                   </button>
                 } @else {
-                  <div class="required-indicator" [attr.data-test-id]="testIds.inputRequiredIndicator">
+                  <div
+                    class="required-indicator"
+                    [attr.data-test-id]="testIds.inputRequiredIndicator"
+                  >
                     *
                   </div>
 
