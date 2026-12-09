@@ -15,9 +15,13 @@
  */
 
 import {expect, Locator, Page} from '@playwright/test';
-import {CASE_DETAIL_PANEL_TEST_IDS, CONFIRMATION_MODAL_TEST_IDS} from '../../constants';
+import {
+  CASE_DETAIL_PANEL_TEST_IDS,
+  CONFIRMATION_MODAL_TEST_IDS,
+  ZGW_DOCUMENTS_TEST_IDS,
+} from '../../constants';
 import {CarbonList} from '../../shared/carbon-list/carbon-list.utils';
-import {apiDelete, apiGet, apiPost, apiPut} from '../../utils/api.utils';
+import {apiDelete, apiGet, apiPost, apiPostMultipart, apiPut} from '../../utils/api.utils';
 import {USER_CASES_CONFIG} from './user-cases-config';
 import {openAndSelectOption} from '../../utils/ui.utils';
 
@@ -502,5 +506,135 @@ export class UserCasesPage {
   async closeZgwDocumentActionMenu() {
     await this.page.keyboard.press('Escape');
     await expect(this.page.getByRole('menu')).not.toBeVisible();
+  }
+
+  get zgwDocumentUploadNewVersionAction(): Locator {
+    return this.page.getByRole('menu').getByRole('menuitem', {
+      name: USER_CASES_CONFIG.documentVersions.uploadNewVersionAction,
+      exact: true,
+    });
+  }
+
+  // ─── ZGW document versions (real Documenten API) ─────────────────
+
+  async uploadZgwDocumentViaApi(documentId: string) {
+    const {documentVersions} = USER_CASES_CONFIG;
+    const uploadFields = await apiGet<Array<{key: string; defaultValue: string}>>(
+      documentVersions.uploadFieldsEndpoint(documentId)
+    );
+    const defaults = Object.fromEntries(
+      uploadFields.filter(field => !!field.defaultValue).map(f => [f.key, f.defaultValue])
+    );
+    const resource = await apiPostMultipart<{id: string}>(documentVersions.tempResourceEndpoint, {
+      ...defaults,
+      titel: documentVersions.titel,
+      auteur: documentVersions.auteur,
+      file: {
+        name: documentVersions.originalFile.name,
+        mimeType: 'text/plain',
+        buffer: Buffer.from(documentVersions.originalFile.content),
+      },
+    });
+    await apiPost(documentVersions.uploadProcessEndpoint(documentId, resource.id), null);
+  }
+
+  async getZgwDocumentsViaApi(documentId: string) {
+    const page = await apiGet<{
+      content: Array<{fileId: string; pluginConfigurationId: string; versie?: number}>;
+    }>(USER_CASES_CONFIG.documentVersions.filesEndpoint(documentId));
+    return page.content;
+  }
+
+  async deleteZgwDocumentsViaApi(documentId: string) {
+    try {
+      for (const file of await this.getZgwDocumentsViaApi(documentId)) {
+        await apiDelete(
+          USER_CASES_CONFIG.documentVersions.deleteFileEndpoint(
+            file.pluginConfigurationId,
+            documentId,
+            file.fileId
+          )
+        );
+      }
+    } catch {
+      // Case or documents already removed
+    }
+  }
+
+  async openZgwDocumentsTabWithDocument(documentId: string, titel: string) {
+    await this.goToCaseDetail(documentId);
+    await this.detailTab(USER_CASES_CONFIG.detailTabs.documents).click();
+    await this.zgwDocumentRow(titel).assertVisible(30_000);
+  }
+
+  async selectNewVersionFile(titel: string, file: {name: string; content: string}) {
+    await this.zgwDocumentRow(titel).openActionMenu();
+    await this.zgwDocumentUploadNewVersionAction.click();
+    await this.page.getByTestId(ZGW_DOCUMENTS_TEST_IDS.newVersionFileInput).setInputFiles({
+      name: file.name,
+      mimeType: 'text/plain',
+      buffer: Buffer.from(file.content),
+    });
+  }
+
+  async rejectNewVersionUploads() {
+    const {versionsEndpoint, rejectedUploadDetail} = USER_CASES_CONFIG.documentVersions;
+    await this.page.route(versionsEndpoint, route =>
+      route.fulfill({
+        status: 409,
+        contentType: 'application/problem+json',
+        json: {title: 'Conflict', status: 409, detail: rejectedUploadDetail},
+      })
+    );
+  }
+
+  async allowNewVersionUploads() {
+    await this.page.unroute(USER_CASES_CONFIG.documentVersions.versionsEndpoint);
+  }
+
+  // Delete and new-version confirmation modals share test IDs; only one is open at a time.
+  get openConfirmationHeading(): Locator {
+    return this.page.getByTestId(CONFIRMATION_MODAL_TEST_IDS.heading).filter({visible: true});
+  }
+
+  get openConfirmationContent(): Locator {
+    return this.page.getByTestId(CONFIRMATION_MODAL_TEST_IDS.content).filter({visible: true});
+  }
+
+  get openConfirmationConfirmButton(): Locator {
+    return this.page.getByTestId(CONFIRMATION_MODAL_TEST_IDS.confirmButton).filter({visible: true});
+  }
+
+  get openConfirmationCancelButton(): Locator {
+    return this.page.getByTestId(CONFIRMATION_MODAL_TEST_IDS.closeButton).filter({visible: true});
+  }
+
+  async zgwDocumentCell(titel: string, columnHeader: string): Promise<Locator> {
+    const headers = this.zgwDocumentsList.table.getByRole('columnheader');
+    let index = -1;
+    // Headers render empty while the list reloads
+    await expect
+      .poll(
+        async () => {
+          index = (await headers.allInnerTexts()).findIndex(h => h.trim() === columnHeader);
+          return index;
+        },
+        {message: `column "${columnHeader}"`, timeout: 15_000}
+      )
+      .toBeGreaterThan(-1);
+    return this.zgwDocumentRow(titel).cellByIndex(index);
+  }
+
+  async downloadZgwDocument(titel: string): Promise<string> {
+    await this.zgwDocumentRow(titel).openActionMenu();
+    const downloadPromise = this.page.waitForEvent('download');
+    await this.zgwDocumentRow(titel)
+      .actionMenuItem(USER_CASES_CONFIG.documentVersions.downloadAction)
+      .click();
+    const download = await downloadPromise;
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(chunk as Buffer);
+    return Buffer.concat(chunks).toString('utf-8');
   }
 }

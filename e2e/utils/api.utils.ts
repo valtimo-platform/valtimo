@@ -202,10 +202,10 @@ export async function apiGetBuffer(url: string): Promise<Buffer> {
   return res.body();
 }
 
-export async function apiPostMultipart(
+export async function apiPostMultipart<T = void>(
   url: string,
   multipart: Record<string, string | {name: string; mimeType: string; buffer: Buffer}>
-): Promise<void> {
+): Promise<T> {
   let ctx = await getContext();
   let res = await send('POST', () => ctx.post(url, {multipart}));
   if (res.status() === 401) {
@@ -213,6 +213,7 @@ export async function apiPostMultipart(
     res = await send('POST', () => ctx.post(url, {multipart}));
   }
   await assertOk('POST', url, res);
+  return parseBody<T>(res);
 }
 
 /* ------------------------------------------------------------------ */

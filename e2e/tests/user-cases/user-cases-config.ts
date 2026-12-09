@@ -52,6 +52,28 @@ export const USER_CASES_CONFIG = {
       status: 'definitief',
     },
   },
+  /** Real Documenten API flow for uploading a new version of a case document (GH-603). */
+  documentVersions: {
+    uploadFieldsEndpoint: (documentId: string) =>
+      `/api/v1/document/${documentId}/zgw-document/upload-field`,
+    tempResourceEndpoint: '/api/v1/resource/temp',
+    uploadProcessEndpoint: (documentId: string, resourceId: string) =>
+      `/api/v1/uploadprocess/document/${documentId}/resource/${resourceId}`,
+    filesEndpoint: (documentId: string) => `/api/v2/zaken-api/document/${documentId}/files`,
+    deleteFileEndpoint: (pluginConfigurationId: string, documentId: string, fileId: string) =>
+      `/api/v1/zaken-api/${pluginConfigurationId}/case-document/${documentId}/files/${fileId}`,
+    titel: 'E2E besluit GH-603',
+    auteur: 'E2E',
+    originalFile: {name: 'e2e-besluit.txt', content: 'Besluit versie 1'},
+    newFile: {name: 'e2e-besluit-v2.txt', content: 'Besluit versie 2 - aangepast'},
+    uploadNewVersionAction: 'Upload new version',
+    downloadAction: 'Download',
+    modalTitle: 'Upload new version',
+    versionsEndpoint: '**/api/v1/zaken-api/*/case-document/*/files/*/versions',
+    rejectedUploadDetail: 'E2E: the Documenten API rejected the new version',
+    fileNameColumn: 'File name',
+    versionColumn: 'Version',
+  },
   /** Expected tab headings on the user case detail page. */
   detailTabs: {
     summary: 'Summary',
