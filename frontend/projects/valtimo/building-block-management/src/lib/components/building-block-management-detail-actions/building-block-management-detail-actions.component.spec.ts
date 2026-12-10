@@ -78,13 +78,40 @@ describe('BuildingBlockManagementDetailActionsComponent', () => {
     component.onDeleteConfirm();
 
     expect(component.$blockedReferences()).toEqual(references as any);
-    expect(component.$groupedBlockedReferences().map(reference => reference.type)).toEqual([
+    expect(component.$blockedReferenceLines().map(line => line.type)).toEqual([
       'CASE_LINK',
       'INSTANCE',
     ]);
     expect(showNotification).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
     expect(component.actionInProgress$.value).toBeFalse();
+  });
+
+  it('describes a process link by its owner and falls back to the process id', () => {
+    component.$blockedReferences.set([
+      {
+        type: 'PROCESS_LINK',
+        processDefinitionId: '1aad0fee',
+        processDefinitionKey: 'verhuizing-inspectie-process',
+        processDefinitionName: 'Verhuizing inspectie proces',
+        ownerType: 'BUILDING_BLOCK',
+        ownerKey: 'verhuizing-inspectie',
+        ownerVersionTag: '1.0.4',
+        activityId: 'CallInspectieFotosActivity',
+      },
+      {type: 'PROCESS_LINK', processDefinitionId: 'caller:1:abc', activityId: 'callActivity'},
+    ]);
+
+    const [owned, unowned] = component.$blockedReferenceLines();
+
+    expect(owned.translationKey).toBe(
+      'buildingBlockManagement.delete.blocked.PROCESS_LINK_BUILDING_BLOCK'
+    );
+    expect(owned.params).toEqual(
+      jasmine.objectContaining({processName: 'Verhuizing inspectie proces'})
+    );
+    expect(unowned.translationKey).toBe('buildingBlockManagement.delete.blocked.PROCESS_LINK');
+    expect(unowned.params).toEqual(jasmine.objectContaining({processName: 'caller:1:abc'}));
   });
 
   it('neither navigates nor shows references on other errors', () => {

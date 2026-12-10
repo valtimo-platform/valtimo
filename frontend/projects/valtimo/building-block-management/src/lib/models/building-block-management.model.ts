@@ -43,7 +43,16 @@ interface BuildingBlockDefinitionQuery {
 type BuildingBlockDefinitionReference =
   | {type: 'CASE_LINK'; caseDefinitionKey: string; versionTag: string}
   | {type: 'STARTABLE_ITEM'; caseDefinitionKey: string; versionTag: string}
-  | {type: 'PROCESS_LINK'; processDefinitionId: string; activityId: string}
+  | {
+      type: 'PROCESS_LINK';
+      processDefinitionId: string;
+      activityId: string;
+      processDefinitionKey?: string;
+      processDefinitionName?: string;
+      ownerType?: 'CASE_DEFINITION' | 'BUILDING_BLOCK';
+      ownerKey?: string;
+      ownerVersionTag?: string;
+    }
   | {type: 'INSTANCE'; count: number};
 
 interface BuildingBlockDefinitionInUseError {

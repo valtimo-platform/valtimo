@@ -84,16 +84,45 @@ sealed interface BuildingBlockDefinitionReference {
     data class ProcessLink(
         val processDefinitionId: String,
         val activityId: String,
+        val processDefinitionKey: String? = null,
+        val processDefinitionName: String? = null,
+        val owner: ProcessOwner? = null,
     ) : BuildingBlockDefinitionReference {
         override val type = Type.PROCESS_LINK
 
-        override fun describe() = "process link in process '$processDefinitionId' (activity '$activityId')"
+        override fun describe(): String {
+            val process = processDefinitionName ?: processDefinitionKey ?: processDefinitionId
+            val ownedBy = when (owner?.type) {
+                ProcessOwner.Type.CASE_DEFINITION -> " of case definition '${owner.key}' version ${owner.versionTag}"
+                ProcessOwner.Type.BUILDING_BLOCK -> " of building block '${owner.key}' version ${owner.versionTag}"
+                null -> ""
+            }
+            return "process link in process '$process'$ownedBy (activity '$activityId')"
+        }
 
-        override fun toMap() = mapOf(
-            "type" to type.name,
-            "processDefinitionId" to processDefinitionId,
-            "activityId" to activityId,
-        )
+        override fun toMap() = buildMap<String, Any> {
+            put("type", type.name)
+            put("processDefinitionId", processDefinitionId)
+            processDefinitionKey?.let { put("processDefinitionKey", it) }
+            processDefinitionName?.let { put("processDefinitionName", it) }
+            owner?.let {
+                put("ownerType", it.type.name)
+                put("ownerKey", it.key)
+                put("ownerVersionTag", it.versionTag)
+            }
+            put("activityId", activityId)
+        }
+    }
+
+    data class ProcessOwner(
+        val type: Type,
+        val key: String,
+        val versionTag: String,
+    ) {
+        enum class Type {
+            CASE_DEFINITION,
+            BUILDING_BLOCK,
+        }
     }
 
     data class Instances(

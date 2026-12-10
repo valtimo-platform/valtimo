@@ -20,6 +20,8 @@ import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
+import com.ritense.buildingblock.domain.ProcessDefinitionBuildingBlockDefinition
+import com.ritense.buildingblock.domain.ProcessDefinitionBuildingBlockDefinitionId
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinition
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinitionArtwork
 import com.ritense.buildingblock.domain.instance.BuildingBlockInstance
@@ -27,6 +29,7 @@ import com.ritense.buildingblock.processlink.domain.BuildingBlockProcessLink
 import com.ritense.buildingblock.repository.BuildingBlockDefinitionArtworkRepository
 import com.ritense.buildingblock.repository.BuildingBlockInstanceRepository
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
+import com.ritense.buildingblock.repository.ProcessDefinitionBuildingBlockDefinitionRepository
 import com.ritense.buildingblock.web.rest.dto.BuildingBlockDefinitionDto
 import com.ritense.case.domain.StartableItem
 import com.ritense.case.domain.StartableItemId
@@ -35,6 +38,10 @@ import com.ritense.case.web.rest.dto.StartableItemType
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinition
 import com.ritense.document.domain.impl.request.NewDocumentRequest
 import com.ritense.document.service.DocumentService
+import com.ritense.processdocument.domain.ProcessDefinitionCaseDefinition
+import com.ritense.processdocument.domain.ProcessDefinitionCaseDefinitionId
+import com.ritense.processdocument.domain.ProcessDefinitionId
+import com.ritense.processdocument.repository.ProcessDefinitionCaseDefinitionRepository
 import com.ritense.processlink.domain.ActivityTypeWithEventName
 import com.ritense.processlink.repository.ProcessLinkRepository
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
@@ -52,6 +59,7 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.operaton.bpm.engine.RepositoryService
 import org.semver4j.Semver
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.PageImpl
@@ -80,6 +88,9 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
     private val processLinkRepository: ProcessLinkRepository,
     private val buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
     private val documentService: DocumentService,
+    private val processDefinitionCaseDefinitionRepository: ProcessDefinitionCaseDefinitionRepository,
+    private val processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
+    private val repositoryService: RepositoryService,
 ) : BaseIntegrationTest() {
 
     @MockitoSpyBean
@@ -505,19 +516,10 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
     @Test
     @WithMockUser
     @Transactional
-    fun `should refuse to delete a version that a process calls`() {
+    fun `should refuse to delete a version that a process without a known owner calls`() {
         val id = saveDefinition()
         val callerProcessDefinitionId = "caller:1:${UUID.randomUUID()}"
-        processLinkRepository.saveAndFlush(
-            BuildingBlockProcessLink(
-                id = UUID.randomUUID(),
-                processDefinitionId = callerProcessDefinitionId,
-                activityId = "callActivity",
-                activityType = ActivityTypeWithEventName.CALL_ACTIVITY_START,
-                buildingBlockDefinitionId = id,
-                pluginConfigurationMappings = emptyMap(),
-            )
-        )
+        saveProcessLink(id, callerProcessDefinitionId)
 
         mockMvc.delete("$base/{k}/version/{v}", id.key, id.versionTag.toString())
             .andExpect {
@@ -526,9 +528,74 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
                 jsonPath("$.references[0].type") { value("PROCESS_LINK") }
                 jsonPath("$.references[0].processDefinitionId") { value(callerProcessDefinitionId) }
                 jsonPath("$.references[0].activityId") { value("callActivity") }
+                jsonPath("$.references[0].ownerType") { doesNotExist() }
+                jsonPath("$.references[0].processDefinitionName") { doesNotExist() }
             }
 
         assertThat(buildingBlockDefinitionRepository.existsById(id)).isTrue()
+    }
+
+    @Test
+    @WithMockUser
+    @Transactional
+    fun `should name the case definition that owns the calling process`() {
+        val id = saveDefinition()
+        val callerProcessDefinitionId = "caller:1:${UUID.randomUUID()}"
+        processDefinitionCaseDefinitionRepository.saveAndFlush(
+            ProcessDefinitionCaseDefinition(
+                ProcessDefinitionCaseDefinitionId(ProcessDefinitionId.of(callerProcessDefinitionId), CASE_DEFINITION_ID)
+            )
+        )
+        saveProcessLink(id, callerProcessDefinitionId)
+
+        mockMvc.delete("$base/{k}/version/{v}", id.key, id.versionTag.toString())
+            .andExpect {
+                status { isConflict() }
+                jsonPath("$.references[0].type") { value("PROCESS_LINK") }
+                jsonPath("$.references[0].ownerType") { value("CASE_DEFINITION") }
+                jsonPath("$.references[0].ownerKey") { value("bb-case") }
+                jsonPath("$.references[0].ownerVersionTag") { value("1.0.0") }
+                jsonPath("$.detail") {
+                    value(
+                        "This building block is used by: process link in process '$callerProcessDefinitionId' " +
+                            "of case definition 'bb-case' version 1.0.0 (activity 'callActivity'). " +
+                            "Remove these references before deleting."
+                    )
+                }
+            }
+    }
+
+    @Test
+    @WithMockUser
+    @Transactional
+    fun `should name the building block that owns the calling process`() {
+        val id = saveDefinition()
+        val callerId = saveDefinition()
+        val callerProcessKey = "caller-process-${UUID.randomUUID().toString().take(8)}"
+        val deployment = repositoryService.createDeployment()
+            .addString("$callerProcessKey.bpmn", bpmn(callerProcessKey, "Caller process"))
+            .deploy()
+        val callerProcessDefinitionId = repositoryService.createProcessDefinitionQuery()
+            .deploymentId(deployment.id)
+            .singleResult()!!
+            .id
+        processDefinitionBuildingBlockDefinitionRepository.saveAndFlush(
+            ProcessDefinitionBuildingBlockDefinition(
+                ProcessDefinitionBuildingBlockDefinitionId(ProcessDefinitionId.of(callerProcessDefinitionId), callerId)
+            )
+        )
+        saveProcessLink(id, callerProcessDefinitionId)
+
+        mockMvc.delete("$base/{k}/version/{v}", id.key, id.versionTag.toString())
+            .andExpect {
+                status { isConflict() }
+                jsonPath("$.references[0].type") { value("PROCESS_LINK") }
+                jsonPath("$.references[0].processDefinitionKey") { value(callerProcessKey) }
+                jsonPath("$.references[0].processDefinitionName") { value("Caller process") }
+                jsonPath("$.references[0].ownerType") { value("BUILDING_BLOCK") }
+                jsonPath("$.references[0].ownerKey") { value(callerId.key) }
+                jsonPath("$.references[0].ownerVersionTag") { value("1.0.0") }
+            }
     }
 
     @Test
@@ -566,6 +633,30 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
 
         assertThat(buildingBlockDefinitionRepository.existsById(id)).isTrue()
     }
+
+    private fun saveProcessLink(id: BuildingBlockDefinitionId, callerProcessDefinitionId: String) {
+        processLinkRepository.saveAndFlush(
+            BuildingBlockProcessLink(
+                id = UUID.randomUUID(),
+                processDefinitionId = callerProcessDefinitionId,
+                activityId = "callActivity",
+                activityType = ActivityTypeWithEventName.CALL_ACTIVITY_START,
+                buildingBlockDefinitionId = id,
+                pluginConfigurationMappings = emptyMap(),
+            )
+        )
+    }
+
+    private fun bpmn(processKey: String, name: String) = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                     xmlns:operaton="http://operaton.org/schema/1.0/bpmn"
+                     targetNamespace="http://valtimo.nl/test">
+          <process id="$processKey" name="$name" isExecutable="true" operaton:historyTimeToLive="1">
+            <startEvent id="start" />
+          </process>
+        </definitions>
+    """.trimIndent()
 
     private fun saveDefinition(final: Boolean = false, withArtwork: Boolean = false): BuildingBlockDefinitionId {
         val id = BuildingBlockDefinitionId.of("delete-${UUID.randomUUID().toString().take(8)}", "1.0.0")

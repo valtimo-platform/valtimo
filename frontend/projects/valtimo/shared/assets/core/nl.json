@@ -4983,9 +4983,11 @@
       "blocked": {
         "title": "Bouwblok is in gebruik",
         "content": "Verwijder eerst deze verwijzingen:",
-        "CASE_LINK": "Dossierdefinitie {{caseDefinitionKey}} (versie {{versionTag}})",
-        "STARTABLE_ITEM": "Dossieractie in {{caseDefinitionKey}} (versie {{versionTag}})",
-        "PROCESS_LINK": "Proceskoppeling in {{processDefinitionId}} (activiteit {{activityId}})",
+        "CASE_LINK": "Dossierdefinitie '{{caseDefinitionKey}}' (versie {{versionTag}})",
+        "STARTABLE_ITEM": "Dossieractie in '{{caseDefinitionKey}}' (versie {{versionTag}})",
+        "PROCESS_LINK": "Proceskoppeling in proces '{{processName}}', activiteit '{{activityId}}'",
+        "PROCESS_LINK_CASE_DEFINITION": "Proceskoppeling in proces '{{processName}}' van dossierdefinitie '{{ownerKey}}' (versie {{ownerVersionTag}}), activiteit '{{activityId}}'",
+        "PROCESS_LINK_BUILDING_BLOCK": "Proceskoppeling in proces '{{processName}}' van bouwblok '{{ownerKey}}' (versie {{ownerVersionTag}}), activiteit '{{activityId}}'",
         "INSTANCE": "Lopende instanties: {{count}}"
       }
     }

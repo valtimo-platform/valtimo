@@ -168,8 +168,8 @@
     <p>{{ 'buildingBlockManagement.delete.blocked.content' | translate }}</p>
 
     <ul class="bb-management-actions__blocked-list">
-      <li *ngFor="let reference of $groupedBlockedReferences()">
-        {{ 'buildingBlockManagement.delete.blocked.' + reference.type | translate: reference }}
+      <li *ngFor="let line of $blockedReferenceLines()">
+        {{ line.translationKey | translate: line.params }}
       </li>
     </ul>
   </section>

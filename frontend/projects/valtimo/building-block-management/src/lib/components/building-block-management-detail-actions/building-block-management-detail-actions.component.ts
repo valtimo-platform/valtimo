@@ -80,11 +80,13 @@ export class BuildingBlockManagementDetailActionsComponent {
   public readonly showDeleteModal$ = new BehaviorSubject<boolean>(false);
 
   public readonly $blockedReferences = signal<BuildingBlockDefinitionReference[] | null>(null);
-  public readonly $groupedBlockedReferences = computed(() =>
-    [...(this.$blockedReferences() ?? [])].sort(
-      (a, b) =>
-        this.REFERENCE_TYPE_ORDER.indexOf(a.type) - this.REFERENCE_TYPE_ORDER.indexOf(b.type)
-    )
+  public readonly $blockedReferenceLines = computed(() =>
+    [...(this.$blockedReferences() ?? [])]
+      .sort(
+        (a, b) =>
+          this.REFERENCE_TYPE_ORDER.indexOf(a.type) - this.REFERENCE_TYPE_ORDER.indexOf(b.type)
+      )
+      .map(reference => this.toBlockedReferenceLine(reference))
   );
 
   private readonly REFERENCE_TYPE_ORDER: BuildingBlockDefinitionReference['type'][] = [
@@ -299,5 +301,31 @@ export class BuildingBlockManagementDetailActionsComponent {
       title: this.translateService.instant(translationKey),
       duration: 5000,
     });
+  }
+
+  private toBlockedReferenceLine(reference: BuildingBlockDefinitionReference): {
+    type: BuildingBlockDefinitionReference['type'];
+    translationKey: string;
+    params: object;
+  } {
+    const translationKey = `buildingBlockManagement.delete.blocked.${reference.type}`;
+
+    if (reference.type !== 'PROCESS_LINK') {
+      return {type: reference.type, translationKey, params: reference};
+    }
+
+    return {
+      type: reference.type,
+      translationKey: reference.ownerType
+        ? `${translationKey}_${reference.ownerType}`
+        : translationKey,
+      params: {
+        ...reference,
+        processName:
+          reference.processDefinitionName ||
+          reference.processDefinitionKey ||
+          reference.processDefinitionId,
+      },
+    };
   }
 }

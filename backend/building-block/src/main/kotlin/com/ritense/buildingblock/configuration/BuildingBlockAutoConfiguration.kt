@@ -386,12 +386,18 @@ class BuildingBlockAutoConfiguration {
         startableItemRepository: StartableItemRepository,
         buildingBlockProcessLinkRepository: BuildingBlockProcessLinkRepository,
         buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
+        processDefinitionCaseDefinitionRepository: ProcessDefinitionCaseDefinitionRepository,
+        processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
+        repositoryService: RepositoryService,
     ): BuildingBlockDefinitionUsageFinder {
         return BuildingBlockDefinitionUsageFinder(
             caseDefinitionBuildingBlockLinkRepository,
             startableItemRepository,
             buildingBlockProcessLinkRepository,
             buildingBlockInstanceRepository,
+            processDefinitionCaseDefinitionRepository,
+            processDefinitionBuildingBlockDefinitionRepository,
+            repositoryService,
         )
     }
 
