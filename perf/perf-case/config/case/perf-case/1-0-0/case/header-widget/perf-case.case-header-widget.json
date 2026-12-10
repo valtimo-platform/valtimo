@@ -1,0 +1,12 @@
+{
+    "type": "fields",
+    "highContrast": false,
+    "properties": {
+        "columns": [
+            [ { "key": "referentie", "title": "Referentie", "value": "doc:referentie", "displayProperties": { "type": "text" } } ],
+            [ { "key": "achternaam", "title": "Achternaam", "value": "doc:achternaam", "displayProperties": { "type": "text" } } ],
+            [ { "key": "aangemaakt-op", "title": "Aangemaakt op", "value": "case:createdOn", "displayProperties": { "type": "date" } } ],
+            [ { "key": "goedgekeurd", "title": "Goedgekeurd", "value": "doc:goedgekeurd", "displayProperties": { "type": "boolean" } } ]
+        ]
+    }
+}

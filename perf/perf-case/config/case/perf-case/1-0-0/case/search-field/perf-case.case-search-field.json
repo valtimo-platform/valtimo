@@ -1,0 +1,16 @@
+{
+    "searchFields": [
+        { "key": "referentie", "path": "doc:referentie", "dataType": "text", "fieldType": "single", "matchType": "exact", "title": "Referentie" },
+        { "key": "categorie", "path": "doc:categorie", "dataType": "text", "fieldType": "single", "matchType": "exact", "title": "Categorie" },
+        { "key": "achternaam", "path": "doc:achternaam", "dataType": "text", "fieldType": "single", "matchType": "like", "title": "Achternaam" },
+        { "key": "plaats", "path": "doc:plaats", "dataType": "text", "fieldType": "single", "matchType": "like", "title": "Plaats" },
+        { "key": "opmerking", "path": "doc:opmerking", "dataType": "text", "fieldType": "single", "matchType": "like", "title": "Opmerking" },
+        { "key": "bedrag", "path": "doc:bedrag", "dataType": "number", "fieldType": "range", "matchType": "exact", "title": "Bedrag" },
+        { "key": "aanvraagDatum", "path": "doc:aanvraagDatum", "dataType": "date", "fieldType": "range", "matchType": "exact", "title": "Aanvraagdatum" },
+        { "key": "goedgekeurd", "path": "doc:goedgekeurd", "dataType": "boolean", "fieldType": "single", "matchType": "exact", "title": "Goedgekeurd" },
+        { "key": "createdOn", "path": "case:createdOn", "dataType": "date", "fieldType": "range", "matchType": "exact" },
+        { "key": "assigneeFullName", "path": "case:assigneeFullName", "dataType": "text", "fieldType": "single", "matchType": "like" },
+        { "key": "categorieen", "path": "doc:categorie", "dataType": "text", "fieldType": "multiple", "matchType": "exact", "title": "Categorieën" },
+        { "key": "aanvraagDag", "path": "doc:aanvraagDatum", "dataType": "date", "fieldType": "single", "matchType": "exact", "title": "Aanvraagdag" }
+    ]
+}
