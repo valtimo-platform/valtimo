@@ -22,6 +22,7 @@ import {StoreUploadedDocumentConfigurationComponent} from './components/store-up
 import {DownloadDocumentConfigurationComponent} from './components/download-document/download-document-configuration.component';
 import {StoreUploadedDocumentInPartsConfigurationComponent} from './components/store-uploaded-document-in-parts/store-uploaded-document-in-parts-configuration.component';
 import {LinkDocumentToObjectConfigurationComponent} from './components/link-document-to-object/link-document-to-object-configuration.component';
+import {LinkDocumentToCaseObjectConfigurationComponent} from './components/link-document-to-case-object/link-document-to-case-object-configuration.component';
 import {DeleteDocumentLinkConfigurationComponent} from './components/delete-document-link/delete-document-link-configuration.component';
 import {GetAuditTrailConfigurationComponent} from './components/get-audit-trail/get-audit-trail-configuration.component';
 import {AddDocumentTrefwoordConfigurationComponent} from './components/add-document-trefwoord/add-document-trefwoord-configuration.component';
@@ -38,6 +39,7 @@ const documentenApiPluginSpecification: PluginSpecification = {
     'store-uploaded-document-in-parts': StoreUploadedDocumentInPartsConfigurationComponent,
     'download-document': DownloadDocumentConfigurationComponent,
     'link-document-to-object': LinkDocumentToObjectConfigurationComponent,
+    'link-document-to-case-object': LinkDocumentToCaseObjectConfigurationComponent,
     'delete-document-link': DeleteDocumentLinkConfigurationComponent,
     'get-audit-trail': GetAuditTrailConfigurationComponent,
     'add-document-trefwoord': AddDocumentTrefwoordConfigurationComponent,
@@ -53,6 +55,9 @@ const documentenApiPluginSpecification: PluginSpecification = {
       'store-uploaded-document-in-parts': 'Geüpload document in bestandsdelen opslaan',
       'download-document': 'Document downloaden',
       'link-document-to-object': 'Document koppelen aan object',
+      'link-document-to-case-object': 'Document koppelen aan het object van het dossier',
+      linkDocumentToCaseObjectMessage:
+        'Koppelt het document aan het object dat de objectkoppeling van de dossierdefinitie voor dit dossier aanwijst. Deze actie heeft geen configuratie nodig.',
       'delete-document-link': 'Documentkoppeling verwijderen',
       storeUploadedDocumentMessage:
         'Het opslaan van een geüpload document heeft geen configuratie nodig.',
@@ -178,6 +183,9 @@ const documentenApiPluginSpecification: PluginSpecification = {
       'store-uploaded-document-in-parts': 'Save uploaded document in parts',
       'download-document': 'Download document',
       'link-document-to-object': 'Link document to object',
+      'link-document-to-case-object': 'Link document to the object of the case',
+      linkDocumentToCaseObjectMessage:
+        "Links the document to the object the case definition's object link names for this case. This action does not require any configuration.",
       'delete-document-link': 'Delete document link',
       storeUploadedDocumentMessage:
         'Saving an uploaded document does not require any configuration.',

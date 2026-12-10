@@ -31,19 +31,27 @@ import com.ritense.documentenapi.authorization.ZgwDocumentToJsonSchemaDocumentMa
 import com.ritense.documentenapi.authorization.ZgwResourceDocumentMapper
 import com.ritense.documentenapi.client.DocumentenApiClient
 import com.ritense.documentenapi.domain.DocumentenApiVersion
+import com.ritense.documentenapi.exporter.DocumentenApiObjectLinkExporter
 import com.ritense.documentenapi.exporter.DocumentenApiUploadFieldExporter
 import com.ritense.documentenapi.exporter.ZgwDocumentListColumnExporter
+import com.ritense.documentenapi.importer.DocumentenApiObjectLinkImporter
 import com.ritense.documentenapi.importer.DocumentenApiUploadFieldImporter
 import com.ritense.documentenapi.importer.ZgwDocumentListColumnImporter
+import com.ritense.documentenapi.owner.ObjectLinkCaseDocumentsOwnerResolver
+import com.ritense.documentenapi.owner.ObjectLinkDocumentDeleteHandler
+import com.ritense.documentenapi.owner.ObjectLinkInformatieobjecttypeUrlsProvider
 import com.ritense.documentenapi.repository.DocumentenApiColumnRepository
+import com.ritense.documentenapi.repository.DocumentenApiObjectLinkRepository
 import com.ritense.documentenapi.repository.DocumentenApiUploadFieldRepository
 import com.ritense.documentenapi.security.DocumentenApiHttpSecurityConfigurer
 import com.ritense.documentenapi.service.DocumentDeleteHandler
 import com.ritense.documentenapi.service.DocumentenApiColumnDeploymentService
+import com.ritense.documentenapi.service.DocumentenApiObjectLinkService
 import com.ritense.documentenapi.service.DocumentenApiService
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.documentenapi.service.InformatieObjectCaseResolver
 import com.ritense.documentenapi.web.rest.DocumentenApiManagementResource
+import com.ritense.documentenapi.web.rest.DocumentenApiObjectLinkManagementResource
 import com.ritense.documentenapi.web.rest.DocumentenApiResource
 import com.ritense.outbox.OutboxService
 import com.ritense.plugin.service.PluginService
@@ -61,6 +69,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.domain.EntityScan
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Lazy
+import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
 import org.springframework.core.io.ResourceLoader
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
@@ -134,6 +144,7 @@ class DocumentenApiAutoConfiguration {
         @Value("\${valtimo.virusscan.clamav.DocumentenApiPlugin.enabled:false}")
         virusScanEnabledForDocumentenApiPlugin: Boolean,
         caseDocumentResolver: CaseDocumentResolver,
+        @Lazy objectLinkService: DocumentenApiObjectLinkService,
     ): DocumentenApiPluginFactory {
         return DocumentenApiPluginFactory(
             pluginService,
@@ -147,6 +158,7 @@ class DocumentenApiAutoConfiguration {
             virusScanService,
             virusScanEnabledForDocumentenApiPlugin,
             caseDocumentResolver,
+            objectLinkService,
         )
     }
 
@@ -282,4 +294,49 @@ class DocumentenApiAutoConfiguration {
         documentenApiUploadFieldRepository,
         objectMapper
     )
+
+    @Bean
+    @ConditionalOnMissingBean(DocumentenApiObjectLinkService::class)
+    fun documentenApiObjectLinkService(
+        repository: DocumentenApiObjectLinkRepository,
+        @Lazy documentService: DocumentService,
+        @Lazy valueResolverService: ValueResolverService,
+    ) = DocumentenApiObjectLinkService(repository, documentService, valueResolverService)
+
+    @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE)
+    @ConditionalOnMissingBean(ObjectLinkCaseDocumentsOwnerResolver::class)
+    fun objectLinkCaseDocumentsOwnerResolver(objectLinkService: DocumentenApiObjectLinkService) =
+        ObjectLinkCaseDocumentsOwnerResolver(objectLinkService)
+
+    @Bean
+    @ConditionalOnMissingBean(ObjectLinkDocumentDeleteHandler::class)
+    fun objectLinkDocumentDeleteHandler(
+        @Lazy objectLinkService: DocumentenApiObjectLinkService,
+        @Lazy pluginService: PluginService,
+    ) = ObjectLinkDocumentDeleteHandler(objectLinkService, pluginService)
+
+    @Bean
+    @ConditionalOnMissingBean(ObjectLinkInformatieobjecttypeUrlsProvider::class)
+    fun objectLinkInformatieobjecttypeUrlsProvider(objectLinkService: DocumentenApiObjectLinkService) =
+        ObjectLinkInformatieobjecttypeUrlsProvider(objectLinkService)
+
+    @Bean
+    @ConditionalOnMissingBean(DocumentenApiObjectLinkImporter::class)
+    fun documentenApiObjectLinkImporter(
+        objectMapper: ObjectMapper,
+        objectLinkService: DocumentenApiObjectLinkService,
+    ) = DocumentenApiObjectLinkImporter(objectMapper, objectLinkService)
+
+    @Bean
+    @ConditionalOnMissingBean(DocumentenApiObjectLinkExporter::class)
+    fun documentenApiObjectLinkExporter(
+        objectLinkService: DocumentenApiObjectLinkService,
+        objectMapper: ObjectMapper,
+    ) = DocumentenApiObjectLinkExporter(objectLinkService, objectMapper)
+
+    @Bean
+    @ConditionalOnMissingBean(DocumentenApiObjectLinkManagementResource::class)
+    fun documentenApiObjectLinkManagementResource(objectLinkService: DocumentenApiObjectLinkService) =
+        DocumentenApiObjectLinkManagementResource(objectLinkService)
 }
