@@ -16,8 +16,8 @@
 
 package com.ritense.valtimo.security.config;
 
-import static com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher;
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException;
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer;
@@ -29,7 +29,7 @@ public class PingHttpSecurityConfigurer implements HttpSecurityConfigurer {
     public void configure(HttpSecurity http) {
         try {
             http.authorizeHttpRequests(requests ->
-                requests.requestMatchers(antMatcher(GET, "/api/v1/ping")).permitAll()
+                requests.requestMatchers(pathPattern(GET, "/api/v1/ping")).permitAll()
             );
         } catch (Exception e) {
             throw new HttpConfigurerConfigurationException(e);

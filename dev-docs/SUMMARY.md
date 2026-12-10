@@ -20,3 +20,11 @@
 * [Overview](operations/README.md)
 * [Plugin Host Deployment](operations/plugin-host-deployment.md)
 * [Scheduled Jobs on More Than One Server](operations/scheduled-jobs.md)
+
+## Upgrading
+
+* [Overview](upgrading/README.md)
+  * [Upgrade to Valtimo 13.58.0](upgrading/13.58.0/README.md)
+    * [Database and Operations](upgrading/13.58.0/database-and-operations.md)
+    * [Build and Configuration](upgrading/13.58.0/build-and-configuration.md)
+    * [Code and Tests](upgrading/13.58.0/code-and-tests.md)

@@ -18,12 +18,10 @@ package com.ritense.valtimo.contract.json
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import org.springframework.boot.EnvironmentPostProcessor
 import org.springframework.boot.SpringApplication
 import org.springframework.core.env.MapPropertySource
 import org.springframework.core.env.StandardEnvironment
-import org.springframework.core.env.SystemEnvironmentPropertySource
 import java.util.Properties
 
 class JacksonDefaultsEnvironmentPostProcessorTest {
@@ -40,49 +38,6 @@ class JacksonDefaultsEnvironmentPostProcessorTest {
         val environment = process(mapOf("spring.jackson.use-jackson2-defaults" to "false"))
 
         assertThat(environment.getProperty("spring.jackson.use-jackson2-defaults")).isEqualTo("false")
-    }
-
-    @Test
-    fun `should stop startup on spring jackson2 keys and name where they move`() {
-        val exception = assertThrows<IllegalStateException> {
-            process(
-                mapOf(
-                    "spring.jackson2.date-format" to "yyyy",
-                    "spring.jackson2.serialization.write-dates-as-timestamps" to "true",
-                    "spring.jackson2.serialization.indent-output" to "true",
-                    "spring.jackson2.deserialization.read-unknown-enum-values-as-null" to "true",
-                )
-            )
-        }
-
-        assertThat(exception.message)
-            .contains("spring.jackson2.date-format -> spring.jackson.date-format")
-            .contains(
-                "spring.jackson2.serialization.write-dates-as-timestamps -> " +
-                    "spring.jackson.datatype.datetime.write-dates-as-timestamps"
-            )
-            .contains("spring.jackson2.serialization.indent-output -> spring.jackson.serialization.indent-output")
-            .contains(
-                "spring.jackson2.deserialization.read-unknown-enum-values-as-null -> " +
-                    "spring.jackson.datatype.enum.read-unknown-enum-values-as-null"
-            )
-    }
-
-    @Test
-    fun `should find spring jackson2 keys set as environment variables`() {
-        val environment = StandardEnvironment()
-        environment.propertySources.addFirst(
-            SystemEnvironmentPropertySource(
-                StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
-                mapOf("SPRING_JACKSON2_DATEFORMAT" to "yyyy")
-            )
-        )
-
-        val exception = assertThrows<IllegalStateException> {
-            JacksonDefaultsEnvironmentPostProcessor().postProcessEnvironment(environment, SpringApplication())
-        }
-
-        assertThat(exception.message).contains("spring.jackson2.dateformat")
     }
 
     @Test

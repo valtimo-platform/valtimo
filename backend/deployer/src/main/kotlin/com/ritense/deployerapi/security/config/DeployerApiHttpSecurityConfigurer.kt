@@ -20,10 +20,10 @@ import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.ADMIN
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.DEPLOYER
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class DeployerApiHttpSecurityConfigurer : HttpSecurityConfigurer {
 
@@ -31,15 +31,15 @@ class DeployerApiHttpSecurityConfigurer : HttpSecurityConfigurer {
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, "/api/deployer/v1/case-definition"))
+                    .requestMatchers(pathPattern(GET, "/api/deployer/v1/case-definition"))
                     .hasAnyAuthority(ADMIN, DEPLOYER)
-                    .requestMatchers(antMatcher(GET, "/api/deployer/v1/case-definition/*/version/*/export"))
+                    .requestMatchers(pathPattern(GET, "/api/deployer/v1/case-definition/*/version/*/export"))
                     .hasAnyAuthority(ADMIN, DEPLOYER)
-                    .requestMatchers(antMatcher(POST, "/api/deployer/v1/case-definition/import"))
+                    .requestMatchers(pathPattern(POST, "/api/deployer/v1/case-definition/import"))
                     .hasAnyAuthority(ADMIN, DEPLOYER)
-                    .requestMatchers(antMatcher(GET, "/api/deployer/v1/openapi.json"))
+                    .requestMatchers(pathPattern(GET, "/api/deployer/v1/openapi.json"))
                     .hasAnyAuthority(ADMIN, DEPLOYER)
-                    .requestMatchers(antMatcher(GET, "/v3/api-docs/deployer"))
+                    .requestMatchers(pathPattern(GET, "/v3/api-docs/deployer"))
                     .hasAnyAuthority(ADMIN, DEPLOYER)
             }
         } catch (e: Exception) {

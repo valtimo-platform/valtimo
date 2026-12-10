@@ -155,6 +155,8 @@ allprojects {
         ext["tomcat.version"] = tomcatVersion
         ext["hibernate.version"] = hibernateVersion
         ext["postgresql.version"] = postgresqlDriverVersion
+        // Liquibase 5 is FSL-licensed; stay on the last Apache 2.0 release
+        ext["liquibase.version"] = liquibaseVersion
 
         dependencyManagement {
             imports {
