@@ -31,3 +31,8 @@ Build plugins that extend Valtimo with custom actions, screens, and integrations
 
 - [Plugin Host Deployment](./operations/plugin-host-deployment.md) — Docker, environment reference,
   scaling
+
+## Upgrading
+
+- [Upgrade to Valtimo 13.58.0](./upgrading/13.58.0/README.md) — Spring Boot 4, Operaton 2 and
+  Jackson 3: what to change in your build, configuration, code, tests, and database server
