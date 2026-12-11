@@ -23,6 +23,27 @@ export function ensureDocPrefix(value: string): string {
   let path = value;
   if (path.startsWith('doc:/')) path = path.substring(5);
   else if (path.startsWith('doc:')) path = path.substring(4);
-  if (path.startsWith('/')) path = path.substring(1);
-  return `${DOC_PREFIX}${path.replace(/\./g, '/')}`;
+  return `${DOC_PREFIX}${path.replace(/\./g, '/').replace(/^\/+/, '')}`;
+}
+
+export function withoutArrayIndices(path: string): string {
+  return path.replace(/\/\d+(?=\/|$)/g, '');
+}
+
+/** Fields list array item paths without index, e.g. `/list/field` for `/list/0/field`. */
+export function matchesBuildingBlockField(path: string, fieldName: string): boolean {
+  return path === fieldName || withoutArrayIndices(path) === fieldName;
+}
+
+/** A document path: no other prefix, no surrounding spaces, no empty segments. */
+export function isValidBuildingBlockTarget(value: string): boolean {
+  if (value !== value.trim()) return false;
+  const path = ensureDocPrefix(value);
+  return (
+    path.startsWith(DOC_PREFIX) &&
+    path
+      .substring(DOC_PREFIX.length)
+      .split('/')
+      .every(segment => segment.length > 0)
+  );
 }

@@ -103,3 +103,27 @@
 ::ng-deep .process-link-modal-container .cds--modal-container {
   max-width: 1280px;
 }
+
+.target-selector {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  > cds-toggle {
+    flex: none;
+  }
+
+  > v-select,
+  > input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  ::ng-deep .cds--toggle__label-text {
+    display: none;
+  }
+
+  ::ng-deep .cds--toggle__label {
+    display: flex;
+  }
+}

@@ -95,8 +95,9 @@ test.describe('Case details - Process links', () => {
       // No link should exist after cancelling
       const hasLink = await page.evaluate((id: string) => {
         const service = (window as any).processManagementEditorService;
-        return (service?.processLinksForSelectedDefinition || [])
-          .some((l: {activityId: string}) => l.activityId === id);
+        return (service?.processLinksForSelectedDefinition || []).some(
+          (l: {activityId: string}) => l.activityId === id
+        );
       }, START_EVENT_ID);
       expect(hasLink).toBe(false);
     });
@@ -197,9 +198,7 @@ test.describe('Case details - Process links', () => {
 
       await expect(processLinksPage.bbVersionComboBox).toBeVisible();
       await processLinksPage.selectBBVersion(LINKED_BUILDING_BLOCK_VERSION);
-      await expect(
-        processLinksPage.bbPluginRowByLabel(LINKED_BB_PLUGIN_LABEL)
-      ).toBeVisible();
+      await expect(processLinksPage.bbPluginRowByLabel(LINKED_BB_PLUGIN_LABEL)).toBeVisible();
     });
 
     test('6.21 — Can assign a plugin configuration to a required building-block plugin', async () => {
@@ -208,9 +207,7 @@ test.describe('Case details - Process links', () => {
       // Version must be picked before the plugin list renders
       await processLinksPage.selectBBVersion(LINKED_BUILDING_BLOCK_VERSION);
 
-      await expect(
-        processLinksPage.bbPluginRowByLabel(LINKED_BB_PLUGIN_LABEL)
-      ).toBeVisible();
+      await expect(processLinksPage.bbPluginRowByLabel(LINKED_BB_PLUGIN_LABEL)).toBeVisible();
 
       await processLinksPage.selectBBPluginConfiguration(
         LINKED_BB_PLUGIN_LABEL,
@@ -293,8 +290,148 @@ test.describe('Case details - Process links', () => {
       const newRow = processLinksPage.bbMappingsLastInputRow;
 
       await expect(processLinksPage.inputTargetSelectWrapper(newRow)).toBeVisible();
-      await expect(processLinksPage.inputTargetSelectWrapper(newRow).locator('v-select'))
-        .toBeVisible();
+      await expect(
+        processLinksPage.inputTargetSelectWrapper(newRow).locator('v-select')
+      ).toBeVisible();
+    });
+  });
+
+  test.describe('6.26a, 6.26b — Building block input mappings: manual target', () => {
+    const ARRAY_ITEM_SOURCE = 'doc:applicantBsn';
+    const ARRAY_ITEM_TARGET = 'doc:/applicants/0/bsn';
+
+    const advanceToBBMappingsStepWithRequiredSources = async () => {
+      await processLinksPage.advanceToBBMappingsStep(
+        START_EVENT_ID,
+        LINKED_BUILDING_BLOCK_NAME,
+        LINKED_BUILDING_BLOCK_VERSION,
+        LINKED_BB_PLUGIN_LABEL,
+        LINKED_BB_PLUGIN_CONFIG
+      );
+      await processLinksPage.fillRequiredInputMappings();
+    };
+
+    test('6.26a — A new input row defaults to the dropdown target and can switch to manual', async () => {
+      await advanceToBBMappingsStepWithRequiredSources();
+      await processLinksPage.clickAddInputMapping();
+      const row = processLinksPage.bbMappingsLastInputRow;
+
+      await expect(processLinksPage.inputTargetModeToggle(row).getByRole('switch')).toBeChecked();
+      await expect(
+        processLinksPage.inputTargetSelectWrapper(row).locator('v-select')
+      ).toBeVisible();
+      await expect(processLinksPage.inputTargetManualInput(row)).toHaveCount(0);
+
+      await processLinksPage.setInputTargetMode(row, 'manual');
+
+      await expect(processLinksPage.inputTargetManualInput(row)).toBeVisible();
+      await expect(processLinksPage.inputTargetManualInput(row)).toHaveAttribute(
+        'placeholder',
+        'doc:/'
+      );
+      await expect(processLinksPage.inputTargetSelectWrapper(row).locator('v-select')).toHaveCount(
+        0
+      );
+    });
+
+    test('6.26a — An array-item target is saved with the doc prefix', async () => {
+      await advanceToBBMappingsStepWithRequiredSources();
+      await processLinksPage.addManualInputMapping(ARRAY_ITEM_SOURCE, 'applicants/0/bsn');
+
+      await processLinksPage.clickComplete();
+      await processLinksPage.waitForModalClosed();
+
+      const link = await processLinksPage.getProcessLink(START_EVENT_ID);
+      expect(link?.inputMappings).toContainEqual({
+        source: ARRAY_ITEM_SOURCE,
+        target: ARRAY_ITEM_TARGET,
+      });
+    });
+
+    test('6.26a — Reopening a link with an array-item target shows it in manual mode and it can be saved', async () => {
+      await advanceToBBMappingsStepWithRequiredSources();
+      await processLinksPage.addManualInputMapping(ARRAY_ITEM_SOURCE, ARRAY_ITEM_TARGET);
+      await processLinksPage.clickComplete();
+      await processLinksPage.waitForModalClosed();
+
+      await processLinksPage.openEditProcessLinkModalForCallActivity(START_EVENT_ID);
+
+      const row = processLinksPage.bbMappingsManualTargetRows;
+      await expect(row).toHaveCount(1);
+      await expect(
+        processLinksPage.inputTargetModeToggle(row).getByRole('switch')
+      ).not.toBeChecked();
+      await expect(processLinksPage.inputTargetManualInput(row)).toHaveValue(ARRAY_ITEM_TARGET);
+
+      await processLinksPage.clickComplete();
+      await processLinksPage.waitForModalClosed();
+      const link = await processLinksPage.getProcessLink(START_EVENT_ID);
+      expect(link?.inputMappings).toContainEqual({
+        source: ARRAY_ITEM_SOURCE,
+        target: ARRAY_ITEM_TARGET,
+      });
+    });
+
+    test.describe('Failure scenarios', () => {
+      test('6.26b — Invalid manual targets are marked invalid and keep Complete disabled', async () => {
+        await advanceToBBMappingsStepWithRequiredSources();
+        const row = await processLinksPage.addManualInputMapping(
+          ARRAY_ITEM_SOURCE,
+          ARRAY_ITEM_TARGET
+        );
+        const targetInput = processLinksPage.inputTargetManualInput(row);
+        // Baseline: the row itself is otherwise valid
+        await expect(processLinksPage.completeButton).toBeEnabled();
+
+        for (const invalidTarget of ['pv:foo', 'doc:/a//b', ' doc:/a', 'doc:/a/', 'doc:/']) {
+          await targetInput.fill(invalidTarget);
+          await expect(targetInput, `target "${invalidTarget}"`).toHaveAttribute(
+            'data-invalid',
+            'true'
+          );
+          await expect(processLinksPage.completeButton).toBeDisabled();
+        }
+
+        await targetInput.fill(ARRAY_ITEM_TARGET);
+        await expect(targetInput).not.toHaveAttribute('data-invalid', 'true');
+        await expect(processLinksPage.completeButton).toBeEnabled();
+      });
+
+      test('6.26b — An empty manual target keeps Complete disabled', async () => {
+        await advanceToBBMappingsStepWithRequiredSources();
+        const row = await processLinksPage.addManualInputMapping(
+          ARRAY_ITEM_SOURCE,
+          ARRAY_ITEM_TARGET
+        );
+        await expect(processLinksPage.completeButton).toBeEnabled();
+
+        await processLinksPage.inputTargetManualInput(row).clear();
+
+        await expect(processLinksPage.completeButton).toBeDisabled();
+      });
+
+      test('6.26b — A manual target duplicating an already-mapped field keeps Complete disabled', async () => {
+        await advanceToBBMappingsStepWithRequiredSources();
+        // Same field as the required applicantName row, without the doc prefix
+        await processLinksPage.addManualInputMapping(ARRAY_ITEM_SOURCE, 'applicantName');
+
+        await expect(processLinksPage.completeButton).toBeDisabled();
+      });
+
+      test('6.26b — Switching an unlisted manual target back to the dropdown clears it', async () => {
+        await advanceToBBMappingsStepWithRequiredSources();
+        const row = await processLinksPage.addManualInputMapping(
+          ARRAY_ITEM_SOURCE,
+          ARRAY_ITEM_TARGET
+        );
+        await expect(processLinksPage.completeButton).toBeEnabled();
+
+        await processLinksPage.setInputTargetMode(row, 'dropdown');
+        await expect(processLinksPage.completeButton).toBeDisabled();
+
+        await processLinksPage.setInputTargetMode(row, 'manual');
+        await expect(processLinksPage.inputTargetManualInput(row)).toHaveValue('');
+      });
     });
   });
 
@@ -593,9 +730,7 @@ test.describe('Case details - Process links', () => {
           draftVersion,
           PLUGIN_STEPS_PROCESS_KEY
         );
-        const link = saved.processLinks.find(
-          l => l.activityId === PLUGIN_STEPS_SERVICE_TASK_ID
-        );
+        const link = saved.processLinks.find(l => l.activityId === PLUGIN_STEPS_SERVICE_TASK_ID);
         expect(link).toMatchObject({
           activityType: 'bpmn:ServiceTask:start',
           processLinkType: 'plugin',

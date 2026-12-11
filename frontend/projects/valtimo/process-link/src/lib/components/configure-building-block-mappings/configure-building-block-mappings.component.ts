@@ -34,6 +34,7 @@ import {
 import {BehaviorSubject, combineLatest, Observable, of, startWith, Subscription} from 'rxjs';
 import {filter, map, switchMap, take, withLatestFrom} from 'rxjs/operators';
 import {
+  BuildingBlockField,
   BuildingBlockInputMapping,
   BuildingBlockOutputMapping,
   BuildingBlockProcessLinkCreateDto,
@@ -54,7 +55,7 @@ import {
   ProcessLinkStepService,
 } from '../../services';
 import {BB_MAPPINGS_TEST_IDS} from '../../constants';
-import {ensureDocPrefix} from '../../utils';
+import {ensureDocPrefix, isValidBuildingBlockTarget, matchesBuildingBlockField} from '../../utils';
 import {
   ButtonModule,
   ComboBoxModule,
@@ -62,6 +63,7 @@ import {
   InputModule,
   LayerModule,
   RadioModule,
+  ToggleModule,
 } from 'carbon-components-angular';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
@@ -93,6 +95,7 @@ import {ActivatedRoute} from '@angular/router';
     IconModule,
     SelectModule,
     LayerModule,
+    ToggleModule,
   ],
 })
 export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -246,8 +249,11 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     })
   );
 
+  private readonly _manualTargetChoices = new WeakMap<InputRowFormGroup, boolean>();
+
   private readonly _subscriptions = new Subscription();
   private _syncingFromState = false;
+  private _syncedFields: Array<BuildingBlockField> | null = null;
   private _suppressValidation = false;
   private _inputRefreshHandle: number | null = null;
   private _destroyed = false;
@@ -392,13 +398,15 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
 
   public addInput(): void {
     this.inputs.push(this.createInputGroup());
-    this.persistInputFormState();
     this.changeDetectorRef.detectChanges();
   }
 
   public deleteInput(index: number): void {
     this.inputs.removeAt(index);
-    this.persistInputFormState();
+    this.ensureRequiredInputs(
+      this.buildingBlockStateService.getBuildingBlockFieldsSnapshot(),
+      this.formInputMappings()
+    );
     this.changeDetectorRef.detectChanges();
   }
 
@@ -419,11 +427,13 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
   ): void {
     this._syncingFromState = true;
     const requiredTargets = fields.filter(f => f.required).map(f => f.name);
+    const requiredMappings = requiredTargets.map(
+      target =>
+        mappings.find(m => matchesBuildingBlockField(m.target, target)) || {target, source: ''}
+    );
     const allMappings: BuildingBlockInputMapping[] = [
-      ...requiredTargets.map(
-        target => mappings.find(m => m.target === target) || {target: target, source: ''}
-      ),
-      ...mappings.filter(mapping => !requiredTargets.includes(mapping.target)),
+      ...requiredMappings,
+      ...mappings.filter(mapping => !requiredMappings.includes(mapping)),
     ];
 
     this.inputs.clear();
@@ -436,28 +446,59 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
   }
 
   private syncInputsIfNeeded(
-    fields: Array<{name: string; required: boolean}>,
+    fields: Array<BuildingBlockField>,
     mappings: BuildingBlockInputMapping[]
   ): void {
-    if (this._syncingFromState) {
-      return;
-    }
+    if (this._syncingFromState) return;
 
-    const requiredTargets = fields.filter(f => f.required).map(f => f.name);
-    const currentTargets =
-      this.inputs.controls
-        .map(group => group.controls.target.value)
-        .filter((target): target is string => !!target) ?? [];
-    const missingRequired = requiredTargets.some(target => !currentTargets.includes(target));
-    const shouldSync =
-      (this.inputs.length === 0 && (mappings.length > 0 || fields.length > 0)) || missingRequired;
+    // Own persisted edits come back here; rebuilding rows for them would drop focus mid-typing.
+    const fieldsChanged = fields !== this._syncedFields;
+    this._syncedFields = fields;
+    if (!fieldsChanged && this.isFormEcho(mappings)) return;
 
-    if (shouldSync) {
+    if (this.inputs.length === 0 && (mappings.length > 0 || fields.length > 0)) {
       this.syncInputsFromState(fields, mappings);
       return;
     }
 
-    this.applyMappingSources(mappings);
+    if (!this.ensureRequiredInputs(fields, mappings)) {
+      this.applyMappingSources(mappings);
+    }
+  }
+
+  /** Rebuilds the rows when a required field has none; returns whether it did. */
+  private ensureRequiredInputs(
+    fields: Array<BuildingBlockField>,
+    mappings: BuildingBlockInputMapping[]
+  ): boolean {
+    const missingRequired = fields.some(
+      field =>
+        field.required && !this.inputs.controls.some(group => this.mapsField(group, field.name))
+    );
+    if (missingRequired) this.syncInputsFromState(fields, mappings);
+    return missingRequired;
+  }
+
+  private isFormEcho(mappings: BuildingBlockInputMapping[]): boolean {
+    const formMappings = this.formInputMappings();
+    return (
+      mappings.length === formMappings.length &&
+      mappings.every(
+        (mapping, index) =>
+          mapping.source === formMappings[index].source &&
+          mapping.target === formMappings[index].target
+      )
+    );
+  }
+
+  private formInputMappings(): Array<BuildingBlockInputMapping> {
+    return this.inputs.controls.map(
+      group =>
+        ({
+          source: group.controls.source.value,
+          target: ensureDocPrefix(group.controls.target.value),
+        }) as BuildingBlockInputMapping
+    );
   }
 
   private applyMappingSources(mappings: BuildingBlockInputMapping[]): void {
@@ -518,13 +559,7 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     if (this._syncingFromState) {
       return;
     }
-    const mapped: Array<BuildingBlockInputMapping> = this.inputs.controls.map(group => {
-      return {
-        source: group.value.source,
-        target: ensureDocPrefix(group.value.target ?? ''),
-      } as BuildingBlockInputMapping;
-    });
-    this.buildingBlockStateService.setInputMappings(mapped);
+    this.buildingBlockStateService.setInputMappings(this.formInputMappings());
     this.triggerValidation();
   }
 
@@ -562,7 +597,8 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
       const target = group.controls.target.value || '';
       const source = group.controls.source.value || '';
       if (target) {
-        targetCounts[target] = (targetCounts[target] || 0) + 1;
+        const key = ensureDocPrefix(target);
+        targetCounts[key] = (targetCounts[key] || 0) + 1;
       }
       if (!source) {
         group.controls.source.setErrors({required: true});
@@ -571,20 +607,23 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
       if (!target) {
         group.controls.target.setErrors({required: true});
         valid = false;
+      } else if (!this.isListedField(target) && !isValidBuildingBlockTarget(target)) {
+        group.controls.target.setErrors({invalidTarget: true});
+        valid = false;
       }
     });
 
     Object.entries(targetCounts).forEach(([target, count]) => {
       if (count > 1) {
         this.inputs.controls
-          .filter(g => g.controls.target.value === target)
+          .filter(g => ensureDocPrefix(g.controls.target.value) === target)
           .forEach(g => g.controls.target.setErrors({duplicateTarget: true}));
         valid = false;
       }
     });
 
     requiredTargets.forEach(reqTarget => {
-      const match = this.inputs.controls.find(g => g.controls.target.value === reqTarget);
+      const match = this.inputs.controls.find(g => this.mapsField(g, reqTarget));
       if (!match || !match.controls.source.value) {
         valid = false;
       }
@@ -732,6 +771,29 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     });
   }
 
+  public isManualTarget(group: InputRowFormGroup): boolean {
+    const target = group.controls.target.value;
+    return this._manualTargetChoices.get(group) ?? (!!target && !this.isListedField(target));
+  }
+
+  public onTargetModeChange(group: InputRowFormGroup, toDropdownMode: boolean): void {
+    if (toDropdownMode) {
+      const target = group.controls.target.value;
+      group.controls.target.setValue(this.isListedField(target) ? ensureDocPrefix(target) : '');
+    }
+    this._manualTargetChoices.set(group, !toDropdownMode);
+  }
+
+  /** Unknown while fields load: an unlisted target is then not yet proof of a manual one. */
+  private isListedField(target: string): boolean {
+    const fields = this.buildingBlockStateService.getBuildingBlockFieldsSnapshot();
+    return fields.length === 0 || fields.some(field => field.name === ensureDocPrefix(target));
+  }
+
+  private mapsField(group: InputRowFormGroup, fieldName: string): boolean {
+    return matchesBuildingBlockField(ensureDocPrefix(group.controls.target.value), fieldName);
+  }
+
   public isRequiredTarget(
     fields: Array<{name: string; required: boolean}> | null,
     target: string
@@ -739,5 +801,4 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     if (!fields) return false;
     return fields.some(field => field.required && field.name === target);
   }
-
 }
