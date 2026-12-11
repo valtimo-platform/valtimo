@@ -21,7 +21,8 @@ enum class StorageMetadataKeys(val key: String) {
     DOCUMENT_URL("documentUrl"),
     DOWNLOAD_URL("downloadUrl"),
     PROCESS_INSTANCE_ID("processInstanceId"),
-    DOCUMENT_URL_PROCESS_VARIABLE("documentUrlProcessVariable");
+    DOCUMENT_URL_PROCESS_VARIABLE("documentUrlProcessVariable"),
+    NEW_VERSION_OF("newVersionOf"); // Documenten API document url
 }
 
 fun getEnumFromKey(key: String): Result<StorageMetadataKeys> {

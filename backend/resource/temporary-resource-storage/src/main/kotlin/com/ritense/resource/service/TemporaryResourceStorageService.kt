@@ -33,6 +33,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.tika.Tika
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.InputStream
@@ -215,6 +217,14 @@ class TemporaryResourceStorageService(
             )
         )
     }
+
+    // Survives a rollback of the caller, so a retried job sees it
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun saveMetadataValueInNewTransaction(
+        resourceStorageFieldId: String,
+        metadataKey: StorageMetadataKeys,
+        metadataValue: String?,
+    ) = saveMetadataValue(resourceStorageFieldId, metadataKey, metadataValue)
 
     companion object {
         val logger = KotlinLogging.logger {}

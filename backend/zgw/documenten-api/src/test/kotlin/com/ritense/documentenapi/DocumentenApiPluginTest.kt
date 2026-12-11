@@ -44,6 +44,7 @@ import com.ritense.resource.domain.MetadataType
 import com.ritense.resource.domain.VirusScanResult
 import com.ritense.resource.domain.VirusScanStatus
 import com.ritense.resource.service.TemporaryResourceStorageService
+import com.ritense.temporaryresource.domain.StorageMetadataKeys
 import com.ritense.resource.service.VirusScanService
 import com.ritense.valtimo.contract.document.CaseDocumentResolver
 import com.ritense.valtimo.contract.json.MapperSingleton
@@ -1424,11 +1425,96 @@ internal class DocumentenApiPluginTest {
         assertEquals("new content", patch.inhoud!!.readAllBytes().decodeToString())
         assertEquals(11L, patch.bestandsomvang)
         assertEquals("besluit-v2.pdf", patch.bestandsnaam)
+        assertEquals("application/pdf", patch.formaat)
         assertEquals(current.titel, patch.titel)
         assertEquals(current.status, patch.status)
         assertEquals("lock", patch.lock)
         verify(client).unlockInformatieObject(eq(authenticationMock), eq(documentUrl), any())
+        verify(storageService).saveMetadataValueInNewTransaction(
+            "tempResourceId", StorageMetadataKeys.NEW_VERSION_OF, documentUrl.toString()
+        )
         verify(execution).setVariable(DocumentenApiPlugin.DOCUMENT_VERSION_PROCESS_VAR, 2)
+    }
+
+    @Test
+    fun `should not upload the same temporary document twice as a new version of the same document`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val storageService: TemporaryResourceStorageService = mock()
+        val plugin = createPlugin(mock(), authenticationMock, storageService = storageService)
+
+        val execution = mock<DelegateExecution>()
+        val caseDocumentId = UUID.fromString("123e4567-e89b-12d3-a456-426655440000")
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(execution.businessKey).thenReturn(caseDocumentId.toString())
+        whenever(execution.getVariable(DOCUMENT_URL_PROCESS_VAR)).thenReturn(documentUrl.toString())
+        whenever(execution.getVariable(RESOURCE_ID_PROCESS_VAR)).thenReturn("tempResourceId")
+        whenever(storageService.getMetadataValueOrNull("tempResourceId", StorageMetadataKeys.NEW_VERSION_OF))
+            .thenReturn(documentUrl.toString())
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl))
+            .thenReturn(informatieObject(documentUrl, versie = 2))
+
+        plugin.uploadNewDocumentVersion(execution)
+
+        verify(client, never()).lockInformatieObject(any(), any())
+        verify(client, never()).modifyInformatieObject(any(), any(), any(), any())
+        verify(storageService, never()).getResourceContentAsInputStream(any())
+        verify(execution).setVariable(DocumentenApiPlugin.DOCUMENT_VERSION_PROCESS_VAR, 2)
+    }
+
+    @Test
+    fun `should upload temporary document as new version of another document`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val storageService: TemporaryResourceStorageService = mock()
+        val documentenApiVersionService: DocumentenApiVersionService = mock()
+        whenever(documentenApiVersionService.getVersionByTag(null)).thenReturn(DocumentenApiVersion(version = "1.0.0"))
+        val plugin = createPlugin(documentenApiVersionService, authenticationMock, storageService = storageService)
+
+        val execution = mock<DelegateExecution>()
+        val caseDocumentId = UUID.fromString("123e4567-e89b-12d3-a456-426655440000")
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(execution.businessKey).thenReturn(caseDocumentId.toString())
+        whenever(execution.getVariable(DOCUMENT_URL_PROCESS_VAR)).thenReturn(documentUrl.toString())
+        whenever(execution.getVariable(RESOURCE_ID_PROCESS_VAR)).thenReturn("tempResourceId")
+        whenever(storageService.getMetadataValueOrNull("tempResourceId", StorageMetadataKeys.NEW_VERSION_OF))
+            .thenReturn("http://some-url/enkelvoudiginformatieobjecten/other")
+        whenever(storageService.getResourceContentAsInputStream("tempResourceId")).thenReturn("x".byteInputStream())
+        whenever(storageService.getResourceMetadata("tempResourceId")).thenReturn(mapOf())
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl))
+            .thenReturn(informatieObject(documentUrl, versie = 1))
+        whenever(client.lockInformatieObject(authenticationMock, documentUrl)).thenReturn(DocumentLock("lock"))
+        whenever(client.modifyInformatieObject(any(), any(), any(), any()))
+            .thenReturn(informatieObject(documentUrl, versie = 2))
+
+        plugin.uploadNewDocumentVersion(execution)
+
+        verify(client).modifyInformatieObject(any(), eq(documentUrl), any(), any())
+        verify(execution).setVariable(DocumentenApiPlugin.DOCUMENT_VERSION_PROCESS_VAR, 2)
+    }
+
+    @Test
+    fun `should prefer the uploaded content type over the file name when setting the new version format`() {
+        val authenticationMock = mock<DocumentenApiAuthentication>()
+        val documentenApiVersionService: DocumentenApiVersionService = mock()
+        whenever(documentenApiVersionService.getVersionByTag(null)).thenReturn(DocumentenApiVersion(version = "1.0.0"))
+        val plugin = createPlugin(documentenApiVersionService, authenticationMock)
+        val caseDocumentId = UUID.randomUUID()
+        val documentUrl = URI("http://some-url/enkelvoudiginformatieobjecten/123")
+        whenever(client.getInformatieObject(authenticationMock, caseDocumentId, documentUrl))
+            .thenReturn(informatieObject(documentUrl, versie = 1))
+        whenever(client.lockInformatieObject(authenticationMock, documentUrl)).thenReturn(DocumentLock("lock"))
+        whenever(client.modifyInformatieObject(any(), any(), any(), any()))
+            .thenReturn(informatieObject(documentUrl, versie = 2))
+
+        plugin.uploadNewVersion(
+            caseDocumentId,
+            documentUrl,
+            "x".byteInputStream(),
+            mapOf(MetadataType.FILE_NAME.key to "besluit.docx", MetadataType.CONTENT_TYPE.key to "application/pdf"),
+        )
+
+        val patchCaptor = argumentCaptor<PatchDocumentRequest>()
+        verify(client).modifyInformatieObject(any(), any(), patchCaptor.capture(), any())
+        assertEquals("application/pdf", patchCaptor.firstValue.formaat)
     }
 
     @Test

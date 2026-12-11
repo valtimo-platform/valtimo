@@ -70,6 +70,7 @@ import org.springframework.web.util.UriComponentsBuilder
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import java.net.URI
+import java.net.URLConnection
 import java.time.LocalDate
 import java.util.UUID
 
@@ -428,12 +429,20 @@ class DocumentenApiPlugin(
         val caseDocumentId = caseDocumentResolver.resolveCaseDocumentId(execution.getJsonSchemaDocumentId())
         val resourceId = getResourceId(execution, localDocumentLocation)
 
+        if (storageService.getMetadataValueOrNull(resourceId, StorageMetadataKeys.NEW_VERSION_OF) == documentUrl.toString()) {
+            logger.warn { "Skipping new version upload. Resource '$resourceId' is already a version of '$documentUrl'." }
+            val current = runWithoutAuthorization { getInformatieObject(documentUrl, caseDocumentId) }
+            execution.setVariable(DOCUMENT_VERSION_PROCESS_VAR, current.versie)
+            return
+        }
+
         val result = uploadNewVersion(
             caseDocumentId = caseDocumentId,
             documentUrl = documentUrl,
             content = storageService.getResourceContentAsInputStream(resourceId),
             metadata = storageService.getResourceMetadata(resourceId),
         )
+        storageService.saveMetadataValueInNewTransaction(resourceId, StorageMetadataKeys.NEW_VERSION_OF, documentUrl.toString())
         execution.setVariable(DOCUMENT_VERSION_PROCESS_VAR, result.versie)
     }
 
@@ -445,6 +454,7 @@ class DocumentenApiPlugin(
     ): DocumentInformatieObject {
         val (scannedContent, scannedMetadata) = scanForVirusesIfEnabled(content, metadata)
         val current = runWithoutAuthorization { getInformatieObject(documentUrl, caseDocumentId) }
+        val newFileName: String? = getUploadField(scannedMetadata, BESTANDSNAAM_FIELD)
 
         val patchDocumentRequest = PatchDocumentRequest(
             creatiedatum = current.creatiedatum,
@@ -452,7 +462,7 @@ class DocumentenApiPlugin(
             auteur = current.auteur,
             status = current.status,
             taal = current.taal,
-            bestandsnaam = getUploadField(scannedMetadata, BESTANDSNAAM_FIELD) ?: current.bestandsnaam,
+            bestandsnaam = newFileName ?: current.bestandsnaam,
             beschrijving = getUploadField(scannedMetadata, BESCHRIJVING_FIELD) ?: current.beschrijving,
             ontvangstdatum = current.ontvangstdatum,
             verzenddatum = current.verzenddatum,
@@ -462,7 +472,8 @@ class DocumentenApiPlugin(
             trefwoorden = current.trefwoorden,
             inhoud = scannedContent,
             bestandsomvang = (scannedMetadata[MetadataType.FILE_SIZE.key] as String?)?.toLong(),
-            formaat = getUploadField(scannedMetadata, FORMAAT_FIELD),
+            formaat = getUploadField(scannedMetadata, FORMAAT_FIELD)
+                ?: newFileName?.let { URLConnection.guessContentTypeFromName(it) },
         )
 
         val result = modifyInformatieObject(caseDocumentId, documentUrl, patchDocumentRequest)
