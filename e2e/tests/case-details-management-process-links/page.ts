@@ -80,7 +80,10 @@ export class CaseDetailsProcessLinksPage {
   }
 
   async uploadTestProcess(filePath: string = BPMN_ASSET_PATH) {
-    const uploadButton = this.carbonList.toolbar.getByRole('button').filter({hasText: /^$/}).first();
+    const uploadButton = this.carbonList.toolbar
+      .getByRole('button')
+      .filter({hasText: /^$/})
+      .first();
     await uploadButton.click();
     const modal = this.page.locator('valtimo-process-management-upload cds-modal');
     const submit = modal.getByRole('button', {name: 'Upload', exact: true});
@@ -103,12 +106,14 @@ export class CaseDetailsProcessLinksPage {
     );
   }
 
-  async openProcessLinkModal(options: {
-    elementId?: string;
-    elementType?: string;
-    activityListenerType?: string;
-    name?: string;
-  } = {}) {
+  async openProcessLinkModal(
+    options: {
+      elementId?: string;
+      elementType?: string;
+      activityListenerType?: string;
+      name?: string;
+    } = {}
+  ) {
     const params = {
       elementId: options.elementId ?? 'StartEvent_1',
       elementType: options.elementType ?? 'bpmn:StartEvent',
@@ -322,6 +327,87 @@ export class CaseDetailsProcessLinksPage {
   /** Target v-select wrapper inside a given input row (6.25). */
   inputTargetSelectWrapper(row: Locator) {
     return row.getByTestId(BB_MAPPINGS_TEST_IDS.inputTargetSelectWrapper);
+  }
+
+  /** Target mode toggle on a non-required input row: checked = dropdown, unchecked = manual. */
+  inputTargetModeToggle(row: Locator) {
+    return row.getByTestId(BB_MAPPINGS_TEST_IDS.inputTargetModeToggle);
+  }
+
+  inputTargetManualInput(row: Locator) {
+    return row.getByTestId(BB_MAPPINGS_TEST_IDS.inputTargetManualInput);
+  }
+
+  get bbMappingsManualTargetRows() {
+    return this.bbMappingsInputRows.filter({
+      has: this.page.getByTestId(BB_MAPPINGS_TEST_IDS.inputTargetManualInput),
+    });
+  }
+
+  /** Click the cds-toggle host — the inner switch span is not a reliable click target. */
+  async setInputTargetMode(row: Locator, mode: 'dropdown' | 'manual') {
+    const toggle = this.inputTargetModeToggle(row);
+    const switchControl = toggle.getByRole('switch');
+    const wantDropdown = mode === 'dropdown';
+    if ((await switchControl.isChecked()) !== wantDropdown) {
+      await toggle.click();
+    }
+    await expect(switchControl).toBeChecked({checked: wantDropdown});
+  }
+
+  /** Adds an input row with a manual source and a manual target. */
+  async addManualInputMapping(source: string, target: string): Promise<Locator> {
+    await this.clickAddInputMapping();
+    const row = this.bbMappingsLastInputRow;
+    await this.fillValuePathSelectorManual(row, source);
+    await this.setInputTargetMode(row, 'manual');
+    await this.inputTargetManualInput(row).fill(target);
+    return row;
+  }
+
+  async advanceToBBMappingsStep(
+    elementId: string,
+    buildingBlockName: string,
+    version: string,
+    pluginLabel: string,
+    pluginConfig: string
+  ) {
+    await this.openProcessLinkModalForCallActivity(elementId);
+    await this.chooseLinkType('Building block');
+    await this.selectBuildingBlockByName(buildingBlockName);
+    await this.clickNext();
+    await this.selectBBVersion(version);
+    await this.selectBBPluginConfiguration(pluginLabel, pluginConfig);
+    await this.clickNext();
+    await expect(this.configureBBMappingsComponent).toBeVisible();
+  }
+
+  /** Opens the modal in edit mode for an in-memory link, as the properties panel does. */
+  async openEditProcessLinkModalForCallActivity(elementId: string) {
+    await this.page.evaluate(id => {
+      const service = (window as any).processManagementEditorService;
+      const selected = service.selectionProcessDefinition;
+      const processLink = service.processLinksForSelectedDefinition.find(
+        (l: {activityId: string}) => l.activityId === id
+      );
+      service.sendOpenProcessLinkModalEvent(
+        {
+          processLink,
+          modalParams: {
+            processDefinitionKey: selected.key,
+            processDefinitionId: selected.id,
+            element: {
+              id,
+              type: 'bpmn:CallActivity',
+              activityListenerType: 'bpmn:CallActivity:start',
+              name: 'Call activity',
+            },
+          },
+        },
+        () => {}
+      );
+    }, elementId);
+    await expect(this.configureBBMappingsComponent).toBeVisible();
   }
 
   async clickAddInputMapping() {
