@@ -2264,7 +2264,12 @@
     "allCases": "All cases",
     "noSearchResultsTitle": "No tasks found",
     "noSearchResultsDescription": "There are no tasks that match your search criteria.",
-    "refreshTasks": "Refresh tasks"
+    "lastUpdated": "Last updated {{time}}",
+    "more": "More",
+    "refreshTasks": "Refresh tasks",
+    "refreshing": "Refreshing…",
+    "turnOffAutoRefresh": "Turn off automatic refresh",
+    "turnOnAutoRefresh": "Turn on automatic refresh"
   },
   "Task": "Task",
   "Tasks": "Tasks",
@@ -4688,10 +4693,6 @@
         "showAllCaseDefinitionsInMenu": {
           "title": "Show all case definitions in the menu",
           "description": "Show every case definition the user has access to in the Cases menu, instead of only their pinned case groups and case types. Pinning is turned off."
-        },
-        "enableManualTaskListRefresh": {
-          "title": "Enable manual task list refresh",
-          "description": "Show a refresh button in the task list instead of refreshing it automatically when tasks change."
         }
       }
     },
