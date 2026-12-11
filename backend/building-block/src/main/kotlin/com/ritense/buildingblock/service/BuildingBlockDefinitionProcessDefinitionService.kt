@@ -524,6 +524,13 @@ class BuildingBlockDefinitionProcessDefinitionService(
             }
     }
 
+    @Transactional
+    fun deleteAllFor(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
+        deleteProcessDefinitionLinks(
+            processDefinitionBuildingBlockDefinitionRepository.findAllByIdBuildingBlockDefinitionId(buildingBlockDefinitionId)
+        )
+    }
+
     private fun deleteProcessDefinitionLinks(
         linksToReplace: List<ProcessDefinitionBuildingBlockDefinition>
     ) {

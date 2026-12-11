@@ -102,6 +102,13 @@ export class BuildingBlockManagementApiService extends BaseApiService {
     );
   }
 
+  public deleteBuildingBlockDefinition(key: string, versionTag: string): Observable<void> {
+    return this.httpClient.delete<void>(
+      this.getApiUrl(`management/v1/building-block/${key}/version/${versionTag}`),
+      {headers: new HttpHeaders().set(InterceptorSkip, '409')}
+    );
+  }
+
   public getBuildingBlockDocumentDefinition(key: string, versionTag: string): Observable<object> {
     return this.httpClient.get<object>(
       this.getApiUrl(`management/v1/building-block/${key}/version/${versionTag}/document`)
