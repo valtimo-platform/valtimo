@@ -51,7 +51,7 @@ import {
   UploadProviderService,
 } from '@valtimo/resource';
 import {UserProviderService} from '@valtimo/security';
-import {ConfigService, Direction} from '@valtimo/shared';
+import {ConfigService, Direction, GlobalNotificationService} from '@valtimo/shared';
 import {ButtonModule, IconModule, IconService} from 'carbon-components-angular';
 import {
   BehaviorSubject,
@@ -85,6 +85,7 @@ import {
   DocumentenApiVersionService,
 } from '../../services';
 import {DocumentenApiFilterComponent} from '../documenten-api-filter/documenten-api-filter.component';
+import {ZGW_DOCUMENTS_TEST_IDS} from '../../../../constants/zgw.test-ids';
 import {DocumentenApiMetadataModalComponent} from '../documenten-api-metadata-modal/documenten-api-metadata-modal.component';
 import {DocumentenApiPreviewModalComponent} from '../documenten-api-preview-modal/documenten-api-preview-modal.component';
 
@@ -115,6 +116,7 @@ const PREVIEW_CHECK_RETRY_DELAY_MS = 2000;
 })
 export class CaseDetailTabDocumentenApiDocumentsComponent implements OnInit, OnDestroy {
   @ViewChild('fileInput') fileInput: ElementRef;
+  @ViewChild('newVersionInput') newVersionInput: ElementRef;
   @ViewChild('translationTemplate') translationTemplate: TemplateRef<any>;
 
   private readonly _caseDefinitionKey$ = this.route.params.pipe(
@@ -197,6 +199,12 @@ export class CaseDetailTabDocumentenApiDocumentsComponent implements OnInit, OnD
       type: 'normal',
     },
     {
+      label: 'document.uploadNewVersion',
+      callback: this.onUploadNewVersionActionClick.bind(this),
+      disabled$: this.editDisabled.bind(this),
+      type: 'normal',
+    },
+    {
       label: 'document.delete',
       callback: this.onDeleteActionClick.bind(this),
       disabled$: this.deleteDisabled.bind(this),
@@ -228,6 +236,13 @@ export class CaseDetailTabDocumentenApiDocumentsComponent implements OnInit, OnD
   public readonly showUploadModal$ = new BehaviorSubject<boolean>(false);
   public readonly uploadError = signal<string | null>(null);
   public readonly showDeleteConfirmationModal$ = new BehaviorSubject<boolean>(false);
+  public readonly showNewVersionModal$ = new BehaviorSubject<boolean>(false);
+  public readonly newVersionModalContent = signal<string>('');
+
+  protected readonly testIds = ZGW_DOCUMENTS_TEST_IDS;
+
+  private _documentToReplace: DocumentenApiRelatedFile | null = null;
+  private _newVersionFile: File | null = null;
 
   public readonly uploading$ = new BehaviorSubject<boolean>(false);
   private readonly _itemsLoading$ = new BehaviorSubject<boolean>(true);
@@ -366,6 +381,7 @@ export class CaseDetailTabDocumentenApiDocumentsComponent implements OnInit, OnD
     private readonly documentenApiVersionService: DocumentenApiVersionService,
     private readonly documentService: DocumentService,
     private readonly downloadService: DownloadService,
+    private readonly globalNotificationService: GlobalNotificationService,
     private readonly iconService: IconService,
     private readonly permissionService: PermissionService,
     private readonly route: ActivatedRoute,
@@ -433,6 +449,58 @@ export class CaseDetailTabDocumentenApiDocumentsComponent implements OnInit, OnD
         },
       });
     });
+  }
+
+  public onUploadNewVersionActionClick(item: DocumentenApiRelatedFile): void {
+    this._documentToReplace = item;
+    this.newVersionInput.nativeElement.click();
+  }
+
+  public onNewVersionFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file || !this._documentToReplace) return;
+
+    if (file.size > this.maxFileSize * 1024 * 1024) {
+      this.globalNotificationService.showToast({
+        title: this.translateService.instant('dropzone.error.tooBig'),
+        caption: `${this.translateService.instant('dropzone.maxFileSize')}${this.maxFileSize} MB`,
+        type: 'error',
+      });
+      this.clearNewVersionSelection();
+      return;
+    }
+
+    this._newVersionFile = file;
+    this.newVersionModalContent.set(
+      this.translateService.instant('case.documenten.newVersionModal.content', {
+        newFileName: file.name,
+        currentFileName: this._documentToReplace.bestandsnaam ?? this._documentToReplace.fileName,
+      })
+    );
+    this.showNewVersionModal$.next(true);
+  }
+
+  public onNewVersionConfirm(): void {
+    const documentToReplace = this._documentToReplace;
+    const newVersionFile = this._newVersionFile;
+    this.clearNewVersionSelection();
+    if (!documentToReplace || !newVersionFile) return;
+
+    this.documentId$.pipe(take(1)).subscribe(documentId => {
+      this._itemsLoading$.next(true);
+      this.documentenApiDocumentService
+        .uploadNewVersion(documentToReplace, newVersionFile, documentId)
+        .subscribe({
+          next: () => this.refetchDocuments(),
+          error: () => this._itemsLoading$.next(false),
+        });
+    });
+  }
+
+  public onNewVersionCancel(): void {
+    this.clearNewVersionSelection();
   }
 
   public bytesToMegabytes(bytes: number | undefined): string {
@@ -690,7 +758,7 @@ export class CaseDetailTabDocumentenApiDocumentsComponent implements OnInit, OnD
       map(
         ([permissions, supportedFeatures]) =>
           (file.status === 'definitief' &&
-            !supportedFeatures.supportsUpdatingDefinitiveDocument) ||
+            !supportedFeatures?.supportsUpdatingDefinitiveDocument) ||
           !permissions[file.fileId]?.canModify
       )
     );
@@ -731,6 +799,11 @@ export class CaseDetailTabDocumentenApiDocumentsComponent implements OnInit, OnD
         });
       })
     );
+  }
+
+  private clearNewVersionSelection(): void {
+    this._documentToReplace = null;
+    this._newVersionFile = null;
   }
 
   private resetFileInput(): void {

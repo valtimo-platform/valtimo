@@ -34,6 +34,7 @@ import com.ritense.documentenapi.client.ObjectInformatieObject
 import com.ritense.documentenapi.client.ObjectInformatieObjectRequest
 import com.ritense.documentenapi.client.PatchDocumentRequest
 import com.ritense.documentenapi.event.DocumentCreated
+import com.ritense.documentenapi.exception.DefinitiveDocumentNotModifiableException
 import com.ritense.documentenapi.service.DocumentDeleteHandler
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.documentenapi.web.rest.dto.DocumentSearchRequest
@@ -69,6 +70,7 @@ import org.springframework.web.util.UriComponentsBuilder
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import java.net.URI
+import java.net.URLConnection
 import java.time.LocalDate
 import java.util.UUID
 
@@ -391,11 +393,12 @@ class DocumentenApiPlugin(
             patchDocumentRequest.lock = documentLock.lock
 
             runWithoutAuthorization {
-                require(
-                    documentenApiVersionService.getVersionByTag(apiVersion).supportsUpdatingDefinitiveDocument
-                        || getInformatieObject(objectUrl = documentUrl, caseDocumentId).status != DocumentStatusType.DEFINITIEF
+                if (!documentenApiVersionService.getVersionByTag(apiVersion).supportsUpdatingDefinitiveDocument
+                    && getInformatieObject(objectUrl = documentUrl, caseDocumentId).status == DocumentStatusType.DEFINITIEF
                 ) {
-                    "InformatieObject ${documentUrl.path.substringAfterLast("/")} with status 'definitief' cannot be updated in Documenten API with '$apiVersion'"
+                    throw DefinitiveDocumentNotModifiableException(
+                        "InformatieObject ${documentUrl.path.substringAfterLast("/")} with status 'definitief' cannot be updated in Documenten API with '$apiVersion'"
+                    )
                 }
             }
 
@@ -410,6 +413,72 @@ class DocumentenApiPlugin(
         } finally {
             client.unlockInformatieObject(authenticationPluginConfiguration, documentUrl, documentLock)
         }
+    }
+
+    @PluginAction(
+        key = "upload-new-document-version",
+        title = "Upload new document version",
+        description = "Replaces the content of an existing document in the Documenten API, creating a new version",
+        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START]
+    )
+    fun uploadNewDocumentVersion(
+        execution: DelegateExecution,
+        @PluginActionProperty localDocumentLocation: String = RESOURCE_ID_PROCESS_VAR,
+    ) {
+        val documentUrl = resolveDocumentUrl(execution)
+        val caseDocumentId = caseDocumentResolver.resolveCaseDocumentId(execution.getJsonSchemaDocumentId())
+        val resourceId = getResourceId(execution, localDocumentLocation)
+
+        if (storageService.getMetadataValueOrNull(resourceId, StorageMetadataKeys.NEW_VERSION_OF) == documentUrl.toString()) {
+            logger.warn { "Skipping new version upload. Resource '$resourceId' is already a version of '$documentUrl'." }
+            val current = runWithoutAuthorization { getInformatieObject(documentUrl, caseDocumentId) }
+            execution.setVariable(DOCUMENT_VERSION_PROCESS_VAR, current.versie)
+            return
+        }
+
+        val result = uploadNewVersion(
+            caseDocumentId = caseDocumentId,
+            documentUrl = documentUrl,
+            content = storageService.getResourceContentAsInputStream(resourceId),
+            metadata = storageService.getResourceMetadata(resourceId),
+        )
+        storageService.saveMetadataValueInNewTransaction(resourceId, StorageMetadataKeys.NEW_VERSION_OF, documentUrl.toString())
+        execution.setVariable(DOCUMENT_VERSION_PROCESS_VAR, result.versie)
+    }
+
+    fun uploadNewVersion(
+        caseDocumentId: UUID?,
+        documentUrl: URI,
+        content: InputStream,
+        metadata: Map<String, Any?>,
+    ): DocumentInformatieObject {
+        val (scannedContent, scannedMetadata) = scanForVirusesIfEnabled(content, metadata)
+        val current = runWithoutAuthorization { getInformatieObject(documentUrl, caseDocumentId) }
+        val newFileName: String? = getUploadField(scannedMetadata, BESTANDSNAAM_FIELD)
+
+        val patchDocumentRequest = PatchDocumentRequest(
+            creatiedatum = current.creatiedatum,
+            titel = getUploadField(scannedMetadata, listOf("title", "titel")) ?: current.titel,
+            auteur = current.auteur,
+            status = current.status,
+            taal = current.taal,
+            bestandsnaam = newFileName ?: current.bestandsnaam,
+            beschrijving = getUploadField(scannedMetadata, BESCHRIJVING_FIELD) ?: current.beschrijving,
+            ontvangstdatum = current.ontvangstdatum,
+            verzenddatum = current.verzenddatum,
+            indicatieGebruiksrecht = current.indicatieGebruiksrecht,
+            vertrouwelijkheidaanduiding = current.vertrouwelijkheidaanduiding?.key,
+            informatieobjecttype = current.informatieobjecttype,
+            trefwoorden = current.trefwoorden,
+            inhoud = scannedContent,
+            bestandsomvang = (scannedMetadata[MetadataType.FILE_SIZE.key] as String?)?.toLong(),
+            formaat = getUploadField(scannedMetadata, FORMAAT_FIELD)
+                ?: newFileName?.let { URLConnection.guessContentTypeFromName(it) },
+        )
+
+        val result = modifyInformatieObject(caseDocumentId, documentUrl, patchDocumentRequest)
+        logger.info { "Uploaded version ${result.versie} of document with url '$documentUrl'" }
+        return result
     }
 
     @PluginAction(
@@ -549,27 +618,7 @@ class DocumentenApiPlugin(
         informatieobjecttype: String? = null,
         storedDocumentKey: String,
     ): CreateDocumentResult {
-        // Optional virus scan of the incoming content stream. Since InputStream is one-shot, buffer to bytes
-        // when scanning and rebuild an InputStream for the actual upload.
-        val (contentInputStream, augmentedMetadata) = virusScanService.takeIf { virusScanEnabledForDocumentenApiPlugin }?.let { svc ->
-            val existingScanFlag = metadata[MetadataType.VIRUS_SCANNED_RESULT.key]?.toString()
-            if (existingScanFlag == VirusScanStatus.OK.toString()) {
-                // Already scanned and marked OK in metadata; skip scanning
-                inhoudAsInputStream to metadata
-            } else {
-                val bytes = inhoudAsInputStream.readBytes()
-                val scanResult = svc.scan(bytes)
-                if (scanResult.status == VirusScanStatus.VIRUS_FOUND) {
-                    throw VirusDetectedException(
-                        "virus detected, found viruses: " +
-                            scanResult.foundViruses.entries.joinToString("; ") { (k, v) -> "$k=${v.joinToString(",")}" }
-                    )
-                }
-                ByteArrayInputStream(bytes) to (metadata + mapOf(
-                    MetadataType.VIRUS_SCANNED_RESULT.key to scanResult.status.toString()
-                ))
-            }
-        } ?: (inhoudAsInputStream to metadata)
+        val (contentInputStream, augmentedMetadata) = scanForVirusesIfEnabled(inhoudAsInputStream, metadata)
 
         val documentId = execution.getJsonSchemaDocumentId()
         val caseDocumentId = caseDocumentResolver.resolveCaseDocumentId(documentId)
@@ -636,6 +685,28 @@ class DocumentenApiPlugin(
         }
 
         return documentCreateResult
+    }
+
+    // InputStream is one-shot: buffer to bytes when scanning, rebuild a stream for the upload
+    private fun scanForVirusesIfEnabled(
+        inhoudAsInputStream: InputStream,
+        metadata: Map<String, Any?>,
+    ): Pair<InputStream, Map<String, Any?>> {
+        if (!virusScanEnabledForDocumentenApiPlugin) return inhoudAsInputStream to metadata
+        if (metadata[MetadataType.VIRUS_SCANNED_RESULT.key]?.toString() == VirusScanStatus.OK.toString()) {
+            return inhoudAsInputStream to metadata
+        }
+        val bytes = inhoudAsInputStream.readBytes()
+        val scanResult = virusScanService.scan(bytes)
+        if (scanResult.status == VirusScanStatus.VIRUS_FOUND) {
+            throw VirusDetectedException(
+                "virus detected, found viruses: " +
+                    scanResult.foundViruses.entries.joinToString("; ") { (k, v) -> "$k=${v.joinToString(",")}" }
+            )
+        }
+        return ByteArrayInputStream(bytes) to (metadata + mapOf(
+            MetadataType.VIRUS_SCANNED_RESULT.key to scanResult.status.toString()
+        ))
     }
 
     /**
@@ -733,6 +804,7 @@ class DocumentenApiPlugin(
         const val DOCUMENT_URL_PROCESS_VAR = "documentUrl"
         const val DOCUMENT_ID_PROCESS_VAR = "documentId"
         const val DOWNLOAD_URL_PROCESS_VAR = "downloadUrl"
+        const val DOCUMENT_VERSION_PROCESS_VAR = "documentVersion"
         const val OBJECT_INFORMATIE_OBJECT_URL_PROCESS_VAR = "objectInformatieObjectUrl"
         const val OBJECT_INFORMATIE_OBJECT_ID_PROCESS_VAR = "objectInformatieObjectId"
 

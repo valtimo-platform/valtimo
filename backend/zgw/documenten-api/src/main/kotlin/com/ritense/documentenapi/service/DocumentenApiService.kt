@@ -47,6 +47,7 @@ import com.ritense.logging.LoggableResource
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.service.PluginService
+import com.ritense.resource.domain.MetadataType
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valueresolver.ValueResolverService
 import com.ritense.zgw.LoggingConstants.DOCUMENTEN_API
@@ -152,6 +153,26 @@ class DocumentenApiService(
             documentUrl,
             PatchDocumentRequest(modifyDocumentRequest)
         )
+        return getRelatedFiles(informatieObject, pluginConfigurationId)
+    }
+
+    fun uploadNewVersion(
+        @LoggableResource(resourceType = PluginConfigurationId::class) pluginConfigurationId: String,
+        @LoggableResource(resourceTypeName = ZAKEN_API.ZAAK) caseDocumentId: UUID?,
+        @LoggableResource(resourceTypeName = DOCUMENTEN_API.ENKELVOUDIG_INFORMATIE_OBJECT) documentId: String,
+        content: InputStream,
+        fileName: String?,
+        fileSize: Long,
+        contentType: String?,
+    ): RelatedFile? {
+        val documentApiPlugin: DocumentenApiPlugin = pluginService.createInstance(pluginConfigurationId)
+        val documentUrl = documentApiPlugin.createInformatieObjectUrl(documentId)
+        val metadata = buildMap<String, Any?> {
+            fileName?.takeIf { it.isNotBlank() }?.let { put(MetadataType.FILE_NAME.key, it) }
+            put(MetadataType.FILE_SIZE.key, fileSize.toString())
+            contentType?.takeIf { it.isNotBlank() }?.let { put("formaat", it) }
+        }
+        val informatieObject = documentApiPlugin.uploadNewVersion(caseDocumentId, documentUrl, content, metadata)
         return getRelatedFiles(informatieObject, pluginConfigurationId)
     }
 

@@ -56,6 +56,15 @@
           #fileInput
         />
 
+        <input
+          [accept]="acceptedFiles"
+          [attr.data-test-id]="testIds.newVersionFileInput"
+          (change)="onNewVersionFileSelected($event)"
+          hidden
+          type="file"
+          #newVersionInput
+        />
+
         <v-overflow-menu
           *ngIf="obs?.supportedDocumentenApiFeatures?.supportsFilterableColumns"
           placement="bottom-end"
@@ -123,6 +132,16 @@
   titleTranslationKey="case.documenten.deleteConfirmationModal.title"
   [showModalSubject$]="showDeleteConfirmationModal$"
   (confirmEvent)="deleteDocument()"
+>
+</valtimo-confirmation-modal>
+
+<valtimo-confirmation-modal
+  [confirmButtonTextTranslationKey]="'case.documenten.newVersionModal.confirm'"
+  [content]="newVersionModalContent()"
+  [showModalSubject$]="showNewVersionModal$"
+  [titleTranslationKey]="'case.documenten.newVersionModal.title'"
+  (cancelEvent)="onNewVersionCancel()"
+  (confirmEvent)="onNewVersionConfirm()"
 >
 </valtimo-confirmation-modal>
 

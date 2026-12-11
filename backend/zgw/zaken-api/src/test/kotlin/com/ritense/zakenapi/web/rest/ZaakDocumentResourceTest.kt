@@ -26,7 +26,9 @@ import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.service.DocumentService
 import com.ritense.document.service.JsonSchemaDocumentActionProvider
 import com.ritense.document.domain.impl.request.NewDocumentRequest
+import com.ritense.documentenapi.exception.DefinitiveDocumentNotModifiableException
 import com.ritense.documentenapi.web.rest.dto.RelatedFileDto
+import com.ritense.valtimo.contract.upload.VirusDetectedException
 import com.ritense.zakenapi.BaseIntegrationTest
 import com.ritense.zakenapi.domain.ZaakResponse
 import com.ritense.zakenapi.exception.InformatieObjectNotRelatedToCaseException
@@ -37,11 +39,14 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
+import org.springframework.mock.web.MockMultipartFile
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
@@ -224,5 +229,120 @@ class ZaakDocumentResourceTest : BaseIntegrationTest() {
             MockMvcRequestBuilders.get("/api/v1/zaken-api/document/{documentId}/zaak", UUID.randomUUID())
                 .accept(MediaType.APPLICATION_JSON_VALUE)
         ).andExpect(MockMvcResultMatchers.status().isNotFound)
+    }
+
+    @Test
+    @WithMockUser(authorities = ["ROLE_TEST"])
+    fun `should upload new version of document`() {
+        val caseDocumentId = UUID.randomUUID()
+        val pluginConfigurationId = UUID.randomUUID().toString()
+        val informatieObjectId = UUID.randomUUID()
+        val relatedFile = createRelatedFile(URI("https://example.local/$informatieObjectId"))
+        doReturn(relatedFile).whenever(zaakDocumentService).uploadNewVersion(
+            eq(pluginConfigurationId), eq(caseDocumentId), eq(informatieObjectId.toString()), any(),
+            eq("besluit-v2.pdf"), eq(7L), eq(MediaType.APPLICATION_PDF_VALUE)
+        )
+
+        mockMvc.perform(
+            MockMvcRequestBuilders.multipart(
+                "/api/v1/zaken-api/{pluginConfigurationId}/case-document/{caseDocumentId}/files/{documentId}/versions",
+                pluginConfigurationId,
+                caseDocumentId,
+                informatieObjectId
+            ).file(MockMultipartFile("file", "besluit-v2.pdf", MediaType.APPLICATION_PDF_VALUE, "content".toByteArray()))
+        )
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(jsonPath("$.fileId").value(informatieObjectId.toString()))
+    }
+
+    @Test
+    @WithMockUser(authorities = ["ROLE_TEST"])
+    fun `should return 400 when uploading new version of a document not related to the zaak`() {
+        val caseDocumentId = UUID.randomUUID()
+        val pluginConfigurationId = UUID.randomUUID().toString()
+        doThrow(InformatieObjectNotRelatedToCaseException("InformatieObject is not related to this Zaak"))
+            .whenever(zaakDocumentService)
+            .uploadNewVersion(eq(pluginConfigurationId), eq(caseDocumentId), eq("document-id"), any(), any(), any(), any())
+
+        mockMvc.perform(
+            MockMvcRequestBuilders.multipart(
+                "/api/v1/zaken-api/{pluginConfigurationId}/case-document/{caseDocumentId}/files/{documentId}/versions",
+                pluginConfigurationId,
+                caseDocumentId,
+                "document-id"
+            ).file(MockMultipartFile("file", "besluit.pdf", MediaType.APPLICATION_PDF_VALUE, "content".toByteArray()))
+        ).andExpect(MockMvcResultMatchers.status().isBadRequest)
+    }
+
+    @Test
+    @WithMockUser(authorities = ["ROLE_TEST"])
+    fun `should return 400 for an empty new version without calling the service`() {
+        mockMvc.perform(
+            MockMvcRequestBuilders.multipart(NEW_VERSION_URL, UUID.randomUUID(), UUID.randomUUID(), "document-id")
+                .file(MockMultipartFile("file", "empty.pdf", MediaType.APPLICATION_PDF_VALUE, ByteArray(0)))
+        )
+            .andExpect(MockMvcResultMatchers.status().isBadRequest)
+        verify(zaakDocumentService, never()).uploadNewVersion(any(), any(), any(), any(), any(), any(), any())
+    }
+
+    @Test
+    @WithMockUser(authorities = ["ROLE_TEST"])
+    fun `should return 400 when the new version file part is missing`() {
+        mockMvc.perform(
+            MockMvcRequestBuilders.multipart(NEW_VERSION_URL, UUID.randomUUID(), UUID.randomUUID(), "document-id")
+        ).andExpect(MockMvcResultMatchers.status().isBadRequest)
+        verify(zaakDocumentService, never()).uploadNewVersion(any(), any(), any(), any(), any(), any(), any())
+    }
+
+    @Test
+    @WithMockUser(authorities = ["ROLE_TEST"])
+    fun `should return 409 when a definitief document cannot get a new version`() {
+        doThrow(DefinitiveDocumentNotModifiableException("definitief"))
+            .whenever(zaakDocumentService).uploadNewVersion(any(), any(), any(), any(), any(), any(), any())
+
+        mockMvc.perform(newVersionRequest())
+            .andExpect(MockMvcResultMatchers.status().isConflict)
+            .andExpect(jsonPath("$.detail").value("definitief"))
+    }
+
+    @Test
+    @WithMockUser(authorities = ["ROLE_TEST"])
+    fun `should return 400 when the new version contains a virus`() {
+        doThrow(VirusDetectedException("virus detected"))
+            .whenever(zaakDocumentService).uploadNewVersion(any(), any(), any(), any(), any(), any(), any())
+
+        mockMvc.perform(newVersionRequest())
+            .andExpect(MockMvcResultMatchers.status().isBadRequest)
+            .andExpect(jsonPath("$.detail").value("virus detected"))
+    }
+
+    @Test
+    @WithMockUser(authorities = ["ROLE_TEST"])
+    fun `should return 403 when the user may not modify the document`() {
+        doThrow(AccessDeniedException("Unauthorized"))
+            .whenever(zaakDocumentService).uploadNewVersion(any(), any(), any(), any(), any(), any(), any())
+
+        mockMvc.perform(newVersionRequest()).andExpect(MockMvcResultMatchers.status().isForbidden)
+    }
+
+    @Test
+    fun `should reject an unauthenticated new version upload`() {
+        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
+            .apply<org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder>(
+                org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity()
+            )
+            .build()
+
+        mockMvc.perform(newVersionRequest()).andExpect(MockMvcResultMatchers.status().is4xxClientError)
+        verify(zaakDocumentService, never()).uploadNewVersion(any(), any(), any(), any(), any(), any(), any())
+    }
+
+    private fun newVersionRequest() = MockMvcRequestBuilders
+        .multipart(NEW_VERSION_URL, UUID.randomUUID(), UUID.randomUUID(), "document-id")
+        .file(MockMultipartFile("file", "besluit.pdf", MediaType.APPLICATION_PDF_VALUE, "content".toByteArray()))
+
+    companion object {
+        private const val NEW_VERSION_URL =
+            "/api/v1/zaken-api/{pluginConfigurationId}/case-document/{caseDocumentId}/files/{documentId}/versions"
     }
 }

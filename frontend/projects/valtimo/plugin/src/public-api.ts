@@ -66,6 +66,7 @@ export * from './lib/plugins/documenten-api/components/delete-document-link/dele
 export * from './lib/plugins/documenten-api/components/get-audit-trail/get-audit-trail-configuration.component';
 export * from './lib/plugins/documenten-api/components/add-document-trefwoord/add-document-trefwoord-configuration.component';
 export * from './lib/plugins/documenten-api/components/delete-informatie-object/delete-informatie-object-configuration.component';
+export * from './lib/plugins/documenten-api/components/upload-new-document-version/upload-new-document-version-configuration.component';
 /* documenten api preview plugin */
 export * from './lib/plugins/documenten-api-preview/documenten-api-preview-plugin.module';
 export * from './lib/plugins/documenten-api-preview/documenten-api-preview-plugin.specification';

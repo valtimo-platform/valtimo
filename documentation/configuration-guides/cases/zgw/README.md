@@ -8,6 +8,7 @@ This includes:
 - **[Document columns](document-columns.md)** — Which columns appear in the case's document list, and their default sort order
 - **[Document upload fields](document-upload-fields.md)** — Default values and visibility of the fields shown when uploading a document
 - **[Document tags](document-tags.md)** — Reusable keywords ("trefwoorden") that can be attached to documents
+- **[Document versions](document-versions.md)** — Uploading a new version of a document, and when this is unavailable
 
 ---
 

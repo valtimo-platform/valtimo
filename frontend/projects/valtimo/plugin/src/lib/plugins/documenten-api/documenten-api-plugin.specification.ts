@@ -26,6 +26,7 @@ import {DeleteDocumentLinkConfigurationComponent} from './components/delete-docu
 import {GetAuditTrailConfigurationComponent} from './components/get-audit-trail/get-audit-trail-configuration.component';
 import {AddDocumentTrefwoordConfigurationComponent} from './components/add-document-trefwoord/add-document-trefwoord-configuration.component';
 import {DeleteInformatieObjectConfigurationComponent} from './components/delete-informatie-object/delete-informatie-object-configuration.component';
+import {UploadNewDocumentVersionConfigurationComponent} from './components/upload-new-document-version/upload-new-document-version-configuration.component';
 import {documentenApiActionFilterFunction} from './services';
 
 const documentenApiPluginSpecification: PluginSpecification = {
@@ -42,6 +43,7 @@ const documentenApiPluginSpecification: PluginSpecification = {
     'get-audit-trail': GetAuditTrailConfigurationComponent,
     'add-document-trefwoord': AddDocumentTrefwoordConfigurationComponent,
     'delete-informatie-object': DeleteInformatieObjectConfigurationComponent,
+    'upload-new-document-version': UploadNewDocumentVersionConfigurationComponent,
   },
   functionConfigurationComponentsFilter: documentenApiActionFilterFunction,
   pluginTranslations: {
@@ -52,6 +54,12 @@ const documentenApiPluginSpecification: PluginSpecification = {
       'store-uploaded-document': 'Geüpload document opslaan',
       'store-uploaded-document-in-parts': 'Geüpload document in bestandsdelen opslaan',
       'download-document': 'Document downloaden',
+      'upload-new-document-version': 'Nieuwe documentversie uploaden',
+      uploadNewDocumentVersionMessage:
+        "Vervangt de inhoud van het document uit de procesvariabele 'documentUrl' of 'documentId' door het tijdelijke document, waardoor een nieuwe versie ontstaat. " +
+        "Het nieuwe versienummer wordt opgeslagen in de procesvariabele 'documentVersion'.",
+      uploadNewDocumentVersionLocalDocumentLocationTooltip:
+        "De naam van de procesvariabele met de referentie naar het tijdelijke document. Standaard is dit 'resourceId'.",
       'link-document-to-object': 'Document koppelen aan object',
       'delete-document-link': 'Documentkoppeling verwijderen',
       storeUploadedDocumentMessage:
@@ -177,6 +185,12 @@ const documentenApiPluginSpecification: PluginSpecification = {
       'store-uploaded-document': 'Save uploaded document',
       'store-uploaded-document-in-parts': 'Save uploaded document in parts',
       'download-document': 'Download document',
+      'upload-new-document-version': 'Upload new document version',
+      uploadNewDocumentVersionMessage:
+        "Replaces the content of the document in the process variable 'documentUrl' or 'documentId' with the temporary document, creating a new version. " +
+        "The new version number is stored in the process variable 'documentVersion'.",
+      uploadNewDocumentVersionLocalDocumentLocationTooltip:
+        "The name of the process variable holding the reference to the temporary document. Defaults to 'resourceId'.",
       'link-document-to-object': 'Link document to object',
       'delete-document-link': 'Delete document link',
       storeUploadedDocumentMessage:

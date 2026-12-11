@@ -680,6 +680,38 @@ class ZaakDocumentServiceTest {
     }
 
     @Test
+    fun `should not upload new version of informatieObject that is not related to zaak`() {
+        val caseDocumentId = UUID.randomUUID()
+        val pluginConfigurationId = UUID.randomUUID()
+        val documentId = UUID.randomUUID().toString()
+        val zaakUrl = URI("https://example.com/zaken/$caseDocumentId")
+        val informatieobjectUrl = URI("https://example.com/enkelvoudiginformatieobjecten/$documentId")
+
+        whenever(zaakUrlProvider.getZaakUrl(caseDocumentId)).thenReturn(zaakUrl)
+        val zakenApiPlugin = mock<ZakenApiPlugin>()
+        whenever(pluginService.createInstance(eq(ZakenApiPlugin::class.java), any()))
+            .thenReturn(zakenApiPlugin)
+        val documentenApiPlugin = mock<DocumentenApiPlugin>()
+        whenever(pluginService.createInstance(eq(PluginConfigurationId.existingId(pluginConfigurationId))))
+            .thenReturn(documentenApiPlugin)
+        whenever(documentenApiPlugin.createInformatieObjectUrl(documentId)).thenReturn(informatieobjectUrl)
+        whenever(zakenApiPlugin.getZaakInformatieObject(caseDocumentId, zaakUrl, informatieobjectUrl))
+            .thenReturn(null)
+
+        val exception = assertThrows<IllegalArgumentException> {
+            service.uploadNewVersion(
+                pluginConfigurationId.toString(), caseDocumentId, documentId,
+                "content".byteInputStream(), "besluit.pdf", 7L, "application/pdf"
+            )
+        }
+
+        assertEquals("InformatieObject is not related to this Zaak", exception.message)
+        verify(documentenApiService, times(0))
+            .uploadNewVersion(any(), any(), any(), any(), any(), any(), any())
+        verify(documentenApiPlugin, times(0)).uploadNewVersion(any(), any(), any(), any())
+    }
+
+    @Test
     fun `should throw exception when downloading informatieObject that is not related to zaak`() {
         val caseDocumentId = UUID.randomUUID()
         val pluginConfigurationId = UUID.randomUUID()

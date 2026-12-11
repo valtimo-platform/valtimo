@@ -17,6 +17,7 @@
 import {expect, test} from '@playwright/test';
 import {CreatedCase, FormProcessLink, UserCasesPage} from './page';
 import {USER_CASES_CONFIG} from './user-cases-config';
+import {expectNotificationMessage} from '../../utils/ui.utils';
 
 test.use({storageState: 'playwright/.auth/uiState.json'});
 
@@ -197,6 +198,12 @@ test.describe('Feature 2 — Cases (User)', () => {
         await expect(userCasesPage.zgwDocumentEditAction).toBeEnabled();
         await userCasesPage.closeZgwDocumentActionMenu();
       });
+
+      test('Upload new version is enabled for a definitief document', async () => {
+        await userCasesPage.openZgwDocumentActionMenu(definitiveFile.titel);
+        await expect(userCasesPage.zgwDocumentUploadNewVersionAction).toBeEnabled();
+        await userCasesPage.closeZgwDocumentActionMenu();
+      });
     });
 
     test.describe('API version does not support updating definitief documents', () => {
@@ -217,6 +224,103 @@ test.describe('Feature 2 — Cases (User)', () => {
         await expect(userCasesPage.zgwDocumentEditAction).toBeDisabled();
         await userCasesPage.closeZgwDocumentActionMenu();
       });
+
+      test('Upload new version is enabled for an in_bewerking document', async () => {
+        await userCasesPage.openZgwDocumentActionMenu(inEditingFile.titel);
+        await expect(userCasesPage.zgwDocumentUploadNewVersionAction).toBeEnabled();
+        await userCasesPage.closeZgwDocumentActionMenu();
+      });
+
+      test('Upload new version is disabled for a definitief document', async () => {
+        await userCasesPage.openZgwDocumentActionMenu(definitiveFile.titel);
+        await expect(userCasesPage.zgwDocumentUploadNewVersionAction).toBeDisabled();
+        await userCasesPage.closeZgwDocumentActionMenu();
+      });
+    });
+  });
+
+  // GH-603: replacing a case document creates a new version of the same Documenten API document.
+  test.describe('2.19 — Upload new version of a ZGW document', () => {
+    const {titel, originalFile, newFile, modalTitle, fileNameColumn, versionColumn} =
+      USER_CASES_CONFIG.documentVersions;
+    let created: CreatedCase;
+
+    test.beforeAll(async () => {
+      test.slow();
+      created = await userCasesPage.createCaseViaApi();
+      createdCases.push(created);
+      await userCasesPage.uploadZgwDocumentViaApi(created.documentId);
+      await expect
+        .poll(async () => (await userCasesPage.getZgwDocumentsViaApi(created.documentId)).length, {
+          timeout: 30_000,
+        })
+        .toBe(1);
+      await userCasesPage.openZgwDocumentsTabWithDocument(created.documentId, titel);
+    });
+
+    test.afterAll(async () => {
+      await userCasesPage.deleteZgwDocumentsViaApi(created.documentId);
+    });
+
+    test('starts at version 1 with the original file', async () => {
+      await expect(await userCasesPage.zgwDocumentCell(titel, versionColumn)).toHaveText('1');
+      await expect(await userCasesPage.zgwDocumentCell(titel, fileNameColumn)).toHaveText(
+        originalFile.name
+      );
+    });
+
+    test.describe('Failure scenarios', () => {
+      test.afterEach(async () => {
+        await userCasesPage.allowNewVersionUploads();
+      });
+
+      test('a rejected upload shows the error and keeps the current version', async () => {
+        await userCasesPage.rejectNewVersionUploads();
+        await userCasesPage.selectNewVersionFile(titel, newFile);
+        await userCasesPage.openConfirmationConfirmButton.click();
+
+        await expectNotificationMessage(
+          page,
+          USER_CASES_CONFIG.documentVersions.rejectedUploadDetail
+        );
+        await userCasesPage.zgwDocumentsList.waitForLoaded();
+        await expect(await userCasesPage.zgwDocumentCell(titel, versionColumn)).toHaveText('1');
+        await expect(await userCasesPage.zgwDocumentCell(titel, fileNameColumn)).toHaveText(
+          originalFile.name
+        );
+      });
+
+      test('cancelling the confirmation keeps the current version', async () => {
+        await userCasesPage.selectNewVersionFile(titel, newFile);
+        await expect(userCasesPage.openConfirmationHeading).toHaveText(modalTitle);
+        await userCasesPage.openConfirmationCancelButton.click();
+        await expect(userCasesPage.openConfirmationHeading).toHaveCount(0);
+
+        await expect(await userCasesPage.zgwDocumentCell(titel, versionColumn)).toHaveText('1');
+        await expect(await userCasesPage.zgwDocumentCell(titel, fileNameColumn)).toHaveText(
+          originalFile.name
+        );
+      });
+    });
+
+    test('uploading a new version replaces the file and raises the version', async () => {
+      await userCasesPage.selectNewVersionFile(titel, newFile);
+      await expect(userCasesPage.openConfirmationHeading).toHaveText(modalTitle);
+      await expect(userCasesPage.openConfirmationContent).toContainText(newFile.name);
+      await expect(userCasesPage.openConfirmationContent).toContainText(originalFile.name);
+      await userCasesPage.openConfirmationConfirmButton.click();
+
+      await expect(await userCasesPage.zgwDocumentCell(titel, versionColumn)).toHaveText('2', {
+        timeout: 15_000,
+      });
+      await expect(await userCasesPage.zgwDocumentCell(titel, fileNameColumn)).toHaveText(
+        newFile.name
+      );
+      await userCasesPage.zgwDocumentsList.assertRowCount(1);
+    });
+
+    test('downloading the document returns the new version', async () => {
+      expect(await userCasesPage.downloadZgwDocument(titel)).toBe(newFile.content);
     });
   });
 
