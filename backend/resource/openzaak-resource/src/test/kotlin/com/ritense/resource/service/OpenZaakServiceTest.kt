@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,10 +25,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertDoesNotThrow
 import org.mockito.ArgumentCaptor
 import org.mockito.Mockito
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
+import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
 import org.springframework.web.multipart.MultipartFile
 import java.io.InputStream
@@ -131,6 +133,13 @@ internal class OpenZaakServiceTest {
         assertEquals(URL("http://some.base.url/api/v1/resource/${resourceId}/download"), objectContentDTO.url)
 
         assertTrue("bytes".toByteArray().contentEquals(objectContentDTO.content))
+    }
+
+    @Test
+    fun `claimForDocument does nothing so linking OpenZaak resources to a document keeps working`() {
+        assertDoesNotThrow { service.claimForDocument(UUID.randomUUID(), UUID.randomUUID()) }
+
+        verifyNoInteractions(documentenService, repository)
     }
 
     object MockitoHelper {
