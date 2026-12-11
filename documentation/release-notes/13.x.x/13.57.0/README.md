@@ -37,6 +37,7 @@ A process with a timer start event, linked to a case definition with **Process c
 | Area | Fix |
 |------|-----|
 | Case | The case log now shows the team name when a team is assigned to a case, instead of an unresolved `{{assigneeName}}` placeholder. |
+| Building blocks | When a building block starts, an input mapping with an empty value is now checked against the building block version the process link points to. Before, Valtimo used the newest version. When the newest version allowed an empty value and the linked version did not, the empty value was written anyway and the building block failed to start with `expected type: ..., found: Null`. |
 
 ---
 

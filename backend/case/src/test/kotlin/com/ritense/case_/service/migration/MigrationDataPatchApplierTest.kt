@@ -100,6 +100,6 @@ class MigrationDataPatchApplierTest(
         )
 
         assertThat(result.size()).isZero()
-        verify(valueResolverService, never()).preProcessValuesForNewDocument(any(), any())
+        verify(valueResolverService, never()).preProcessValuesForNewDocument(any(), any<String>())
     }
 }
