@@ -97,16 +97,17 @@
                       [attr.data-test-id]="testIds.inputTargetModeToggle"
                       [onText]="'valuePathSelector.dropdown' | translate"
                       [offText]="'valuePathSelector.manual' | translate"
-                      [checked]="!isManualTarget(group, obs.fields)"
+                      [checked]="!isManualTarget(group)"
                       (checkedChange)="onTargetModeChange(group, $event)"
                     ></cds-toggle>
 
-                    @if (isManualTarget(group, obs.fields)) {
+                    @if (isManualTarget(group)) {
                       <input
                         [cdsLayer]="2"
                         cdsText
                         formControlName="target"
                         placeholder="doc:/"
+                        [invalid]="group.controls.target.hasError('invalidTarget')"
                         [attr.data-test-id]="testIds.inputTargetManualInput"
                       />
                     } @else {

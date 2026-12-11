@@ -18,8 +18,12 @@ import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing
 import {ActivatedRoute} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {BuildingBlockVersionDto, Page} from '@valtimo/shared';
-import {of, Subject} from 'rxjs';
-import {BuildingBlockField, BuildingBlockInputMapping} from '../../models';
+import {isObservable, Observable, of, Subject} from 'rxjs';
+import {
+  BuildingBlockField,
+  BuildingBlockInputMapping,
+  BuildingBlockOutputMapping,
+} from '../../models';
 import {
   BuildingBlockStateService,
   ProcessLinkBuildingBlockApiService,
@@ -43,11 +47,18 @@ describe('ConfigureBuildingBlockMappingsComponent', () => {
   let apiService: jasmine.SpyObj<ProcessLinkBuildingBlockApiService>;
   let buttonService: jasmine.SpyObj<ProcessLinkButtonService>;
 
-  const setUp = (fields: BuildingBlockField[], mappings: BuildingBlockInputMapping[]): void => {
-    apiService.getFieldsForBuildingBlock.and.returnValue(of(fields));
+  const setUp = (
+    fields: BuildingBlockField[] | Observable<BuildingBlockField[]>,
+    mappings: BuildingBlockInputMapping[],
+    outputs: BuildingBlockOutputMapping[] = []
+  ): void => {
+    apiService.getFieldsForBuildingBlock.and.returnValue(
+      isObservable(fields) ? fields : of(fields)
+    );
     stateService.setDefinitionKey('aanvraag');
     stateService.changeDefinitionVersionTag('1.0.0');
     stateService.setInputMappings(mappings);
+    stateService.setOutputMappings(outputs);
 
     fixture = TestBed.createComponent(ConfigureBuildingBlockMappingsComponent);
     component = fixture.componentInstance;
@@ -106,7 +117,7 @@ describe('ConfigureBuildingBlockMappingsComponent', () => {
     setUp([{name: ARRAY_FIELD, required: false}], [INDEXED_MAPPING]);
 
     const [row] = component.inputs.controls;
-    expect(component.isManualTarget(row, stateService.getBuildingBlockFieldsSnapshot())).toBeTrue();
+    expect(component.isManualTarget(row)).toBeTrue();
     expect(row.controls.target.value).toBe(INDEXED_MAPPING.target);
   }));
 
@@ -119,7 +130,187 @@ describe('ConfigureBuildingBlockMappingsComponent', () => {
     row.setValue({source: 'doc:/bsn', target: '/aanvraaggegevens/0/burgerservicenummer'});
     flush();
 
-    expect(component.isManualTarget(row, stateService.getBuildingBlockFieldsSnapshot())).toBeTrue();
+    expect(component.isManualTarget(row)).toBeTrue();
     expect(stateService.getInputMappingsSnapshot()).toEqual([INDEXED_MAPPING]);
+    expect(saveButtonEnabled).toBeTrue();
   }));
+
+  it('keeps the row being edited while its target briefly stops matching a required field', fakeAsync(() => {
+    setUp([{name: ARRAY_FIELD, required: true}], [INDEXED_MAPPING]);
+    const [row] = component.inputs.controls;
+
+    row.controls.target.setValue('/aanvraaggegevens/1/burger');
+    flush();
+
+    expect(component.inputs.length).toBe(1);
+    expect(component.inputs.at(0)).toBe(row);
+    expect(row.controls.target.value).toBe('/aanvraaggegevens/1/burger');
+  }));
+
+  it('restores the required row when the row covering it is deleted', fakeAsync(() => {
+    setUp([{name: ARRAY_FIELD, required: true}], [INDEXED_MAPPING]);
+
+    component.deleteInput(0);
+    flush();
+
+    expect(component.inputs.getRawValue()).toEqual([{source: '', target: `doc:${ARRAY_FIELD}`}]);
+    expect(
+      component.isRequiredTarget(
+        stateService.getBuildingBlockFieldsSnapshot(),
+        `doc:${ARRAY_FIELD}`
+      )
+    ).toBeTrue();
+    expect(saveButtonEnabled).toBeFalse();
+  }));
+
+  it('flags the same target with and without doc prefix as a duplicate', fakeAsync(() => {
+    setUp([{name: ARRAY_FIELD, required: false}], [INDEXED_MAPPING]);
+    component.addInput();
+    const [, newRow] = component.inputs.controls;
+
+    component.onTargetModeChange(newRow, false);
+    newRow.setValue({source: 'doc:/bsn', target: '/aanvraaggegevens/0/burgerservicenummer'});
+    flush();
+
+    expect(newRow.controls.target.hasError('duplicateTarget')).toBeTrue();
+    expect(saveButtonEnabled).toBeFalse();
+  }));
+
+  it('blocks saving a manual target with a prefix other than doc', fakeAsync(() => {
+    setUp([{name: ARRAY_FIELD, required: false}], []);
+    component.addInput();
+    const [row] = component.inputs.controls;
+
+    component.onTargetModeChange(row, false);
+    row.setValue({source: 'doc:/bsn', target: 'pv:bsn'});
+    flush();
+
+    expect(row.controls.target.hasError('invalidTarget')).toBeTrue();
+    expect(saveButtonEnabled).toBeFalse();
+  }));
+
+  describe('risks', () => {
+    const REQUIRED = [{name: ARRAY_FIELD, required: true}];
+    const OPTIONAL = [{name: ARRAY_FIELD, required: false}];
+
+    it('accepts a manual target without doc prefix as mapping its required field', fakeAsync(() => {
+      setUp(REQUIRED, [INDEXED_MAPPING]);
+      const [row] = component.inputs.controls;
+
+      row.controls.target.setValue('/aanvraaggegevens/0/burgerservicenummer');
+      flush();
+
+      expect(saveButtonEnabled).toBeTrue();
+    }));
+
+    it('does not add a second required row when deleting another row', fakeAsync(() => {
+      setUp(REQUIRED, [INDEXED_MAPPING, {source: 'doc:/x', target: 'doc:/x'}]);
+      component.inputs.at(0).controls.target.setValue('/aanvraaggegevens/0/burgerservicenummer');
+      flush();
+
+      component.deleteInput(1);
+      flush();
+
+      expect(component.inputs.getRawValue()).toEqual([
+        {source: 'doc:/bsn', target: '/aanvraaggegevens/0/burgerservicenummer'},
+      ]);
+    }));
+
+    it('keeps a listed field valid even when its name has a space', fakeAsync(() => {
+      setUp(
+        [{name: '/aanvrager naam', required: false}],
+        [{source: 'doc:/naam', target: 'doc:/aanvrager naam'}]
+      );
+
+      expect(component.inputs.at(0).controls.target.errors).toBeNull();
+      expect(saveButtonEnabled).toBeTrue();
+    }));
+
+    it('keeps the row while typing a target that starts with two slashes', fakeAsync(() => {
+      setUp(REQUIRED, [INDEXED_MAPPING]);
+      const [row] = component.inputs.controls;
+
+      row.controls.target.setValue('//aanvraaggegevens/1');
+      flush();
+
+      expect(component.inputs.length).toBe(1);
+      expect(component.inputs.at(0)).toBe(row);
+    }));
+
+    it('blocks saving a manual target with an empty path segment', fakeAsync(() => {
+      setUp(OPTIONAL, [INDEXED_MAPPING]);
+      const [row] = component.inputs.controls;
+
+      row.controls.target.setValue('doc:/aanvraaggegevens//burgerservicenummer');
+      flush();
+
+      expect(row.controls.target.hasError('invalidTarget')).toBeTrue();
+      expect(saveButtonEnabled).toBeFalse();
+    }));
+
+    it('applies mappings that load after the form was built', fakeAsync(() => {
+      setUp(OPTIONAL, []);
+
+      stateService.setInputMappings([INDEXED_MAPPING]);
+      flush();
+
+      expect(component.inputs.getRawValue()).toEqual([INDEXED_MAPPING]);
+      expect(component.isManualTarget(component.inputs.at(0))).toBeTrue();
+    }));
+
+    it('switches an unlisted target to manual once the fields have loaded', fakeAsync(() => {
+      const fields$ = new Subject<BuildingBlockField[]>();
+      setUp(fields$, [INDEXED_MAPPING]);
+      const [row] = component.inputs.controls;
+      expect(component.isManualTarget(row)).toBeFalse();
+
+      fields$.next(OPTIONAL);
+      flush();
+
+      expect(component.inputs.at(0)).toBe(row);
+      expect(component.isManualTarget(row)).toBeTrue();
+      expect(row.controls.target.value).toBe(INDEXED_MAPPING.target);
+    }));
+
+    it('clears an unlisted target when switching back to dropdown', fakeAsync(() => {
+      setUp(OPTIONAL, [INDEXED_MAPPING]);
+      const [row] = component.inputs.controls;
+
+      component.onTargetModeChange(row, true);
+      flush();
+
+      expect(component.isManualTarget(row)).toBeFalse();
+      expect(row.controls.target.value).toBe('');
+      expect(saveButtonEnabled).toBeFalse();
+    }));
+
+    it('keeps a listed target when switching to manual and back', fakeAsync(() => {
+      const listed = {source: 'doc:/bsn', target: `doc:${ARRAY_FIELD}`};
+      setUp(OPTIONAL, [listed]);
+      const [row] = component.inputs.controls;
+
+      component.onTargetModeChange(row, false);
+      component.onTargetModeChange(row, true);
+      flush();
+
+      expect(row.controls.target.value).toBe(listed.target);
+      expect(saveButtonEnabled).toBeTrue();
+    }));
+
+    it('leaves sync mappings untouched', fakeAsync(() => {
+      const output: BuildingBlockOutputMapping = {
+        source: 'doc:/aanvraaggegevens/0/status',
+        target: 'doc:/status',
+        syncTiming: 'END',
+      };
+      setUp(OPTIONAL, [INDEXED_MAPPING], [output]);
+
+      component.inputs
+        .at(0)
+        .controls.target.setValue('doc:/aanvraaggegevens/1/burgerservicenummer');
+      flush();
+
+      expect(stateService.getOutputMappingsSnapshot()).toEqual([output]);
+    }));
+  });
 });
