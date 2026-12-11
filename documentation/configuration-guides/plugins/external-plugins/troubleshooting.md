@@ -26,6 +26,7 @@ was briefly unavailable recovers on its own, without any manual step.
 | A configuration cannot be deleted | Something still references it | [Manage an integration](manage-an-integration.md#deleting-configurations-and-integrations) |
 | An upload is refused | Invalid package, too large, or the version exists with different contents | [An upload is refused](#an-upload-is-refused) |
 | An app cannot be connected | Wrong details, the app is not ready, or its plugin is already registered | [An app cannot be connected](#an-app-cannot-be-connected) |
+| A host or app is refused with **not an allowed plugin host address** | The address is not on the operator's list of allowed plugin host addresses | [A plugin host address is not allowed](#a-plugin-host-address-is-not-allowed) |
 | The plugin never reacts to events | No broker configured, the wrong events accepted, or the queue was reset | [Events do not reach the plugin](#events-do-not-reach-the-plugin) |
 | The plugin runs but does the wrong thing | A plugin-side problem | [Plugin logs](plugin-logs.md) |
 
@@ -168,3 +169,17 @@ plugin's supplier rather than trying to repackage it. See [Upload a plugin](uplo
 | App added, but not ready yet | The app was saved but did not serve its plugin in time. Valtimo finishes the job automatically once the app is reachable; the configuration can be completed later from the Apps page |
 | App already registered | The plugin this app provides is already registered by another integration. Connect an app only once, or remove the existing registration first |
 | Refresh required | Expected. The page reloads so that the security policy for the new app's screens is applied |
+
+## A plugin host address is not allowed
+
+When your operator has set up a list of allowed plugin host addresses, Valtimo only connects to
+addresses on that list. The check runs when you add a plugin host or an app, and when you change
+the base URL under **Edit connection**.
+
+| Message | Cause and fix |
+|---------|---------------|
+| No plugin host addresses are allowed in this deployment yet | The operator has set Valtimo to refuse every address until addresses are listed. Ask them to add the base URL's address (`scheme://host[:port]`) to the allowed list, then save again |
+| This deployment restricts plugin hosts to … | The address is not one of the listed ones. Use one of the listed addresses, or ask the operator to add this one |
+
+Integrations that were connected before an address was removed from the list keep working. Only
+adding them again or changing their base URL is refused.

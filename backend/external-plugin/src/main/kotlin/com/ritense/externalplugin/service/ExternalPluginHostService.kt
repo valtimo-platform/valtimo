@@ -37,6 +37,8 @@ import com.ritense.plugin.web.rest.dto.PluginUsageDto
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.utils.SecurityUtils
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.boot.context.event.ApplicationReadyEvent
+import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
@@ -59,11 +61,52 @@ class ExternalPluginHostService(
     private val encryptionService: EncryptionService,
     private val hostClient: ExternalPluginHostClient,
     private val hostUsageResolver: ExternalPluginHostUsageResolver,
-    /** Allowed host origins, `scheme://host[:port]`, optional leading `*.`. Empty = no restriction. */
     private val allowedHostOrigins: List<String> = emptyList(),
     /** Opt-in: plain HTTP to a non-loopback host. Off by default — pushes carry secrets. */
     private val allowPlaintextHostTransport: Boolean = false,
+    private val allowAnyHostOrigin: Boolean = allowedHostOrigins.isEmpty(),
 ) {
+
+    // Warn only: registered hosts outside the allowlist keep working until repointed
+    @EventListener(ApplicationReadyEvent::class)
+    @Transactional(readOnly = true)
+    fun warnAboutHostOriginPolicy() {
+        if (allowAnyHostOrigin && allowedHostOrigins.isEmpty()) {
+            logger.warn {
+                "No plugin host allowlist is configured: any plugin host address can be registered. " +
+                    "The configuration push carries a service token, secret plugin properties and " +
+                    "broker credentials. A future major version will refuse every address unless " +
+                    "'$ALLOW_ANY_ORIGIN_PROPERTY=true' is set. List the plugin host origins in " +
+                    "'$ALLOWED_ORIGINS_PROPERTY' or '$ADDITIONAL_ALLOWED_ORIGINS_PROPERTY'."
+            }
+            return
+        }
+        if (allowAnyHostOrigin) {
+            logger.warn {
+                "'$ALLOW_ANY_ORIGIN_PROPERTY' is set: any plugin host address can be registered, " +
+                    "the configured allowlist is ignored. The configuration push carries a service " +
+                    "token, secret plugin properties and broker credentials. Remove the setting to " +
+                    "enforce '$ALLOWED_ORIGINS_PROPERTY' and '$ADDITIONAL_ALLOWED_ORIGINS_PROPERTY'."
+            }
+            return
+        }
+        if (allowedHostOrigins.isEmpty()) {
+            logger.warn {
+                "'$ALLOW_ANY_ORIGIN_PROPERTY=false' and no plugin host origins are allowed: every " +
+                    "plugin host registration and address change will be refused. Set " +
+                    "'$ALLOWED_ORIGINS_PROPERTY' or '$ADDITIONAL_ALLOWED_ORIGINS_PROPERTY'."
+            }
+        }
+        hostRepository.findAll()
+            .filterNot { host -> allowedHostOrigins.any { matchesAllowedOrigin(host.baseUrl, it) } }
+            .forEach { host ->
+                logger.warn {
+                    "Plugin host ${host.id} ('${host.name}') at ${host.baseUrl} is outside the " +
+                        "plugin host allowlist. It keeps working, but its address cannot be changed " +
+                        "until its origin is added to '$ADDITIONAL_ALLOWED_ORIGINS_PROPERTY'."
+                }
+            }
+    }
 
     fun list(): List<ExternalPluginHost> = hostRepository.findAll()
 
@@ -413,18 +456,21 @@ class ExternalPluginHostService(
         )
     }
 
-    /**
-     * Refuses a base URL outside the operator allowlist. No-op when unset (the default). Stops a
-     * repoint — or a stolen admin session — from collecting every configuration's secrets.
-     */
+    // Stops a repoint, or a stolen admin session, from collecting every configuration's secrets
     private fun requireAllowedHostOrigin(baseUrl: String) {
-        if (allowedHostOrigins.isEmpty()) return
+        if (allowAnyHostOrigin) return
         if (allowedHostOrigins.any { matchesAllowedOrigin(baseUrl, it) }) return
+        if (allowedHostOrigins.isEmpty()) {
+            throw ExternalPluginHostValidationException(
+                "'$baseUrl' is not an allowed plugin host address. No plugin host addresses are " +
+                    "allowed in this deployment yet. Ask an operator to add this origin to " +
+                    "'$ADDITIONAL_ALLOWED_ORIGINS_PROPERTY'."
+            )
+        }
         throw ExternalPluginHostValidationException(
             "'$baseUrl' is not an allowed plugin host address. This deployment restricts plugin " +
-                "hosts to ${allowedHostOrigins.joinToString(", ")} ('$ALLOWED_ORIGINS_PROPERTY'). " +
-                "Point the host at one of those origins, or have an operator add this one to the " +
-                "allowlist."
+                "hosts to ${allowedHostOrigins.joinToString(", ")}. Point the host at one of those " +
+                "origins, or ask an operator to add this one to '$ADDITIONAL_ALLOWED_ORIGINS_PROPERTY'."
         )
     }
 
@@ -563,6 +609,11 @@ class ExternalPluginHostService(
         const val MIN_SECRET_LENGTH = 16
 
         const val ALLOWED_ORIGINS_PROPERTY = "valtimo.external-plugin.allowed-host-origins"
+
+        const val ADDITIONAL_ALLOWED_ORIGINS_PROPERTY =
+            "valtimo.external-plugin.additional-allowed-host-origins"
+
+        const val ALLOW_ANY_ORIGIN_PROPERTY = "valtimo.external-plugin.allow-any-host-origin"
 
         const val ALLOW_PLAINTEXT_PROPERTY = "valtimo.external-plugin.allow-plaintext-host-transport"
 
