@@ -131,6 +131,7 @@ export class PluginAppAddModalComponent implements OnChanges, OnDestroy {
   public readonly $capabilities = signal<Array<string>>([]);
   public readonly $egress = signal<Array<string>>([]);
   public readonly $derivedEgress = signal<Array<string>>([]);
+  public readonly $derivedExternalLinks = signal<Array<string>>([]);
   public readonly $declaredContracts = signal<Array<ExternalPluginDeclaredContract>>([]);
   public readonly $providedContracts = signal<Array<ExternalPluginProvidedContract>>([]);
   public readonly $contractBindingsValid = signal<boolean>(true);
@@ -280,6 +281,10 @@ export class PluginAppAddModalComponent implements OnChanges, OnDestroy {
 
   public onDerivedEgressResolved(targets: Array<string>): void {
     this.$derivedEgress.set(targets);
+  }
+
+  public onDerivedExternalLinksResolved(links: Array<string>): void {
+    this.$derivedExternalLinks.set(links);
   }
 
   public onPermissionsValid(valid: boolean): void {
@@ -470,6 +475,7 @@ export class PluginAppAddModalComponent implements OnChanges, OnDestroy {
       this.$capabilities.set([]);
       this.$egress.set([]);
       this.$derivedEgress.set([]);
+      this.$derivedExternalLinks.set([]);
       this.$declaredContracts.set([]);
       this.$providedContracts.set([]);
       this.$contractBindingsValid.set(true);

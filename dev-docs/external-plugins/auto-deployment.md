@@ -168,6 +168,7 @@ the manifest at runtime — so changing it never prompts.
 | First activation through the admin UI | **Yes** — the permissions step. |
 | You change `title` or `properties` in the descriptor | **No.** Applied on the next start. |
 | You change an `x-egress-target` property value | **No**, though it does change what the plugin may call. The resulting origins are shown on the **Permissions** step under **External connections** as "From a URL you entered in this configuration", and the change is logged. |
+| You change an `x-external-link` property value | **No**, though it does change which pages the plugin's screens may open in a new tab. The resulting pages are shown on the **Permissions** step under **Pages opened in a new tab**. |
 | An administrator edits a configuration in the UI | **No.** Grants are untouched. |
 | The plugin package on the host changes, same permissions | **Yes.** The code is no longer the code that was accepted. |
 | The plugin package changes and asks for different permissions | **Yes**, and this is the one to read carefully. |

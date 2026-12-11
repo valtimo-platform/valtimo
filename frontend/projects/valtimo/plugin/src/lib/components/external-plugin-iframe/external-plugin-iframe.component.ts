@@ -52,6 +52,7 @@ import {
 import {DocumentService} from '@valtimo/document';
 import {ConfigService} from '@valtimo/shared';
 import {ExternalPluginEndpoint, ExternalPluginPanelOffer} from '../../models';
+import {isExternalPluginExternalLinkAllowed} from '../../utils/external-plugin-external-link.utils';
 import {ExternalPluginSidePanelComponent} from '../external-plugin-side-panel/external-plugin-side-panel.component';
 
 /**
@@ -75,6 +76,14 @@ const MAX_NAVIGATE_ROUTE_LENGTH = 512;
  */
 const NAVIGATE_ROUTE_PATTERN =
   /^\/cases\/[A-Za-z0-9][A-Za-z0-9_-]{0,127}(?:\/document\/[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?:\/[A-Za-z0-9][A-Za-z0-9_-]{0,127})?)?$/;
+
+/** Longest URL a plugin may ask to open in a new tab; the common browser limit. */
+const MAX_EXTERNAL_URL_LENGTH = 2048;
+
+const MAX_CORRELATION_ID_LENGTH = 128;
+
+/** Why an `openExternal` request was refused; the SDK's `OpenExternalRefusal`. */
+type OpenExternalRefusal = 'invalid_url' | 'not_allowed' | 'no_activation' | 'blocked';
 
 @Component({
   standalone: true,
@@ -104,6 +113,12 @@ export class ExternalPluginIframeComponent implements OnInit, OnDestroy {
   @Input() public allowedEndpoints?: ExternalPluginEndpoint[];
   /** External-plugin configuration id, forwarded to the plugin host for `target: "plugin"` calls. */
   @Input() public configurationId: string | null = null;
+  /**
+   * The pages this configuration's screens may open in a new tab, as GZAC derived them from the
+   * configuration's `x-external-link` property values (reported with the user token). An
+   * `openExternal` request for a URL outside these is refused; the default allows nothing.
+   */
+  @Input() public externalLinks: Array<string> = [];
   /**
    * Grow the iframe to the height its content reports, instead of leaving it to CSS.
    *
@@ -265,7 +280,65 @@ export class ExternalPluginIframeComponent implements OnInit, OnDestroy {
       case 'navigate':
         this._navigate(data.payload);
         break;
+      case 'openExternal':
+        this._openExternal(data.payload);
+        break;
     }
+  }
+
+  /**
+   * Opens an external page in a new tab for the plugin, which the sandbox keeps from doing so
+   * itself. Only a URL within one of the configuration's {@link externalLinks} is opened — the
+   * admin entering that value is what allows the page — and only during transient user activation,
+   * as for {@link _navigate}. The new tab gets no `opener`, so the page cannot reach this window.
+   * Every request is answered with an `openExternalResult`, so the plugin can fall back (showing
+   * the link to copy, say) when the page was not opened.
+   */
+  private _openExternal(payload: unknown): void {
+    const {correlationId, url} = (payload ?? {}) as {correlationId?: unknown; url?: unknown};
+    if (
+      typeof correlationId !== 'string' ||
+      correlationId.length === 0 ||
+      correlationId.length > MAX_CORRELATION_ID_LENGTH
+    ) {
+      console.warn('Ignored openExternal request from external plugin: no usable correlation id');
+      return;
+    }
+    const refuse = (reason: OpenExternalRefusal): void => {
+      console.warn(`Refused openExternal request from external plugin: ${reason}`);
+      this._postToIframe('openExternalResult', {correlationId, opened: false, reason});
+    };
+
+    if (
+      typeof url !== 'string' ||
+      url.length > MAX_EXTERNAL_URL_LENGTH ||
+      !this._isAbsoluteHttpUrl(url)
+    ) {
+      refuse('invalid_url');
+      return;
+    }
+    if (!isExternalPluginExternalLinkAllowed(url, this.externalLinks ?? [])) {
+      refuse('not_allowed');
+      return;
+    }
+    const userActivation = (navigator as {userActivation?: {isActive?: boolean}}).userActivation;
+    if (userActivation?.isActive !== true) {
+      refuse('no_activation');
+      return;
+    }
+
+    // No `noopener` feature: it makes window.open return null even on success, hiding a blocked tab.
+    const tab = window.open(url, '_blank');
+    if (!tab) {
+      refuse('blocked');
+      return;
+    }
+    try {
+      tab.opener = null;
+    } catch {
+      // Already cross-origin — browser applied its own opener policy
+    }
+    this._postToIframe('openExternalResult', {correlationId, opened: true});
   }
 
   /**
@@ -632,6 +705,16 @@ export class ExternalPluginIframeComponent implements OnInit, OnDestroy {
       return pathname.endsWith('/') ? pathname : `${pathname}/`;
     } catch {
       return '/api/';
+    }
+  }
+
+  /** Unlike {@link _isSafeBundleUrl}, a relative URL does not count: nothing resolves it here. */
+  private _isAbsoluteHttpUrl(url: string): boolean {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+      return false;
     }
   }
 

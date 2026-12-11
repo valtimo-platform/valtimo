@@ -21,6 +21,7 @@ import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
 import com.ritense.externalplugin.repository.ExternalPluginConfigurationRepository
 import com.ritense.externalplugin.repository.ExternalPluginDefinitionRepository
 import com.ritense.externalplugin.repository.ExternalPluginGrantedEndpointRepository
+import com.ritense.externalplugin.service.ExternalPluginConfigurationService
 import com.ritense.externalplugin.service.ExternalPluginUserTokenService
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
@@ -51,6 +52,7 @@ class ExternalPluginUserTokenResource(
     private val definitionRepository: ExternalPluginDefinitionRepository,
     private val grantedEndpointRepository: ExternalPluginGrantedEndpointRepository,
     private val userTokenService: ExternalPluginUserTokenService,
+    private val configurationService: ExternalPluginConfigurationService,
 ) {
 
     /**
@@ -102,13 +104,18 @@ class ExternalPluginUserTokenResource(
         // to exactly these endpoints — the server-side allowlist remains authoritative.
         val grantedEndpoints = grantedEndpointRepository.findAllByConfigurationId(configurationId)
             .map { GrantedEndpointDto(it.httpMethod, it.endpointPattern) }
-        return ResponseEntity.ok(UserTokenResponse(issued.token, issued.expiresAt, grantedEndpoints))
+        // Same for the pages its screens may open in a new tab (`x-external-link`): the admin's own
+        // configuration values, nothing a user of the surface could not see.
+        val externalLinks = configurationService.getDerivedExternalLinks(configuration)
+        return ResponseEntity.ok(UserTokenResponse(issued.token, issued.expiresAt, grantedEndpoints, externalLinks))
     }
 
     data class UserTokenResponse(
         val userToken: String,
         val expiresAt: Instant,
         val grantedEndpoints: List<GrantedEndpointDto>,
+        /** Canonical links (`scheme://host[:port]/path`) the surface may open; empty allows no page. */
+        val externalLinks: List<String>,
     )
 
     data class GrantedEndpointDto(

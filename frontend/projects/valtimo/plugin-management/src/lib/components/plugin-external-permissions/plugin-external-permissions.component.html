@@ -31,7 +31,7 @@
 ></cds-inline-notification>
 
 <cds-inline-notification
-  *ngIf="isEmpty && $derivedEgress().length === 0"
+  *ngIf="isEmpty && $derivedEgress().length === 0 && $derivedExternalLinks().length === 0"
   [notificationObj]="{
     type: 'info',
     title: '',
@@ -179,6 +179,40 @@
 
       <cds-list-column>
         {{ 'pluginManagement.permissions.egressFromConfiguration' | translate }}
+      </cds-list-column>
+    </cds-list-row>
+  </cds-structured-list>
+</section>
+
+<section *ngIf="$derivedExternalLinks().length > 0" class="plugin-external-permissions__section">
+  <h6 class="cds--type-heading-compact-02 plugin-external-permissions__section-heading">
+    {{ 'pluginManagement.permissions.externalLinksHeading' | translate }}
+  </h6>
+
+  <p class="plugin-external-permissions__helper">
+    {{ 'pluginManagement.permissions.externalLinksDescription' | translate }}
+  </p>
+
+  <cds-structured-list>
+    <cds-list-header>
+      <cds-list-column nowrap="true">
+        {{ 'pluginManagement.permissions.externalLinksTargetHeading' | translate }}
+      </cds-list-column>
+      <cds-list-column>
+        {{ 'pluginManagement.permissions.egressSourceHeading' | translate }}
+      </cds-list-column>
+    </cds-list-header>
+
+    <cds-list-row
+      *ngFor="let link of $derivedExternalLinks()"
+      [attr.data-test-id]="testIds.derivedExternalLink + link"
+    >
+      <cds-list-column nowrap="true">
+        <cds-tag type="blue" size="sm">{{ link }}</cds-tag>
+      </cds-list-column>
+
+      <cds-list-column>
+        {{ 'pluginManagement.permissions.externalLinksFromConfiguration' | translate }}
       </cds-list-column>
     </cds-list-row>
   </cds-structured-list>

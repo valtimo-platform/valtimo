@@ -52,6 +52,11 @@ interface ParentToIframeEvents {
     errors?: string[];
     fieldErrors?: Record<string, string>;
   };
+  /**
+   * Reply to an {@link IframeToParentEvents.openExternal}: whether the parent opened the page in a
+   * new tab, and if not, why ({@link OpenExternalRefusal}).
+   */
+  openExternalResult: { correlationId: string; opened: boolean; reason?: OpenExternalRefusal };
 }
 
 /** Events sent from the plugin iframe to the Angular parent. */
@@ -68,6 +73,15 @@ interface IframeToParentEvents {
    * directly from a click handler; any other request is ignored.
    */
   navigate: { route: string };
+  /**
+   * Ask the Angular parent to open an external page in a new browser tab. The sandbox keeps the
+   * iframe from opening one itself; the parent opens the URL only when it lies within one of the
+   * configuration's **external links** — the values of the configuration properties the manifest
+   * marks `x-external-link: true`, matched on origin and path prefix — and only during transient
+   * user activation. It replies with an {@link ParentToIframeEvents.openExternalResult}. Prefer
+   * {@link ValtimoPluginSDK.openExternal}.
+   */
+  openExternal: { correlationId: string; url: string };
   /** Reserved: current GZAC frontends do not act on this event. */
   notification: { type: "success" | "warning" | "error" | "info"; message: string };
   /**
@@ -125,6 +139,21 @@ export interface PanelOffer {
    */
   pinned?: boolean;
   context?: Record<string, unknown>;
+}
+
+/**
+ * Why the parent did not open a page asked for with {@link ValtimoPluginSDK.openExternal}:
+ * `invalid_url` (not an absolute http(s) URL), `not_allowed` (outside the configuration's external
+ * links), `no_activation` (no user click to act on — ask again straight from a click handler),
+ * `blocked` (the browser refused the new tab), `unsupported` (the hosting GZAC frontend does not
+ * answer `openExternal`; set by the SDK when no reply arrives).
+ */
+export type OpenExternalRefusal = "invalid_url" | "not_allowed" | "no_activation" | "blocked" | "unsupported";
+
+/** Result of {@link ValtimoPluginSDK.openExternal}: `opened` is true when a new tab shows the page. */
+export interface OpenExternalResult {
+  opened: boolean;
+  reason?: OpenExternalRefusal;
 }
 
 /** Result of a proxied call: the HTTP status and the response body (data only). */
@@ -194,6 +223,13 @@ const HANDSHAKE_SAFE_EVENTS: ReadonlySet<string> = new Set(["ready", "resize"]);
  */
 const MAX_REPORTED_HEIGHT = 20000;
 
+/**
+ * How long {@link ValtimoPluginSDK.openExternal} waits for the parent's answer. A GZAC frontend that
+ * handles the event answers at once; one that does not never answers, and the bundle must not hang
+ * on it, so the request then resolves as `unsupported`.
+ */
+const OPEN_EXTERNAL_TIMEOUT_MS = 2000;
+
 // ---- SDK class ----
 
 class ValtimoPluginSDK {
@@ -216,6 +252,8 @@ class ValtimoPluginSDK {
     string,
     { resolve: (value: SubmitResult) => void; reject: (reason: unknown) => void }
   >();
+  // Pending openExternal requests, resolved by the parent's `openExternalResult` or their timeout.
+  private readonly _pendingOpenExternal = new Map<string, (value: OpenExternalResult) => void>();
   /**
    * The only origin we exchange messages with. Set from the constructor option, or pinned to the
    * origin of the first validated `init` message. While null, data-bearing emits are queued in
@@ -396,6 +434,33 @@ class ValtimoPluginSDK {
   /** Withdraw side-panel content this configuration offered under `key`. */
   public withdrawPanel(key: string, bundleKey?: string): void {
     this.emit("withdrawPanel", { bundleKey, key });
+  }
+
+  /**
+   * Open an external page in a new browser tab through the Angular parent (the sandbox keeps the
+   * iframe from opening one itself). GZAC opens `url` only when it lies within one of the
+   * configuration's **external links**: the value of a configuration property the manifest marks
+   * `x-external-link: true`, matched on origin and path prefix (`https://forms.example.nl/aanvragen`
+   * allows `https://forms.example.nl/aanvragen/aanvraag/?ref=1`). It also requires transient user
+   * activation, so call this from a click handler, or as soon as possible after one — a slow call in
+   * between may outlive the activation.
+   *
+   * Resolves with `{ opened: true }` once the tab is open, or `{ opened: false, reason }` to let the
+   * bundle fall back (for example by showing the link to copy). It never rejects: a GZAC frontend
+   * without the handler simply never answers, which resolves as `unsupported` after a moment.
+   */
+  public openExternal(url: string): Promise<OpenExternalResult> {
+    const correlationId = String(++this._correlationCounter);
+    return new Promise<OpenExternalResult>((resolve) => {
+      const timeout = setTimeout(() => {
+        if (this._pendingOpenExternal.delete(correlationId)) resolve({ opened: false, reason: "unsupported" });
+      }, OPEN_EXTERNAL_TIMEOUT_MS);
+      this._pendingOpenExternal.set(correlationId, (result) => {
+        clearTimeout(timeout);
+        resolve(result);
+      });
+      this.emit("openExternal", { correlationId, url });
+    });
   }
 
   private _proxyRequest(
@@ -630,6 +695,19 @@ class ValtimoPluginSDK {
           errors: response.errors,
           fieldErrors: response.fieldErrors,
         });
+      }
+      return;
+    } else if (eventType === "openExternalResult") {
+      // Resolve the matching pending openExternal; never dispatched to user handlers.
+      const response = payload as ParentToIframeEvents["openExternalResult"];
+      const pending = this._pendingOpenExternal.get(response.correlationId);
+      if (pending) {
+        this._pendingOpenExternal.delete(response.correlationId);
+        pending(
+          response.opened === true
+            ? { opened: true }
+            : { opened: false, reason: response.reason ?? "not_allowed" }
+        );
       }
       return;
     }

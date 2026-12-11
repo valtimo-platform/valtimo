@@ -129,6 +129,8 @@ export class PluginExternalEditModalComponent implements OnChanges, OnDestroy {
    * configuration rather than recomputed locally, so the list matches what GZAC pushed to the host.
    */
   public readonly $derivedEgress = signal<Array<string>>([]);
+  /** Pages derived from this configuration's own `x-external-link` values, from the saved configuration. */
+  public readonly $derivedExternalLinks = signal<Array<string>>([]);
   public readonly $declaredContracts = signal<Array<ExternalPluginDeclaredContract>>([]);
   public readonly $providedContracts = signal<Array<ExternalPluginProvidedContract>>([]);
   public readonly $currentBindings = signal<Array<ExternalPluginContractBindingResponse>>([]);
@@ -368,7 +370,8 @@ export class PluginExternalEditModalComponent implements OnChanges, OnDestroy {
           this._applyPermissions(
             definition,
             configDetail.grantedEgress?.map(entry => entry.target) ?? [],
-            configDetail.derivedEgress ?? []
+            configDetail.derivedEgress ?? [],
+            configDetail.derivedExternalLinks ?? []
           );
           this._applyContracts(definition, configDetail.contractBindings ?? []);
           this._finishLoading();
@@ -384,7 +387,12 @@ export class PluginExternalEditModalComponent implements OnChanges, OnDestroy {
           this._setDefinition(definition);
           this._$configurationSchema.set(definition.configurationSchema);
           this._applyFormMode(definition, this.configuration?.title ?? '', {});
-          this._applyPermissions(definition, definition.manifest?.permissions?.egress ?? [], []);
+          this._applyPermissions(
+            definition,
+            definition.manifest?.permissions?.egress ?? [],
+            [],
+            []
+          );
           this._applyContracts(definition, []);
           this._finishLoading();
         },
@@ -437,13 +445,15 @@ export class PluginExternalEditModalComponent implements OnChanges, OnDestroy {
   private _applyPermissions(
     definition: ExternalPluginDefinition,
     egress: Array<string>,
-    derivedEgress: Array<string>
+    derivedEgress: Array<string>,
+    derivedExternalLinks: Array<string>
   ): void {
     this.$endpoints.set(definition.manifest?.permissions?.endpoints ?? []);
     this.$eventSubscriptions.set(definition.manifest?.eventSubscriptions ?? []);
     this.$capabilities.set(definition.manifest?.permissions?.capabilities ?? []);
     this.$egress.set(egress);
     this.$derivedEgress.set(derivedEgress);
+    this.$derivedExternalLinks.set(derivedExternalLinks);
   }
 
   private _finishLoading(): void {
@@ -453,6 +463,7 @@ export class PluginExternalEditModalComponent implements OnChanges, OnDestroy {
         this.$capabilities().length > 0 ||
         this.$egress().length > 0 ||
         this.$derivedEgress().length > 0 ||
+        this.$derivedExternalLinks().length > 0 ||
         this.$declaredContracts().length > 0
     );
     this.$permissionsValid.set(true);

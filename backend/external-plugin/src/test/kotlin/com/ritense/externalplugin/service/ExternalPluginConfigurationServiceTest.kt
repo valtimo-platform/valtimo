@@ -328,6 +328,49 @@ class ExternalPluginConfigurationServiceTest {
     }
 
     @Test
+    fun `create rejects an x-external-link property whose value is not an absolute URL`() {
+        // Fail closed, as for egress targets: the admin entering the URL is what allows the page, so
+        // a value GZAC cannot turn into a link has to surface as an error rather than allow nothing.
+        stubDefinition(manifestJson = null, configSchema = externalLinkSchema())
+
+        assertThatThrownBy {
+            create(
+                grantedCapabilities = emptyList(),
+                properties = objectMapper.createObjectNode().put("formsUrl", "forms.example.nl/aanvragen"),
+            )
+        }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("formsUrl")
+            .hasMessageContaining("absolute http(s) URL")
+
+        verify(configurationRepository, never()).save(any())
+    }
+
+    @Test
+    fun `create accepts an absent x-external-link value — an optional link simply allows no page`() {
+        stubDefinition(manifestJson = null, configSchema = externalLinkSchema())
+
+        create(grantedCapabilities = emptyList(), properties = objectMapper.createObjectNode())
+
+        verify(configurationRepository).save(any())
+    }
+
+    @Test
+    fun `the derived external links follow the stored values of the marked properties only`() {
+        val config = ExternalPluginConfiguration(
+            id = UUID.randomUUID(),
+            definitionId = definitionId,
+            title = "Config",
+            properties = objectMapper.createObjectNode()
+                .put("formsUrl", "https://forms.example.nl/aanvragen/")
+                .put("apiKey", "ciphertext"),
+        )
+        stubDefinition(manifestJson = null, configSchema = externalLinkSchema())
+
+        assertThat(service.getDerivedExternalLinks(config)).containsExactly("https://forms.example.nl/aanvragen")
+    }
+
+    @Test
     fun `update keeps the stored ciphertext when a secret property is omitted from the payload`() {
         val secretAwareService = serviceWithRealEncryptor()
         val configId = UUID.randomUUID()
@@ -611,6 +654,18 @@ class ExternalPluginConfigurationServiceTest {
           "type": "object",
           "properties": {
             "smartDocumentsUrl": {"type": "string", "format": "uri", "x-egress-target": true}
+          }
+        }
+        """.trimIndent(),
+    ) as ObjectNode
+
+    private fun externalLinkSchema(): ObjectNode = objectMapper.readTree(
+        """
+        {
+          "type": "object",
+          "properties": {
+            "formsUrl": {"type": "string", "format": "uri", "x-external-link": true},
+            "apiKey": {"type": "string", "x-secret": true}
           }
         }
         """.trimIndent(),

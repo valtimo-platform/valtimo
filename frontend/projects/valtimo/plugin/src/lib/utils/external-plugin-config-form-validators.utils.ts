@@ -18,6 +18,7 @@ import {ValidationErrors, ValidatorFn} from '@angular/forms';
 import {ExternalPluginConfigField} from '../models/external-plugin-config-form.model';
 import {isExternalPluginValueExpression} from './external-plugin-config-form.utils';
 import {normalizeExternalPluginEgressOrigin} from './external-plugin-egress-origin.utils';
+import {normalizeExternalPluginExternalLink} from './external-plugin-external-link.utils';
 
 const externalPluginRequiredTextValidator: ValidatorFn = control =>
   typeof control.value === 'string' && control.value.trim() !== '' ? null : {required: true};
@@ -40,6 +41,9 @@ function externalPluginTextValidator(field: ExternalPluginConfigField, trim: boo
     }
     if (field.egressTarget && normalizeExternalPluginEgressOrigin(value) === null) {
       return {egressUrl: true};
+    }
+    if (field.externalLink && normalizeExternalPluginExternalLink(value) === null) {
+      return {externalLinkUrl: true};
     }
     if (field.url && !isAbsoluteUrl(value)) return {url: true};
     return null;

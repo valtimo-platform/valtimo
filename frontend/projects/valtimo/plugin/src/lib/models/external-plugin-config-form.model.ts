@@ -36,6 +36,8 @@ interface ExternalPluginConfigField {
   url: boolean;
   /** `x-egress-target`: must hold an http(s) URL GZAC can turn into an egress origin. */
   egressTarget: boolean;
+  /** `x-external-link`: must hold an http(s) URL GZAC can turn into a page the plugin may open. */
+  externalLink: boolean;
   minLength: number | null;
   maxLength: number | null;
   minimum: number | null;

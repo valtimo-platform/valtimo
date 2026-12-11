@@ -88,6 +88,20 @@ page's title and icon come from the plugin.
 
 ---
 
+## Links from plugin screens
+
+A plugin screen can send the user elsewhere, but only after a click in the screen:
+
+- **To a case page**, for example through a **Dossier** button. The usual access rules of the case
+  page apply.
+- **To a page outside Valtimo in a new browser tab**, for example a form on a forms server. The
+  plugin can only open pages under a URL you entered in its configuration; the
+  **Permissions & plugins** step lists them under **Pages opened in a new tab** (see
+  [Reviewing permissions](configure-a-plugin.md#reviewing-permissions)). The new tab has no
+  access to Valtimo.
+
+---
+
 ## Import and export
 
 Case definition export and import treat external plugin references like embedded ones: the

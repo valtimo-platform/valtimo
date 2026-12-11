@@ -32,6 +32,7 @@ import {Subscription} from 'rxjs';
 import {map, switchMap} from 'rxjs/operators';
 import {InputLabelModule} from '@valtimo/components';
 import {
+  deriveExternalPluginExternalLinks,
   ExternalPluginConfigFormComponent,
   ExternalPluginConfigStructure,
   ExternalPluginContractBindingEntry,
@@ -102,6 +103,12 @@ export class PluginExternalConfigureComponent implements OnInit, OnDestroy {
    * shows them so the full destination set is visible before activation.
    */
   @Output() public derivedEgressResolved = new EventEmitter<Array<string>>();
+  /**
+   * The pages GZAC will let the plugin's screens open in a new tab, derived from the `x-external-link`
+   * values entered on this step and recomputed as they change. Shown on the permissions step like
+   * the derived egress; not a grant either.
+   */
+  @Output() public derivedExternalLinksResolved = new EventEmitter<Array<string>>();
   /** `permissions.contracts`; the permissions step lets the admin bind each or leave it unbound. */
   @Output() public declaredContractsResolved = new EventEmitter<
     Array<ExternalPluginDeclaredContract>
@@ -162,6 +169,7 @@ export class PluginExternalConfigureComponent implements OnInit, OnDestroy {
                 this.capabilitiesResolved.emit([]);
                 this.egressResolved.emit([]);
                 this.derivedEgressResolved.emit([]);
+                this.derivedExternalLinksResolved.emit([]);
                 this.declaredContractsResolved.emit([]);
                 this.providedContractsResolved.emit([]);
                 this._contractBindings = [];
@@ -288,6 +296,9 @@ export class PluginExternalConfigureComponent implements OnInit, OnDestroy {
   private _emitDerivedEgress(properties: Record<string, unknown> | null): void {
     this.derivedEgressResolved.emit(
       deriveExternalPluginEgressOrigins(this.$configurationSchema(), properties)
+    );
+    this.derivedExternalLinksResolved.emit(
+      deriveExternalPluginExternalLinks(this.$configurationSchema(), properties)
     );
   }
 
