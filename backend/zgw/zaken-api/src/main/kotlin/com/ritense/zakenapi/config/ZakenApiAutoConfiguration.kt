@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.catalogiapi.service.CatalogiService
 import com.ritense.catalogiapi.service.ZaaktypeUrlProvider
+import com.ritense.document.service.DocumentService
 import com.ritense.documentenapi.service.DocumentenApiService
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.formflow.expression.FormFlowBean
@@ -139,6 +140,7 @@ class ZakenApiAutoConfiguration {
         authorizationService: AuthorizationService,
         @Value("\${valtimo.authorization.zgwDocuments.enabled:false}")
         authorizationEnabled: Boolean,
+        documentService: DocumentService,
     ) = ZaakDocumentService(
         zaakUrlProvider,
         pluginService,
@@ -146,7 +148,8 @@ class ZakenApiAutoConfiguration {
         documentenApiService,
         documentenApiVersionService,
         authorizationService,
-        authorizationEnabled
+        authorizationEnabled,
+        documentService
     )
 
     @Bean

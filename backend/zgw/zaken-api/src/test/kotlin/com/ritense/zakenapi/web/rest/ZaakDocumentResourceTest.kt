@@ -19,11 +19,13 @@ package com.ritense.zakenapi.web.rest
 import com.ritense.documentenapi.web.rest.dto.RelatedFileDto
 import com.ritense.zakenapi.BaseIntegrationTest
 import com.ritense.zakenapi.domain.ZaakResponse
+import com.ritense.zakenapi.exception.InformatieObjectNotRelatedToCaseException
 import com.ritense.zgw.Rsin
 import org.hamcrest.Matchers.hasSize
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -125,5 +127,22 @@ class ZaakDocumentResourceTest : BaseIntegrationTest() {
             .andExpect(jsonPath("$.zaaktype").value(zaak.zaaktype.toString()))
             .andExpect(jsonPath("$.verantwoordelijkeOrganisatie").value(zaak.verantwoordelijkeOrganisatie.toString()))
             .andExpect(jsonPath("$.startdatum").value(zaak.startdatum.toString()))
+    }
+
+    @Test
+    fun `should return 400 when downloading a document not related to the zaak`() {
+        val caseDocumentId = UUID.randomUUID()
+        val pluginConfigurationId = UUID.randomUUID().toString()
+        doThrow(InformatieObjectNotRelatedToCaseException("InformatieObject is not related to this Zaak"))
+            .whenever(zaakDocumentService).getInformatieObject(pluginConfigurationId, caseDocumentId, "document-id")
+
+        mockMvc.perform(
+            MockMvcRequestBuilders.get(
+                "/api/v1/zaken-api/{pluginConfigurationId}/case-document/{caseDocumentId}/files/{documentId}/download",
+                pluginConfigurationId,
+                caseDocumentId,
+                "document-id"
+            )
+        ).andExpect(MockMvcResultMatchers.status().isBadRequest)
     }
 }
