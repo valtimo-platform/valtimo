@@ -24,6 +24,7 @@ import {StoreUploadedDocumentConfigurationComponent} from './components/store-up
 import {DownloadDocumentConfigurationComponent} from './components/download-document/download-document-configuration.component';
 import {StoreUploadedDocumentInPartsConfigurationComponent} from './components/store-uploaded-document-in-parts/store-uploaded-document-in-parts-configuration.component';
 import {LinkDocumentToObjectConfigurationComponent} from './components/link-document-to-object/link-document-to-object-configuration.component';
+import {LinkDocumentToCaseObjectConfigurationComponent} from './components/link-document-to-case-object/link-document-to-case-object-configuration.component';
 import {DeleteDocumentLinkConfigurationComponent} from './components/delete-document-link/delete-document-link-configuration.component';
 import {GetAuditTrailConfigurationComponent} from './components/get-audit-trail/get-audit-trail-configuration.component';
 import {AddDocumentTrefwoordConfigurationComponent} from './components/add-document-trefwoord/add-document-trefwoord-configuration.component';
@@ -37,6 +38,7 @@ import {DeleteInformatieObjectConfigurationComponent} from './components/delete-
     StoreUploadedDocumentInPartsConfigurationComponent,
     DownloadDocumentConfigurationComponent,
     LinkDocumentToObjectConfigurationComponent,
+    LinkDocumentToCaseObjectConfigurationComponent,
     DeleteDocumentLinkConfigurationComponent,
     GetAuditTrailConfigurationComponent,
     AddDocumentTrefwoordConfigurationComponent,
@@ -58,6 +60,7 @@ import {DeleteInformatieObjectConfigurationComponent} from './components/delete-
     StoreUploadedDocumentInPartsConfigurationComponent,
     DownloadDocumentConfigurationComponent,
     LinkDocumentToObjectConfigurationComponent,
+    LinkDocumentToCaseObjectConfigurationComponent,
     DeleteDocumentLinkConfigurationComponent,
     GetAuditTrailConfigurationComponent,
     AddDocumentTrefwoordConfigurationComponent,

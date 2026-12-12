@@ -21,6 +21,7 @@ import com.ritense.case_.service.ActiveCaseDefinitionService
 import com.ritense.catalogiapi.client.CatalogiApiClient
 import com.ritense.catalogiapi.security.CatalogiApiHttpSecurityConfigurer
 import com.ritense.catalogiapi.service.CatalogiService
+import com.ritense.catalogiapi.service.InformatieobjecttypeUrlsProvider
 import com.ritense.catalogiapi.service.ZaaktypeUrlProvider
 import com.ritense.catalogiapi.web.rest.CatalogiResource
 import com.ritense.document.service.DocumentService
@@ -59,10 +60,12 @@ class CatalogiApiAutoConfiguration {
     @ConditionalOnMissingBean(CatalogiService::class)
     fun catalogiService(
         zaaktypeUrlProvider: ZaaktypeUrlProvider,
-        pluginService: PluginService
+        pluginService: PluginService,
+        informatieobjecttypeUrlsProviders: List<InformatieobjecttypeUrlsProvider>,
     ) = CatalogiService(
         zaaktypeUrlProvider,
-        pluginService
+        pluginService,
+        informatieobjecttypeUrlsProviders,
     )
 
     @Bean

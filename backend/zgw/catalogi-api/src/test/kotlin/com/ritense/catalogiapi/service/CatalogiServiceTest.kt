@@ -19,6 +19,7 @@ package com.ritense.catalogiapi.service
 import com.ritense.catalogiapi.BaseTest
 import com.ritense.catalogiapi.CatalogiApiPlugin
 import com.ritense.catalogiapi.domain.Informatieobjecttype
+import com.ritense.catalogiapi.exception.ZaakTypeLinkNotFoundException
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
@@ -97,4 +98,20 @@ internal class CatalogiServiceTest : BaseTest() {
         }
     }
 
+
+    @Test
+    fun `should get the provided informatieobjecttypes of a case definition without a zaaktype`() {
+        val typeUrl = URI("http://example.com/informatieobjecttypen/1")
+        val provider = object : InformatieobjecttypeUrlsProvider {
+            override fun getInformatieobjecttypeUrls(caseDefinitionId: CaseDefinitionId) = listOf(typeUrl, typeUrl)
+        }
+        val service = CatalogiService(zaaktypeUrlProvider, pluginService, listOf(provider))
+        whenever(zaaktypeUrlProvider.getZaaktypeUrl(caseDefinitionId)).thenThrow(ZaakTypeLinkNotFoundException("for test"))
+        val catalogiApiPlugin = mock<CatalogiApiPlugin>()
+        whenever(pluginService.createInstance(eq(CatalogiApiPlugin::class.java), any())).thenReturn(catalogiApiPlugin)
+        val informatieobjecttype = mock<Informatieobjecttype>()
+        whenever(catalogiApiPlugin.getInformatieobjecttype(typeUrl)).thenReturn(informatieobjecttype)
+
+        assertEquals(listOf(informatieobjecttype), service.getInformatieobjecttypes(caseDefinitionId))
+    }
 }

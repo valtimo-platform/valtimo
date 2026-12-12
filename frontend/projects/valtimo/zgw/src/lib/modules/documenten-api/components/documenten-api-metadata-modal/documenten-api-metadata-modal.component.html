@@ -183,10 +183,11 @@
               [disabled]="obs.disabled || (informatieobjecttypeDisabled$ | async)"
               id="informatieobjecttype"
               [appendInline]="true"
+              [items]="obs.documentTypeItems || []"
               (selected)="informatieobjecttypeSelected($event)"
               (clear)="informatieobjecttypeFormControl.setValue(null)"
             >
-              <cds-dropdown-list [items]="obs.documentTypeItems || []"></cds-dropdown-list>
+              <cds-dropdown-list></cds-dropdown-list>
             </cds-combo-box>
           </div>
         }

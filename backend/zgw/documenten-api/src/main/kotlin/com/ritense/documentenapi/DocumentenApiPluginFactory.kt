@@ -19,6 +19,7 @@ package com.ritense.documentenapi
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.documentenapi.client.DocumentenApiClient
 import com.ritense.documentenapi.service.DocumentDeleteHandler
+import com.ritense.documentenapi.service.DocumentenApiObjectLinkService
 import com.ritense.documentenapi.service.DocumentenApiVersionService
 import com.ritense.plugin.PluginFactory
 import com.ritense.plugin.service.PluginService
@@ -40,6 +41,7 @@ class DocumentenApiPluginFactory(
     private val virusScanService: VirusScanService,
     private val virusScanEnabledForDocumentenApiPlugin: Boolean,
     private val caseDocumentResolver: CaseDocumentResolver,
+    private val objectLinkService: DocumentenApiObjectLinkService? = null,
 ) : PluginFactory<DocumentenApiPlugin>(pluginService) {
 
     override fun create(): DocumentenApiPlugin {
@@ -55,6 +57,7 @@ class DocumentenApiPluginFactory(
             virusScanService,
             virusScanEnabledForDocumentenApiPlugin,
             caseDocumentResolver,
+            objectLinkService,
         )
     }
 }
