@@ -22,8 +22,9 @@ implementation project and for the servers it runs on.
 - REST API URLs, access rules, responses, and error bodies.
 - JSON configuration files (case definitions, process links, roles, dashboards) and exports.
 - Outbox events on RabbitMQ.
-- Stored data. A 13.x database upgrades in place: the only schema change is a version row for
-  Operaton. After a rollback to 13.x the data can still be read, including JSON process variables.
+- Stored data. A database of 13.57 or earlier upgrades in place: the only schema change is a version
+  row for Operaton. After a rollback to 13.57 the data can still be read, including JSON process
+  variables.
 - The frontend.
 
 What changes is everything your project compiles against or configures: dependencies, auto-configuration
@@ -52,21 +53,21 @@ the supported database versions.
 | MyBatis Spring Boot starter | 4.1 |
 | zjsonpatch | 0.6.4 (`io.github.vishwakarma:zjsonpatch`) |
 | PostgreSQL | 15 or later |
-| MySQL | 8.4 LTS |
+| MySQL | 8.4 or later |
 
 ## Upgrade checklist
 
 Work through these in order. Each step links to the page that explains it.
 
-1. **Upgrade the database server first.** MySQL must be 8.4 before Valtimo 13.58.0 starts.
-   PostgreSQL 15 or later is the tested range. This works with 13.x too, so you can do it ahead of the
-   Valtimo upgrade. See [Database and operations](./database-and-operations.md).
+1. **Upgrade the database server first.** Upgrade MySQL to 8.4 or later before you upgrade Valtimo.
+   PostgreSQL 15 or later is the tested range. Valtimo 13.x runs on MySQL 8.4 and PostgreSQL 15 too, so
+   you can do this ahead of the Valtimo upgrade. See [Database and operations](./database-and-operations.md).
 2. **Update the build.** Bump Valtimo, keep the `valtimo-dependency-versions` platform, rename the
    Boot starters, and add what no longer arrives transitively. See
    [Build](./build-and-configuration.md#build).
-3. **Update the configuration.** Fix auto-configuration excludes, Jackson properties, Logback
-   configuration, and the Hibernate dialect. See
-   [Configuration](./build-and-configuration.md#configuration).
+3. **Update the configuration.** Fix auto-configuration excludes, Jackson properties, and Logback
+   configuration. See [Configuration](./build-and-configuration.md#configuration). On MySQL, also
+   [replace the Hibernate dialect](./database-and-operations.md#replace-the-mysql-dialect).
 4. **Update the code.** Boot 4 package moves, Spring Security 7, Jackson 3, error handling, and
    Kotlin nullability. See [Code and tests](./code-and-tests.md).
 5. **Update the tests.** `@MockitoBean`, JUnit 6, MockMvc and HTTP client helpers. See
