@@ -20,7 +20,7 @@ External plugins can now work together. One plugin can offer a service, such as 
 - Requests that take longer are tracked as contract jobs. The new **Contract jobs** page under **Admin > Integrations** shows their status. From there you can cancel a job that is still running, stop delivering a reply, or deliver a reply again.
 - Opening the request and result of a job is recorded in the audit log, because they can contain personal data.
 - A plugin configuration cannot be deleted while another configuration is bound to it, or while it has an open contract job.
-- Contracts need plugin host 1.1.0. Plugins that use contracts are built with plugin SDK 1.1.0.
+- Contracts need plugin host 1.1.0. Plugins that use contracts are built with plugin SDK 1.1.0. See the [plugin host and plugin SDK release notes](https://ritense-1.gitbook.io/valtimo-dev-docs/external-plugins/release-notes).
 
 More information: [Contracts between plugins](../../../configuration-guides/plugins/external-plugins/contracts.md).
 
