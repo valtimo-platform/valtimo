@@ -83,8 +83,8 @@ describe('createCustomFormioComponent', () => {
     const iban = form.getComponent('iban');
     expect(iban.visible).toBeFalse();
 
-    form.setPristine(false);
-    form.getComponent('toonVelden').setValue('JA');
+    // User edit, not form.setPristine(false): Form.io 5 only adds defaults to pristine fields
+    form.getComponent('toonVelden').setValue('JA', {modified: true});
     form.checkConditions(form.data);
 
     expect(iban.visible).toBeTrue();
