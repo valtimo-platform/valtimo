@@ -21,7 +21,5 @@
 // @valtimo/* imports would not resolve against the workspace links). Release
 // builds swap to app-plugins.prod.ts via angular.json fileReplacements; CI
 // installs the matching packages from release-plugins.json before building.
-import {EpistolaPluginModule, epistolaPluginSpecification} from '@epistola.app/valtimo-plugin';
-
-export const pluginImports: any[] = [EpistolaPluginModule];
-export const pluginSpecifications: any[] = [epistolaPluginSpecification];
+export const pluginImports: any[] = [];
+export const pluginSpecifications: any[] = [];
