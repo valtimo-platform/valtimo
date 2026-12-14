@@ -81,8 +81,14 @@ on a fully trusted network can lift this with an operator setting.
 
 {% hint style="info" %}
 If a value is rejected — a plain-HTTP remote base URL, an address Valtimo cannot dial, or an
-address outside the allowed list when the deployment restricts plugin host addresses — the reason
+address that is not on the deployment's list of allowed plugin host addresses — the reason
 appears inside the form and nothing you typed is lost.
+{% endhint %}
+
+{% hint style="warning" %}
+Your operator can limit which plugin host addresses Valtimo connects to. When a host is refused
+because its address is not allowed, ask your operator to add the host's address (for example
+`https://plugin-host.internal:8090`) to the allowed list, then save the host again.
 {% endhint %}
 
 After saving, the host appears in the list. Within one polling cycle its status becomes
