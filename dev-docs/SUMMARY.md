@@ -14,6 +14,9 @@
 * [Developing an App](external-plugins/develop-an-app.md)
 * [API and Events Reference](external-plugins/valtimo-api-and-events.md)
 * [Auto-deployment](external-plugins/auto-deployment.md)
+* [Release Notes](external-plugins/release-notes/README.md)
+  * [Plugin Host](external-plugins/release-notes/plugin-host.md)
+  * [Plugin SDK](external-plugins/release-notes/plugin-sdk.md)
 
 ## Operations
 
