@@ -30,4 +30,4 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 
 | Area | Fix |
 |------|-----|
-| Building blocks | Input mappings that point to an item in a list, such as `doc:/applicants/0/bsn`, were rejected as invalid and could not be saved. They now work: choose **Manual** as the target to enter one. |
+| Building blocks | Input mappings that point to an item in a list, such as `doc:/applicants/0/bsn` now work: choose **Manual** as the target to enter one. |
