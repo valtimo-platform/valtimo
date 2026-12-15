@@ -30,4 +30,4 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Building blocks | Input mappings that point to an item in a list, such as `doc:/applicants/0/bsn` now work: choose **Manual** as the target to enter one. |
