@@ -30,4 +30,4 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 
 | Area | Fix |
 |------|-----|
-| Building blocks | A building block input mapping can now target an array item, such as `doc:/applicants/0/bsn`, or append one with `doc:/applicants/-/bsn`. Switch the target to **Manual** to enter it. Existing mappings with such a target, for example from auto-deployment, can now be opened and saved, and are kept when you change the building block version. |
+| Building blocks | Input mappings that point to an item in a list, such as `doc:/applicants/0/bsn`, were rejected as invalid and could not be saved. They now work: choose **Manual** as the target to enter one. |
