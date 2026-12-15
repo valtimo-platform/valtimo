@@ -15,7 +15,7 @@
  */
 
 import {expect, test} from '@playwright/test';
-import {TaskListPage} from './page';
+import {getAutoRefreshSettingViaApi, setAutoRefreshSettingViaApi, TaskListPage} from './page';
 import {TASK_CONFIG} from './task-config';
 import {apiDelete, apiPost} from '../../utils/api.utils';
 
@@ -67,6 +67,128 @@ test.describe('3.1, 3.2 — Task list', () => {
 
     // Verify the dropdown still shows the selected case
     await expect(taskListPage.caseDropdown).toContainText(targetOptionText);
+  });
+});
+
+test.describe('3.7 — Automatic task list refresh per user', () => {
+  let taskListPage: TaskListPage;
+  let originalAutoRefresh: boolean | null | undefined;
+  const createdDocumentIds: string[] = [];
+
+  const startAutoAssignCase = async () => {
+    const created = await apiPost<{document: {id: string}}>(TASK_CONFIG.processDocumentEndpoint, {
+      processDefinitionKey: TASK_CONFIG.autoAssignProcess,
+      request: {
+        definition: TASK_CONFIG.autoAssignProcess,
+        caseDefinitionKey: TASK_CONFIG.autoAssignProcess,
+        caseDefinitionVersionTag: '1.0.0',
+        content: {},
+      },
+    });
+    if (created?.document?.id) createdDocumentIds.push(created.document.id);
+  };
+
+  test.beforeAll(async () => {
+    originalAutoRefresh = await getAutoRefreshSettingViaApi();
+  });
+
+  test.afterAll(async () => {
+    for (const id of createdDocumentIds) {
+      try {
+        await apiDelete(`${TASK_CONFIG.documentEndpoint}/${id}`);
+      } catch {
+        // Best-effort cleanup
+      }
+    }
+
+    try {
+      // null = no user choice, so the admin default applies again
+      await setAutoRefreshSettingViaApi(originalAutoRefresh ?? null);
+    } catch {
+      // Best-effort restore
+    }
+  });
+
+  test('a user without a choice gets the deprecated toggle value saved as their own', async ({
+    page,
+  }) => {
+    taskListPage = new TaskListPage(page);
+    await setAutoRefreshSettingViaApi(null);
+
+    const saved = page.waitForResponse(
+      response =>
+        response.url().endsWith('/api/v1/user/settings') && response.request().method() === 'PUT'
+    );
+    await page.goto('/tasks');
+    await taskListPage.waitForTaskListLoaded();
+    await saved;
+
+    // Dev app leaves the toggle off, so automatic refresh is copied
+    expect(await getAutoRefreshSettingViaApi()).toBe(true);
+    await expect(taskListPage.refreshTasksButton).toBeHidden();
+  });
+
+  test('manual refresh only on request, and the user choice survives a reload', async ({page}) => {
+    test.slow();
+    taskListPage = new TaskListPage(page);
+    await setAutoRefreshSettingViaApi(false);
+
+    await page.goto('/tasks');
+    await taskListPage.waitForTaskListLoaded();
+    await expect(taskListPage.refreshTasksButton).toBeVisible();
+    await expect(taskListPage.lastUpdated).toHaveText(/Last updated \d{2}:\d{2}/);
+
+    // Manual: a task change does not reload the list. No UI signal to wait on, so allow
+    // time for the SSE event plus the reload debounce
+    let taskQueries = 0;
+    page.on('request', request => {
+      if (request.url().includes('/api/v3/task')) taskQueries++;
+    });
+    await startAutoAssignCase();
+    await page.waitForTimeout(3_000);
+    expect(taskQueries).toBe(0);
+
+    // Hold the task query so the refreshing state is observable
+    let releaseTaskQuery!: () => void;
+    const taskQueryHeld = new Promise<void>(resolve => (releaseTaskQuery = resolve));
+    await page.route('**/api/v3/task**', async route => {
+      await taskQueryHeld;
+      await route.continue();
+    });
+
+    await taskListPage.refreshTasksButton.click();
+    await expect(taskListPage.refreshTasksButton).toBeDisabled();
+    await expect(taskListPage.refreshTasksButton).toContainText('Refreshing…');
+
+    const refreshed = page.waitForResponse(response => response.url().includes('/api/v3/task'));
+    releaseTaskQuery();
+    await refreshed;
+    await page.unroute('**/api/v3/task**');
+    await expect(taskListPage.refreshTasksButton).toBeEnabled();
+    expect(taskQueries).toBe(1);
+
+    // Switch to automatic via the menu
+    await taskListPage.openMoreMenu();
+    await taskListPage.assertAutoRefreshOption(false);
+    const saved = page.waitForResponse(
+      response =>
+        response.url().endsWith('/api/v1/user/settings') && response.request().method() === 'PUT'
+    );
+    await taskListPage.autoRefreshOption.click();
+    await saved;
+
+    await expect(taskListPage.refreshTasksButton).toBeHidden();
+    expect(await getAutoRefreshSettingViaApi()).toBe(true);
+
+    await page.reload();
+    await taskListPage.waitForTaskListLoaded();
+    await expect(taskListPage.refreshTasksButton).toBeHidden();
+    await taskListPage.openMoreMenu();
+    await taskListPage.assertAutoRefreshOption(true);
+
+    // Back to manual
+    await taskListPage.autoRefreshOption.click();
+    await expect(taskListPage.refreshTasksButton).toBeVisible();
   });
 });
 

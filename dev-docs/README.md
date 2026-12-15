@@ -26,6 +26,8 @@ Build plugins that extend Valtimo with custom actions, screens, and integrations
   call and react to
 - [Auto-deployment](./external-plugins/auto-deployment.md) — infrastructure-as-code for plugin
   environments
+- [Release Notes](./external-plugins/release-notes/README.md) — what changed in each plugin host
+  and plugin SDK version
 
 ## Operations
 
