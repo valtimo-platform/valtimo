@@ -139,6 +139,11 @@ public class ChoiceFieldValueService {
         choiceFieldValueRepository.deleteById(id);
     }
 
+    public void deleteAllByChoiceFieldKeyName(String choiceFieldName) {
+        logger.debug("Request to delete all ChoiceFieldValues for choiceField with name {}", choiceFieldName);
+        choiceFieldValueRepository.deleteByChoiceField_KeyName(choiceFieldName);
+    }
+
     /**
      * Get all the choiceFieldValues.
      *

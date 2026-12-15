@@ -30,4 +30,4 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Choice fields | Deleting a choice field now also deletes its values. Before, a new choice field with the same key showed the values of the deleted one. |

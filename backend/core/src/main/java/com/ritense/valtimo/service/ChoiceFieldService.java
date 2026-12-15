@@ -131,6 +131,9 @@ public class ChoiceFieldService {
      */
     public void delete(Long id) {
         logger.debug("Request to delete ChoiceField : {}", id);
-        choiceFieldRepository.deleteById(id);
+        choiceFieldRepository.findById(id).ifPresent(choiceField -> {
+            choiceFieldValueService.deleteAllByChoiceFieldKeyName(choiceField.getKeyName());
+            choiceFieldRepository.delete(choiceField);
+        });
     }
 }

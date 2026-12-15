@@ -17,6 +17,8 @@
 package com.ritense.valtimo.web.rest;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,11 +30,14 @@ import com.ritense.valtimo.choicefield.repository.ChoiceFieldRepository;
 import com.ritense.valtimo.choicefield.repository.ChoiceFieldValueRepository;
 import com.ritense.valtimo.domain.choicefield.ChoiceField;
 import com.ritense.valtimo.domain.choicefield.ChoiceFieldValue;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -148,5 +153,50 @@ class ChoiceFieldValueResourceIntTest extends BaseIntegrationTest {
         .andDo(print())
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.content.length()").value(2));
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void shouldNotShowValuesOfDeletedChoiceFieldOnNewChoiceFieldWithSameKey() throws Exception {
+        ChoiceField deletedField = new ChoiceField();
+        deletedField.setKeyName("reused-key");
+        deletedField.setTitle("Deleted field");
+        choiceFieldRepository.save(deletedField);
+
+        ChoiceFieldValue value = new ChoiceFieldValue();
+        value.setChoiceField(deletedField);
+        value.setValue("old-value");
+        value.setName("Old value");
+        value.setDeprecated(false);
+        choiceFieldValueRepository.save(value);
+
+        mockMvc.perform(delete("/api/v1/choice-fields/{id}", deletedField.getId()))
+            .andExpect(status().isOk());
+
+        ChoiceField newField = new ChoiceField();
+        newField.setKeyName("reused-key");
+        newField.setTitle("New field");
+        choiceFieldRepository.save(newField);
+
+        mockMvc.perform(
+            get("/api/v1/choice-field-values/{choice_field_name}/values", "reused-key")
+                .accept(APPLICATION_JSON_VALUE)
+        )
+        .andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(0));
+
+        assertThat(choiceFieldValueRepository.findByChoiceField_KeyName(Pageable.unpaged(), "reused-key")).isEmpty();
+    }
+
+    @AfterEach
+    void cleanUpReusedKey() {
+        choiceFieldValueRepository.deleteAll(
+            choiceFieldValueRepository.findByChoiceField_KeyName(Pageable.unpaged(), "reused-key")
+        );
+        ChoiceField field = choiceFieldRepository.findByKeyName("reused-key");
+        if (field != null) {
+            choiceFieldRepository.delete(field);
+        }
     }
 }
