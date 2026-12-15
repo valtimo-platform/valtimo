@@ -149,6 +149,23 @@ describe('BuildingBlockStateService', () => {
     ]);
   });
 
+  it('keeps an append target when the fields change', () => {
+    configureMappedBuildingBlock(
+      fields('/aanvraaggegevens', '/aanvraaggegevens/burgerservicenummer')
+    );
+    service.setInputMappings([
+      {source: 'doc:/bsn', target: 'doc:/aanvraaggegevens/-/burgerservicenummer'},
+      {source: 'doc:/lijst', target: 'doc:/aanvraaggegevens/-'},
+    ]);
+
+    service.changeDefinitionVersionTag('2.0.0');
+
+    expect(service.getInputMappingsSnapshot().map(mapping => mapping.target)).toEqual([
+      'doc:/aanvraaggegevens/-/burgerservicenummer',
+      'doc:/aanvraaggegevens/-',
+    ]);
+  });
+
   it('drops an indexed input mapping whose field is not in the new version', () => {
     configureMappedBuildingBlock(fields('/aanvraaggegevens/burgerservicenummer'));
     service.setInputMappings([

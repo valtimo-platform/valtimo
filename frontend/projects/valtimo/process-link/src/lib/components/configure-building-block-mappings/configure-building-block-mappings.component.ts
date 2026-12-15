@@ -31,7 +31,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import {BehaviorSubject, combineLatest, Observable, of, startWith, Subscription} from 'rxjs';
+import {BehaviorSubject, combineLatest, defer, Observable, of, startWith, Subscription} from 'rxjs';
 import {filter, map, switchMap, take, withLatestFrom} from 'rxjs/operators';
 import {
   BuildingBlockField,
@@ -130,11 +130,14 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
 
     if (cached) return cached;
 
-    const stream = combineLatest([
-      this.buildingBlockFieldItems$,
-      this.inputsForm.valueChanges.pipe(startWith(this.inputsForm.value)),
-      group.valueChanges.pipe(startWith(group.value)),
-    ]).pipe(
+    // Deferred: select resubscribes after manual mode; startWith must read current values.
+    const stream = defer(() =>
+      combineLatest([
+        this.buildingBlockFieldItems$,
+        this.inputsForm.valueChanges.pipe(startWith(this.inputsForm.value)),
+        group.valueChanges.pipe(startWith(group.value)),
+      ])
+    ).pipe(
       map(([buildingBlockFieldItems, inputsFormValue, groupValue]) => {
         const usedInputTargets =
           inputsFormValue.inputs?.map(input => input.target).filter(Boolean) ?? [];
@@ -159,10 +162,12 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
     const cached = this._outputTargetFiltersCache.get(group);
     if (cached) return cached;
 
-    const stream = combineLatest([
-      this.outputsForm.valueChanges.pipe(startWith(this.outputsForm.value)),
-      group.valueChanges.pipe(startWith(group.value)),
-    ]).pipe(
+    const stream = defer(() =>
+      combineLatest([
+        this.outputsForm.valueChanges.pipe(startWith(this.outputsForm.value)),
+        group.valueChanges.pipe(startWith(group.value)),
+      ])
+    ).pipe(
       map(([outputsFormValue, groupValue]) => {
         const allTargets =
           outputsFormValue.outputs?.map(output => output.target).filter(Boolean) ?? [];
@@ -769,6 +774,17 @@ export class ConfigureBuildingBlockMappingsComponent implements OnInit, OnDestro
 
       this.processLinkStateService.sendProcessLinkUpdateEvent(request);
     });
+  }
+
+  public getTargetErrorKey(group: InputRowFormGroup): string | null {
+    const target = group.controls.target;
+    if (target.hasError('invalidTarget')) {
+      return 'processLinkConfiguration.buildingBlock.invalidTargetPath';
+    }
+    if (target.hasError('duplicateTarget')) {
+      return 'processLinkConfiguration.buildingBlock.duplicateTarget';
+    }
+    return null;
   }
 
   public isManualTarget(group: InputRowFormGroup): boolean {

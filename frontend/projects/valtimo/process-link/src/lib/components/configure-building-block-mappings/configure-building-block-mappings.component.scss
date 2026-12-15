@@ -114,9 +114,14 @@
   }
 
   > v-select,
-  > input {
+  > .manual-target {
     flex: 1;
     min-width: 0;
+  }
+
+  // No visible label: the column header names the field.
+  .manual-target ::ng-deep .cds--label:empty {
+    display: none;
   }
 
   ::ng-deep .cds--toggle__label-text {

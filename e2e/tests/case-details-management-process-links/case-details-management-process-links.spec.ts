@@ -389,11 +389,13 @@ test.describe('Case details - Process links', () => {
             'data-invalid',
             'true'
           );
+          await expect(row.getByText('Enter a document path')).toBeVisible();
           await expect(processLinksPage.completeButton).toBeDisabled();
         }
 
         await targetInput.fill(ARRAY_ITEM_TARGET);
         await expect(targetInput).not.toHaveAttribute('data-invalid', 'true');
+        await expect(row.getByText('Enter a document path')).toHaveCount(0);
         await expect(processLinksPage.completeButton).toBeEnabled();
       });
 
@@ -410,11 +412,16 @@ test.describe('Case details - Process links', () => {
         await expect(processLinksPage.completeButton).toBeDisabled();
       });
 
-      test('6.26b — A manual target duplicating an already-mapped field keeps Complete disabled', async () => {
+      test('6.26b — A manual target duplicating an already-mapped field is marked invalid and keeps Complete disabled', async () => {
         await advanceToBBMappingsStepWithRequiredSources();
         // Same field as the required applicantName row, without the doc prefix
-        await processLinksPage.addManualInputMapping(ARRAY_ITEM_SOURCE, 'applicantName');
+        const row = await processLinksPage.addManualInputMapping(ARRAY_ITEM_SOURCE, 'applicantName');
 
+        await expect(processLinksPage.inputTargetManualInput(row)).toHaveAttribute(
+          'data-invalid',
+          'true'
+        );
+        await expect(row.getByText('This field is already in use')).toBeVisible();
         await expect(processLinksPage.completeButton).toBeDisabled();
       });
 

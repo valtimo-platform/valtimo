@@ -26,8 +26,9 @@ export function ensureDocPrefix(value: string): string {
   return `${DOC_PREFIX}${path.replace(/\./g, '/').replace(/^\/+/, '')}`;
 }
 
+/** Drops array segments: numeric indexes and `-` (append). */
 export function withoutArrayIndices(path: string): string {
-  return path.replace(/\/\d+(?=\/|$)/g, '');
+  return path.replace(/\/(\d+|-)(?=\/|$)/g, '');
 }
 
 /** Fields list array item paths without index, e.g. `/list/field` for `/list/0/field`. */

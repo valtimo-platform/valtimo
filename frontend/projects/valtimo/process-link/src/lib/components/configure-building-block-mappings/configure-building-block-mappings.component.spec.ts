@@ -17,6 +17,7 @@
 import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
 import {ActivatedRoute} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
+import {SelectItem} from '@valtimo/components';
 import {BuildingBlockVersionDto, Page} from '@valtimo/shared';
 import {isObservable, Observable, of, Subject} from 'rxjs';
 import {
@@ -189,6 +190,29 @@ describe('ConfigureBuildingBlockMappingsComponent', () => {
     expect(saveButtonEnabled).toBeFalse();
   }));
 
+  it('explains why a manual target is invalid', fakeAsync(() => {
+    setUp([{name: ARRAY_FIELD, required: false}], [INDEXED_MAPPING]);
+    component.addInput();
+    const [, row] = component.inputs.controls;
+    component.onTargetModeChange(row, false);
+
+    row.setValue({source: 'doc:/bsn', target: 'pv:bsn'});
+    flush();
+    expect(component.getTargetErrorKey(row)).toBe(
+      'processLinkConfiguration.buildingBlock.invalidTargetPath'
+    );
+
+    row.setValue({source: 'doc:/bsn', target: INDEXED_MAPPING.target});
+    flush();
+    expect(component.getTargetErrorKey(row)).toBe(
+      'processLinkConfiguration.buildingBlock.duplicateTarget'
+    );
+
+    row.setValue({source: 'doc:/bsn', target: 'doc:/aanvraaggegevens/1/burgerservicenummer'});
+    flush();
+    expect(component.getTargetErrorKey(row)).toBeNull();
+  }));
+
   describe('risks', () => {
     const REQUIRED = [{name: ARRAY_FIELD, required: true}];
     const OPTIONAL = [{name: ARRAY_FIELD, required: false}];
@@ -295,6 +319,27 @@ describe('ConfigureBuildingBlockMappingsComponent', () => {
 
       expect(row.controls.target.value).toBe(listed.target);
       expect(saveButtonEnabled).toBeTrue();
+    }));
+
+    it('keeps a listed target in the row items after switching from manual to dropdown and changing another row', fakeAsync(() => {
+      const listedTarget = `doc:${ARRAY_FIELD}`;
+      setUp(OPTIONAL, []);
+      component.addInput();
+      const [row] = component.inputs.controls;
+      const rowItems$ = component.getBuildingBlockFieldItemsForRow$(row);
+      rowItems$.subscribe().unsubscribe();
+
+      component.onTargetModeChange(row, false);
+      row.setValue({source: 'doc:/bsn', target: ARRAY_FIELD.substring(1)});
+      component.onTargetModeChange(row, true);
+      let items: Array<SelectItem> = [];
+      const subscription = rowItems$.subscribe(latest => (items = latest));
+      component.addInput();
+      flush();
+
+      expect(row.controls.target.value).toBe(listedTarget);
+      expect(items.map(item => item.id)).toContain(listedTarget);
+      subscription.unsubscribe();
     }));
 
     it('leaves sync mappings untouched', fakeAsync(() => {

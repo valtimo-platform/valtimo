@@ -102,14 +102,22 @@
                     ></cds-toggle>
 
                     @if (isManualTarget(group)) {
-                      <input
-                        [cdsLayer]="2"
-                        cdsText
-                        formControlName="target"
-                        placeholder="doc:/"
-                        [invalid]="group.controls.target.hasError('invalidTarget')"
-                        [attr.data-test-id]="testIds.inputTargetManualInput"
-                      />
+                      @let targetErrorKey = getTargetErrorKey(group);
+
+                      <cds-label
+                        class="manual-target"
+                        [invalid]="!!targetErrorKey"
+                        [invalidText]="targetErrorKey ? (targetErrorKey | translate) : ''"
+                      >
+                        <input
+                          [cdsLayer]="2"
+                          cdsText
+                          formControlName="target"
+                          placeholder="doc:/"
+                          [invalid]="!!targetErrorKey"
+                          [attr.data-test-id]="testIds.inputTargetManualInput"
+                        />
+                      </cds-label>
                     } @else {
                       <v-select
                         [cdsLayer]="2"

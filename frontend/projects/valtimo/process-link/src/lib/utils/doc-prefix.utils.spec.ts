@@ -53,6 +53,12 @@ describe('doc-prefix utils', () => {
       expect(withoutArrayIndices('doc:/a0/b')).toBe('doc:/a0/b');
       expect(withoutArrayIndices('doc:/a/0b')).toBe('doc:/a/0b');
     });
+
+    it('strips the append segment like an index', () => {
+      expect(withoutArrayIndices('doc:/a/-/b')).toBe('doc:/a/b');
+      expect(withoutArrayIndices('doc:/a/-')).toBe('doc:/a');
+      expect(withoutArrayIndices('doc:/a-b/c-')).toBe('doc:/a-b/c-');
+    });
   });
 
   describe('matchesBuildingBlockField', () => {
