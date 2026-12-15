@@ -39,4 +39,6 @@ public interface ChoiceFieldValueRepository extends JpaRepository<ChoiceFieldVal
     List<ChoiceFieldValue> findByChoiceField_IdAndDeprecatedIsFalse(@Param("choice_field_id") Long choiceFieldId);
 
     Page<ChoiceFieldValue> findByChoiceField_KeyNameAndDeprecatedIsFalse(Pageable pageable, @Param("choice_field_name") String choiceFieldName);
+
+    void deleteByChoiceField_KeyName(String choiceFieldName);
 }
