@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.processlink.domain.BuildingBlockProcessLink
@@ -54,7 +54,7 @@ class BuildingBlockCaseAuditLogIT @Autowired constructor(
     @Test
     fun `case audit log lists the completed user task of a building block`() {
         val caseDocumentId = startCaseWithBuildingBlockTask()
-        val task = taskService.createTaskQuery().taskDefinitionKey(USER_TASK_ID).singleResult()
+        val task = taskService.createTaskQuery().taskDefinitionKey(USER_TASK_ID).singleResult()!!
 
         runWithoutAuthorization { taskService.complete(task.id) }
 
@@ -113,7 +113,7 @@ class BuildingBlockCaseAuditLogIT @Autowired constructor(
         return repositoryService.createProcessDefinitionQuery()
             .processDefinitionKey(processKey)
             .latestVersion()
-            .singleResult()
+            .singleResult()!!
             .id
     }
 
