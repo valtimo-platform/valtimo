@@ -208,7 +208,7 @@ class CaseZgwInspectionResourceTest {
 
         // The other plugin methods must not have been called.
         verify(plugin, never()).getZaakeigenschappen(any())
-        verify(plugin, never()).getZaakRollen(any(), anyOrNull())
+        verify(plugin, never()).getZaakRollen(any(), anyOrNull(), anyOrNull())
         verify(plugin, never()).getZaakStatussen(any())
         verify(plugin, never()).getZaakResultaat(any())
         verify(plugin, never()).getZaakObjecten(any())

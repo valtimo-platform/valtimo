@@ -327,7 +327,7 @@ internal class ZakenApiPluginTest {
         val zaakUrl = zaakUri()
         val zaakRollen = plugin.getZaakRollen(zaakUrl)
 
-        verify(zakenApiClient, times(2)).getZaakRollen(any(), any(), any(), any(), eq(null))
+        verify(zakenApiClient, times(2)).getZaakRollen(any(), any(), any(), any(), eq(null), eq(null))
         assertEquals(3, zaakRollen.size)
     }
 
@@ -2132,7 +2132,7 @@ internal class ZakenApiPluginTest {
         val externalRolUuid = UUID.randomUUID()
         val noUuidRolUrl = URI("${zakenApiUrl()}/zaken/api/v1/rollen/no-uuid")
 
-        whenever(zakenApiClient.getZaakRollen(eq(authenticationMock), any(), eq(zaakUrl), eq(1), eq(RolTypeGeneriekeBeschrijving.BEHANDELAAR)))
+        whenever(zakenApiClient.getZaakRollen(eq(authenticationMock), any(), eq(zaakUrl), eq(1), eq(RolTypeGeneriekeBeschrijving.BEHANDELAAR), eq(null)))
             .thenReturn(
                 Page(
                     3, null, null,
