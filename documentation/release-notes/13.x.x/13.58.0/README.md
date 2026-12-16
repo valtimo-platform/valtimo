@@ -60,3 +60,4 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 | Area | Fix |
 |------|-----|
 | Building blocks | Input mappings that point to an item in a list, such as `doc:/applicants/0/bsn` now work: choose **Manual** as the target to enter one. |
+| Building blocks | When a building block starts, an input mapping with an empty value is now checked against the building block version the process link points to. Before, Valtimo used the newest version. When the newest version allowed an empty value and the linked version did not, the empty value was written anyway and the building block failed to start with `expected type: ..., found: Null`. |
