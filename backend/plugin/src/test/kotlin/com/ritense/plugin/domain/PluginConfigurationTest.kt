@@ -16,7 +16,7 @@
 
 package com.ritense.plugin.domain
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.plugin.service.EncryptionService
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.junit.jupiter.api.Assertions.assertEquals

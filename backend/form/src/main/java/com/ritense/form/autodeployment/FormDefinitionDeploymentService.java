@@ -16,9 +16,9 @@
 
 package com.ritense.form.autodeployment;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.form.domain.FormDefinition;
 import com.ritense.form.domain.FormDefinitionBlueprintId;
 import com.ritense.form.domain.FormIoFormDefinition;
@@ -61,7 +61,7 @@ public class FormDefinitionDeploymentService {
         String formDefinitionAsString,
         CaseDefinitionId caseDefinitionId,
         boolean readOnly
-    ) throws JsonProcessingException {
+    ) throws JacksonException {
         var rawFormDefinition = getJson(formDefinitionAsString);
         var optionalFormDefinition = formDefinitionRepository.findByNameAndCaseDefinitionId(name, caseDefinitionId);
         if (optionalFormDefinition.isPresent()) {
@@ -98,7 +98,7 @@ public class FormDefinitionDeploymentService {
         @LoggableResource("formDefinitionName") String name,
         String formDefinitionAsString,
         boolean readOnly
-    ) throws JsonProcessingException {
+    ) throws JacksonException {
         var rawFormDefinition = getJson(formDefinitionAsString);
         var optionalFormDefinition = formDefinitionRepository.findByNameAndBlueprintIdIsNull(name);
         if (optionalFormDefinition.isPresent()) {
@@ -130,7 +130,7 @@ public class FormDefinitionDeploymentService {
         return Optional.empty();
     }
 
-    private JsonNode getJson(String rawJson) throws JsonProcessingException {
+    private JsonNode getJson(String rawJson) throws JacksonException {
         return objectMapper.readTree(rawJson);
     }
 

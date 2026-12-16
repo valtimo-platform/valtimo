@@ -23,7 +23,7 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletRequestWrapper
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.MediaType
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 import org.springframework.web.filter.OncePerRequestFilter
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
@@ -100,6 +100,6 @@ class ExternalPluginContractRequestSizeFilter(maxPayloadBytes: Int) : OncePerReq
         /** Room for `contract`, `operation`, `replyTo` and the other envelope fields around the payload. */
         const val ENVELOPE_BYTES = 65_536
 
-        private val CONTRACT_MATCHER = AntPathRequestMatcher("/api/v1/plugin-contract/**")
+        private val CONTRACT_MATCHER = pathPattern("/api/v1/plugin-contract/**")
     }
 }

@@ -180,6 +180,23 @@ The caller side of a mapping can be any value: a case document field, a process 
 Inside a building block, always reference values with the `doc:` prefix (for example `doc:/applicantName`). Mapped inputs never become process variables of the building block process: a `pv:` reference inside a building block only resolves process variables that the building block sets itself, and resolves to empty for caller data.
 {% endhint %}
 
+### Mapping an input to an array item
+
+{% hint style="success" %}
+Available since Valtimo `13.58.0`
+{% endhint %}
+
+The target dropdown of an input mapping lists the building block fields. To write a value to one item of an array field, switch the target toggle to **Manual** and enter the path with an index:
+
+| Target | Effect |
+|--------|--------|
+| `doc:/applicants/0/bsn` | Writes `bsn` of the first item of `applicants` |
+| `doc:/applicants/-/bsn` | Adds a new item to `applicants` and writes `bsn` in it |
+
+{% hint style="warning" %}
+An index can only point to an existing item or to the first free position. When the building block document starts with an empty `applicants` array, use `/0` or `/-`. A target such as `doc:/applicants/1/bsn` then points past the end of the array: the building block cannot start, and the case or process that starts it fails.
+{% endhint %}
+
 ---
 
 ## The business key mapping

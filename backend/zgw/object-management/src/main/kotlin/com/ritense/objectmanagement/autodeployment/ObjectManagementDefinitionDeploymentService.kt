@@ -15,9 +15,12 @@
  */
 package com.ritense.objectmanagement.autodeployment
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.core.JacksonException
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asBooleanLenient
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.module.kotlin.readValue
 import com.ritense.objectmanagement.domain.ObjectManagement
 import com.ritense.objectmanagement.domain.ObjectManagementConfigurationAutoDeploymentFinishedEvent
 import com.ritense.objectmanagement.repository.ObjectManagementRepository
@@ -54,13 +57,12 @@ class ObjectManagementDefinitionDeploymentService(
         val resources = loadResources()
 
         val objectManagementList = resources.map { resource ->
-            require(resource != null)
             val objectManagementNode = objectMapper.readValue<ObjectNode>(resource.inputStream)
             try {
                 val propertyValues = objectManagementNode.properties().map { it.key }.associateWith { key ->
                     getEnvVariableOrYamlPropertyOrDirectValue(
-                        objectManagementNode[key].asText()
-                            ?: objectManagementNode[key].asBoolean().toString()
+                        objectManagementNode[key].asTextLenient()
+                            ?: objectManagementNode[key].asBooleanLenient().toString()
                     )
                 }
                 val objectManagement = objectMapper.readValue<ObjectManagement>(
@@ -83,6 +85,8 @@ class ObjectManagementDefinitionDeploymentService(
                 }
             } catch (e: IOException) {
                 throw RuntimeException("Error while deploying object management configurations", e)
+            } catch (e: JacksonException) {
+                throw RuntimeException("Error while deploying object management configurations", e)
             }
         }
 
@@ -93,7 +97,7 @@ class ObjectManagementDefinitionDeploymentService(
         )
     }
 
-    private fun loadResources(): Array<Resource?> {
+    private fun loadResources(): Array<out Resource> {
         return try {
             ResourcePatternUtils.getResourcePatternResolver(resourceLoader).getResources(PATH)
         } catch (ioe: IOException) {

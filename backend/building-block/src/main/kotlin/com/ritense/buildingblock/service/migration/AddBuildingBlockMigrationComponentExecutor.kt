@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.domain.instance.BuildingBlockInstance
 import com.ritense.buildingblock.domain.migration.AddBuildingBlockInstruction
@@ -737,9 +737,11 @@ class AddBuildingBlockMigrationComponentExecutor(
             ?.let { repositoryService.findProcessDefinitionOrNull(it)?.name }
 
     private fun processDefinitionIdOf(processInstanceId: String): String =
-        runtimeService.createProcessInstanceQuery()
-            .processInstanceId(processInstanceId)
-            .singleResult()
+        requireNotNull(
+            runtimeService.createProcessInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .singleResult()
+        ) { "No process instance found with id $processInstanceId" }
             .processDefinitionId
 
     private fun processDefinitionKeyOf(processInstanceId: String): String =
