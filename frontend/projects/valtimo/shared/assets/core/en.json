@@ -3666,6 +3666,8 @@
       "outputSource": "Building block output",
       "syncTiming": "Sync timing",
       "selectedBuildingBlockFieldPlaceholder": "Select a field...",
+      "invalidTargetPath": "Enter a document path, such as doc:/list/0/field.",
+      "duplicateTarget": "This field is already in use. Choose a different field.",
       "sync": {
         "title": "Sync",
         "continuous": "Continuous",

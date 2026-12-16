@@ -1,0 +1,27 @@
+# 13.59.0
+
+Release date: 23-12-2026
+
+---
+
+## New Features
+
+### New feature title
+
+New feature explanation.
+
+---
+
+## Enhancements
+
+### New enhancement title
+
+New enhancement explanation.
+
+---
+
+## Bugfixes
+
+| Area | Fix |
+|------|-----|
+| Area name | New bugfix. |

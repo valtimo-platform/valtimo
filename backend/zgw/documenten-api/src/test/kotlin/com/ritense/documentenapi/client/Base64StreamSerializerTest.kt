@@ -16,9 +16,9 @@
 
 package com.ritense.documentenapi.client
 
-import com.fasterxml.jackson.core.Base64Variants
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.SerializerProvider
+import tools.jackson.core.Base64Variants
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
@@ -29,7 +29,7 @@ internal class Base64StreamSerializerTest {
     fun `should write stream as binary`() {
         val stream = mock<InputStream>()
         val generator = mock<JsonGenerator>()
-        val serializerProvider = mock<SerializerProvider>()
+        val serializerProvider = mock<SerializationContext>()
 
         val serializer = Base64StreamSerializer()
         serializer.serialize(stream, generator, serializerProvider)

@@ -16,7 +16,7 @@
 
 package com.ritense.portaaltaak
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.objectmanagement.service.ObjectManagementService
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimo.service.OperatonProcessService

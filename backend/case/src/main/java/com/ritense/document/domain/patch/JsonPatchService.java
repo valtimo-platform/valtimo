@@ -19,8 +19,8 @@ package com.ritense.document.domain.patch;
 import static com.ritense.document.domain.patch.JsonPatchFilterFlag.defaultPatchFlags;
 import static com.ritense.document.domain.patch.JsonPatchFlag.defaultCompatibilityFlags;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.flipkart.zjsonpatch.JsonPatch;
+import tools.jackson.databind.JsonNode;
+import com.flipkart.zjsonpatch.Jackson3JsonPatch;
 import java.util.EnumSet;
 
 public interface JsonPatchService {
@@ -31,7 +31,7 @@ public interface JsonPatchService {
 
     static void apply(JsonNode patch, JsonNode source, EnumSet<JsonPatchFilterFlag> jsonPatchFilterFlags) {
         JsonPatchFilter.filter(patch, jsonPatchFilterFlags);
-        JsonPatch.applyInPlace(patch, source, defaultCompatibilityFlags());
+        Jackson3JsonPatch.applyInPlace(patch, source, defaultCompatibilityFlags());
     }
 
     static void apply(com.ritense.valtimo.contract.json.patch.JsonPatch patch, JsonNode source) {

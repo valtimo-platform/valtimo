@@ -3666,6 +3666,8 @@
       "outputSource": "Bouwblok-output",
       "syncTiming": "Sync-moment",
       "selectedBuildingBlockFieldPlaceholder": "Selecteer een veld...",
+      "invalidTargetPath": "Voer een documentpad in, zoals doc:/lijst/0/veld.",
+      "duplicateTarget": "Dit veld is al in gebruik. Kies een ander veld.",
       "sync": {
         "title": "Synchroniseren",
         "continuous": "Continu",

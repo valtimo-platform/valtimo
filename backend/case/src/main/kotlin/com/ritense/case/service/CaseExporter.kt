@@ -16,7 +16,7 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.opencsv.CSVWriter
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.RelatedEntityAuthorizationRequest
