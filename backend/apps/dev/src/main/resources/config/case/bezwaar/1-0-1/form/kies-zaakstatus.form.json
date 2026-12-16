@@ -1,0 +1,71 @@
+{
+    "display": "form",
+    "components": [
+        {
+            "key": "html",
+            "type": "htmlelement",
+            "input": false,
+            "label": "HTML",
+            "content": "Kies de nieuwe status voor deze zaak. De beschikbare statustypen zijn opgehaald bij het zaaktype dat aan deze zaak is gekoppeld.",
+            "refreshOnChange": false
+        },
+        {
+            "key": "statusType",
+            "data": {
+                "custom": "values = data['statusTypenContainer'];"
+            },
+            "type": "select",
+            "input": true,
+            "label": "Zaakstatus",
+            "idPath": "url",
+            "widget": "choicesjs",
+            "dataSrc": "custom",
+            "template": "<span>{{ item.name }}</span>",
+            "valueProperty": "url",
+            "validate": {
+                "required": true
+            },
+            "attributes": {
+                "data-testid": "kies-zaakstatus-statusType"
+            },
+            "properties": {
+                "sourceKey": "pv:statusTypeUrl"
+            }
+        },
+        {
+            "label": "Status typen container",
+            "persistent": "client-only",
+            "key": "statusTypenContainer",
+            "properties": {
+                "sourceKey": "pv:statusTypen"
+            },
+            "attributes": {
+                "data-testid": "kies-zaakstatus-statusTypenContainer"
+            },
+            "type": "hidden",
+            "input": true
+        },
+        {
+            "key": "toelichting",
+            "type": "textarea",
+            "input": true,
+            "label": "Toelichting",
+            "validate": {
+                "required": true
+            },
+            "attributes": {
+                "data-testid": "kies-zaakstatus-toelichting"
+            },
+            "properties": {
+                "sourceKey": "pv:statustoelichting"
+            }
+        },
+        {
+            "key": "submit",
+            "type": "button",
+            "input": true,
+            "label": "Submit",
+            "disableOnInvalid": true
+        }
+    ]
+}

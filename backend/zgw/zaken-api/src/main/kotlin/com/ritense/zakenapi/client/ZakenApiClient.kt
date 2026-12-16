@@ -29,6 +29,8 @@ import com.ritense.zakenapi.domain.CreateZaakResultaatRequest
 import com.ritense.zakenapi.domain.CreateZaakResultaatResponse
 import com.ritense.zakenapi.domain.CreateZaakStatusRequest
 import com.ritense.zakenapi.domain.CreateZaakStatusResponse
+import com.ritense.zakenapi.domain.CreateZaakSubstatusRequest
+import com.ritense.zakenapi.domain.CreateZaakSubstatusResponse
 import com.ritense.zakenapi.domain.CreateZaakeigenschapRequest
 import com.ritense.zakenapi.domain.GetZaakResultatenRequest
 import com.ritense.zakenapi.domain.PatchZaakNotitieRequest
@@ -77,6 +79,7 @@ import com.ritense.zakenapi.event.ZaakRolUpdated
 import com.ritense.zakenapi.event.ZaakRollenListed
 import com.ritense.zakenapi.event.ZaakStatusCreated
 import com.ritense.zakenapi.event.ZaakStatusViewed
+import com.ritense.zakenapi.event.ZaakSubstatusCreated
 import com.ritense.zakenapi.event.ZaakViewed
 import com.ritense.zakenapi.event.ZaakbesluitenListed
 import com.ritense.zakenapi.event.ZaakeigenschapCreated
@@ -411,6 +414,30 @@ class ZakenApiClient(
             .body<CreateZaakStatusResponse>()!!
 
         val event = ZaakStatusCreated(result.url.toString(), objectMapper.valueToTree(result))
+        applicationEventPublisher.publishEvent(event)
+        outboxService.send { event }
+        return result
+    }
+
+    fun createZaakSubstatus(
+        authentication: ZakenApiAuthentication,
+        baseUrl: URI,
+        request: CreateZaakSubstatusRequest,
+    ): CreateZaakSubstatusResponse {
+        val result = buildRestClient(authentication)
+            .post()
+            .uri {
+                ClientTools.baseUrlToBuilder(it, baseUrl)
+                    .path("substatussen")
+                    .build()
+            }
+            .headers(this::defaultHeaders)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(request)
+            .retrieve()
+            .body<CreateZaakSubstatusResponse>()!!
+
+        val event = ZaakSubstatusCreated(result.url.toString(), objectMapper.valueToTree(result))
         applicationEventPublisher.publishEvent(event)
         outboxService.send { event }
         return result

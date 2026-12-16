@@ -33,7 +33,6 @@ import com.ritense.plugin.annotation.PluginActionProperty
 import com.ritense.plugin.annotation.PluginProperty
 import com.ritense.plugin.domain.PluginDependency
 import com.ritense.plugin.service.PluginService
-import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
 import com.ritense.processdocument.helper.GetJsonSchemaDocumentHelper.getJsonSchemaDocumentId
 import com.ritense.processlink.domain.ActivityTypeWithEventName.SERVICE_TASK_START
 import com.ritense.resource.service.TemporaryResourceStorageService
@@ -51,7 +50,9 @@ import com.ritense.zakenapi.domain.CreateZaakNotitieRequest
 import com.ritense.zakenapi.domain.CreateZaakRequest
 import com.ritense.zakenapi.domain.CreateZaakResultaatRequest
 import com.ritense.zakenapi.domain.CreateZaakStatusRequest
+import com.ritense.zakenapi.domain.CreateZaakSubstatusRequest
 import com.ritense.zakenapi.domain.CreateZaakeigenschapRequest
+import com.ritense.zakenapi.domain.Doelgroep
 import com.ritense.zakenapi.domain.Geometry
 import com.ritense.zakenapi.domain.GeometryType
 import com.ritense.zakenapi.domain.Kenmerk
@@ -1035,6 +1036,53 @@ class ZakenApiPlugin(
             )
 
             logger.info { "Zaak status with type URL '$statustypeUrl' set successfully for zaak with URL '$zaakUrl'" }
+        }
+    }
+
+    @PluginAction(
+        key = "set-zaak-substatus",
+        title = "Sub status zetten",
+        description = "Creates a substatus for the (huidige) status of a zaak",
+        activityTypes = [SERVICE_TASK_START]
+    )
+    fun setZaakSubstatus(
+        execution: DelegateExecution,
+        @PluginActionProperty omschrijving: String,
+        @PluginActionProperty doelgroep: String? = null,
+        @PluginActionProperty tijdstip: String? = null,
+        @PluginActionProperty statusUrl: String? = null,
+        @PluginActionProperty resultProcessVariable: String? = null,
+    ) {
+        val documentId = execution.getJsonSchemaDocumentId()
+        val zaakUrl = zaakUrlProvider.getZaakUrl(documentId)
+
+        withLoggingContext(
+            LoggingConstants.ZAKEN_API.ZAAK to zaakUrl.toString(),
+        ) {
+            logger.debug { "Setting zaak substatus for zaak with URL '$zaakUrl' and document with id '$documentId'" }
+
+            val resolvedStatusUrl = statusUrl?.let { URI(it) } ?: getZaak(zaakUrl).status
+            val convertedTijdstip = tijdstip?.let {
+                ZonedDateTime.parse(it).toLocalDateTime()
+            } ?: LocalDateTime.now().minusSeconds(5)
+
+            val substatus = client.createZaakSubstatus(
+                authenticationPluginConfiguration,
+                url,
+                CreateZaakSubstatusRequest(
+                    zaak = zaakUrl,
+                    status = resolvedStatusUrl,
+                    omschrijving = omschrijving.take(80),
+                    tijdstip = convertedTijdstip,
+                    doelgroep = Doelgroep.create(doelgroep) ?: Doelgroep.BETROKKENEN,
+                )
+            )
+
+            resultProcessVariable?.let {
+                execution.setVariable(it, substatus.url.toString())
+            }
+
+            logger.info { "Zaak substatus with URL '${substatus.url}' created for zaak with URL '$zaakUrl'" }
         }
     }
 
