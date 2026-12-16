@@ -36,4 +36,4 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Building blocks | A call activity that chooses its process with an expression, for example from the case configuration, now keeps its expression version tag when a building block or case definition is deployed. Exporting a case definition with such a call activity no longer fails. |

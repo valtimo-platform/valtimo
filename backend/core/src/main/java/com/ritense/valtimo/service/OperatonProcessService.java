@@ -900,6 +900,10 @@ public class OperatonProcessService {
             String calledElement = callActivity.getCalledElement();
             String existingVersionTag = callActivity.getOperatonCalledElementVersionTag();
 
+            if (keepRuntimeVersionTag(callActivity)) {
+                return;
+            }
+
             // If calling a process within this building block, set the version tag
             if (calledElement != null && processKeysInBuildingBlock.contains(calledElement)) {
                 callActivity.setOperatonCalledElementBinding("versionTag");
@@ -935,6 +939,18 @@ public class OperatonProcessService {
         });
     }
 
+    // Expression version tag resolves at runtime (e.g. building block from case configuration); needs versionTag binding
+    private static boolean keepRuntimeVersionTag(CallActivity callActivity) {
+        String versionTag = callActivity.getOperatonCalledElementVersionTag();
+        if (versionTag == null || !(versionTag.contains("${") || versionTag.contains("#{"))) {
+            return false;
+        }
+        if (callActivity.getOperatonCalledElementBinding() == null) {
+            callActivity.setOperatonCalledElementBinding("versionTag");
+        }
+        return true;
+    }
+
     void updateCaseDefinitionProcessesVersionTags(
         BpmnModelInstance bpmnModel,
         @Nullable BlueprintId blueprintId
@@ -963,6 +979,10 @@ public class OperatonProcessService {
         );
 
         bpmnModel.getModelElementsByType(CallActivity.class).forEach(callActivity -> {
+            if (keepRuntimeVersionTag(callActivity)) {
+                return;
+            }
+
             String binding = callActivity.getOperatonCalledElementBinding();
             String existingVersionTag = callActivity.getOperatonCalledElementVersionTag();
 

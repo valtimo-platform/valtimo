@@ -16,6 +16,8 @@
 
 package com.ritense.valtimo.service;
 
+import static com.ritense.valtimo.contract.process.ProcessConstants.OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX;
+import static com.ritense.valtimo.contract.process.ProcessConstants.OPERATON_CASE_DEFINITION_VERSION_TAG_PREFIX;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.both;
 import static org.hamcrest.Matchers.contains;
@@ -48,6 +50,8 @@ import com.ritense.valtimo.operaton.repository.OperatonProcessDefinitionReposito
 import com.ritense.valtimo.operaton.service.OperatonHistoryService;
 import com.ritense.valtimo.operaton.service.OperatonRepositoryService;
 import com.ritense.valtimo.operaton.service.OperatonRuntimeService;
+import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId;
+import com.ritense.valtimo.contract.case_.CaseDefinitionId;
 import com.ritense.valtimo.contract.config.ValtimoProperties;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -66,6 +70,8 @@ import org.operaton.bpm.engine.RepositoryService;
 import org.operaton.bpm.engine.RuntimeService;
 import org.operaton.bpm.model.bpmn.Bpmn;
 import org.operaton.bpm.model.bpmn.BpmnModelInstance;
+import org.operaton.bpm.model.bpmn.instance.CallActivity;
+import org.operaton.bpm.model.bpmn.instance.Definitions;
 import org.operaton.bpm.model.bpmn.instance.Process;
 import org.operaton.bpm.model.bpmn.instance.ServiceTask;
 import org.operaton.bpm.model.dmn.Dmn;
@@ -528,6 +534,66 @@ class OperatonProcessServiceTest {
             .startProcessById(PROCESS_DEFINITION_ID, "UNDEFINED_BUSINESS_KEY", Map.of()));
 
         verify(formService).submitStartForm(eq(PROCESS_DEFINITION_ID), isNull(), any());
+    }
+
+    @Test
+    void buildingBlockPinningShouldKeepExpressionVersionTagAndStillPinOtherCallActivities() {
+        var model = modelWithCallActivities();
+        var runtime = callActivity(model, "runtimeCall");
+        runtime.setCalledElement("${extraProcesKey}");
+        runtime.setOperatonCalledElementBinding("versionTag");
+        runtime.setOperatonCalledElementVersionTag("${extraProcesVersionTag}");
+        var fixed = callActivity(model, "fixedCall");
+        fixed.setCalledElement("some-process");
+        var buildingBlockDefinitionId = BuildingBlockDefinitionId.of("router-test", "1.0.0");
+
+        createService().setBuildingBlockDefinitionProcessesVersionTags(model, buildingBlockDefinitionId);
+
+        assertEquals("versionTag", runtime.getOperatonCalledElementBinding());
+        assertEquals("${extraProcesVersionTag}", runtime.getOperatonCalledElementVersionTag());
+        assertEquals("versionTag", fixed.getOperatonCalledElementBinding());
+        assertEquals(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX + buildingBlockDefinitionId,
+            fixed.getOperatonCalledElementVersionTag());
+    }
+
+    @Test
+    void caseDefinitionPinningShouldKeepExpressionVersionTagWithoutBindingAndStillPinOtherCallActivities() {
+        var model = modelWithCallActivities();
+        var runtime = callActivity(model, "runtimeCall");
+        runtime.setCalledElement("${extraProcesKey}");
+        runtime.setOperatonCalledElementVersionTag("#{extraProcesVersionTag}");
+        var fixed = callActivity(model, "fixedCall");
+        fixed.setCalledElement("some-process");
+        var caseDefinitionId = CaseDefinitionId.of("option-a-test", "1.0.0");
+
+        createService().updateCaseDefinitionProcessesVersionTags(model, caseDefinitionId);
+
+        assertEquals("versionTag", runtime.getOperatonCalledElementBinding());
+        assertEquals("#{extraProcesVersionTag}", runtime.getOperatonCalledElementVersionTag());
+        assertEquals("versionTag", fixed.getOperatonCalledElementBinding());
+        assertEquals(OPERATON_CASE_DEFINITION_VERSION_TAG_PREFIX + caseDefinitionId,
+            fixed.getOperatonCalledElementVersionTag());
+    }
+
+    private BpmnModelInstance modelWithCallActivities() {
+        var model = Bpmn.createEmptyModel();
+        var definitions = model.newInstance(Definitions.class);
+        definitions.setTargetNamespace("http://operaton.org/schema/bpmn");
+        model.setDefinitions(definitions);
+        var process = model.newInstance(Process.class);
+        process.setId("testProcess");
+        process.setExecutable(true);
+        definitions.addChildElement(process);
+        for (var id : List.of("runtimeCall", "fixedCall")) {
+            var callActivity = model.newInstance(CallActivity.class);
+            callActivity.setId(id);
+            process.addChildElement(callActivity);
+        }
+        return model;
+    }
+
+    private CallActivity callActivity(BpmnModelInstance model, String id) {
+        return model.getModelElementById(id);
     }
 
     private OperatonProcessDefinition processDefinition(String id, String versionTag, boolean suspended) {

@@ -74,7 +74,9 @@ class ProcessDefinitionExporter(
 
     private fun getCallActivityProcessDefinitionExportRequests(bpmnModelInstance: BpmnModelInstance, caseDefinitionId: CaseDefinitionId): Set<ProcessDefinitionExportRequest> {
         return bpmnModelInstance.getModelElementsByType(CallActivity::class.java).mapNotNull {
-            if (it.calledElement != null && !it.operatonCalledElementVersionTag.startsWith(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX)) {
+            if (it.calledElement != null && !isResolvedAtRuntime(it) &&
+                !it.operatonCalledElementVersionTag.startsWith(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX)
+            ) {
                 val spec = byKey(it.calledElement)
                 val processDefinitionId = checkNotNull(
                     when (it.operatonCalledElementBinding) {
@@ -92,6 +94,13 @@ class ProcessDefinitionExporter(
             }
         }.toSet()
     }
+
+    // Called process chosen at runtime cannot be bundled, like in GlobalProcessDefinitionExporter
+    private fun isResolvedAtRuntime(callActivity: CallActivity): Boolean =
+        isExpression(callActivity.calledElement) || isExpression(callActivity.operatonCalledElementVersionTag)
+
+    private fun isExpression(value: String?): Boolean =
+        value != null && (value.contains("\${") || value.contains("#{"))
 
     private fun getDecisionExportRequests(caseDefinitionId: CaseDefinitionId, bpmnModelInstance: BpmnModelInstance): Set<DecisionDefinitionExportRequest> {
         return bpmnModelInstance.getModelElementsByType(BusinessRuleTask::class.java).mapNotNull {
