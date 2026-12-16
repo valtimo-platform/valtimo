@@ -92,7 +92,7 @@
   confirmButtonType="danger"
   titleTranslationKey="caseManagement.configuration.useDefaultValue"
   [content]="
-    ($environmentValueItem()?.defaultValue != null
+    (($environmentValueItem()?.defaultValue ?? null) !== null
       ? 'caseManagement.configuration.useDefaultValueText'
       : 'caseManagement.configuration.useDefaultValueNoDefaultText'
     ) | translate: {value: $defaultValuePreview()}

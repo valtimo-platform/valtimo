@@ -74,7 +74,7 @@
     <button
       cdsButton="secondary"
       [attr.data-test-id]="testIds.useDefaultValueButton"
-      [disabled]="item?.environmentValue == null || $disabled()"
+      [disabled]="(item?.environmentValue ?? null) === null || $disabled()"
       (click)="onUseDefaultValue()"
     >
       {{ 'caseManagement.configuration.useDefaultValue' | translate }}
