@@ -20,6 +20,7 @@ import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthor
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
 import com.ritense.document.service.DocumentService
 import com.ritense.processdocument.BaseIntegrationTest
+import com.ritense.processdocument.domain.ProcessDefinitionId
 import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
@@ -50,11 +51,15 @@ class TimerStartEventCaseListenerIntTest : BaseIntegrationTest() {
             .processDefinitionKey(TIMER_PROCESS_WITH_CASE)
             .singleResult()!!
         assertThat(processInstance.businessKey).isNotNull()
+        // Other tests may deploy a newer version linked to another case definition
+        val linkedCaseDefinitionId = processDefinitionCaseDefinitionService
+            .findByProcessDefinitionIdOrNull(ProcessDefinitionId(processInstance.processDefinitionId))!!
+            .id.caseDefinitionId
 
         val documentId = JsonSchemaDocumentId.existingId(UUID.fromString(processInstance.businessKey))
         val document = runWithoutAuthorization { documentService.findBy(documentId) }
         assertThat(document).isPresent
-        assertThat(document.get().definitionId().name()).isEqualTo(CASE_KEY)
+        assertThat(document.get().definitionId().caseDefinitionId()).isEqualTo(linkedCaseDefinitionId)
 
         val link = runWithoutAuthorization {
             operatonProcessJsonSchemaDocumentAssociationService
@@ -80,7 +85,6 @@ class TimerStartEventCaseListenerIntTest : BaseIntegrationTest() {
             .id
 
     private companion object {
-        const val CASE_KEY = "house"
         const val TIMER_PROCESS_WITH_CASE = "timer-start-process"
         const val TIMER_PROCESS_WITHOUT_CASE = "timer-start-process-without-case"
     }
