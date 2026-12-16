@@ -256,6 +256,7 @@ class ZakenApiClient(
         zaakUrl: URI,
         page: Int,
         omschrijvingGeneriek: RolTypeGeneriekeBeschrijving? = null,
+        roltypeUrl: URI? = null,
     ): Page<Rol> {
         val result = buildRestClient(authentication)
             .get()
@@ -267,6 +268,9 @@ class ZakenApiClient(
                     .apply {
                         if (omschrijvingGeneriek != null) {
                             queryParam("omschrijvingGeneriek", omschrijvingGeneriek.getApiValue())
+                        }
+                        if (roltypeUrl != null) {
+                            queryParam("roltype", roltypeUrl)
                         }
                     }
                     .build()

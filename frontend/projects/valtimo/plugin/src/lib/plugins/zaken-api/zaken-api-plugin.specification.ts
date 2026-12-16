@@ -42,6 +42,7 @@ import {GetZaakInformatieobjectenComponent} from './components/get-zaak-informat
 import {CreateZaakNotitieConfigurationComponent} from './components/create-zaaknotitie/create-zaaknotitie-configuration.component';
 import {PatchZaakNotitieConfigurationComponent} from './components/patch-zaaknotitie/patch-zaaknotitie-configuration.component';
 import {DeleteZaakResultatenConfigurationComponent} from './components/delete-zaak-resultaten/delete-zaak-resultaten-configuration.component';
+import {GetZaakRollenConfigurationComponent} from './components/get-zaak-rollen/get-zaak-rollen-configuration.component';
 
 const zakenApiPluginSpecification: PluginSpecification = {
   pluginId: 'zakenapi',
@@ -73,6 +74,7 @@ const zakenApiPluginSpecification: PluginSpecification = {
     'get-zaakbesluiten': GetZaakbesluitenConfigurationComponent,
     'create-zaaknotitie': CreateZaakNotitieConfigurationComponent,
     'patch-zaaknotitie': PatchZaakNotitieConfigurationComponent,
+    'get-zaak-rollen': GetZaakRollenConfigurationComponent,
   },
   pluginTranslations: {
     nl: {
@@ -343,6 +345,13 @@ const zakenApiPluginSpecification: PluginSpecification = {
         'Minimaal &eacute;&eacute;n van de volgende velden moet worden ingevuld als identificatie voor de organisatorische eenheid:<br/>- Identificatie<br/>- Naam',
       createZaakrolVestigingIdentifierFieldsInformation:
         'Minimaal &eacute;&eacute;n van de volgende velden moet worden ingevuld als identificatie voor de vestiging:<br/>- Vestigingsnummer<br/>- Handelsnaam<br/>- KVK-nummer',
+      'get-zaak-rollen': 'Zaakrollen ophalen',
+      omschrijvingGeneriek: 'Algemeen gehanteerde benaming',
+      omschrijvingGeneriekTooltip:
+        '(Optioneel) Filtert op de algemeen gehanteerde benaming van de aard van de rol, bijvoorbeeld "initiator" of "behandelaar".',
+      resultaatProcessVariableName: 'Procesvariabele voor resultaat',
+      resultaatProcessVariableNameTooltip:
+        'De naam van de procesvariabele waarin de gevonden zaakrollen worden opgeslagen.',
     },
     en: {
       title: 'Zaken API',
@@ -612,6 +621,13 @@ const zakenApiPluginSpecification: PluginSpecification = {
         'At least one of the following fields must be completed to identify the organizational unit:<br/>- Identification<br/>- Name',
       createZaakrolVestigingIdentifierFieldsInformation:
         'At least one of the following fields must be completed to identify the branch:<br/>- Branch number<br/>- Trade name<br/>- Chamber of Commerce number',
+      'get-zaak-rollen': 'Retrieve zaakrollen',
+      omschrijvingGeneriek: 'Generic role description',
+      omschrijvingGeneriekTooltip:
+        '(Optional) Filters on the generic description of the nature of the role, for example "initiator" or "behandelaar".',
+      resultaatProcessVariableName: 'Result process variable',
+      resultaatProcessVariableNameTooltip:
+        'The name of the process variable in which the retrieved zaakrollen are stored.',
     },
   },
 };

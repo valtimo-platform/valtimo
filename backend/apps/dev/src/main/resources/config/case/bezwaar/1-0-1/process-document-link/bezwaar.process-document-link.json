@@ -58,5 +58,10 @@
         "processDefinitionKey": "bezwaar-ad-hoc-uicomponent",
         "canInitializeDocument": false,
         "startableByUser": true
+    },
+    {
+        "processDefinitionKey": "manage-medewerker-zaak-rol",
+        "canInitializeDocument": false,
+        "startableByUser": true
     }
 ]
