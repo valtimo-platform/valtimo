@@ -16,7 +16,7 @@
 
 package com.ritense.case.web.rest
 
-import tools.jackson.module.kotlin.jacksonObjectMapper
+import com.ritense.valtimo.contract.json.MapperSingleton
 import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.case.exception.UnknownCaseDefinitionException
@@ -502,7 +502,7 @@ class CaseDefinitionResource(
     ): ResponseEntity<CaseDefinitionImportResponse> {
         return try {
             val pluginConfigurationMappings: Map<UUID, UUID?>? = pluginConfigurationMappingsJson?.let {
-                jacksonObjectMapper().readValue<Map<UUID, UUID?>>(it)
+                MapperSingleton.get().readValue<Map<UUID, UUID?>>(it)
             }
             val caseDefinitionId = caseDefinitionImportService.import(
                 file.inputStream,

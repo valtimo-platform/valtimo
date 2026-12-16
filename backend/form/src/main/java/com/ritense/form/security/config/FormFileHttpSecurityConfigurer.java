@@ -16,10 +16,10 @@
 
 package com.ritense.form.security.config;
 
-import static com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException;
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer;
@@ -35,9 +35,9 @@ public class FormFileHttpSecurityConfigurer implements HttpSecurityConfigurer {
     public void configure(HttpSecurity http) {
         try {
             http.authorizeHttpRequests(requests ->
-                requests.requestMatchers(antMatcher(GET, "/api/v1/form-file")).authenticated()
-                .requestMatchers(antMatcher(POST, "/api/v1/form-file/upload")).authenticated()
-                .requestMatchers(antMatcher(DELETE, "/api/v1/form-file")).denyAll());
+                requests.requestMatchers(pathPattern(GET, "/api/v1/form-file")).authenticated()
+                .requestMatchers(pathPattern(POST, "/api/v1/form-file/upload")).authenticated()
+                .requestMatchers(pathPattern(DELETE, "/api/v1/form-file")).denyAll());
         } catch (Exception e) {
             throw new HttpConfigurerConfigurationException(e);
         }

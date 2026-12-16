@@ -41,7 +41,6 @@ dependencies {
     implementation("org.springframework.security:spring-security-core")
 
     implementation "org.liquibase:liquibase-core"
-    implementation "org.liquibase.ext:liquibase-hibernate7:${liquibaseHibernate7Version}"
     implementation "tools.jackson.module:jackson-module-kotlin"
     implementation "io.github.oshai:kotlin-logging:$kotlinLoggingVersion"
 

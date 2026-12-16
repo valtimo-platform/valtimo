@@ -18,9 +18,9 @@ package com.ritense.valtimo.web.sse.security.config
 
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.GET
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class SseHttpSecurityConfigurer : HttpSecurityConfigurer {
 
@@ -28,8 +28,8 @@ class SseHttpSecurityConfigurer : HttpSecurityConfigurer {
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, "/api/v1/sse")).anonymous()
-                    .requestMatchers(antMatcher(GET, "/api/v1/sse/{subscriptionId}")).anonymous()
+                    .requestMatchers(pathPattern(GET, "/api/v1/sse")).anonymous()
+                    .requestMatchers(pathPattern(GET, "/api/v1/sse/{subscriptionId}")).anonymous()
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)

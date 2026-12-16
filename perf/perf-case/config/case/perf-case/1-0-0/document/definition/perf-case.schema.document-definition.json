@@ -1,0 +1,46 @@
+{
+    "$id": "perf-case.schema",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Perf case",
+    "type": "object",
+    "properties": {
+        "referentie": { "type": ["string", "null"] },
+        "categorie": { "type": ["string", "null"] },
+        "voornaam": { "type": ["string", "null"] },
+        "achternaam": { "type": ["string", "null"] },
+        "plaats": { "type": ["string", "null"] },
+        "bedrag": { "type": ["number", "null"] },
+        "aanvraagDatum": { "type": ["string", "null"] },
+        "opmerking": { "type": ["string", "null"] },
+        "goedgekeurd": { "type": ["boolean", "null"] },
+        "spoed": { "type": ["boolean", "null"] },
+        "beschrijving": { "type": ["string", "null"] },
+        "adres": {
+            "type": ["object", "null"],
+            "properties": {
+                "straat": { "type": ["string", "null"] },
+                "huisnummer": { "type": ["integer", "null"] },
+                "postcode": { "type": ["string", "null"] }
+            }
+        },
+        "regels": {
+            "type": ["array", "null"],
+            "items": {
+                "type": "object",
+                "properties": {
+                    "omschrijving": { "type": ["string", "null"] },
+                    "aantal": { "type": ["integer", "null"] }
+                }
+            }
+        },
+        "seed": {
+            "type": ["object", "null"],
+            "properties": {
+                "status": { "type": ["string", "null"] },
+                "tag": { "type": ["string", "null"] },
+                "assignee": { "type": ["string", "null"] },
+                "withTask": { "type": ["boolean", "null"] }
+            }
+        }
+    }
+}

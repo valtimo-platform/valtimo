@@ -17,12 +17,12 @@
 package com.ritense.valtimo.security
 
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class ValtimoCoreSecurityFactory(
     private val httpSecurityConfigurers: List<HttpSecurityConfigurer>
@@ -40,8 +40,8 @@ class ValtimoCoreSecurityFactory(
     override fun createWebSecurityCustomizer(): WebSecurityCustomizer {
         return WebSecurityCustomizer { web ->
             web.ignoring()
-                .requestMatchers(antMatcher(HttpMethod.OPTIONS, "/**"))
-                .requestMatchers(antMatcher("/content/**")) }
+                .requestMatchers(pathPattern(HttpMethod.OPTIONS, "/**"))
+                .requestMatchers(pathPattern("/content/**")) }
     }
 
 

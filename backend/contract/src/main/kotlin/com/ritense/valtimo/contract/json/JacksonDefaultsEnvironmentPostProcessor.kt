@@ -14,26 +14,16 @@
  * limitations under the License.
  */
 
-
 package com.ritense.valtimo.contract.json
 
 import org.springframework.boot.EnvironmentPostProcessor
 import org.springframework.boot.SpringApplication
-import org.springframework.boot.context.properties.source.ConfigurationPropertyName
-import org.springframework.boot.context.properties.source.ConfigurationPropertySources
-import org.springframework.boot.context.properties.source.IterableConfigurationPropertySource
 import org.springframework.core.env.ConfigurableEnvironment
 import org.springframework.core.env.MapPropertySource
-import tools.jackson.databind.cfg.DateTimeFeature
-import tools.jackson.databind.cfg.EnumFeature
-import tools.jackson.databind.cfg.JsonNodeFeature
 
 /**
  * Valtimo's mapper keeps Jackson 2 defaults, so stricter Jackson 3 parsing can't reject JSON that worked before:
  * `spring.jackson.use-jackson2-defaults` is `true` and the nesting limits are Jackson 2's 1000, unless set otherwise.
- *
- * Valtimo 13 on Spring Boot 4 read `spring.jackson2.*`. Nothing reads those keys any more, so startup fails and names
- * the `spring.jackson.*` key to use instead.
  */
 class JacksonDefaultsEnvironmentPostProcessor : EnvironmentPostProcessor {
 
@@ -52,16 +42,6 @@ class JacksonDefaultsEnvironmentPostProcessor : EnvironmentPostProcessor {
                 )
             )
         }
-        val jackson2Keys = ConfigurationPropertySources.get(environment)
-            .filterIsInstance<IterableConfigurationPropertySource>()
-            .flatMap { source -> source.filter { JACKSON2.isAncestorOf(it) }.toList() }
-            .map { it.toString() }
-            .distinct()
-            .sorted()
-        check(jackson2Keys.isEmpty()) {
-            "Valtimo no longer reads spring.jackson2.* properties. Move them to spring.jackson.*: " +
-                jackson2Keys.joinToString("; ") { "$it -> ${jackson3Key(it)}" }
-        }
     }
 
     companion object {
@@ -70,26 +50,5 @@ class JacksonDefaultsEnvironmentPostProcessor : EnvironmentPostProcessor {
         const val FIND_AND_ADD_MODULES = "spring.jackson.find-and-add-modules"
         const val READ_MAX_NESTING_DEPTH = "spring.jackson.factory.constraints.read.max-nesting-depth"
         const val WRITE_MAX_NESTING_DEPTH = "spring.jackson.factory.constraints.write.max-nesting-depth"
-        private val JACKSON2 = ConfigurationPropertyName.of("spring.jackson2")
-
-        fun jackson3Key(jackson2Key: String): String {
-            val path = jackson2Key.removePrefix("spring.jackson2.")
-            val group = path.substringBefore('.')
-            val feature = path.substringAfter('.', "")
-            val featureName = feature.uppercase().replace('-', '_')
-            return when {
-                group !in FEATURE_GROUPS || feature.isEmpty() -> "spring.jackson.$path"
-                group == "parser" -> "spring.jackson.json.read.$feature"
-                group == "generator" -> "spring.jackson.json.write.$feature"
-                isFeature<DateTimeFeature>(featureName) -> "spring.jackson.datatype.datetime.$feature"
-                isFeature<EnumFeature>(featureName) -> "spring.jackson.datatype.enum.$feature"
-                isFeature<JsonNodeFeature>(featureName) -> "spring.jackson.datatype.json-node.$feature"
-                else -> "spring.jackson.$path"
-            }
-        }
-
-        private inline fun <reified E : Enum<E>> isFeature(name: String) = enumValues<E>().any { it.name == name }
-
-        private val FEATURE_GROUPS = setOf("serialization", "deserialization", "mapper", "parser", "generator")
     }
 }

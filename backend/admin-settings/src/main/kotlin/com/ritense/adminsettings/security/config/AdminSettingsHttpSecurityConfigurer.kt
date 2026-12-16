@@ -19,12 +19,12 @@ package com.ritense.adminsettings.security.config
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.ADMIN
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class AdminSettingsHttpSecurityConfigurer : HttpSecurityConfigurer {
 
@@ -32,27 +32,27 @@ class AdminSettingsHttpSecurityConfigurer : HttpSecurityConfigurer {
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, "/api/v1/admin-settings/logos"))
+                    .requestMatchers(pathPattern(GET, "/api/v1/admin-settings/logos"))
                     .authenticated()
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/admin-settings/logo/{logoType}"))
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/admin-settings/logo/{logoType}"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(POST, "/api/management/v1/admin-settings/logo/{logoType}"))
+                    .requestMatchers(pathPattern(POST, "/api/management/v1/admin-settings/logo/{logoType}"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(DELETE, "/api/management/v1/admin-settings/logo/{logoType}"))
+                    .requestMatchers(pathPattern(DELETE, "/api/management/v1/admin-settings/logo/{logoType}"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "/api/v1/admin-settings/feature-toggles"))
+                    .requestMatchers(pathPattern(GET, "/api/v1/admin-settings/feature-toggles"))
                     .authenticated()
-                    .requestMatchers(antMatcher(PUT, "/api/management/v1/admin-settings/feature-toggles"))
+                    .requestMatchers(pathPattern(PUT, "/api/management/v1/admin-settings/feature-toggles"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(DELETE, "/api/management/v1/admin-settings/feature-toggles/{key}"))
+                    .requestMatchers(pathPattern(DELETE, "/api/management/v1/admin-settings/feature-toggles/{key}"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "/api/v1/admin-settings/accent-colors"))
+                    .requestMatchers(pathPattern(GET, "/api/v1/admin-settings/accent-colors"))
                     .authenticated()
-                    .requestMatchers(antMatcher(PUT, "/api/management/v1/admin-settings/accent-colors"))
+                    .requestMatchers(pathPattern(PUT, "/api/management/v1/admin-settings/accent-colors"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "/api/v1/admin-settings/menu-configuration"))
+                    .requestMatchers(pathPattern(GET, "/api/v1/admin-settings/menu-configuration"))
                     .authenticated()
-                    .requestMatchers(antMatcher(PUT, "/api/management/v1/admin-settings/menu-configuration"))
+                    .requestMatchers(pathPattern(PUT, "/api/management/v1/admin-settings/menu-configuration"))
                     .hasAuthority(ADMIN)
             }
         } catch (e: Exception) {

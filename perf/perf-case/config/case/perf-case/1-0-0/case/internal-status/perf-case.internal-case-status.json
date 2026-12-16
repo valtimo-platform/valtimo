@@ -1,0 +1,7 @@
+[
+    { "key": "nieuw", "title": "Nieuw", "retentionPeriodInDays": -1, "visibleInCaseListByDefault": true, "color": "BLUE" },
+    { "key": "in-behandeling", "title": "In behandeling", "retentionPeriodInDays": -1, "visibleInCaseListByDefault": true, "color": "PURPLE" },
+    { "key": "wacht-op-info", "title": "Wacht op informatie", "retentionPeriodInDays": -1, "visibleInCaseListByDefault": true, "color": "GREEN" },
+    { "key": "afgerond", "title": "Afgerond", "retentionPeriodInDays": -1, "visibleInCaseListByDefault": true, "color": "GRAY" },
+    { "key": "gearchiveerd", "title": "Gearchiveerd", "retentionPeriodInDays": -1, "visibleInCaseListByDefault": false, "color": "TEAL" }
+]

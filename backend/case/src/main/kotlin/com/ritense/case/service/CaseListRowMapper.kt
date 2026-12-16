@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2025 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ package com.ritense.case.service
 
 import tools.jackson.core.JsonPointer
 import tools.jackson.databind.JsonNode
-import tools.jackson.module.kotlin.jacksonObjectMapper
+import com.ritense.valtimo.contract.json.MapperSingleton
 import tools.jackson.module.kotlin.treeToValue
 import com.ritense.case.domain.CaseListColumn
 import com.ritense.case.web.rest.dto.CaseListRowDto
@@ -56,7 +56,7 @@ class CaseListRowMapper {
 
     private fun JsonNode.toValue(): Any? =
         if (isMissingNode || isNull) null
-        else jacksonObjectMapper().treeToValue(this)
+        else MapperSingleton.get().treeToValue(this)
 
     private fun toJsonPointer(path: String): JsonPointer {
         return JsonPointer.valueOf(

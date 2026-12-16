@@ -54,7 +54,6 @@ dependencies {
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.liquibase:liquibase-core"
-    testImplementation "org.liquibase.ext:liquibase-hibernate7:${liquibaseHibernate7Version}"
     testImplementation "org.springframework.security:spring-security-test"
     testImplementation "org.mockito.kotlin:mockito-kotlin:${mockitoKotlinVersion}"
     testImplementation project(':backend:test-utils-common')

@@ -57,8 +57,6 @@ dependencies {
 
     implementation "tools.jackson.module:jackson-module-blackbird"
     implementation "tools.jackson.module:jackson-module-kotlin"
-
-    implementation "org.liquibase.ext:liquibase-hibernate7:${liquibaseHibernate7Version}"
     implementation "org.jetbrains.kotlin:kotlin-reflect"
     implementation "io.github.oshai:kotlin-logging:${kotlinLoggingVersion}"
     implementation "com.github.erosb:everit-json-schema:${everitJsonSchemaVersion}"
