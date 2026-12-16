@@ -21,7 +21,14 @@ import {CaseManagementConfigurationModalComponent} from './case-management-confi
 
 describe('CaseManagementConfigurationModalComponent', () => {
   const PARAMS = {caseDefinitionKey: 'permit', caseDefinitionVersionTag: '1.0.0'};
-  const ITEM = {key: 'api-url', defaultValue: 'https://a', environmentValue: null};
+  const ITEM = {
+    key: 'api-url',
+    type: 'text' as const,
+    defaultValue: 'https://a',
+    environmentValue: null,
+  };
+  const TRANSLATE = {stream: () => of({})} as any;
+  const DESTROY_REF = {onDestroy: () => () => {}} as any;
 
   let api: jasmine.SpyObj<any>;
   let component: CaseManagementConfigurationModalComponent;
@@ -39,7 +46,12 @@ describe('CaseManagementConfigurationModalComponent', () => {
     ]);
     api.createConfiguration.and.returnValue(of(ITEM));
     api.updateConfiguration.and.returnValue(of(ITEM));
-    component = new CaseManagementConfigurationModalComponent(api, new FormBuilder());
+    component = new CaseManagementConfigurationModalComponent(
+      api,
+      new FormBuilder(),
+      TRANSLATE,
+      DESTROY_REF
+    );
     component.params = PARAMS;
     component.usedKeys = ['api-url'];
   });
@@ -47,7 +59,7 @@ describe('CaseManagementConfigurationModalComponent', () => {
   it('rejects a blank key, a key with whitespace or URL-reserved characters and a key already in use', () => {
     open(null);
 
-    for (const key of ['', '   ', 'api url', 'api/url', 'api%url', 'api;url', 'api-url']) {
+    for (const key of ['', '   ', 'api url', 'api/url', 'api%url', 'api;url', '.', '..', 'api-url']) {
       component.key.setValue(key);
       expect(component.key.valid).withContext(key).toBeFalse();
     }
@@ -56,19 +68,54 @@ describe('CaseManagementConfigurationModalComponent', () => {
     expect(component.key.valid).toBeTrue();
   });
 
-  it('creates a declaration with an empty default value', () => {
+  it('creates a declaration without a default value when it is left empty', () => {
     open(null);
-    component.formGroup.setValue({key: 'new-key', defaultValue: ''});
+    component.formGroup.setValue({key: 'new-key', type: 'text', defaultValue: ''});
 
     component.save();
 
     expect(api.createConfiguration).toHaveBeenCalledWith(PARAMS, {
       key: 'new-key',
-      defaultValue: '',
+      type: 'text',
+      defaultValue: null,
     });
   });
 
-  it('fixes the key when editing and sends only the default value', () => {
+  it('creates a typed declaration and sends no default value when it is blank', () => {
+    open(null);
+    component.formGroup.setValue({key: 'max-attempts', type: 'number', defaultValue: ' '});
+
+    component.save();
+
+    expect(api.createConfiguration).toHaveBeenCalledWith(PARAMS, {
+      key: 'max-attempts',
+      type: 'number',
+      defaultValue: null,
+    });
+  });
+
+  it('refuses a default value that does not match the type', () => {
+    open(null);
+    component.formGroup.patchValue({key: 'max-attempts', type: 'number'});
+
+    component.formGroup.controls.defaultValue.setValue('drie');
+    expect(component.formGroup.invalid).toBeTrue();
+
+    component.formGroup.controls.defaultValue.setValue('3');
+    expect(component.formGroup.valid).toBeTrue();
+  });
+
+  it('clears a default value that does not fit a newly chosen type', () => {
+    open(null);
+    component.formGroup.patchValue({key: 'enabled', defaultValue: 'ja'});
+
+    component.formGroup.controls.type.setValue('boolean');
+
+    expect(component.$type()).toBe('boolean');
+    expect(component.formGroup.controls.defaultValue.value).toBe('');
+  });
+
+  it('fixes the key when editing and sends the type and default value', () => {
     open(ITEM);
 
     expect(component.$isEdit()).toBeTrue();
@@ -78,6 +125,7 @@ describe('CaseManagementConfigurationModalComponent', () => {
     component.save();
 
     expect(api.updateConfiguration).toHaveBeenCalledWith(PARAMS, 'api-url', {
+      type: 'text',
       defaultValue: 'https://b',
     });
   });

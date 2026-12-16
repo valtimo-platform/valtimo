@@ -16,8 +16,11 @@
 
 package com.ritense.case_.caseconfiguration.service
 
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
+
 data class CaseConfigurationItem(
     val key: String,
+    val type: CaseConfigurationValueType,
     val defaultValue: String?,
     val environmentValue: String?,
 )

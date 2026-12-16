@@ -27,10 +27,10 @@ import {CaseDetailsManagementConfigurationPage} from './page';
 
 test.use({storageState: undefined});
 
-// The list renders an empty cell as a dash.
-const EMPTY_VALUE = '-';
+const DEFAULT_SOURCE = 'Default value';
+const ENVIRONMENT_SOURCE = 'Environment value';
 
-// Tests share one page and depend on each other (add → edit → set → clear → delete).
+// Tests share one page and depend on each other (add → edit → set → use default → delete).
 test.describe.configure({mode: 'serial'});
 
 test.describe('Case details management — Configuration', () => {
@@ -91,7 +91,7 @@ test.describe('Case details management — Configuration', () => {
       await configurationPage.addDeclaration(testData.key, testData.defaultValue);
 
       // Assert
-      await configurationPage.assertRow(testData.key, testData.defaultValue, EMPTY_VALUE);
+      await configurationPage.assertRow(testData.key, testData.defaultValue, DEFAULT_SOURCE);
     });
 
     test('Edit the default value', async () => {
@@ -99,28 +99,31 @@ test.describe('Case details management — Configuration', () => {
       await configurationPage.editDefaultValue(testData.key, testData.updatedDefaultValue);
 
       // Assert
-      await configurationPage.assertRow(testData.key, testData.updatedDefaultValue, EMPTY_VALUE);
+      await configurationPage.assertRow(testData.key, testData.updatedDefaultValue, DEFAULT_SOURCE);
     });
 
-    test('Set an environment value that survives a reload', async () => {
+    test('Clicking a row sets the environment value, which survives a reload', async () => {
       // Act
-      await configurationPage.setEnvironmentValue(testData.key, testData.environmentValue);
+      await configurationPage.setEnvironmentValueByRowClick(
+        testData.key,
+        testData.environmentValue
+      );
       await configurationPage.reload();
 
       // Assert
       await configurationPage.assertRow(
         testData.key,
-        testData.updatedDefaultValue,
-        testData.environmentValue
+        testData.environmentValue,
+        ENVIRONMENT_SOURCE
       );
     });
 
-    test('Clear the environment value', async () => {
+    test('Use the default value again from the environment value dialog', async () => {
       // Act
-      await configurationPage.clearEnvironmentValue(testData.key);
+      await configurationPage.useDefaultValueFromDialog(testData.key);
 
       // Assert
-      await configurationPage.assertRow(testData.key, testData.updatedDefaultValue, EMPTY_VALUE);
+      await configurationPage.assertRow(testData.key, testData.updatedDefaultValue, DEFAULT_SOURCE);
     });
 
     test('Delete the configuration', async () => {
@@ -138,36 +141,44 @@ test.describe('Case details management — Configuration', () => {
       await configurationPage.goToConfiguration(FINAL_CASE_KEY, FINAL_CASE_VERSION);
 
       // Assert
-      await configurationPage.assertRow(FINAL_CONFIGURATION_KEY, FINAL_CONFIGURATION_DEFAULT, EMPTY_VALUE);
+      await configurationPage.assertRow(
+        FINAL_CONFIGURATION_KEY,
+        FINAL_CONFIGURATION_DEFAULT,
+        DEFAULT_SOURCE
+      );
       await expect(configurationPage.addButton).toHaveCount(0);
       const row = configurationPage.row(FINAL_CONFIGURATION_KEY);
       await row.openActionMenu();
-      expect(await row.actionLabels()).toEqual([
-        'Set environment value',
-        'Clear environment value',
-      ]);
+      expect(await row.actionLabels()).toEqual(['Set environment value', 'Use default value']);
       await page.keyboard.press('Escape');
     });
 
     test('Set an environment value that survives a reload', async () => {
       // Act
-      await configurationPage.setEnvironmentValue(FINAL_CONFIGURATION_KEY, testData.environmentValue);
+      await configurationPage.setEnvironmentValue(
+        FINAL_CONFIGURATION_KEY,
+        testData.environmentValue
+      );
       await configurationPage.reload();
 
       // Assert
       await configurationPage.assertRow(
         FINAL_CONFIGURATION_KEY,
-        FINAL_CONFIGURATION_DEFAULT,
-        testData.environmentValue
+        testData.environmentValue,
+        ENVIRONMENT_SOURCE
       );
     });
 
-    test('Clear the environment value', async () => {
+    test('Use the default value again from the action menu', async () => {
       // Act
-      await configurationPage.clearEnvironmentValue(FINAL_CONFIGURATION_KEY);
+      await configurationPage.useDefaultValue(FINAL_CONFIGURATION_KEY);
 
       // Assert
-      await configurationPage.assertRow(FINAL_CONFIGURATION_KEY, FINAL_CONFIGURATION_DEFAULT, EMPTY_VALUE);
+      await configurationPage.assertRow(
+        FINAL_CONFIGURATION_KEY,
+        FINAL_CONFIGURATION_DEFAULT,
+        DEFAULT_SOURCE
+      );
     });
   });
 });

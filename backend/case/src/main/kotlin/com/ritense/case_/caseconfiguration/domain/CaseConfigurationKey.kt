@@ -20,7 +20,7 @@ object CaseConfigurationKey {
     const val MAX_KEY_LENGTH = 255
     const val MAX_VALUE_LENGTH = 4000
     // Keys travel as a URL path segment, so only characters that need no encoding
-    private val KEY_PATTERN = Regex("^[A-Za-z0-9_.-]+$")
+    private val KEY_PATTERN = Regex("^(?!\\.+$)[A-Za-z0-9_.-]+$")
 
     fun validate(key: String) {
         require(key.isNotBlank()) { "Configuration key was blank!" }

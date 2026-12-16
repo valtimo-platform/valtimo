@@ -1671,12 +1671,8 @@
     },
     "configuration": {
       "add": "Add configuration",
-      "edit": "Edit configuration",
       "setEnvironmentValue": "Set environment value",
-      "clearEnvironmentValue": "Clear environment value",
-      "clear": "Clear",
-      "clearEnvironmentValueText": "Are you sure you want to clear the environment value? The default value will be used again in this environment.",
-      "deleteText": "Are you sure you want to delete this configuration? This action cannot be undone.",
+      "deleteText": "Are you sure you want to delete this configuration? If no other version uses this key, its environment value is deleted too. This action cannot be undone.",
       "environmentValueDescription": "The environment value applies to this environment only and overrides the default value. It is not part of the case definition. Leave it empty to use the default value.",
       "keyHelperText": "The key cannot be changed after creation",
       "keyInvalid": "The key is required and may only contain letters, digits, '.', '_' and '-'",
@@ -1684,16 +1680,34 @@
       "defaultValueHelperText": "Optional",
       "columns": {
         "key": "Key",
+        "type": "Type",
         "defaultValue": "Default value",
-        "environmentValue": "Environment value"
+        "environmentValue": "Environment value",
+        "valueInUse": "Value in this environment",
+        "source": "Source"
       },
       "noResults": {
-        "title": "No configuration declared",
-        "description": "Click here to declare a configuration for this case type"
+        "title": "No configuration yet",
+        "description": "Click here to add configuration to this case definition"
       },
       "noResultsFinalVersion": {
-        "description": "No configuration has been declared for this case type version."
-      }
+        "description": "This version of the case definition has no configuration."
+      },
+      "type": "Type",
+      "typeHelperText": "Processes receive the value as this type",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "boolean": "Yes/no",
+        "json": "JSON"
+      },
+      "noValue": "No value",
+      "invalidNumber": "Value is not a valid number",
+      "invalidJson": "Value is not valid JSON",
+      "editDefinition": "Edit definition",
+      "useDefaultValue": "Use default value",
+      "useDefaultValueText": "The environment value will be removed. In this environment, {{value}} will be used again.",
+      "useDefaultValueNoDefaultText": "The environment value will be removed. This key has no default value, so processes in this environment will get no value."
     },
     "draftWarning": {
       "title": "Not linked to a version of the case",

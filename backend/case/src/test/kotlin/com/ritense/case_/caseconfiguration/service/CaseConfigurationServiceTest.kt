@@ -23,6 +23,11 @@ import com.ritense.case_.caseconfiguration.domain.CaseConfigurationDeclaration
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationDeclarationId
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationEnvironmentValue
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationEnvironmentValueId
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.BOOLEAN
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.JSON
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.NUMBER
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.TEXT
 import com.ritense.case_.caseconfiguration.exception.CaseConfigurationAlreadyExistsException
 import com.ritense.case_.caseconfiguration.exception.CaseConfigurationNotFoundException
 import com.ritense.case_.caseconfiguration.repository.CaseConfigurationDeclarationRepository
@@ -124,7 +129,7 @@ class CaseConfigurationServiceTest {
     fun `should refuse a key that cannot be addressed as a URL path segment`() {
         val service = service(draftEnvironment = true, final = false)
 
-        listOf("mail/provider", "mail%provider", "mail;provider", "mail\\provider", "mail?provider", "mail#provider").forEach { key ->
+        listOf("mail/provider", "mail%provider", "mail;provider", "mail\\provider", "mail?provider", "mail#provider", ".", "..").forEach { key ->
             assertThrows<IllegalArgumentException>(key) { service.createDeclaration(caseDefinitionId, key, null) }
         }
         verify(declarationRepository, never()).save(any<CaseConfigurationDeclaration>())
@@ -150,7 +155,7 @@ class CaseConfigurationServiceTest {
         verify(environmentValueRepository).save(captor.capture())
         assertThat(captor.firstValue.id).isEqualTo(CaseConfigurationEnvironmentValueId("mail-case", "notificationEmail"))
         assertThat(captor.firstValue.value).isEqualTo("afdeling@example.com")
-        assertThat(item).isEqualTo(CaseConfigurationItem("notificationEmail", "test@example.com", "afdeling@example.com"))
+        assertThat(item).isEqualTo(CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", "afdeling@example.com"))
         verify(declarationRepository, never()).save(any<CaseConfigurationDeclaration>())
     }
 
@@ -177,7 +182,7 @@ class CaseConfigurationServiceTest {
 
         verify(environmentValueRepository, never()).save(any<CaseConfigurationEnvironmentValue>())
         verify(environmentValueRepository).deleteById(id)
-        assertThat(item).isEqualTo(CaseConfigurationItem("notificationEmail", "test@example.com", null))
+        assertThat(item).isEqualTo(CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", null))
         assertThat(service.resolveValue(caseDefinitionId, "notificationEmail")).isEqualTo("test@example.com")
     }
 
@@ -263,10 +268,122 @@ class CaseConfigurationServiceTest {
         verify(environmentValueRepository).deleteAll(listOf(orphaned))
     }
 
-    private fun declare(key: String, defaultValue: String?) {
+    @Test
+    fun `should create a declaration with a type and refuse a default value of another type`() {
+        val service = service(draftEnvironment = true, final = false)
+
+        service.createDeclaration(caseDefinitionId, "maxAttempts", "3", NUMBER)
+
+        val captor = argumentCaptor<CaseConfigurationDeclaration>()
+        verify(declarationRepository).save(captor.capture())
+        assertThat(captor.firstValue.type).isEqualTo(NUMBER)
+        assertThrows<IllegalArgumentException> { service.createDeclaration(caseDefinitionId, "enabled", "ja", BOOLEAN) }
+    }
+
+    @Test
+    fun `should keep the type when an update names none and change it when it does`() {
+        val service = service(draftEnvironment = true, final = false)
+        declare("maxAttempts", "3", NUMBER)
+
+        assertThat(service.updateDeclaration(caseDefinitionId, "maxAttempts", "4").type).isEqualTo(NUMBER)
+        assertThat(service.updateDeclaration(caseDefinitionId, "maxAttempts", "vier", TEXT).type).isEqualTo(TEXT)
+        assertThrows<IllegalArgumentException> { service.updateDeclaration(caseDefinitionId, "maxAttempts", "vier") }
+    }
+
+    @Test
+    fun `should refuse an environment value that does not match the type`() {
+        val service = service(draftEnvironment = false, final = true)
+        declare("extraProcesses", "[]", JSON)
+
+        assertThrows<IllegalArgumentException> { service.setEnvironmentValue(caseDefinitionId, "extraProcesses", "[{\"na\": }]") }
+        verify(environmentValueRepository, never()).save(any<CaseConfigurationEnvironmentValue>())
+
+        val item = service.setEnvironmentValue(caseDefinitionId, "extraProcesses", "[{\"na\": \"x\"}]")
+        assertThat(item).isEqualTo(CaseConfigurationItem("extraProcesses", JSON, "[]", "[{\"na\":\"x\"}]"))
+    }
+
+    @Test
+    fun `should refuse an environment value that does not fit the type another version declares`() {
+        val service = service(draftEnvironment = false, final = true)
+        declare("enabled", null, NUMBER)
+        val otherVersion = CaseDefinitionId.of("mail-case", "0.9.0")
+        whenever(declarationRepository.findAllByIdCaseDefinitionIdKey("mail-case")).thenReturn(
+            listOf(CaseConfigurationDeclaration(CaseConfigurationDeclarationId(otherVersion, "enabled"), null, BOOLEAN))
+        )
+
+        val exception = assertThrows<IllegalArgumentException> { service.setEnvironmentValue(caseDefinitionId, "enabled", "5") }
+
+        assertThat(exception.message).contains("boolean").contains("mail-case:0.9.0")
+        verify(environmentValueRepository, never()).save(any<CaseConfigurationEnvironmentValue>())
+    }
+
+    @Test
+    fun `should refuse a type change the environment value does not fit, unless deploying`() {
+        val service = service(draftEnvironment = true, final = false)
+        declare("maxAttempts", null, TEXT)
+        setEnvironmentValue("maxAttempts", "drie")
+
+        val exception = assertThrows<IllegalArgumentException> {
+            service.updateDeclaration(caseDefinitionId, "maxAttempts", null, NUMBER)
+        }
+
+        assertThat(exception.message).contains("maxAttempts").contains("number")
+        assertThat(service.updateDeclaration(caseDefinitionId, "maxAttempts", null, NUMBER, checkEnvironmentValue = false).type)
+            .isEqualTo(NUMBER)
+    }
+
+    @Test
+    fun `should refuse a new declaration the environment value of another version does not fit`() {
+        val service = service(draftEnvironment = true, final = false)
+        setEnvironmentValue("maxAttempts", "drie")
+
+        assertThrows<IllegalArgumentException> { service.createDeclaration(caseDefinitionId, "maxAttempts", null, NUMBER) }
+        verify(declarationRepository, never()).save(any<CaseConfigurationDeclaration>())
+    }
+
+    @Test
+    fun `should store JSON compact`() {
+        val service = service(draftEnvironment = false, final = true)
+        declare("extraProcesses", null, JSON)
+
+        val item = service.setEnvironmentValue(caseDefinitionId, "extraProcesses", "[\n  {\n    \"na\": \"x\"\n  }\n]")
+
+        assertThat(item.environmentValue).isEqualTo("[{\"na\":\"x\"}]")
+    }
+
+    @Test
+    fun `should resolve a typed value`() {
+        val service = service(draftEnvironment = false, final = true)
+        declare("enabled", "false", BOOLEAN)
+        declare("maxAttempts", "3", NUMBER)
+        declare("extraProcesses", "[]", JSON)
+        setEnvironmentValue("enabled", "true")
+
+        assertThat(service.resolveValue(caseDefinitionId, "enabled")).isEqualTo(true)
+        assertThat(service.resolveValue(caseDefinitionId, "maxAttempts")).isEqualTo(3)
+        assertThat(service.resolveValue(caseDefinitionId, "extraProcesses")).isEqualTo(emptyList<Any>())
+    }
+
+    @Test
+    fun `should fail resolving an environment value another version stored for another type`() {
+        val service = service(draftEnvironment = false, final = true)
+        declare("maxAttempts", "3", NUMBER)
+        setEnvironmentValue("maxAttempts", "drie")
+
+        val exception = assertThrows<IllegalStateException> { service.resolveValue(caseDefinitionId, "maxAttempts") }
+
+        assertThat(exception.message).contains("maxAttempts").contains("number").contains("mail-case:1.0.0")
+    }
+
+    private fun declare(key: String, defaultValue: String?, type: CaseConfigurationValueType = TEXT) {
         val id = CaseConfigurationDeclarationId(caseDefinitionId, key)
         whenever(declarationRepository.existsById(id)).thenReturn(true)
-        whenever(declarationRepository.findById(id)).thenReturn(Optional.of(CaseConfigurationDeclaration(id, defaultValue)))
+        whenever(declarationRepository.findById(id)).thenReturn(Optional.of(CaseConfigurationDeclaration(id, defaultValue, type)))
+    }
+
+    private fun setEnvironmentValue(key: String, value: String) {
+        val id = CaseConfigurationEnvironmentValueId("mail-case", key)
+        whenever(environmentValueRepository.findById(id)).thenReturn(Optional.of(CaseConfigurationEnvironmentValue(id, value)))
     }
 
     private fun service(draftEnvironment: Boolean, final: Boolean): CaseConfigurationService {

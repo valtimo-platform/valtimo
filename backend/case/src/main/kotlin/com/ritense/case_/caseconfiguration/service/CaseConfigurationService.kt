@@ -23,6 +23,7 @@ import com.ritense.case_.caseconfiguration.domain.CaseConfigurationDeclaration
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationDeclarationId
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationEnvironmentValue
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationEnvironmentValueId
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
 import com.ritense.case_.caseconfiguration.exception.CaseConfigurationAlreadyExistsException
 import com.ritense.case_.caseconfiguration.exception.CaseConfigurationNotFoundException
 import com.ritense.case_.caseconfiguration.repository.CaseConfigurationDeclarationRepository
@@ -64,41 +65,72 @@ class CaseConfigurationService(
         val environmentValues = environmentValueRepository.findAllByIdCaseDefinitionKey(caseDefinitionId.key)
             .associate { it.id.key to it.value }
         return getDeclarations(caseDefinitionId).map {
-            CaseConfigurationItem(it.id.key, it.defaultValue, environmentValues[it.id.key])
+            CaseConfigurationItem(it.id.key, it.type, it.defaultValue, environmentValues[it.id.key])
         }
     }
 
     @Transactional(readOnly = true)
     fun getConfiguration(caseDefinitionId: CaseDefinitionId, key: String): CaseConfigurationItem {
         val declaration = getDeclaration(caseDefinitionId, key)
-        return CaseConfigurationItem(key, declaration.defaultValue, findEnvironmentValue(caseDefinitionId.key, key))
+        return CaseConfigurationItem(key, declaration.type, declaration.defaultValue, findEnvironmentValue(caseDefinitionId.key, key))
     }
 
     @Transactional(readOnly = true)
-    fun resolveValue(caseDefinitionId: CaseDefinitionId, key: String): String? {
+    fun resolveValue(caseDefinitionId: CaseDefinitionId, key: String): Any? {
         val declaration = getDeclaration(caseDefinitionId, key)
-        return findEnvironmentValue(caseDefinitionId.key, key) ?: declaration.defaultValue
+        val environmentValue = findEnvironmentValue(caseDefinitionId.key, key)
+            ?: return declaration.defaultValue?.let(declaration.type::parse)
+        // Environment value is shared across versions, so another version may have declared another type
+        return try {
+            declaration.type.parse(environmentValue)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalStateException(
+                "Environment value of configuration key '$key' does not match type '${declaration.type.value}' " +
+                    "declared on case definition '$caseDefinitionId'", e
+            )
+        }
     }
 
     fun exists(caseDefinitionId: CaseDefinitionId, key: String): Boolean {
         return declarationRepository.existsById(CaseConfigurationDeclarationId(caseDefinitionId, key))
     }
 
-    fun createDeclaration(caseDefinitionId: CaseDefinitionId, key: String, defaultValue: String?): CaseConfigurationDeclaration {
+    fun createDeclaration(
+        caseDefinitionId: CaseDefinitionId,
+        key: String,
+        defaultValue: String?,
+        type: CaseConfigurationValueType = CaseConfigurationValueType.TEXT,
+        checkEnvironmentValue: Boolean = true,
+    ): CaseConfigurationDeclaration {
         denyManagementOperation()
         caseDefinitionChecker.assertCanUpdateCaseDefinition(caseDefinitionId)
         val id = CaseConfigurationDeclarationId(caseDefinitionId, key)
         if (declarationRepository.existsById(id)) {
             throw CaseConfigurationAlreadyExistsException(key, caseDefinitionId)
         }
-        return declarationRepository.save(CaseConfigurationDeclaration(id, defaultValue))
+        if (checkEnvironmentValue) {
+            assertEnvironmentValueMatches(caseDefinitionId.key, key, type)
+        }
+        return declarationRepository.save(CaseConfigurationDeclaration(id, defaultValue?.let(type::normalize), type))
     }
 
-    fun updateDeclaration(caseDefinitionId: CaseDefinitionId, key: String, defaultValue: String?): CaseConfigurationDeclaration {
+    fun updateDeclaration(
+        caseDefinitionId: CaseDefinitionId,
+        key: String,
+        defaultValue: String?,
+        type: CaseConfigurationValueType? = null,
+        checkEnvironmentValue: Boolean = true,
+    ): CaseConfigurationDeclaration {
         denyManagementOperation()
         caseDefinitionChecker.assertCanUpdateCaseDefinition(caseDefinitionId)
         val declaration = getDeclaration(caseDefinitionId, key)
-        return declarationRepository.save(declaration.copy(defaultValue = defaultValue))
+        val newType = type ?: declaration.type
+        if (checkEnvironmentValue && newType != declaration.type) {
+            assertEnvironmentValueMatches(caseDefinitionId.key, key, newType)
+        }
+        return declarationRepository.save(
+            declaration.copy(defaultValue = defaultValue?.let(newType::normalize), type = newType)
+        )
     }
 
     fun deleteDeclaration(caseDefinitionId: CaseDefinitionId, key: String) {
@@ -109,7 +141,9 @@ class CaseConfigurationService(
     }
 
     fun copyDeclarations(from: CaseDefinitionId, to: CaseDefinitionId) {
-        getDeclarations(from).forEach { createDeclaration(to, it.id.key, it.defaultValue) }
+        getDeclarations(from).forEach {
+            createDeclaration(to, it.id.key, it.defaultValue, it.type, checkEnvironmentValue = false)
+        }
     }
 
     fun deleteAll(caseDefinitionId: CaseDefinitionId) {
@@ -125,12 +159,26 @@ class CaseConfigurationService(
         val declaration = getDeclaration(caseDefinitionId, key)
         if (value.isBlank()) {
             clearEnvironmentValue(caseDefinitionId, key)
-            return CaseConfigurationItem(key, declaration.defaultValue, null)
+            return CaseConfigurationItem(key, declaration.type, declaration.defaultValue, null)
         }
+        // The value applies to every version, so it has to fit the type each version declares
+        (listOf(declaration) + declarationRepository.findAllByIdCaseDefinitionIdKey(caseDefinitionId.key))
+            .filter { it.id.key == key }
+            .distinctBy { it.id }
+            .forEach {
+                try {
+                    it.type.validate(value)
+                } catch (e: IllegalArgumentException) {
+                    throw IllegalArgumentException(
+                        "${e.message}, as declared on case definition '${it.id.caseDefinitionId}'", e
+                    )
+                }
+            }
+        val normalized = declaration.type.normalize(value)
         environmentValueRepository.save(
-            CaseConfigurationEnvironmentValue(CaseConfigurationEnvironmentValueId(caseDefinitionId.key, key), value)
+            CaseConfigurationEnvironmentValue(CaseConfigurationEnvironmentValueId(caseDefinitionId.key, key), normalized)
         )
-        return CaseConfigurationItem(key, declaration.defaultValue, value)
+        return CaseConfigurationItem(key, declaration.type, declaration.defaultValue, normalized)
     }
 
     fun clearEnvironmentValue(caseDefinitionId: CaseDefinitionId, key: String) {
@@ -149,6 +197,18 @@ class CaseConfigurationService(
         environmentValueRepository.deleteAll(
             environmentValueRepository.findAllByIdCaseDefinitionKey(caseDefinitionKey).filter { it.id.key !in declaredKeys }
         )
+    }
+
+    private fun assertEnvironmentValueMatches(caseDefinitionKey: String, key: String, type: CaseConfigurationValueType) {
+        val environmentValue = findEnvironmentValue(caseDefinitionKey, key) ?: return
+        try {
+            type.validate(environmentValue)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException(
+                "The environment value of configuration key '$key' is not a valid ${type.value}. " +
+                    "Change the environment value or use the default value first.", e
+            )
+        }
     }
 
     private fun assertCaseDefinitionExists(caseDefinitionId: CaseDefinitionId) {

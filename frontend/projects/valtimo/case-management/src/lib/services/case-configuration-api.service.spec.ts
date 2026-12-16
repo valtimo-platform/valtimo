@@ -24,7 +24,12 @@ import {CaseConfigurationApiService} from './case-configuration-api.service';
 describe('CaseConfigurationApiService', () => {
   const PARAMS = {caseDefinitionKey: 'permit', caseDefinitionVersionTag: '1.0.0'};
   const BASE = '/management/v1/case-definition/permit/version/1.0.0/configuration';
-  const ITEM = {key: 'api-url', defaultValue: 'https://a', environmentValue: null};
+  const ITEM = {
+    key: 'api-url',
+    type: 'text' as const,
+    defaultValue: 'https://a',
+    environmentValue: null,
+  };
 
   let service: CaseConfigurationApiService;
   let httpMock: HttpTestingController;
@@ -56,20 +61,24 @@ describe('CaseConfigurationApiService', () => {
   });
 
   it('createConfiguration POSTs key and default value', () => {
-    service.createConfiguration(PARAMS, {key: 'api-url', defaultValue: 'https://a'}).subscribe();
+    service
+      .createConfiguration(PARAMS, {key: 'api-url', type: 'text', defaultValue: 'https://a'})
+      .subscribe();
 
     const req = httpMock.expectOne(request => request.url.endsWith(BASE));
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({key: 'api-url', defaultValue: 'https://a'});
+    expect(req.request.body).toEqual({key: 'api-url', type: 'text', defaultValue: 'https://a'});
     req.flush(ITEM);
   });
 
   it('updateConfiguration PUTs the default value to the key', () => {
-    service.updateConfiguration(PARAMS, 'api-url', {defaultValue: 'https://b'}).subscribe();
+    service
+      .updateConfiguration(PARAMS, 'api-url', {type: 'text', defaultValue: 'https://b'})
+      .subscribe();
 
     const req = httpMock.expectOne(request => request.url.endsWith(`${BASE}/api-url`));
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({defaultValue: 'https://b'});
+    expect(req.request.body).toEqual({type: 'text', defaultValue: 'https://b'});
     req.flush(ITEM);
   });
 

@@ -166,10 +166,13 @@ export const CASE_MANAGEMENT_DOCUMENT_TEST_IDS = {
 export const CASE_MANAGEMENT_CONFIGURATION_TEST_IDS = {
   list: 'caseConfigurationList',
   addButton: 'caseConfigurationAddButton',
+  valueInUse: 'caseConfigurationValueInUse',
+  source: 'caseConfigurationSource',
 } as const;
 
 export const CASE_MANAGEMENT_CONFIGURATION_MODAL_TEST_IDS = {
   keyInput: 'caseConfigurationKeyInput',
+  typeDropdown: 'caseConfigurationTypeDropdown',
   defaultValueInput: 'caseConfigurationDefaultValueInput',
   cancelButton: 'caseConfigurationCancelButton',
   addConfirmButton: 'caseConfigurationAddConfirmButton',
@@ -179,6 +182,7 @@ export const CASE_MANAGEMENT_CONFIGURATION_MODAL_TEST_IDS = {
 export const CASE_MANAGEMENT_CONFIGURATION_ENVIRONMENT_VALUE_MODAL_TEST_IDS = {
   valueInput: 'caseConfigurationEnvironmentValueInput',
   cancelButton: 'caseConfigurationEnvironmentValueCancelButton',
+  useDefaultValueButton: 'caseConfigurationUseDefaultValueButton',
   saveButton: 'caseConfigurationEnvironmentValueSaveButton',
 } as const;
 

@@ -16,13 +16,32 @@
 
 package com.ritense.case_.caseconfiguration.importer
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationDeclaration
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
 
+// Default value is written as native JSON: a number, boolean or JSON value is not quoted
 data class CaseConfigurationDto(
     val key: String,
-    val defaultValue: String? = null,
+    val type: CaseConfigurationValueType = CaseConfigurationValueType.TEXT,
+    val defaultValue: JsonNode? = null,
 ) {
+    fun defaultValueAsString(): String? {
+        if (defaultValue == null || defaultValue.isNull) {
+            return null
+        }
+        return try {
+            type.fromNode(defaultValue)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException("Default value of configuration key '$key': ${e.message}", e)
+        }
+    }
+
     companion object {
-        fun of(declaration: CaseConfigurationDeclaration) = CaseConfigurationDto(declaration.id.key, declaration.defaultValue)
+        fun of(declaration: CaseConfigurationDeclaration) = CaseConfigurationDto(
+            declaration.id.key,
+            declaration.type,
+            declaration.defaultValue?.let(declaration.type::toNode),
+        )
     }
 }

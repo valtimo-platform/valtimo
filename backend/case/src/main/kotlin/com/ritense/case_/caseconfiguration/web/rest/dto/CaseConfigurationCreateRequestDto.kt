@@ -16,7 +16,10 @@
 
 package com.ritense.case_.caseconfiguration.web.rest.dto
 
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
+
 data class CaseConfigurationCreateRequestDto(
     val key: String,
+    val type: CaseConfigurationValueType = CaseConfigurationValueType.TEXT,
     val defaultValue: String? = null,
 )

@@ -14,7 +14,7 @@
   ~ limitations under the License.
   -->
 
-<cds-modal valtimoCdsModal size="sm" [open]="open" (close)="close()">
+<cds-modal valtimoCdsModal [open]="open" size="md" (close)="close()">
   <cds-modal-header [showCloseButton]="true" (closeSelect)="close()">
     <h3 cdsModalHeaderHeading>
       {{ 'caseManagement.configuration.setEnvironmentValue' | translate }}
@@ -34,21 +34,30 @@
       </cds-label>
 
       <cds-label [disabled]="true">
-        {{ 'caseManagement.configuration.columns.defaultValue' | translate }}
-
-        <input cdsText readonly [disabled]="true" [value]="item?.defaultValue ?? ''" />
-      </cds-label>
-
-      <cds-label>
-        {{ 'caseManagement.configuration.columns.environmentValue' | translate }}
+        {{ 'caseManagement.configuration.type' | translate }}
 
         <input
           cdsText
-          formControlName="value"
-          [attr.data-test-id]="testIds.valueInput"
-          [attr.modal-primary-focus]="true"
+          readonly
+          [disabled]="true"
+          [value]="item ? ('caseManagement.configuration.types.' + item.type | translate) : ''"
         />
       </cds-label>
+
+      <cds-label [disabled]="true">
+        {{ 'caseManagement.configuration.columns.defaultValue' | translate }}
+
+        <input cdsText readonly [disabled]="true" [value]="$defaultValue()" />
+      </cds-label>
+
+      <valtimo-case-management-configuration-value-field
+        [control]="formGroup.controls.value"
+        [disabled]="$disabled()"
+        [label]="'caseManagement.configuration.columns.environmentValue' | translate"
+        [primaryFocus]="true"
+        [testId]="testIds.valueInput"
+        [type]="item?.type ?? 'text'"
+      ></valtimo-case-management-configuration-value-field>
     </form>
   </section>
 
@@ -63,9 +72,18 @@
     </button>
 
     <button
+      cdsButton="secondary"
+      [attr.data-test-id]="testIds.useDefaultValueButton"
+      [disabled]="item?.environmentValue == null || $disabled()"
+      (click)="onUseDefaultValue()"
+    >
+      {{ 'caseManagement.configuration.useDefaultValue' | translate }}
+    </button>
+
+    <button
       cdsButton="primary"
       [attr.data-test-id]="testIds.saveButton"
-      [disabled]="$disabled()"
+      [disabled]="formGroup.invalid || $disabled()"
       (click)="save()"
     >
       {{ 'interface.save' | translate }}

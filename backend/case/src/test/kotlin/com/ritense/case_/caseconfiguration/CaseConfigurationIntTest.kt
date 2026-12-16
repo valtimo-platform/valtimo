@@ -16,12 +16,19 @@
 
 package com.ritense.case_.caseconfiguration
 
+import com.fasterxml.jackson.databind.node.BooleanNode
+import com.fasterxml.jackson.databind.node.IntNode
+import com.fasterxml.jackson.databind.node.TextNode
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import com.ritense.BaseIntegrationTest
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.case.service.CaseDefinitionService
 import com.ritense.case.web.rest.dto.CaseDefinitionDraftCreateRequest
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.BOOLEAN
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.JSON
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.NUMBER
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.TEXT
 import com.ritense.case_.caseconfiguration.exporter.CaseConfigurationExporter
 import com.ritense.case_.caseconfiguration.importer.CaseConfigurationDto
 import com.ritense.case_.caseconfiguration.repository.CaseConfigurationEnvironmentValueRepository
@@ -81,8 +88,8 @@ class CaseConfigurationIntTest @Autowired constructor(
             service.createDeclaration(caseDefinitionId, "mailProvider", "smtp")
             service.updateDeclaration(caseDefinitionId, "mailProvider", "api")
             assertThat(service.getConfiguration(caseDefinitionId)).containsExactly(
-                CaseConfigurationItem("mailProvider", "api", null),
-                CaseConfigurationItem("notificationEmail", "test@example.com", null),
+                CaseConfigurationItem("mailProvider", TEXT, "api", null),
+                CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", null),
             )
 
             service.deleteDeclaration(caseDefinitionId, "mailProvider")
@@ -101,7 +108,7 @@ class CaseConfigurationIntTest @Autowired constructor(
         }
 
         assertThat(service.getConfiguration(caseDefinitionId, "notificationEmail"))
-            .isEqualTo(CaseConfigurationItem("notificationEmail", "test@example.com", null))
+            .isEqualTo(CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", null))
     }
 
     @Test
@@ -129,12 +136,12 @@ class CaseConfigurationIntTest @Autowired constructor(
 
             service.setEnvironmentValue(caseDefinitionId, "notificationEmail", "afdeling@example.com")
             assertThat(service.getConfiguration(caseDefinitionId))
-                .containsExactly(CaseConfigurationItem("notificationEmail", "test@example.com", "afdeling@example.com"))
+                .containsExactly(CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", "afdeling@example.com"))
             assertThat(service.resolveValue(caseDefinitionId, "notificationEmail")).isEqualTo("afdeling@example.com")
 
             service.clearEnvironmentValue(caseDefinitionId, "notificationEmail")
             assertThat(service.getConfiguration(caseDefinitionId))
-                .containsExactly(CaseConfigurationItem("notificationEmail", "test@example.com", null))
+                .containsExactly(CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", null))
             assertThat(service.resolveValue(caseDefinitionId, "notificationEmail")).isEqualTo("test@example.com")
         }
     }
@@ -144,9 +151,42 @@ class CaseConfigurationIntTest @Autowired constructor(
         val configuration = service.getConfiguration(CaseDefinitionId.of("definition-test", "1.0.0"))
 
         assertThat(configuration).containsExactly(
-            CaseConfigurationItem("mailProvider", "smtp", null),
-            CaseConfigurationItem("notificationEmail", "test@example.com", null),
+            CaseConfigurationItem("extraProcesses", JSON, EXTRA_PROCESSES, null),
+            CaseConfigurationItem("mailProvider", TEXT, "smtp", null),
+            CaseConfigurationItem("maxAttempts", NUMBER, "3", null),
+            CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", null),
+            CaseConfigurationItem("socratesEnabled", BOOLEAN, "true", null),
         )
+    }
+
+    @Test
+    fun `should persist the type and resolve typed values`() {
+        val caseDefinitionId = CaseDefinitionId.of("definition-test", "1.0.0")
+        runWithoutAuthorization { service.setEnvironmentValue(caseDefinitionId, "socratesEnabled", "false") }
+        entityManager.flush()
+
+        val type = jdbcTemplate.queryForObject(
+            "SELECT value_type FROM case_configuration_declaration WHERE case_definition_key = ? AND configuration_key = ?",
+            String::class.java, "definition-test", "extraProcesses"
+        )
+        assertThat(type).isEqualTo("JSON")
+        assertThat(service.resolveValue(caseDefinitionId, "socratesEnabled")).isEqualTo(false)
+        assertThat(service.resolveValue(caseDefinitionId, "maxAttempts")).isEqualTo(3)
+        assertThat(service.resolveValue(caseDefinitionId, "extraProcesses")).isEqualTo(
+            listOf(mapOf("na" to "dienst-in-socrates-opgevoerd", "proces" to "dh-controle-socrates", "wachten" to true))
+        )
+    }
+
+    @Test
+    fun `should refuse an environment value that does not match the type`() {
+        val caseDefinitionId = CaseDefinitionId.of("definition-test", "1.0.0")
+
+        runWithoutAuthorization {
+            assertThrows<IllegalArgumentException> { service.setEnvironmentValue(caseDefinitionId, "maxAttempts", "drie") }
+            assertThrows<IllegalArgumentException> { service.setEnvironmentValue(caseDefinitionId, "socratesEnabled", "ja") }
+            assertThrows<IllegalArgumentException> { service.setEnvironmentValue(caseDefinitionId, "extraProcesses", "[{]") }
+        }
+        assertThat(environmentValueRepository.findAllByIdCaseDefinitionKey("definition-test")).isEmpty()
     }
 
     @Test
@@ -159,10 +199,11 @@ class CaseConfigurationIntTest @Autowired constructor(
         val file = result.exportFiles.single()
         assertThat(file.path).isEqualTo("config/case/definition-test/1-0-0/case/configuration/definition-test.case-configuration.json")
         assertThat(String(file.content)).doesNotContain("afdeling@example.com")
-        assertThat(jacksonObjectMapper().readValue<List<CaseConfigurationDto>>(file.content)).containsExactly(
-            CaseConfigurationDto("mailProvider", "smtp"),
-            CaseConfigurationDto("notificationEmail", "test@example.com"),
-        )
+        assertThat(jacksonObjectMapper().readValue<List<CaseConfigurationDto>>(file.content)).isEqualTo(EXPORTED)
+        val defaultValues = jacksonObjectMapper().readTree(file.content).associate { it["key"].asText() to it["defaultValue"] }
+        assertThat(defaultValues["maxAttempts"]!!.isNumber).isTrue()
+        assertThat(defaultValues["socratesEnabled"]!!.isBoolean).isTrue()
+        assertThat(defaultValues["extraProcesses"]!!.isArray).isTrue()
     }
 
     @Test
@@ -191,10 +232,7 @@ class CaseConfigurationIntTest @Autowired constructor(
             )
         }
 
-        assertThat(service.getDeclarations(newVersion).map { CaseConfigurationDto.of(it) }).containsExactly(
-            CaseConfigurationDto("mailProvider", "smtp"),
-            CaseConfigurationDto("notificationEmail", "test@example.com"),
-        )
+        assertThat(service.getDeclarations(newVersion).map { CaseConfigurationDto.of(it) }).isEqualTo(EXPORTED)
         assertThat(service.resolveValue(newVersion, "notificationEmail")).isEqualTo("afdeling@example.com")
         assertThat(service.resolveValue(newVersion, "mailProvider")).isEqualTo("smtp")
     }
@@ -210,7 +248,7 @@ class CaseConfigurationIntTest @Autowired constructor(
         val draft = createDraft("config-copy", "1.1.0", basedOn.versionTag.version)
 
         assertThat(service.getConfiguration(draft))
-            .containsExactly(CaseConfigurationItem("notificationEmail", "test@example.com", null))
+            .containsExactly(CaseConfigurationItem("notificationEmail", TEXT, "test@example.com", null))
     }
 
     @Test
@@ -244,6 +282,28 @@ class CaseConfigurationIntTest @Autowired constructor(
         assertThat(environmentValueRepository.findAllByIdCaseDefinitionKey("config-delete-last")).isEmpty()
     }
 
+    @Test
+    fun `should refuse an import file with a default value of another type`() {
+        val exception = assertThrows<Exception> {
+            runWithoutAuthorization {
+                valtimoImportService.importCaseDefinition(
+                    listOf(
+                        "/case/definition/config-import-type.case-definition.json" to ByteArrayResource(
+                            """{"key": "config-import-type", "name": "Import type", "versionTag": "1.0.0"}""".toByteArray()
+                        ),
+                        "/case/configuration/config-import-type.case-configuration.json" to ByteArrayResource(
+                            """[{"key": "maxAttempts", "type": "number", "defaultValue": true}]""".toByteArray()
+                        ),
+                    ),
+                    emptyList()
+                )
+            }
+        }
+
+        assertThat(generateSequence(exception as Throwable) { it.cause }.mapNotNull { it.message }.joinToString())
+            .contains("maxAttempts").contains("number")
+    }
+
     private fun createDraft(key: String, version: String, basedOnVersion: String? = null): CaseDefinitionId {
         return runWithoutAuthorization {
             caseDefinitionService.createCaseDefinitionDraft(
@@ -255,5 +315,16 @@ class CaseConfigurationIntTest @Autowired constructor(
                 )
             ).id
         }
+    }
+
+    private companion object {
+        const val EXTRA_PROCESSES = """[{"na":"dienst-in-socrates-opgevoerd","proces":"dh-controle-socrates","wachten":true}]"""
+        val EXPORTED = listOf(
+            CaseConfigurationDto("extraProcesses", JSON, jacksonObjectMapper().readTree(EXTRA_PROCESSES)),
+            CaseConfigurationDto("mailProvider", TEXT, TextNode("smtp")),
+            CaseConfigurationDto("maxAttempts", NUMBER, IntNode(3)),
+            CaseConfigurationDto("notificationEmail", TEXT, TextNode("test@example.com")),
+            CaseConfigurationDto("socratesEnabled", BOOLEAN, BooleanNode.TRUE),
+        )
     }
 }

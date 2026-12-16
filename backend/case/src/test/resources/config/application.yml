@@ -32,6 +32,7 @@ valtimo:
     enabled: false
   case-configuration-test:
     notification-email: test@example.com
+    max-attempts: 3
   plugin:
     encryption-secret: "abcdefghijklmnop"
 

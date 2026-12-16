@@ -51,7 +51,7 @@ class CaseConfigurationManagementResource(
     @RunWithoutAuthorization
     @EndpointDescription(
         en = "List case definition configuration",
-        nl = "Dossierdefinitie-configuratie ophalen",
+        nl = "Configuratie van een dossierdefinitie ophalen",
     )
     @GetMapping(BASE_PATH)
     fun getConfiguration(
@@ -65,7 +65,7 @@ class CaseConfigurationManagementResource(
     @RunWithoutAuthorization
     @EndpointDescription(
         en = "Create case definition configuration key",
-        nl = "Dossierdefinitie-configuratiesleutel aanmaken",
+        nl = "Configuratiesleutel van een dossierdefinitie aanmaken",
     )
     @PostMapping(BASE_PATH)
     fun createDeclaration(
@@ -75,7 +75,7 @@ class CaseConfigurationManagementResource(
     ): ResponseEntity<CaseConfigurationResponseDto> {
         val caseDefinitionId = CaseDefinitionId.of(caseDefinitionKey, caseDefinitionVersionTag)
         return handle {
-            caseConfigurationService.createDeclaration(caseDefinitionId, request.key, request.defaultValue)
+            caseConfigurationService.createDeclaration(caseDefinitionId, request.key, request.defaultValue, request.type)
             ResponseEntity.ok(CaseConfigurationResponseDto.of(caseConfigurationService.getConfiguration(caseDefinitionId, request.key)))
         }
     }
@@ -83,7 +83,7 @@ class CaseConfigurationManagementResource(
     @RunWithoutAuthorization
     @EndpointDescription(
         en = "Update case definition configuration key",
-        nl = "Dossierdefinitie-configuratiesleutel bijwerken",
+        nl = "Configuratiesleutel van een dossierdefinitie bijwerken",
     )
     @PutMapping("$BASE_PATH/{configurationKey}")
     fun updateDeclaration(
@@ -94,7 +94,7 @@ class CaseConfigurationManagementResource(
     ): ResponseEntity<CaseConfigurationResponseDto> {
         val caseDefinitionId = CaseDefinitionId.of(caseDefinitionKey, caseDefinitionVersionTag)
         return handle {
-            caseConfigurationService.updateDeclaration(caseDefinitionId, configurationKey, request.defaultValue)
+            caseConfigurationService.updateDeclaration(caseDefinitionId, configurationKey, request.defaultValue, request.type)
             ResponseEntity.ok(CaseConfigurationResponseDto.of(caseConfigurationService.getConfiguration(caseDefinitionId, configurationKey)))
         }
     }
@@ -102,7 +102,7 @@ class CaseConfigurationManagementResource(
     @RunWithoutAuthorization
     @EndpointDescription(
         en = "Delete case definition configuration key",
-        nl = "Dossierdefinitie-configuratiesleutel verwijderen",
+        nl = "Configuratiesleutel van een dossierdefinitie verwijderen",
     )
     @DeleteMapping("$BASE_PATH/{configurationKey}")
     fun deleteDeclaration(
@@ -120,7 +120,7 @@ class CaseConfigurationManagementResource(
     @RunWithoutAuthorization
     @EndpointDescription(
         en = "Set environment value of a case definition configuration key",
-        nl = "Omgevingswaarde van een dossierdefinitie-configuratiesleutel instellen",
+        nl = "Omgevingswaarde van een configuratiesleutel van een dossierdefinitie instellen",
     )
     @PutMapping("$BASE_PATH/{configurationKey}/environment-value")
     fun setEnvironmentValue(
@@ -142,7 +142,7 @@ class CaseConfigurationManagementResource(
     @RunWithoutAuthorization
     @EndpointDescription(
         en = "Clear environment value of a case definition configuration key",
-        nl = "Omgevingswaarde van een dossierdefinitie-configuratiesleutel wissen",
+        nl = "Omgevingswaarde van een configuratiesleutel van een dossierdefinitie wissen",
     )
     @DeleteMapping("$BASE_PATH/{configurationKey}/environment-value")
     fun clearEnvironmentValue(

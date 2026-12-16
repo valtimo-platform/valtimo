@@ -86,6 +86,25 @@ class CaseConfigurationValueResolverIntTest : BaseIntegrationTest() {
 
     @Test
     @WithMockUser(username = "user@ritense.com", authorities = [AuthoritiesConstants.USER])
+    fun `should resolve a boolean and a JSON list as their own type in a process`() {
+        runWithoutAuthorization {
+            caseConfigurationService.setEnvironmentValue(CASE_DEFINITION_ID, "socratesEnabled", "false")
+        }
+        val documentId = startProcessAndGetDocumentId()
+
+        val content = runWithoutAuthorization { documentService.get(documentId) }.content().asJson()
+
+        assertThat(content.get("socratesEnabled").isBoolean).isTrue()
+        assertThat(content.get("socratesEnabled").booleanValue()).isFalse()
+        assertThat(content.get("extraProcesses").isArray).isTrue()
+        assertThat(content.at("/extraProcesses/0/wachten").isBoolean).isTrue()
+        assertThat(content.at("/extraProcesses/0/proces").asText()).isEqualTo("dh-controle-socrates")
+        assertThat(valueResolverService.resolveValues(documentId, listOf("config:socratesEnabled")))
+            .containsEntry("config:socratesEnabled", false)
+    }
+
+    @Test
+    @WithMockUser(username = "user@ritense.com", authorities = [AuthoritiesConstants.USER])
     fun `should fail naming key and case definition for an undeclared key`() {
         val documentId = startProcessAndGetDocumentId()
 
@@ -102,10 +121,9 @@ class CaseConfigurationValueResolverIntTest : BaseIntegrationTest() {
     fun `should offer the declared keys as resolvable options`() {
         val request = ValueResolverOptionRequest(listOf("config"), type = ValueResolverOptionType.FIELD)
 
-        assertThat(valueResolverService.getResolvableKeys(request, CASE_DEFINITION_ID).map { it.path })
-            .containsExactly("config:mailProvider", "config:notificationEmail")
-        assertThat(valueResolverService.getResolvableKeys(request, "case-configuration").map { it.path })
-            .containsExactly("config:mailProvider", "config:notificationEmail")
+        val keys = arrayOf("config:extraProcesses", "config:mailProvider", "config:notificationEmail", "config:socratesEnabled")
+        assertThat(valueResolverService.getResolvableKeys(request, CASE_DEFINITION_ID).map { it.path }).containsExactly(*keys)
+        assertThat(valueResolverService.getResolvableKeys(request, "case-configuration").map { it.path }).containsExactly(*keys)
     }
 
     private fun startProcessAndReadDocument(): String {

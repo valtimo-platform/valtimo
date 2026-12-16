@@ -14,12 +14,19 @@
   ~ limitations under the License.
   -->
 
-<cds-modal valtimoCdsModal size="sm" [open]="open" (close)="close()">
+<cds-modal
+  valtimoCdsModal
+  [open]="open"
+  [size]="$type() === 'json' ? 'md' : 'sm'"
+  (close)="close()"
+>
   <cds-modal-header [showCloseButton]="true" (closeSelect)="close()">
     <h3 cdsModalHeaderHeading>
       {{
-        ($isEdit() ? 'caseManagement.configuration.edit' : 'caseManagement.configuration.add')
-          | translate
+        ($isEdit()
+          ? 'caseManagement.configuration.editDefinition'
+          : 'caseManagement.configuration.add'
+        ) | translate
       }}
     </h3>
   </cds-modal-header>
@@ -47,16 +54,25 @@
         />
       </cds-label>
 
-      <cds-label [helperText]="'caseManagement.configuration.defaultValueHelperText' | translate">
-        {{ 'caseManagement.configuration.columns.defaultValue' | translate }}
+      <cds-dropdown
+        formControlName="type"
+        [attr.data-test-id]="testIds.typeDropdown"
+        [helperText]="'caseManagement.configuration.typeHelperText' | translate"
+        [itemValueKey]="'value'"
+        [label]="'caseManagement.configuration.type' | translate"
+      >
+        <cds-dropdown-list [items]="(typeItems$ | async) ?? []"></cds-dropdown-list>
+      </cds-dropdown>
 
-        <input
-          cdsText
-          formControlName="defaultValue"
-          [attr.data-test-id]="testIds.defaultValueInput"
-          [attr.modal-primary-focus]="$isEdit()"
-        />
-      </cds-label>
+      <valtimo-case-management-configuration-value-field
+        [control]="formGroup.controls.defaultValue"
+        [disabled]="$disabled()"
+        [helperText]="'caseManagement.configuration.defaultValueHelperText' | translate"
+        [label]="'caseManagement.configuration.columns.defaultValue' | translate"
+        [primaryFocus]="$isEdit()"
+        [testId]="testIds.defaultValueInput"
+        [type]="$type()"
+      ></valtimo-case-management-configuration-value-field>
     </form>
   </section>
 
@@ -74,7 +90,7 @@
       <button
         cdsButton="primary"
         [attr.data-test-id]="testIds.saveButton"
-        [disabled]="formGroup.pristine || $disabled()"
+        [disabled]="formGroup.pristine || formGroup.invalid || $disabled()"
         (click)="save()"
       >
         {{ 'interface.save' | translate }}

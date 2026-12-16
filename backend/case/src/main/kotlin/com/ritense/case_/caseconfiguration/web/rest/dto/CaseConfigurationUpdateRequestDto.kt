@@ -16,6 +16,9 @@
 
 package com.ritense.case_.caseconfiguration.web.rest.dto
 
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
+
 data class CaseConfigurationUpdateRequestDto(
+    val type: CaseConfigurationValueType? = null,
     val defaultValue: String? = null,
 )

@@ -18,6 +18,7 @@
   *ngIf="{
     actionItems: actionItems$ | async,
     canEditDeclarations: canEditDeclarations$ | async,
+    fields: fields$ | async,
     items: items$ | async,
     loading: loading$ | async,
     params: params$ | async,
@@ -26,7 +27,7 @@
   <valtimo-carbon-list
     [actionItems]="obs.actionItems"
     [attr.data-test-id]="testIds.list"
-    [fields]="FIELDS"
+    [fields]="obs.fields ?? []"
     [header]="false"
     [items]="obs.items"
     [loading]="obs.loading"
@@ -58,6 +59,7 @@
     [open]="$environmentValueModalOpen()"
     [params]="obs.params"
     (closeEvent)="onEnvironmentValueModalClose($event)"
+    (useDefaultValueEvent)="onUseDefaultValueFromModal($event)"
   ></valtimo-case-management-configuration-env-value-modal>
 
   <ng-template #addButton>
@@ -86,11 +88,61 @@
 ></valtimo-confirmation-modal>
 
 <valtimo-confirmation-modal
-  confirmButtonTextTranslationKey="caseManagement.configuration.clear"
+  confirmButtonTextTranslationKey="caseManagement.configuration.useDefaultValue"
   confirmButtonType="danger"
-  contentTranslationKey="caseManagement.configuration.clearEnvironmentValueText"
-  titleTranslationKey="caseManagement.configuration.clearEnvironmentValue"
+  titleTranslationKey="caseManagement.configuration.useDefaultValue"
+  [content]="
+    ($environmentValueItem()?.defaultValue != null
+      ? 'caseManagement.configuration.useDefaultValueText'
+      : 'caseManagement.configuration.useDefaultValueNoDefaultText'
+    ) | translate: {value: $defaultValuePreview()}
+  "
   [outputOnConfirm]="$environmentValueItem()"
-  [showModalSubject$]="showClearEnvironmentValueModal$"
-  (confirmEvent)="onConfirmClearEnvironmentValue($event)"
+  [showModalSubject$]="showUseDefaultValueModal$"
+  (confirmEvent)="onConfirmUseDefaultValue($event)"
 ></valtimo-confirmation-modal>
+
+<ng-template #valueColumn let-data="data">
+  @if (getValueInUse(data.item); as inUse) {
+    @if (inUse.value !== null) {
+      <span
+        class="case-configuration-value"
+        [attr.data-test-id]="testIds.valueInUse"
+        [title]="inUse.value"
+        >{{ inUse.value }}</span
+      >
+    } @else {
+      <span class="case-configuration-value--none" [attr.data-test-id]="testIds.valueInUse">
+        {{ 'caseManagement.configuration.noValue' | translate }}
+      </span>
+    }
+  }
+</ng-template>
+
+<ng-template #sourceColumn let-data="data">
+  @switch (getValueInUse(data.item).source) {
+    @case ('environment') {
+      <cds-tag
+        class="cds-tag--no-margin"
+        size="sm"
+        type="blue"
+        [attr.data-test-id]="testIds.source"
+      >
+        {{ 'caseManagement.configuration.columns.environmentValue' | translate }}
+      </cds-tag>
+    }
+    @case ('default') {
+      <cds-tag
+        class="cds-tag--no-margin"
+        size="sm"
+        type="gray"
+        [attr.data-test-id]="testIds.source"
+      >
+        {{ 'caseManagement.configuration.columns.defaultValue' | translate }}
+      </cds-tag>
+    }
+    @default {
+      -
+    }
+  }
+</ng-template>

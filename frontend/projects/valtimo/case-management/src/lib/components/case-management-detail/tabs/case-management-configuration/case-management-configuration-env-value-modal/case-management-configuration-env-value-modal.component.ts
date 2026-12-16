@@ -33,6 +33,12 @@ import {ButtonModule, InputModule, LayerModule, ModalModule} from 'carbon-compon
 import {CASE_MANAGEMENT_CONFIGURATION_ENVIRONMENT_VALUE_MODAL_TEST_IDS} from '../../../../../constants';
 import {CaseConfigurationItem, StatusModalCloseEvent} from '../../../../../models';
 import {CaseConfigurationApiService} from '../../../../../services';
+import {
+  caseConfigurationValueValidator,
+  formatCaseConfigurationValue,
+  toCaseConfigurationRequestValue,
+} from '../../../../../utils';
+import {CaseManagementConfigurationValueFieldComponent} from '../case-management-configuration-value-field/case-management-configuration-value-field.component';
 
 @Component({
   standalone: true,
@@ -49,6 +55,7 @@ import {CaseConfigurationApiService} from '../../../../../services';
     InputModule,
     ButtonModule,
     LayerModule,
+    CaseManagementConfigurationValueFieldComponent,
   ],
 })
 export class CaseManagementConfigurationEnvValueModalComponent implements OnChanges {
@@ -57,7 +64,9 @@ export class CaseManagementConfigurationEnvValueModalComponent implements OnChan
   @Input() public params: CaseManagementParams | null = null;
 
   @Output() public closeEvent = new EventEmitter<StatusModalCloseEvent>();
+  @Output() public useDefaultValueEvent = new EventEmitter<CaseConfigurationItem>();
 
+  public readonly $defaultValue = signal<string>('');
   public readonly $disabled = signal<boolean>(false);
 
   protected readonly testIds = CASE_MANAGEMENT_CONFIGURATION_ENVIRONMENT_VALUE_MODAL_TEST_IDS;
@@ -79,13 +88,19 @@ export class CaseManagementConfigurationEnvValueModalComponent implements OnChan
     this.closeEvent.emit('close');
   }
 
+  public onUseDefaultValue(): void {
+    if (this.item) this.useDefaultValueEvent.emit(this.item);
+  }
+
   public save(): void {
     if (!this.params || !this.item) return;
 
     this.disable();
     this.caseConfigurationApiService
       .setEnvironmentValue(this.params, this.item.key, {
-        value: this.formGroup.getRawValue().value ?? '',
+        // Blank clears the environment value
+        value:
+          toCaseConfigurationRequestValue(this.item.type, this.formGroup.getRawValue().value) ?? '',
       })
       .subscribe({
         next: () => {
@@ -97,7 +112,12 @@ export class CaseManagementConfigurationEnvValueModalComponent implements OnChan
   }
 
   private prefillForm(): void {
+    const type = this.item?.type ?? 'text';
     this.enable();
+    this.$defaultValue.set(
+      formatCaseConfigurationValue(type, this.item?.defaultValue ?? null) ?? ''
+    );
+    this.formGroup.controls.value.setValidators(caseConfigurationValueValidator(type));
     this.formGroup.reset({value: this.item?.environmentValue ?? ''});
   }
 

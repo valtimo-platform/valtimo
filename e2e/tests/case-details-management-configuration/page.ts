@@ -21,6 +21,7 @@ import {ensureDraftVersionSelected} from '../../utils/version.utils';
 
 interface CaseConfigurationItem {
   key: string;
+  type: string;
   defaultValue: string | null;
   environmentValue: string | null;
 }
@@ -45,7 +46,9 @@ export class CaseDetailsManagementConfigurationPage {
   get list() {
     return new CarbonList(
       this.page,
-      this.page.locator('ng-component').filter({has: this.page.getByTestId('caseConfigurationList')})
+      this.page
+        .locator('ng-component')
+        .filter({has: this.page.getByTestId('caseConfigurationList')})
     );
   }
 
@@ -77,6 +80,10 @@ export class CaseDetailsManagementConfigurationPage {
     return this.page.getByTestId('caseConfigurationEnvironmentValueSaveButton');
   }
 
+  get useDefaultValueButton() {
+    return this.page.getByTestId('caseConfigurationUseDefaultValueButton');
+  }
+
   row(key: string): CarbonListRow {
     return this.list.row(new RegExp(`^${key}$`));
   }
@@ -93,7 +100,9 @@ export class CaseDetailsManagementConfigurationPage {
   }
 
   async goToConfiguration(caseDefinitionKey: string, versionTag: string) {
-    await this.page.goto(`/case-management/case/${caseDefinitionKey}/version/${versionTag}/general`);
+    await this.page.goto(
+      `/case-management/case/${caseDefinitionKey}/version/${versionTag}/general`
+    );
     await this.openConfigurationTab();
   }
 
@@ -120,7 +129,7 @@ export class CaseDetailsManagementConfigurationPage {
   }
 
   async editDefaultValue(key: string, defaultValue: string) {
-    await this.row(key).clickAction('Edit');
+    await this.row(key).clickAction('Edit definition');
     await this.defaultValueInput.fill(defaultValue);
     await expect(this.saveButton).toBeEnabled();
     await this.saveButton.click();
@@ -132,9 +141,26 @@ export class CaseDetailsManagementConfigurationPage {
     await this.environmentValueSaveButton.click();
   }
 
-  async clearEnvironmentValue(key: string) {
-    await this.row(key).clickAction('Clear environment value');
-    await this.page.getByRole('button', {name: 'Clear', exact: true}).click();
+  async setEnvironmentValueByRowClick(key: string, value: string) {
+    await this.row(key).click();
+    await this.environmentValueInput.fill(value);
+    await this.environmentValueSaveButton.click();
+  }
+
+  async useDefaultValue(key: string) {
+    await this.row(key).clickAction('Use default value');
+    await this.confirmUseDefaultValue();
+  }
+
+  async useDefaultValueFromDialog(key: string) {
+    await this.row(key).click();
+    await this.useDefaultValueButton.click();
+    await this.confirmUseDefaultValue();
+  }
+
+  private async confirmUseDefaultValue() {
+    // The dialog and the menu are closed by now, so only the confirmation button matches
+    await this.page.getByRole('button', {name: 'Use default value', exact: true}).click();
   }
 
   async deleteDeclaration(key: string) {
@@ -144,11 +170,11 @@ export class CaseDetailsManagementConfigurationPage {
 
   // ─── Assertions ───────────────────────────────────────────────────
 
-  async assertRow(key: string, defaultValue: string, environmentValue: string) {
+  async assertRow(key: string, valueInUse: string, source: string) {
     const row = this.row(key);
     await row.assertVisible();
-    await expect(row.cellByIndex(1)).toHaveText(defaultValue);
-    await expect(row.cellByIndex(2)).toHaveText(environmentValue);
+    await expect(row.cellByIndex(2)).toHaveText(valueInUse);
+    await expect(row.cellByIndex(3)).toHaveText(source);
   }
 
   // ─── API Fixtures ─────────────────────────────────────────────────

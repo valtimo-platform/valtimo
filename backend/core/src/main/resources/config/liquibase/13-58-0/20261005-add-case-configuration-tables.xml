@@ -57,4 +57,13 @@
                        constraintName="pk_case_configuration_environment_value"/>
     </changeSet>
 
+    <!-- Value type per key: text, number, boolean or JSON -->
+    <changeSet id="3" author="Ritense">
+        <addColumn tableName="case_configuration_declaration">
+            <column name="value_type" type="VARCHAR(16)" defaultValue="TEXT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

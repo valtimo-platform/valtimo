@@ -47,12 +47,14 @@ class CaseConfigurationImporter(
         } catch (e: Exception) {
             throw IllegalArgumentException("Failed to parse file content as valid case configuration: ${e.message}", e)
         }
+        // Deployment must not fail on environment state; a mismatching environment value fails when resolved
         runWithoutAuthorization {
             declarations.forEach {
+                val defaultValue = it.defaultValueAsString()
                 if (caseConfigurationService.exists(caseDefinitionId, it.key)) {
-                    caseConfigurationService.updateDeclaration(caseDefinitionId, it.key, it.defaultValue)
+                    caseConfigurationService.updateDeclaration(caseDefinitionId, it.key, defaultValue, it.type, false)
                 } else {
-                    caseConfigurationService.createDeclaration(caseDefinitionId, it.key, it.defaultValue)
+                    caseConfigurationService.createDeclaration(caseDefinitionId, it.key, defaultValue, it.type, false)
                 }
             }
         }

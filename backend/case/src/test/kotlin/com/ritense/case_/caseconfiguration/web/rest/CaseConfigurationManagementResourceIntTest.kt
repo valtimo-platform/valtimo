@@ -66,6 +66,7 @@ class CaseConfigurationManagementResourceIntTest @Autowired constructor(
         mockMvc.perform(post(BASE).json("""{"key": "notificationEmail", "defaultValue": "test@example.com"}"""))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.key").value("notificationEmail"))
+            .andExpect(jsonPath("$.type").value("text"))
             .andExpect(jsonPath("$.defaultValue").value("test@example.com"))
 
         mockMvc.perform(put("$BASE/notificationEmail").json("""{"defaultValue": "other@example.com"}"""))
@@ -102,6 +103,25 @@ class CaseConfigurationManagementResourceIntTest @Autowired constructor(
         mockMvc.perform(post(BASE).json("""{"key": "notification email"}""")).andExpect(status().isBadRequest)
         mockMvc.perform(post(BASE).json("""{"key": " "}""")).andExpect(status().isBadRequest)
         mockMvc.perform(put("$BASE/missing/environment-value").json("""{"value": "x"}""")).andExpect(status().isNotFound)
+    }
+
+    @Test
+    @WithMockUser(username = "admin@ritense.com", authorities = [ADMIN])
+    fun `should declare a typed key and refuse values of another type`() {
+        mockMvc.perform(post(BASE).json("""{"key": "maxAttempts", "type": "number", "defaultValue": "3"}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.type").value("number"))
+            .andExpect(jsonPath("$.defaultValue").value("3"))
+
+        mockMvc.perform(put("$BASE/maxAttempts/environment-value").json("""{"value": "drie"}"""))
+            .andExpect(status().isBadRequest)
+        mockMvc.perform(put("$BASE/maxAttempts").json("""{"defaultValue": "drie"}"""))
+            .andExpect(status().isBadRequest)
+        mockMvc.perform(put("$BASE/maxAttempts").json("""{"type": "json", "defaultValue": "[1, 2]"}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.type").value("json"))
+        mockMvc.perform(post(BASE).json("""{"key": "other", "type": "date"}"""))
+            .andExpect(status().isBadRequest)
     }
 
     @Test

@@ -19,6 +19,8 @@ package com.ritense.case_.caseconfiguration.domain
 import jakarta.persistence.Column
 import jakarta.persistence.EmbeddedId
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.Table
 
 @Entity
@@ -28,8 +30,12 @@ data class CaseConfigurationDeclaration(
     val id: CaseConfigurationDeclarationId,
     @Column(name = "default_value")
     val defaultValue: String?,
+    @Enumerated(EnumType.STRING)
+    @Column(name = "value_type", nullable = false)
+    val type: CaseConfigurationValueType = CaseConfigurationValueType.TEXT,
 ) {
     init {
         CaseConfigurationKey.validateValue(defaultValue)
+        type.validate(defaultValue)
     }
 }

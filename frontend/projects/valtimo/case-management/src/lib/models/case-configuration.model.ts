@@ -14,27 +14,22 @@
  * limitations under the License.
  */
 
-interface CaseConfigurationItem {
-  key: string;
-  defaultValue: string | null;
-  environmentValue: string | null;
-}
+import {
+  CaseConfigurationCreateRequestDto,
+  CaseConfigurationEnvironmentValueRequestDto,
+  CaseConfigurationResponseDto,
+  CaseConfigurationUpdateRequestDto,
+  CaseConfigurationValueType,
+} from '@valtimo/shared';
 
-interface CreateCaseConfigurationRequest {
-  key: string;
-  defaultValue: string | null;
-}
-
-interface UpdateCaseConfigurationRequest {
-  defaultValue: string | null;
-}
-
-interface SetCaseConfigurationEnvironmentValueRequest {
-  value: string | null;
-}
+type CaseConfigurationItem = CaseConfigurationResponseDto;
+type CreateCaseConfigurationRequest = CaseConfigurationCreateRequestDto;
+type UpdateCaseConfigurationRequest = CaseConfigurationUpdateRequestDto;
+type SetCaseConfigurationEnvironmentValueRequest = CaseConfigurationEnvironmentValueRequestDto;
 
 export {
   CaseConfigurationItem,
+  CaseConfigurationValueType,
   CreateCaseConfigurationRequest,
   SetCaseConfigurationEnvironmentValueRequest,
   UpdateCaseConfigurationRequest,

@@ -15,10 +15,17 @@
  */
 
 import {CommonModule} from '@angular/common';
-import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Add16} from '@carbon/icons';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
   ActionItem,
   CarbonListModule,
@@ -31,7 +38,7 @@ import {
   EditPermissionsService,
   getCaseManagementRouteParams,
 } from '@valtimo/shared';
-import {ButtonModule, IconModule, IconService} from 'carbon-components-angular';
+import {ButtonModule, IconModule, IconService, TagModule} from 'carbon-components-angular';
 import {
   BehaviorSubject,
   combineLatest,
@@ -47,12 +54,18 @@ import {
 import {CASE_MANAGEMENT_CONFIGURATION_TEST_IDS} from '../../../../constants';
 import {CaseConfigurationItem, StatusModalCloseEvent} from '../../../../models';
 import {CaseConfigurationApiService} from '../../../../services';
+import {
+  CASE_CONFIGURATION_VALUE_TYPES,
+  formatCaseConfigurationValue,
+  getCaseConfigurationValueInUse,
+} from '../../../../utils';
 import {CaseManagementConfigurationEnvValueModalComponent} from './case-management-configuration-env-value-modal/case-management-configuration-env-value-modal.component';
 import {CaseManagementConfigurationModalComponent} from './case-management-configuration-modal/case-management-configuration-modal.component';
 
 @Component({
   standalone: true,
   templateUrl: './case-management-configuration.component.html',
+  styleUrls: ['./case-management-configuration.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
@@ -61,11 +74,16 @@ import {CaseManagementConfigurationModalComponent} from './case-management-confi
     ConfirmationModalModule,
     ButtonModule,
     IconModule,
+    TagModule,
     CaseManagementConfigurationModalComponent,
     CaseManagementConfigurationEnvValueModalComponent,
   ],
 })
 export class CaseManagementConfigurationComponent {
+  @ViewChild('sourceColumn', {static: true}) private _sourceColumn!: TemplateRef<unknown>;
+  @ViewChild('valueColumn', {static: true}) private _valueColumn!: TemplateRef<unknown>;
+
+  protected readonly getValueInUse = getCaseConfigurationValueInUse;
   protected readonly testIds = CASE_MANAGEMENT_CONFIGURATION_TEST_IDS;
 
   public readonly $declarationModalOpen = signal<boolean>(false);
@@ -75,26 +93,53 @@ export class CaseManagementConfigurationComponent {
   public readonly $usedKeys = signal<string[]>([]);
 
   public readonly loading$ = new BehaviorSubject<boolean>(true);
-  public readonly showClearEnvironmentValueModal$ = new Subject<boolean>();
   public readonly showDeleteModal$ = new Subject<boolean>();
+  public readonly showUseDefaultValueModal$ = new Subject<boolean>();
 
-  public readonly FIELDS: ColumnConfig[] = [
-    {
-      key: 'key',
-      label: 'caseManagement.configuration.columns.key',
-      viewType: ViewType.TEXT,
-    },
-    {
-      key: 'defaultValue',
-      label: 'caseManagement.configuration.columns.defaultValue',
-      viewType: ViewType.TEXT,
-    },
-    {
-      key: 'environmentValue',
-      label: 'caseManagement.configuration.columns.environmentValue',
-      viewType: ViewType.TEXT,
-    },
-  ];
+  // Long JSON would flood the confirmation text
+  public readonly $defaultValuePreview = computed(() => {
+    const item = this.$environmentValueItem();
+    const value = item ? (formatCaseConfigurationValue(item.type, item.defaultValue) ?? '') : '';
+    return value.length > 80 ? `${value.slice(0, 80)}…` : value;
+  });
+
+  // carbon-list does not translate enum labels itself
+  public readonly fields$: Observable<ColumnConfig[]> = this.translateService
+    .stream(
+      CASE_CONFIGURATION_VALUE_TYPES.map(type => `caseManagement.configuration.types.${type}`)
+    )
+    .pipe(
+      map(translations => [
+        {
+          key: 'key',
+          label: 'caseManagement.configuration.columns.key',
+          viewType: ViewType.TEXT,
+        },
+        {
+          key: 'type',
+          label: 'caseManagement.configuration.columns.type',
+          viewType: ViewType.ENUM,
+          enum: Object.fromEntries(
+            CASE_CONFIGURATION_VALUE_TYPES.map(type => [
+              type,
+              translations[`caseManagement.configuration.types.${type}`],
+            ])
+          ),
+        },
+        {
+          key: '',
+          label: 'caseManagement.configuration.columns.valueInUse',
+          viewType: ViewType.TEMPLATE,
+          template: this._valueColumn,
+        },
+        {
+          key: '',
+          label: 'caseManagement.configuration.columns.source',
+          viewType: ViewType.TEMPLATE,
+          template: this._sourceColumn,
+        },
+      ])
+    );
 
   private readonly _reload$ = new BehaviorSubject<void>(undefined);
 
@@ -141,9 +186,9 @@ export class CaseManagementConfigurationComponent {
     type: 'normal',
   };
 
-  private readonly CLEAR_ENVIRONMENT_VALUE_ACTION: ActionItem = {
-    label: 'caseManagement.configuration.clearEnvironmentValue',
-    callback: this.openClearEnvironmentValueModal.bind(this),
+  private readonly USE_DEFAULT_VALUE_ACTION: ActionItem = {
+    label: 'caseManagement.configuration.useDefaultValue',
+    callback: this.openUseDefaultValueModal.bind(this),
     disabledCallback: (item: CaseConfigurationItem) => item.environmentValue == null,
     type: 'normal',
   };
@@ -153,19 +198,19 @@ export class CaseManagementConfigurationComponent {
       canEdit
         ? [
             {
-              label: 'interface.edit',
+              label: 'caseManagement.configuration.editDefinition',
               callback: this.openEditModal.bind(this),
               type: 'normal',
             },
             this.SET_ENVIRONMENT_VALUE_ACTION,
-            this.CLEAR_ENVIRONMENT_VALUE_ACTION,
+            this.USE_DEFAULT_VALUE_ACTION,
             {
               label: 'interface.delete',
               callback: this.openDeleteModal.bind(this),
               type: 'danger',
             },
           ]
-        : [this.SET_ENVIRONMENT_VALUE_ACTION, this.CLEAR_ENVIRONMENT_VALUE_ACTION]
+        : [this.SET_ENVIRONMENT_VALUE_ACTION, this.USE_DEFAULT_VALUE_ACTION]
     )
   );
 
@@ -173,17 +218,15 @@ export class CaseManagementConfigurationComponent {
     private readonly caseConfigurationApiService: CaseConfigurationApiService,
     private readonly editPermissionsService: EditPermissionsService,
     private readonly iconService: IconService,
-    private readonly route: ActivatedRoute
+    private readonly route: ActivatedRoute,
+    private readonly translateService: TranslateService
   ) {
     this.iconService.registerAll([Add16]);
   }
 
+  // Setting the environment value is the everyday task; editing the definition stays in the menu
   public onRowClicked(item: CaseConfigurationItem): void {
-    this.canEditDeclarations$
-      .pipe(take(1))
-      .subscribe(canEdit =>
-        canEdit ? this.openEditModal(item) : this.openEnvironmentValueModal(item)
-      );
+    this.openEnvironmentValueModal(item);
   }
 
   public openAddModal(): void {
@@ -225,12 +268,17 @@ export class CaseManagementConfigurationComponent {
     if (event === 'closeAndRefresh') this.reload();
   }
 
-  public openClearEnvironmentValueModal(item: CaseConfigurationItem): void {
-    this.$environmentValueItem.set(item);
-    this.showClearEnvironmentValueModal$.next(true);
+  public onUseDefaultValueFromModal(item: CaseConfigurationItem): void {
+    this.$environmentValueModalOpen.set(false);
+    this.openUseDefaultValueModal(item);
   }
 
-  public onConfirmClearEnvironmentValue(item: CaseConfigurationItem): void {
+  public openUseDefaultValueModal(item: CaseConfigurationItem): void {
+    this.$environmentValueItem.set(item);
+    this.showUseDefaultValueModal$.next(true);
+  }
+
+  public onConfirmUseDefaultValue(item: CaseConfigurationItem): void {
     this.params$
       .pipe(
         take(1),

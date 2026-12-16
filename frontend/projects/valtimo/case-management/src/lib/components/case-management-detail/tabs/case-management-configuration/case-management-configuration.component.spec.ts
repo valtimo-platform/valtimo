@@ -20,7 +20,12 @@ import {CaseManagementConfigurationComponent} from './case-management-configurat
 
 describe('CaseManagementConfigurationComponent', () => {
   const PARAMS = {caseDefinitionKey: 'permit', caseDefinitionVersionTag: '1.0.0'};
-  const ITEM = {key: 'api-url', defaultValue: 'https://a', environmentValue: null};
+  const ITEM = {
+    key: 'api-url',
+    type: 'text' as const,
+    defaultValue: 'https://a',
+    environmentValue: null,
+  };
 
   let api: jasmine.SpyObj<any>;
 
@@ -38,19 +43,20 @@ describe('CaseManagementConfigurationComponent', () => {
       api,
       {hasEditPermissions: () => of(canEdit)} as any,
       {registerAll: () => {}} as any,
-      {params: of(PARAMS), parent: {params: of({})}} as any
+      {params: of(PARAMS), parent: {params: of({})}} as any,
+      {stream: () => of({})} as any
     );
   };
 
   const labels = (items: ActionItem[]): string[] => items.map(item => item.label);
 
-  it('offers edit and delete of declarations on an editable version', async () => {
+  it('offers editing the definition and delete on an editable version', async () => {
     const component = build(true);
 
     expect(labels(await firstValueFrom(component.actionItems$))).toEqual([
-      'interface.edit',
+      'caseManagement.configuration.editDefinition',
       'caseManagement.configuration.setEnvironmentValue',
-      'caseManagement.configuration.clearEnvironmentValue',
+      'caseManagement.configuration.useDefaultValue',
       'interface.delete',
     ]);
   });
@@ -60,11 +66,11 @@ describe('CaseManagementConfigurationComponent', () => {
 
     expect(labels(await firstValueFrom(component.actionItems$))).toEqual([
       'caseManagement.configuration.setEnvironmentValue',
-      'caseManagement.configuration.clearEnvironmentValue',
+      'caseManagement.configuration.useDefaultValue',
     ]);
   });
 
-  it('disables clearing when no environment value is set', async () => {
+  it('disables using the default value when no environment value is set', async () => {
     const component = build(false);
     const clear = (await firstValueFrom(component.actionItems$))[1];
 
@@ -80,24 +86,41 @@ describe('CaseManagementConfigurationComponent', () => {
     expect(component.$usedKeys()).toEqual(['api-url']);
   });
 
-  it('opens the declaration modal on row click when editable, the environment value modal otherwise', () => {
-    const editable = build(true);
-    editable.onRowClicked(ITEM);
-    expect(editable.$declarationModalOpen()).toBeTrue();
-    expect(editable.$environmentValueModalOpen()).toBeFalse();
+  it('opens the environment value modal on row click, also on an editable version', () => {
+    [build(true), build(false)].forEach(component => {
+      component.onRowClicked(ITEM);
 
-    const final = build(false);
-    final.onRowClicked(ITEM);
-    expect(final.$declarationModalOpen()).toBeFalse();
-    expect(final.$environmentValueModalOpen()).toBeTrue();
-    expect(final.$environmentValueItem()).toBe(ITEM);
+      expect(component.$declarationModalOpen()).toBeFalse();
+      expect(component.$environmentValueModalOpen()).toBeTrue();
+      expect(component.$environmentValueItem()).toBe(ITEM);
+    });
+  });
+
+  it('closes the environment value modal and asks to confirm when the default value is chosen there', () => {
+    const component = build(true);
+    const confirmations: boolean[] = [];
+    component.showUseDefaultValueModal$.subscribe(show => confirmations.push(show));
+    component.onRowClicked(ITEM);
+
+    component.onUseDefaultValueFromModal(ITEM);
+
+    expect(component.$environmentValueModalOpen()).toBeFalse();
+    expect(confirmations).toEqual([true]);
+  });
+
+  it('shortens a long default value in the confirmation', () => {
+    const component = build(true);
+
+    component.openUseDefaultValueModal({...ITEM, defaultValue: 'x'.repeat(100)});
+
+    expect(component.$defaultValuePreview()).toBe(`${'x'.repeat(80)}…`);
   });
 
   it('deletes a declaration and clears an environment value for the route version', () => {
     const component = build(true);
 
     component.onConfirmDelete(ITEM);
-    component.onConfirmClearEnvironmentValue(ITEM);
+    component.onConfirmUseDefaultValue(ITEM);
 
     expect(api.deleteConfiguration).toHaveBeenCalledWith(PARAMS, 'api-url');
     expect(api.clearEnvironmentValue).toHaveBeenCalledWith(PARAMS, 'api-url');

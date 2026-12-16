@@ -16,14 +16,16 @@
 
 package com.ritense.case_.caseconfiguration.web.rest.dto
 
+import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
 import com.ritense.case_.caseconfiguration.service.CaseConfigurationItem
 
 data class CaseConfigurationResponseDto(
     val key: String,
+    val type: CaseConfigurationValueType,
     val defaultValue: String?,
     val environmentValue: String?,
 ) {
     companion object {
-        fun of(item: CaseConfigurationItem) = CaseConfigurationResponseDto(item.key, item.defaultValue, item.environmentValue)
+        fun of(item: CaseConfigurationItem) = CaseConfigurationResponseDto(item.key, item.type, item.defaultValue, item.environmentValue)
     }
 }

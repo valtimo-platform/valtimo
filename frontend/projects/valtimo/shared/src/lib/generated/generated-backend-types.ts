@@ -396,6 +396,28 @@ export interface UpdateStartableItemRequest {
     properties: any;
 }
 
+export interface CaseConfigurationCreateRequestDto {
+    key: string;
+    type: CaseConfigurationValueType;
+    defaultValue: string | null;
+}
+
+export interface CaseConfigurationEnvironmentValueRequestDto {
+    value: string;
+}
+
+export interface CaseConfigurationResponseDto {
+    key: string;
+    type: CaseConfigurationValueType;
+    defaultValue: string | null;
+    environmentValue: string | null;
+}
+
+export interface CaseConfigurationUpdateRequestDto {
+    type: CaseConfigurationValueType | null;
+    defaultValue: string | null;
+}
+
 export interface AdminWidgetConfigurationResponseDto {
     key: string;
     title: string;
@@ -1860,6 +1882,8 @@ export type ProcessVariableType = "STRING" | "INTEGER" | "LONG" | "DOUBLE" | "BO
 export type ColumnDefaultSort = "ASC" | "DESC";
 
 export type CaseTabType = "standard" | "formio" | "custom" | "widgets";
+
+export type CaseConfigurationValueType = "text" | "number" | "boolean" | "json";
 
 export type DashboardWidgetLayout = "MUURI_GAP_FREE" | "MUURI" | "BEAUTIFUL";
 

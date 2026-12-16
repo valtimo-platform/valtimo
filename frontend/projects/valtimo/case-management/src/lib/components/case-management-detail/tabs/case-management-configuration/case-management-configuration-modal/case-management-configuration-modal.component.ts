@@ -18,6 +18,7 @@ import {CommonModule} from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   EventEmitter,
   Input,
   OnChanges,
@@ -32,16 +33,36 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import {TranslateModule} from '@ngx-translate/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {ValtimoCdsModalDirective} from '@valtimo/components';
 import {CaseManagementParams} from '@valtimo/shared';
-import {ButtonModule, InputModule, LayerModule, ModalModule} from 'carbon-components-angular';
-import {Observable} from 'rxjs';
+import {
+  ButtonModule,
+  DropdownModule,
+  InputModule,
+  LayerModule,
+  ListItem,
+  ModalModule,
+} from 'carbon-components-angular';
+import {map, Observable} from 'rxjs';
 import {CASE_MANAGEMENT_CONFIGURATION_MODAL_TEST_IDS} from '../../../../../constants';
-import {CaseConfigurationItem, StatusModalCloseEvent} from '../../../../../models';
+import {
+  CaseConfigurationItem,
+  CaseConfigurationValueType,
+  StatusModalCloseEvent,
+} from '../../../../../models';
 import {CaseConfigurationApiService} from '../../../../../services';
+import {
+  CASE_CONFIGURATION_VALUE_TYPES,
+  caseConfigurationValueValidator,
+  isValidCaseConfigurationValue,
+  toCaseConfigurationRequestValue,
+} from '../../../../../utils';
+import {CaseManagementConfigurationValueFieldComponent} from '../case-management-configuration-value-field/case-management-configuration-value-field.component';
 
-const KEY_PATTERN = /^[A-Za-z0-9_.-]+$/;
+// Dots only would be read as a path segment like '..'
+const KEY_PATTERN = /^(?!\.+$)[A-Za-z0-9_.-]+$/;
 
 @Component({
   standalone: true,
@@ -56,8 +77,10 @@ const KEY_PATTERN = /^[A-Za-z0-9_.-]+$/;
     ModalModule,
     ValtimoCdsModalDirective,
     InputModule,
+    DropdownModule,
     ButtonModule,
     LayerModule,
+    CaseManagementConfigurationValueFieldComponent,
   ],
 })
 export class CaseManagementConfigurationModalComponent implements OnChanges {
@@ -70,6 +93,7 @@ export class CaseManagementConfigurationModalComponent implements OnChanges {
 
   public readonly $disabled = signal<boolean>(false);
   public readonly $isEdit = signal<boolean>(false);
+  public readonly $type = signal<CaseConfigurationValueType>('text');
 
   protected readonly testIds = CASE_MANAGEMENT_CONFIGURATION_MODAL_TEST_IDS;
 
@@ -79,8 +103,23 @@ export class CaseManagementConfigurationModalComponent implements OnChanges {
       Validators.pattern(KEY_PATTERN),
       this.uniqueKeyValidator.bind(this),
     ]),
+    type: this.fb.nonNullable.control<CaseConfigurationValueType>('text'),
     defaultValue: this.fb.control(''),
   });
+
+  public readonly typeItems$: Observable<ListItem[]> = this.translateService
+    .stream(
+      CASE_CONFIGURATION_VALUE_TYPES.map(type => `caseManagement.configuration.types.${type}`)
+    )
+    .pipe(
+      map(translations =>
+        CASE_CONFIGURATION_VALUE_TYPES.map(type => ({
+          content: translations[`caseManagement.configuration.types.${type}`],
+          value: type,
+          selected: false,
+        }))
+      )
+    );
 
   public get key(): AbstractControl<string | null> {
     return this.formGroup.controls.key;
@@ -88,8 +127,14 @@ export class CaseManagementConfigurationModalComponent implements OnChanges {
 
   constructor(
     private readonly caseConfigurationApiService: CaseConfigurationApiService,
-    private readonly fb: FormBuilder
-  ) {}
+    private readonly fb: FormBuilder,
+    private readonly translateService: TranslateService,
+    private readonly destroyRef: DestroyRef
+  ) {
+    this.formGroup.controls.type.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(type => this.onTypeChange(type));
+  }
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes['open'] && this.open) this.prefillForm();
@@ -102,14 +147,17 @@ export class CaseManagementConfigurationModalComponent implements OnChanges {
   public save(): void {
     if (!this.params || this.formGroup.invalid) return;
 
-    const {key, defaultValue} = this.formGroup.getRawValue();
+    const {key, type, defaultValue} = this.formGroup.getRawValue();
+    const requestValue = toCaseConfigurationRequestValue(type, defaultValue);
     const request$: Observable<CaseConfigurationItem> = this.$isEdit()
       ? this.caseConfigurationApiService.updateConfiguration(this.params, key ?? '', {
-          defaultValue: defaultValue ?? '',
+          type,
+          defaultValue: requestValue,
         })
       : this.caseConfigurationApiService.createConfiguration(this.params, {
           key: key ?? '',
-          defaultValue: defaultValue ?? '',
+          type,
+          defaultValue: requestValue,
         });
 
     this.disable();
@@ -128,9 +176,18 @@ export class CaseManagementConfigurationModalComponent implements OnChanges {
     this.enable();
     this.formGroup.reset({
       key: this.item?.key ?? '',
+      type: this.item?.type ?? 'text',
       defaultValue: this.item?.defaultValue ?? '',
     });
     if (isEdit) this.key.disable();
+  }
+
+  private onTypeChange(type: CaseConfigurationValueType): void {
+    const defaultValue = this.formGroup.controls.defaultValue;
+    this.$type.set(type);
+    defaultValue.setValidators(caseConfigurationValueValidator(type));
+    if (!isValidCaseConfigurationValue(type, defaultValue.value)) defaultValue.setValue('');
+    defaultValue.updateValueAndValidity();
   }
 
   private uniqueKeyValidator(control: AbstractControl): ValidationErrors | null {
