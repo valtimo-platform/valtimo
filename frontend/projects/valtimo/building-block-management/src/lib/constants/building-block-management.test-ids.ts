@@ -81,6 +81,8 @@ export const BUILDING_BLOCK_MANAGEMENT_DETAIL_ACTIONS_TEST_IDS = {
   draftVersionInput: 'buildingBlockDraftVersionInput',
   draftCancelButton: 'buildingBlockDraftCancelButton',
   draftConfirmButton: 'buildingBlockDraftConfirmButton',
+  deleteButton: 'buildingBlockDeleteButton',
+  deleteBlockedModal: 'buildingBlockDeleteBlockedModal',
 } as const;
 
 /**

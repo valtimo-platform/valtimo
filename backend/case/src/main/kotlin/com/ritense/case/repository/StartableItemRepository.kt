@@ -18,10 +18,16 @@ package com.ritense.case.repository
 
 import com.ritense.case.domain.StartableItem
 import com.ritense.case.domain.StartableItemId
+import com.ritense.case.web.rest.dto.StartableItemType
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import org.springframework.data.jpa.repository.JpaRepository
 
 interface StartableItemRepository : JpaRepository<StartableItem, StartableItemId> {
     fun findAllByIdCaseDefinitionId(caseDefinitionId: CaseDefinitionId): List<StartableItem>
     fun deleteAllByIdCaseDefinitionId(caseDefinitionId: CaseDefinitionId)
+    fun findAllByIdItemTypeAndIdItemKeyAndIdItemVersionTag(
+        itemType: StartableItemType,
+        itemKey: String,
+        itemVersionTag: String,
+    ): List<StartableItem>
 }

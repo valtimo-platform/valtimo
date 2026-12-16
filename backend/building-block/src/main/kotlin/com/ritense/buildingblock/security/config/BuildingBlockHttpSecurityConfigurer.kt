@@ -37,6 +37,7 @@ class BuildingBlockHttpSecurityConfigurer : HttpSecurityConfigurer {
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/{key}/version")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(PUT, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(DELETE, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/document")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(PUT, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/document")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(POST, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/draft")).hasAuthority(ADMIN)

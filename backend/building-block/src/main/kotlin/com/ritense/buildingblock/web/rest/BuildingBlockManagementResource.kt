@@ -32,6 +32,7 @@ import com.ritense.importer.ImportService
 import com.ritense.importer.exception.ImportServiceException
 import com.ritense.logging.LoggableResource
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
+import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
 import com.ritense.valtimo.contract.endpoint.EndpointDescription
@@ -43,6 +44,7 @@ import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -64,6 +66,7 @@ class BuildingBlockManagementResource(
     private val buildingBlockManagementService: BuildingBlockManagementService,
     private val importService: ImportService,
     private val exportService: ExportService,
+    private val buildingBlockDefinitionChecker: BuildingBlockDefinitionChecker,
 ) {
     @EndpointDescription(
         en = "List building block definitions",
@@ -139,6 +142,23 @@ class BuildingBlockManagementResource(
     ): ResponseEntity<BuildingBlockDefinitionDto> {
         val updated = runWithoutAuthorization { buildingBlockManagementService.update(key, versionTag, dto) }
         return ResponseEntity.ok(updated)
+    }
+
+    @EndpointDescription(
+        en = "Delete building block definition",
+        nl = "Bouwblokdefinitie verwijderen",
+    )
+    @DeleteMapping("/{key}/version/{versionTag}")
+    @RunWithoutAuthorization
+    fun deleteBuildingBlockDefinition(
+        @LoggableResource("buildingBlockDefinitionKey") @PathVariable key: String,
+        @LoggableResource("buildingBlockDefinitionVersionTag") @PathVariable versionTag: String,
+    ): ResponseEntity<Unit> {
+        if (!buildingBlockDefinitionChecker.canUpdateGlobalConfiguration()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build()
+        }
+        buildingBlockManagementService.delete(key, versionTag)
+        return ResponseEntity.ok().build()
     }
 
     @EndpointDescription(

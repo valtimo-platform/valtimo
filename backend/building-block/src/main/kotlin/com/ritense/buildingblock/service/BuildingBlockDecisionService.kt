@@ -94,6 +94,18 @@ class BuildingBlockDecisionService(
         }
     }
 
+    fun deleteAllFor(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
+        logger.info { "Deleting all decision definitions for building block $buildingBlockDefinitionId" }
+
+        getDecisionDefinitions(buildingBlockDefinitionId).map { it.deploymentId }.distinct().forEach { deploymentId ->
+            check(repositoryService.createProcessDefinitionQuery().deploymentId(deploymentId).count() == 0L) {
+                "Failed to delete decision definitions for building block $buildingBlockDefinitionId. " +
+                    "The deployment $deploymentId also contains process definitions."
+            }
+            repositoryService.deleteDeployment(deploymentId)
+        }
+    }
+
     fun getDmnModel(decisionDefinition: DecisionDefinition): ByteArray {
         return operatonByteArrayService.getByNameAndDeploymentId(
             decisionDefinition.resourceName,

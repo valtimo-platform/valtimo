@@ -50,4 +50,16 @@ describe('BuildingBlockManagementApiService', () => {
     expect(request.request.headers.get(InterceptorSkip)).toBe('409');
     request.flush(null);
   });
+
+  it('skips the interceptor for 409 when deleting a building block definition', () => {
+    service.deleteBuildingBlockDefinition('case-review', '1.0.0').subscribe();
+
+    const request = httpMock.expectOne(req =>
+      req.url.endsWith('management/v1/building-block/case-review/version/1.0.0')
+    );
+
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.headers.get(InterceptorSkip)).toBe('409');
+    request.flush(null);
+  });
 });

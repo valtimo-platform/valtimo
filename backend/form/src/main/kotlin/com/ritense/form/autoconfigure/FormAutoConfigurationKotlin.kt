@@ -24,6 +24,7 @@ import com.ritense.document.service.impl.JsonSchemaDocumentService
 import com.ritense.form.autodeployment.FormDefinitionDeploymentService
 import com.ritense.form.casewidget.FormIoCaseWidgetDataProvider
 import com.ritense.form.casewidget.FormIoCaseWidgetMapper
+import com.ritense.form.listener.FormBuildingBlockEventListener
 import com.ritense.form.listener.FormCaseEventListener
 import com.ritense.form.repository.FormDefinitionRepository
 import com.ritense.form.repository.FormProcessLinkRepository
@@ -275,6 +276,12 @@ class FormAutoConfigurationKotlin {
         formProcessLinkUsageResolver: FormProcessLinkUsageResolver,
     ) =
         FormCaseEventListener(formDefinitionService, processLinkService, formProcessLinkUsageResolver)
+
+    @Bean
+    @ConditionalOnMissingBean(FormBuildingBlockEventListener::class)
+    fun formBuildingBlockEventListener(
+        formDefinitionRepository: FormDefinitionRepository,
+    ) = FormBuildingBlockEventListener(formDefinitionRepository)
 
     @Bean
     @ConditionalOnMissingBean(FormIoWidgetDataProvider::class)

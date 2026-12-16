@@ -21,6 +21,7 @@ import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthor
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinition
+import com.ritense.buildingblock.exception.BuildingBlockDefinitionInUseException
 import com.ritense.buildingblock.exception.UnknownBuildingBlockDefinitionException
 import com.ritense.buildingblock.processlink.domain.BuildingBlockProcessLink
 import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
@@ -35,6 +36,7 @@ import com.ritense.processlink.service.ProcessLinkService
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.event.BuildingBlockDefinitionCreatedEvent
+import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
@@ -53,7 +55,8 @@ class BuildingBlockManagementService(
     private val buildingBlockDefinitionProcessDefinitionService: BuildingBlockDefinitionProcessDefinitionService,
     private val buildingBlockDefinitionChecker: BuildingBlockDefinitionChecker,
     private val authorizationService: AuthorizationService,
-    private val applicationEventPublisher: ApplicationEventPublisher
+    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val buildingBlockDefinitionUsageFinder: BuildingBlockDefinitionUsageFinder,
 ) {
     @Transactional(readOnly = true)
     fun getLatestPerKey(includeArtwork: Boolean = false): List<BuildingBlockDefinitionDto> {
@@ -262,6 +265,25 @@ class BuildingBlockManagementService(
 
         val finalized = buildingBlockDefinitionRepository.save(existing.copy(final = true))
         return BuildingBlockDefinitionDto.from(finalized)
+    }
+
+    @Transactional
+    fun delete(key: String, versionTag: String) {
+        denyAuthorization()
+        buildingBlockDefinitionChecker.assertCanUpdateGlobalConfiguration()
+
+        val id = BuildingBlockDefinitionId.of(key, versionTag)
+        if (!buildingBlockDefinitionRepository.existsById(id)) {
+            throw UnknownBuildingBlockDefinitionException(id)
+        }
+
+        val references = buildingBlockDefinitionUsageFinder.findReferences(id)
+        if (references.isNotEmpty()) {
+            throw BuildingBlockDefinitionInUseException(id, references)
+        }
+
+        applicationEventPublisher.publishEvent(BuildingBlockDefinitionPreDeleteEvent(id))
+        buildingBlockDefinitionRepository.deleteById(id)
     }
 
     @Transactional(readOnly = true)

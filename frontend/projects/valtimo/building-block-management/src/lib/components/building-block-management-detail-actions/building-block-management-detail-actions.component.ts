@@ -15,11 +15,13 @@
  */
 
 import {CommonModule, DOCUMENT} from '@angular/common';
-import {HttpResponse} from '@angular/common/http';
-import {Component, Inject, TemplateRef, ViewChild} from '@angular/core';
+import {HttpErrorResponse, HttpResponse} from '@angular/common/http';
+import {Component, computed, Inject, signal, TemplateRef, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {Router} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {
+  ConfirmationModalModule,
   OverflowMenuComponent,
   OverflowMenuOptionComponent,
   ValtimoCdsModalDirective,
@@ -42,6 +44,7 @@ import {
 } from '../../services';
 import {BuildingBlockManagementVersionSelectorComponent} from '../building-block-management-version-selector/building-block-management-version-selector.component';
 import {BUILDING_BLOCK_MANAGEMENT_DETAIL_ACTIONS_TEST_IDS} from '../../constants';
+import {BuildingBlockDefinitionInUseError, BuildingBlockDefinitionReference} from '../../models';
 
 @Component({
   standalone: true,
@@ -51,6 +54,7 @@ import {BUILDING_BLOCK_MANAGEMENT_DETAIL_ACTIONS_TEST_IDS} from '../../constants
   imports: [
     CommonModule,
     ButtonModule,
+    ConfirmationModalModule,
     ModalModule,
     InputModule,
     LayerModule,
@@ -73,6 +77,24 @@ export class BuildingBlockManagementDetailActionsComponent {
 
   public readonly actionInProgress$ = new BehaviorSubject<boolean>(false);
   public readonly showDraftModal$ = new BehaviorSubject<boolean>(false);
+  public readonly showDeleteModal$ = new BehaviorSubject<boolean>(false);
+
+  public readonly $blockedReferences = signal<BuildingBlockDefinitionReference[] | null>(null);
+  public readonly $blockedReferenceLines = computed(() =>
+    [...(this.$blockedReferences() ?? [])]
+      .sort(
+        (a, b) =>
+          this.REFERENCE_TYPE_ORDER.indexOf(a.type) - this.REFERENCE_TYPE_ORDER.indexOf(b.type)
+      )
+      .map(reference => this.toBlockedReferenceLine(reference))
+  );
+
+  private readonly REFERENCE_TYPE_ORDER: BuildingBlockDefinitionReference['type'][] = [
+    'CASE_LINK',
+    'STARTABLE_ITEM',
+    'PROCESS_LINK',
+    'INSTANCE',
+  ];
   public readonly definition$ = this.buildingBlockManagementDetailService.buildingBlockDefinition$;
   public readonly isFinal$ = this.buildingBlockManagementDetailService.isFinal$;
 
@@ -102,6 +124,7 @@ export class BuildingBlockManagementDetailActionsComponent {
     private readonly fb: FormBuilder,
     private readonly notificationService: GlobalNotificationService,
     private readonly translateService: TranslateService,
+    private readonly router: Router,
     @Inject(DOCUMENT) private document: Document
   ) {}
 
@@ -170,6 +193,38 @@ export class BuildingBlockManagementDetailActionsComponent {
           this.notifyError('buildingBlockManagement.actions.draft.error');
         },
       });
+  }
+
+  public openDeleteModal(): void {
+    this.showDeleteModal$.next(true);
+  }
+
+  public onDeleteConfirm(): void {
+    if (this.actionInProgress$.value) return;
+
+    this.actionInProgress$.next(true);
+    this.buildingBlockManagementApiService
+      .deleteBuildingBlockDefinition(
+        this.buildingBlockManagementDetailService.buildingBlockDefinitionKey,
+        this.buildingBlockManagementDetailService.buildingBlockDefinitionVersionTag
+      )
+      .pipe(finalize(() => this.actionInProgress$.next(false)))
+      .subscribe({
+        next: () => {
+          this.notifySuccess('buildingBlockManagement.delete.success');
+          this.router.navigate(['/building-block-management']);
+        },
+        error: (error: HttpErrorResponse) => {
+          if (error.status !== 409) return;
+          this.$blockedReferences.set(
+            (error.error as BuildingBlockDefinitionInUseError)?.references ?? []
+          );
+        },
+      });
+  }
+
+  public closeBlockedModal(): void {
+    this.$blockedReferences.set(null);
   }
 
   public export(): void {
@@ -246,5 +301,31 @@ export class BuildingBlockManagementDetailActionsComponent {
       title: this.translateService.instant(translationKey),
       duration: 5000,
     });
+  }
+
+  private toBlockedReferenceLine(reference: BuildingBlockDefinitionReference): {
+    type: BuildingBlockDefinitionReference['type'];
+    translationKey: string;
+    params: object;
+  } {
+    const translationKey = `buildingBlockManagement.delete.blocked.${reference.type}`;
+
+    if (reference.type !== 'PROCESS_LINK') {
+      return {type: reference.type, translationKey, params: reference};
+    }
+
+    return {
+      type: reference.type,
+      translationKey: reference.ownerType
+        ? `${translationKey}_${reference.ownerType}`
+        : translationKey,
+      params: {
+        ...reference,
+        processName:
+          reference.processDefinitionName ||
+          reference.processDefinitionKey ||
+          reference.processDefinitionId,
+      },
+    };
   }
 }
