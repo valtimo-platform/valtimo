@@ -16,11 +16,12 @@
 
 package com.ritense.portaaltaak
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
+import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.textOrNull
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.notificatiesapi.event.NotificatiesApiNotificationReceivedEvent
@@ -79,7 +80,7 @@ open class PortaalTaakEventListener(
                 }
 
         pluginService.findPluginConfiguration(PortaaltaakPlugin::class.java) { properties: JsonNode ->
-            properties.get("objectManagementConfigurationId").textValue().equals(objectManagement.id.toString())
+            properties.get("objectManagementConfigurationId").textOrNull().equals(objectManagement.id.toString())
         }?.let {
             logger.debug { "Completing portaaltaak using plugin configuration with id '${it.id}'" }
 
@@ -186,13 +187,13 @@ open class PortaalTaakEventListener(
         }
         val documentenUris = mutableListOf<String>()
         for (documentPathNode in documentPathsNode) {
-            val documentUrlNode = verzondenData.at(JsonPointer.valueOf(documentPathNode.textValue()))
+            val documentUrlNode = verzondenData.at(JsonPointer.valueOf(documentPathNode.textOrNull()))
             if (!documentUrlNode.isMissingNode && !documentUrlNode.isNull) {
                 try {
-                    if (documentUrlNode.isTextual) {
-                        documentenUris.add(documentUrlNode.textValue())
+                    if (documentUrlNode.isString) {
+                        documentenUris.add(documentUrlNode.stringValue())
                     } else if (documentUrlNode.isArray) {
-                        documentUrlNode.forEach { documentenUris.add(it.textValue()) }
+                        documentUrlNode.forEach { it.textOrNull()?.let(documentenUris::add) }
                     } else {
                         throw NotificatiesNotificationEventException(
                             "Could not retrieve document Urls. Found invalid URL in '/documenten'. ${documentUrlNode.toPrettyString()}"

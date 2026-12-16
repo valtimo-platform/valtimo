@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.request.NewDocumentRequest
 import com.ritense.formflow.BaseIntegrationTest
@@ -137,10 +137,10 @@ internal class FormFlowUploadFieldIntTest : BaseIntegrationTest() {
     }
 
     private fun getProcessDefinitionId(): String {
-        return repositoryService.createProcessDefinitionQuery()
+        return requireNotNull(repositoryService.createProcessDefinitionQuery()
             .processDefinitionKey("formflow-one-task-process")
             .latestVersion()
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .id
     }
 

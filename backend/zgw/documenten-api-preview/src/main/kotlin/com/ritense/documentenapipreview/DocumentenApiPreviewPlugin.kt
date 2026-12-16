@@ -16,7 +16,8 @@
 
 package com.ritense.documentenapipreview
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.documentenapi.DocumentenApiPlugin
 import com.ritense.documentenapi.client.DocumentInformatieObject
 import com.ritense.documentenapipreview.DocumentenApiPreviewPlugin.Companion.PLUGIN_KEY
@@ -95,7 +96,7 @@ class DocumentenApiPreviewPlugin(
 
 
         fun findConfigurationByDocumentenApiConfiguration(documentenApiConfigurationId: String) = { properties: JsonNode ->
-            documentenApiConfigurationId == properties[DOCUMENTEN_API_CONFIGURATION_ID].textValue()
+            documentenApiConfigurationId == properties[DOCUMENTEN_API_CONFIGURATION_ID].textOrNull()
         }
     }
 }

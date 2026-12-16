@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.domain.CaseTabType
 import com.ritense.case.service.CaseTabService
 import com.ritense.case_.rest.dto.CaseWidgetTabDto
@@ -57,7 +57,7 @@ class CaseWidgetTabExporter(
 
         val caseWidgetTabExport = ExportFile(
             PATH.format(caseDefinitionKey, formattedCaseDefinitionVersion, caseDefinitionKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(
                 widgetTabs.map(::enrichExternalPluginWidgets)
             )
         )

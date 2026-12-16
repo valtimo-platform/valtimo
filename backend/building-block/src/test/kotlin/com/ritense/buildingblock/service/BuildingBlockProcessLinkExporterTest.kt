@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.request.BuildingBlockProcessDefinitionExportRequest
 import com.ritense.processlink.domain.ActivityTypeWithEventName
 import com.ritense.processlink.exporter.BuildingBlockProcessLinkToBuildingBlockMapper

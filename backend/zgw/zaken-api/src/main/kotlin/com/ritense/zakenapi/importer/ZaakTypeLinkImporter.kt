@@ -16,9 +16,9 @@
 
 package com.ritense.processdocument.importer
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.Importer
 import com.ritense.importer.ValtimoImportTypes.Companion.DOCUMENT_DEFINITION
@@ -55,7 +55,7 @@ class ZaakTypeLinkImporter(
         checkForConfigurationIssues(caseDefinitionId, config)
     }
 
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun deploy(caseDefinitionId: CaseDefinitionId, content: String) {
         val zaakTypeLinkConfig: CreateZaakTypeLinkRequest = getJson(content)
 
