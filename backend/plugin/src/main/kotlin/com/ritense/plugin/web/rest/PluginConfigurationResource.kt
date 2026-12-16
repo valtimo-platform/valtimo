@@ -154,7 +154,7 @@ class PluginConfigurationResource(
     fun exportPluginConfiguration(): ResponseEntity<List<PluginConfigurationExportDto>> {
         val pluginConfigurations = pluginService.getPluginConfigurations(PluginConfigurationSearchParameters())
             .sortedWith(comparingInt<PluginConfiguration> { pluginConfiguration ->
-                pluginConfiguration.properties?.fieldNames()?.asSequence()?.count { it.contains("PluginConfiguration") }
+                pluginConfiguration.properties?.propertyNames()?.asSequence()?.count { it.contains("PluginConfiguration") }
                     ?: 0
             }
                 .thenBy { it.pluginDefinition.key }

@@ -16,9 +16,9 @@
 
 package com.ritense.externalplugin.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.BaseIntegrationTest
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.client.ExternalPluginHostClient.ActionResponse
@@ -60,7 +60,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpMethod
 import org.springframework.mock.web.MockHttpServletResponse
@@ -394,7 +394,7 @@ class ExternalPluginContractIntTest @Autowired constructor(
         )
 
         assertThat(response.status).isEqualTo(200)
-        val providers = json(response).map { it.get("configurationId").asText() }
+        val providers = json(response).values().map { it.get("configurationId").asText() }
         assertThat(providers).contains(provider.id.toString())
         assertThat(providers).doesNotContain(requester.id.toString(), outsider.id.toString())
     }

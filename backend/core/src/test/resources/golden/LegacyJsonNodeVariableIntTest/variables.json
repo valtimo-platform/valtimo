@@ -1,0 +1,19 @@
+[ {
+  "name" : "besluit",
+  "json" : "{\"url\":\"https://example.com/besluiten/api/v1/besluiten/1\",\"identificatie\":\"B-1\",\"verantwoordelijkeOrganisatie\":\"002220647\",\"besluittype\":\"https://example.com/catalogi/api/v1/besluittypen/1\",\"zaak\":null,\"datum\":\"2024-01-02\",\"toelichting\":\"Toelichting met é en €\",\"ingangsdatum\":\"2024-01-02\",\"vervaldatum\":null,\"vervalreden\":\"\",\"publicatiedatum\":null,\"verzenddatum\":null,\"uiterlijkeReactiedatum\":null}",
+  "objectTypeName" : "com.fasterxml.jackson.databind.node.ObjectNode",
+  "serializationDataFormat" : "application/x-java-serialized-object",
+  "valueSerialized" : "rO0ABXNyADVjb20uZmFzdGVyeG1sLmphY2tzb24uZGF0YWJpbmQubm9kZS5Ob2RlU2VyaWFsaXphdGlvbgAAAAAAAAABDAAAeHB6AAABlgAAAZJ7InVybCI6Imh0dHBzOi8vZXhhbXBsZS5jb20vYmVzbHVpdGVuL2FwaS92MS9iZXNsdWl0ZW4vMSIsImlkZW50aWZpY2F0aWUiOiJCLTEiLCJ2ZXJhbnR3b29yZGVsaWprZU9yZ2FuaXNhdGllIjoiMDAyMjIwNjQ3IiwiYmVzbHVpdHR5cGUiOiJodHRwczovL2V4YW1wbGUuY29tL2NhdGFsb2dpL2FwaS92MS9iZXNsdWl0dHlwZW4vMSIsInphYWsiOm51bGwsImRhdHVtIjoiMjAyNC0wMS0wMiIsInRvZWxpY2h0aW5nIjoiVG9lbGljaHRpbmcgbWV0IMOpIGVuIOKCrCIsImluZ2FuZ3NkYXR1bSI6IjIwMjQtMDEtMDIiLCJ2ZXJ2YWxkYXR1bSI6bnVsbCwidmVydmFscmVkZW4iOiIiLCJwdWJsaWNhdGllZGF0dW0iOm51bGwsInZlcnplbmRkYXR1bSI6bnVsbCwidWl0ZXJsaWprZVJlYWN0aWVkYXR1bSI6bnVsbH14"
+}, {
+  "name" : "exactList",
+  "json" : "[{\"ID\":\"0b5b2f3a-1c4d-4e5f-8a9b-0c1d2e3f4a5b\",\"Amount\":12.50,\"Quantity\":3,\"Active\":true,\"Lines\":[{\"Code\":\"A\"},{\"Code\":\"B\"}],\"Note\":null}]",
+  "objectTypeName" : "com.fasterxml.jackson.databind.node.ArrayNode",
+  "serializationDataFormat" : "application/x-java-serialized-object",
+  "valueSerialized" : "rO0ABXNyADVjb20uZmFzdGVyeG1sLmphY2tzb24uZGF0YWJpbmQubm9kZS5Ob2RlU2VyaWFsaXphdGlvbgAAAAAAAAABDAAAeHB3jAAAAIhbeyJJRCI6IjBiNWIyZjNhLTFjNGQtNGU1Zi04YTliLTBjMWQyZTNmNGE1YiIsIkFtb3VudCI6MTIuNSwiUXVhbnRpdHkiOjMsIkFjdGl2ZSI6dHJ1ZSwiTGluZXMiOlt7IkNvZGUiOiJBIn0seyJDb2RlIjoiQiJ9XSwiTm90ZSI6bnVsbH1deA=="
+}, {
+  "name" : "exactObject",
+  "json" : "{\"d\":{\"results\":[{\"Code\":\"X\",\"Value\":1.0E-3}],\"__next\":\"https://start.exactonline.nl/api/v1/1/next\"}}",
+  "objectTypeName" : "com.fasterxml.jackson.databind.node.ObjectNode",
+  "serializationDataFormat" : "application/x-java-serialized-object",
+  "valueSerialized" : "rO0ABXNyADVjb20uZmFzdGVyeG1sLmphY2tzb24uZGF0YWJpbmQubm9kZS5Ob2RlU2VyaWFsaXphdGlvbgAAAAAAAAABDAAAeHB3aAAAAGR7ImQiOnsicmVzdWx0cyI6W3siQ29kZSI6IlgiLCJWYWx1ZSI6MC4wMDF9XSwiX19uZXh0IjoiaHR0cHM6Ly9zdGFydC5leGFjdG9ubGluZS5ubC9hcGkvdjEvMS9uZXh0In19eA=="
+} ]

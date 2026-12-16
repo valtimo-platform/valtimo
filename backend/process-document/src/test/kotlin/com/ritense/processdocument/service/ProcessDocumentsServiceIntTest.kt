@@ -16,8 +16,8 @@
 
 package com.ritense.processdocument.service
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
@@ -82,7 +82,7 @@ class ProcessDocumentsServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun `should delete processes for a document`() {
         val request = NewDocumentAndStartProcessRequest(
             "delete-processes",
@@ -102,7 +102,7 @@ class ProcessDocumentsServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun `should start process by process definition key`() {
         document = runWithoutAuthorization {
             documentService.createDocument(
@@ -156,7 +156,7 @@ class ProcessDocumentsServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun `should fail to start process with non existing process definition key`() {
         document = runWithoutAuthorization {
             documentService.createDocument(

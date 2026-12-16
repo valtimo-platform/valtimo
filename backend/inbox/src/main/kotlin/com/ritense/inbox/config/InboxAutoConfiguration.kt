@@ -16,7 +16,7 @@
 
 package com.ritense.inbox.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.inbox.InboxEventHandler
 import com.ritense.inbox.InboxHandlingService
 import com.ritense.inbox.LocalCloudEventListener

@@ -1,16 +1,17 @@
 package com.ritense.exact.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.IntNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.IntNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.exact.config.ExactPluginAutoConfiguration
 import com.ritense.exact.plugin.ExactPlugin
 import com.ritense.exact.service.request.ExactExchangeRequest
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.service.PluginService
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.json.MapperSingleton
 import java.time.Duration
 import java.time.LocalDateTime
@@ -42,7 +43,10 @@ internal class ExactServiceTest {
 
     @BeforeEach
     fun setUp() {
-        exactClient = ExactPluginAutoConfiguration().exactClient("http://localhost:${mockWebServer.port}")
+        exactClient = ExactPluginAutoConfiguration().exactClient(
+            "http://localhost:${mockWebServer.port}",
+            JacksonHttp.restClientBuilder(),
+        )
         pluginService = mock()
         objectMapper = MapperSingleton.get()
         exactService = ExactService("", exactClient, pluginService, objectMapper)
@@ -101,7 +105,7 @@ internal class ExactServiceTest {
 
         whenever(pluginConfiguration.properties).thenReturn(objectNode)
         whenever(pluginConfiguration.id).thenReturn(pluginConfigurationId)
-        whenever(objectNode.get(eq("accessToken"))).thenReturn(TextNode("AccessToken"))
+        whenever(objectNode.get(eq("accessToken"))).thenReturn(StringNode("AccessToken"))
         whenever(objectNode.get(eq("accessTokenExpiresOn"))).thenReturn(ArrayNode(objectMapper.nodeFactory, listOf(
             IntNode(now.year),
             IntNode(now.monthValue),
@@ -141,10 +145,10 @@ internal class ExactServiceTest {
         whenever(pluginConfiguration.properties).thenReturn(objectNode)
         whenever(pluginConfiguration.id).thenReturn(pluginConfigurationId)
         whenever(pluginConfiguration.title).thenReturn("title")
-        whenever(objectNode.get(eq("accessToken"))).thenReturn(TextNode("AccessToken"))
-        whenever(objectNode.get(eq("clientId"))).thenReturn(TextNode("ClientId"))
-        whenever(objectNode.get(eq("clientSecret"))).thenReturn(TextNode("ClientSecret"))
-        whenever(objectNode.get(eq("refreshToken"))).thenReturn(TextNode("RefreshToken"))
+        whenever(objectNode.get(eq("accessToken"))).thenReturn(StringNode("AccessToken"))
+        whenever(objectNode.get(eq("clientId"))).thenReturn(StringNode("ClientId"))
+        whenever(objectNode.get(eq("clientSecret"))).thenReturn(StringNode("ClientSecret"))
+        whenever(objectNode.get(eq("refreshToken"))).thenReturn(StringNode("RefreshToken"))
         whenever(objectNode.get(eq("accessTokenExpiresOn"))).thenReturn(ArrayNode(objectMapper.nodeFactory, listOf(
             IntNode(now.year),
             IntNode(now.monthValue),
@@ -177,7 +181,7 @@ internal class ExactServiceTest {
         whenever(pluginService.getPluginConfigurations(any())).thenReturn(listOf(pluginConfiguration))
         whenever(plugin.clientId).thenReturn("ClientId")
         whenever(pluginConfiguration.properties).thenReturn(objectNode)
-        whenever(objectNode.get(eq("clientId"))).thenReturn(TextNode("ClientId"))
+        whenever(objectNode.get(eq("clientId"))).thenReturn(StringNode("ClientId"))
 
         val configuration = exactService.getPluginConfiguration(plugin)
 

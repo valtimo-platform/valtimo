@@ -16,32 +16,31 @@
 
 package com.ritense.valtimo.contract.json.serializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 import java.io.IOException;
 import org.springframework.data.domain.Page;
 
-public class PageSerializer extends JsonSerializer<Page<?>> {
+public class PageSerializer extends ValueSerializer<Page<?>> {
 
     @Override
-    public void serialize(Page<?> page, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws
-        IOException {
+    public void serialize(Page<?> page, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
         jsonGenerator.writeStartObject();
-        jsonGenerator.writeFieldName("content");
-        serializerProvider.defaultSerializeValue(page.getContent(), jsonGenerator);
+        jsonGenerator.writeName("content");
+        serializerProvider.writeValue(jsonGenerator, page.getContent());
 
-        jsonGenerator.writeBooleanField("first", page.isFirst());
-        jsonGenerator.writeBooleanField("last", page.isLast());
-        jsonGenerator.writeNumberField("totalPages", page.getTotalPages());
-        jsonGenerator.writeNumberField("totalElements", page.getTotalElements());
-        jsonGenerator.writeNumberField("numberOfElements", page.getNumberOfElements());
+        jsonGenerator.writeBooleanProperty("first", page.isFirst());
+        jsonGenerator.writeBooleanProperty("last", page.isLast());
+        jsonGenerator.writeNumberProperty("totalPages", page.getTotalPages());
+        jsonGenerator.writeNumberProperty("totalElements", page.getTotalElements());
+        jsonGenerator.writeNumberProperty("numberOfElements", page.getNumberOfElements());
 
-        jsonGenerator.writeNumberField("size", page.getSize());
-        jsonGenerator.writeNumberField("number", page.getNumber());
+        jsonGenerator.writeNumberProperty("size", page.getSize());
+        jsonGenerator.writeNumberProperty("number", page.getNumber());
 
-        jsonGenerator.writeFieldName("sort");
-        serializerProvider.defaultSerializeValue(page.getSort(), jsonGenerator);
+        jsonGenerator.writeName("sort");
+        serializerProvider.writeValue(jsonGenerator, page.getSort());
 
         jsonGenerator.writeEndObject();
     }

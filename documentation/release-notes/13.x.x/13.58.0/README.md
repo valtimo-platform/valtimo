@@ -2,18 +2,42 @@
 
 Release date: 16-12-2026
 
+{% hint style="warning" %}
+This release contains security fixes. See [Security](#security) for details.
+{% endhint %}
+
+---
+
+## Security
+
+### Dependency updates
+
+Spring Boot, Operaton, Tomcat, Hibernate, the PostgreSQL driver, Apache Tika, Bouncy Castle and
+several other libraries were updated to versions that carry the latest security fixes.
+
+---
+
+## Migration
+
+{% hint style="warning" %}
+The changes in this section are technical in nature and are intended for developers and operators
+who deploy and maintain Valtimo.
+{% endhint %}
+
+Valtimo now runs on new versions of its underlying frameworks and libraries, including Spring Boot 4
+and Operaton 2. Functionality, configuration and stored data stay the same. Implementations with
+their own code or plugins, or with a MySQL database, need to make changes before upgrading.
+
+* [Upgrade to Valtimo 13.58.0](https://ritense-1.gitbook.io/valtimo-dev-docs/upgrading/13.58.0) —
+  what developers and operators need to change.
+
 ---
 
 ## New Features
 
-### Manual abonnement registration for the Notificaties API
+### New feature title
 
-Valtimo can now receive notificaties from Open Notificaties when all traffic passes through a
-gateway that checks certificates. Set a Notificaties API configuration to **Manual** abonnement
-registration and create the abonnement in Open Notificaties yourself, with the callback URL that
-the configuration shows. See the
-[Notificaties API documentation](../../../configuration-guides/plugins/notificaties-api.md) for
-details.
+New feature explanation.
 
 ---
 
@@ -35,4 +59,4 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 
 | Area | Fix |
 |------|-----|
-| Notificaties API | A changed **Authentication header** is now passed on to Open Notificaties on save, so notificaties keep arriving |
+| Building blocks | Input mappings that point to an item in a list, such as `doc:/applicants/0/bsn` now work: choose **Manual** as the target to enter one. |

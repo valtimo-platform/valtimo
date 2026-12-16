@@ -29,9 +29,11 @@ import com.ritense.plugin.annotation.PluginActionProperty
 import com.ritense.plugin.annotation.PluginCategory
 import com.ritense.plugin.annotation.PluginProperty
 import com.ritense.processlink.domain.ActivityTypeWithEventName
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import org.springframework.context.ApplicationContext
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.JsonNode
 import java.time.LocalDateTime
 
 @PluginCategory(key = "exact-supplier")
@@ -108,12 +110,7 @@ class ExactPlugin(
             val response = bean.createRequest(execution, token).call(exactClient)
             bean.handleResponse(execution, response)
         } else {
-            execution.setVariable(
-                "exactGetResult", GetEndpoint(
-                    token,
-                    properties.uri!!
-                ).call(exactClient)
-            )
+            setResultVariable(execution, "exactGetResult", GetEndpoint(token, properties.uri!!).call(exactClient))
         }
     }
 
@@ -134,13 +131,7 @@ class ExactPlugin(
             val response = bean.createRequest(execution, token).call(exactClient)
             bean.handleResponse(execution, response)
         } else {
-            execution.setVariable(
-                "exactPostResult", PostEndpoint(
-                    token,
-                    properties.uri!!,
-                    properties.content!!
-                ).call(exactClient)
-            )
+            setResultVariable(execution, "exactPostResult", PostEndpoint(token, properties.uri!!, properties.content!!).call(exactClient))
         }
     }
 
@@ -158,14 +149,13 @@ class ExactPlugin(
             val response = bean.createRequest(execution, token).call(exactClient)
             bean.handleResponse(execution, response)
         } else {
-            execution.setVariable(
-                "exactPutResult", PutEndpoint(
-                    token,
-                    properties.uri!!,
-                    properties.content!!
-                ).call(exactClient)
-            )
+            setResultVariable(execution, "exactPutResult", PutEndpoint(token, properties.uri!!, properties.content!!).call(exactClient))
         }
+    }
+
+    private fun setResultVariable(execution: DelegateExecution, name: String, result: JsonNode) {
+        // Jackson 2 node, as Valtimo 13 stored it: existing variables share the type and a rollback to 13 can read it
+        execution.setVariable(name, LegacyJsonNodes.toJackson2(result))
     }
 
     data class ExactCallProperties(

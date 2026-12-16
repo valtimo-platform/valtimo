@@ -16,8 +16,8 @@
 
 package com.ritense.valtimo.contract.json.patch;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.JsonNode;
 import com.ritense.valtimo.contract.json.MapperSingleton;
 import com.ritense.valtimo.contract.json.patch.operation.AddOperation;
 import com.ritense.valtimo.contract.json.patch.operation.CopyOperation;
