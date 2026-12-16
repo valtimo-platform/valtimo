@@ -35,10 +35,6 @@ their own code or plugins, or with a MySQL database, need to make changes before
 
 ## New Features
 
-### Retrieve zaakrollen in a process
-
-Processes using the Zaken API plugin can now fetch the rollen (parties) linked to a zaak with the new **Retrieve zaakrollen** action. Optionally filter by generic role description (such as initiator or behandelaar) or by role type, and store the result in a process variable for later steps — for example, to find a specific role before deleting it.
-
 ---
 
 ## Enhancements
