@@ -16,7 +16,7 @@
 
 package com.ritense.dashboard.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.dashboard.datasource.WidgetDataSourceResolver
 import com.ritense.dashboard.deployment.DashboardDeployer
@@ -34,7 +34,7 @@ import com.ritense.valtimo.contract.database.QueryDialectHelper
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.cache.annotation.EnableCaching
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Bean

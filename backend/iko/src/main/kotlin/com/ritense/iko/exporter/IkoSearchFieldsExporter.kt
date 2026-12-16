@@ -16,7 +16,7 @@
 
 package com.ritense.iko.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -65,7 +65,7 @@ class IkoSearchFieldsExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.ikoViewKey, request.ikoSearchActionKey),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchFieldsDto)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchFieldsDto)
             )
         )
     }

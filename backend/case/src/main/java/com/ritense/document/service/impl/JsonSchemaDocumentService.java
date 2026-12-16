@@ -29,8 +29,8 @@ import static com.ritense.document.service.JsonSchemaDocumentActionProvider.VIEW
 import static com.ritense.logging.LoggingContextKt.withLoggingContext;
 import static com.ritense.valtimo.contract.Constants.SYSTEM_ACCOUNT;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.Action;
 import com.ritense.authorization.AuthorizationContext;
 import com.ritense.authorization.AuthorizationService;

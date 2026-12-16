@@ -16,7 +16,7 @@
 
 package com.ritense.valueresolver.autoconfiguration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valueresolver.FixedValueResolverFactory
 import com.ritense.valueresolver.ProcessVariableValueResolverFactory
 import com.ritense.valueresolver.ValueResolverFactory

@@ -16,7 +16,8 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
 import com.ritense.externalplugin.repository.ExternalPluginConfigurationRepository
 import com.ritense.externalplugin.repository.ExternalPluginDefinitionRepository
@@ -52,9 +53,9 @@ class ExternalPluginMenuPageService(
 
             val translations = definition.manifestJson?.get("translations")
 
-            bundles.filter { it.get("type")?.asText() == PAGE_TYPE }.map { bundle ->
-                val bundleKey = bundle.get("key")?.asText()
-                val title = bundle.get("title")?.asText()
+            bundles.filter { it.get("type")?.asTextLenient() == PAGE_TYPE }.map { bundle ->
+                val bundleKey = bundle.get("key")?.asTextLenient()
+                val title = bundle.get("title")?.asTextLenient()
                 ExternalPluginMenuPageDto(
                     configurationId = configuration.id,
                     configurationTitle = configuration.title,
@@ -62,7 +63,7 @@ class ExternalPluginMenuPageService(
                     bundleUrl = bundleUrlResolver.resolve(configuration.id, PAGE_TYPE, bundleKey),
                     title = title,
                     titleTranslations = resolveTitleTranslations(translations, title),
-                    icon = bundle.get("icon")?.asText(),
+                    icon = bundle.get("icon")?.asTextLenient(),
                 )
             }
         }
@@ -76,8 +77,8 @@ class ExternalPluginMenuPageService(
     private fun resolveTitleTranslations(translations: JsonNode?, titleKey: String?): Map<String, String> {
         if (translations == null || !translations.isObject || titleKey.isNullOrBlank()) return emptyMap()
         val result = linkedMapOf<String, String>()
-        translations.fields().forEach { (locale, bucket) ->
-            bucket.get(titleKey)?.takeIf { it.isTextual }?.let { result[locale] = it.asText() }
+        translations.properties().forEach { (locale, bucket) ->
+            bucket.get(titleKey)?.takeIf { it.isString }?.let { result[locale] = it.asTextLenient() }
         }
         return result
     }
