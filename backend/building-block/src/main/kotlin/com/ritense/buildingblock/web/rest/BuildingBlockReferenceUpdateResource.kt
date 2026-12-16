@@ -38,6 +38,7 @@ import org.hibernate.exception.LockAcquisitionException
 import org.operaton.bpm.engine.OptimisticLockingException
 import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -46,7 +47,6 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import org.zalando.problem.Status
 import java.sql.SQLException
 
 @RestController
@@ -111,7 +111,7 @@ class BuildingBlockReferenceUpdateResource(
             logger.warn(e) { "Building block reference update failed while writing" }
             throw BuildingBlockReferenceUpdateException(
                 "The references could not be updated because they were changed at the same time. Refresh the preview and try again.",
-                Status.CONFLICT,
+                HttpStatus.CONFLICT,
             )
         }
     }

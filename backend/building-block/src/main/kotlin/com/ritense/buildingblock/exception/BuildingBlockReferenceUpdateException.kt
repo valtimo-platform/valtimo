@@ -16,17 +16,12 @@
 
 package com.ritense.buildingblock.exception
 
-import org.zalando.problem.AbstractThrowableProblem
-import org.zalando.problem.Exceptional
-import org.zalando.problem.Status
+import com.ritense.valtimo.contract.web.rest.error.ProblemException
+import org.springframework.http.HttpStatus
 
-class BuildingBlockReferenceUpdateException(message: String, status: Status = Status.BAD_REQUEST) :
-    AbstractThrowableProblem(
+class BuildingBlockReferenceUpdateException(message: String, status: HttpStatus = HttpStatus.BAD_REQUEST) :
+    ProblemException(
         null,
         message,
         status
-    ) {
-    override fun getCause(): Exceptional? {
-        return null
-    }
-}
+    )

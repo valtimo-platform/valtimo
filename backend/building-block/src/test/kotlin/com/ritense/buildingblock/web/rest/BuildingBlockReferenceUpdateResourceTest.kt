@@ -20,6 +20,7 @@ package com.ritense.buildingblock.web.rest
 import com.ritense.buildingblock.exception.BuildingBlockReferenceUpdateException
 import com.ritense.buildingblock.exception.UnknownBuildingBlockDefinitionException
 import com.ritense.buildingblock.service.referenceupdate.BuildingBlockReferenceUpdateService
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
 import com.ritense.valtimo.contract.json.MapperSingleton
@@ -36,7 +37,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.ProcessEngineException
 import org.springframework.dao.DataIntegrityViolationException
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
 import org.springframework.orm.jpa.JpaSystemException
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActions
@@ -60,7 +60,7 @@ class BuildingBlockReferenceUpdateResourceTest {
         service = mock()
         val validator = LocalValidatorFactoryBean().apply { afterPropertiesSet() }
         mockMvc = MockMvcBuilders.standaloneSetup(BuildingBlockReferenceUpdateResource(service))
-            .setMessageConverters(MappingJackson2HttpMessageConverter(MapperSingleton.get()))
+            .setMessageConverters(JacksonHttp.converter(MapperSingleton.get()))
             .setValidator(validator)
             .setControllerAdvice(ExceptionTranslator(Optional.empty()))
             .build()

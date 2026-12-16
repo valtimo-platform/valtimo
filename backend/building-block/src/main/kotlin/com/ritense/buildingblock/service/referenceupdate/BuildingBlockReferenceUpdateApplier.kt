@@ -60,10 +60,10 @@ import org.operaton.bpm.model.bpmn.BpmnModelInstance
 import org.operaton.bpm.model.bpmn.instance.CallActivity
 import org.operaton.bpm.model.xml.instance.ModelElementInstance
 import org.springframework.context.ApplicationEventPublisher
-import org.zalando.problem.Status
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.UUID
+import org.springframework.http.HttpStatus
 
 /** Writes a [ReferenceUpdatePlan]; callers run it in one transaction. */
 class BuildingBlockReferenceUpdateApplier(
@@ -91,10 +91,12 @@ class BuildingBlockReferenceUpdateApplier(
             CASE -> entityManager.find(CaseDefinition::class.java, container.caseDefinitionId())
                 ?: throw BuildingBlockReferenceUpdateException(
                     "$container no longer exists. Refresh the preview and try again.",
-                    Status.NOT_FOUND,
+                    HttpStatus.NOT_FOUND,
                 )
         }
-        entityManager.refresh(definition, LockModeType.PESSIMISTIC_WRITE)
+        // Not refresh(.., PESSIMISTIC_WRITE): Hibernate 7 follow-on locking fails on composite keys
+        entityManager.lock(definition, LockModeType.PESSIMISTIC_WRITE)
+        entityManager.refresh(definition)
     }
 
     /** Locks the written containers, then rechecks them: another admin may have finalized one since the index was read. */
@@ -122,7 +124,7 @@ class BuildingBlockReferenceUpdateApplier(
             if (exists) {
                 throw BuildingBlockReferenceUpdateException(
                     "$draft was created by someone else in the meantime. Refresh the preview and try again.",
-                    Status.CONFLICT,
+                    HttpStatus.CONFLICT,
                 )
             }
         }

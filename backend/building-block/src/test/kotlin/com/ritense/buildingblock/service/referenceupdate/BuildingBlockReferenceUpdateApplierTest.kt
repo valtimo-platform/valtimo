@@ -44,8 +44,8 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.semver4j.Semver
-import org.zalando.problem.Status
 import java.util.UUID
+import org.springframework.http.HttpStatus
 
 class BuildingBlockReferenceUpdateApplierTest {
 
@@ -67,7 +67,8 @@ class BuildingBlockReferenceUpdateApplierTest {
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
             .hasMessage("case moving 1.3.0 can no longer be changed; it was finalized or removed. Refresh the preview and try again.")
         inOrder(entityManager, caseDefinitionChecker) {
-            verify(entityManager).refresh(caseDefinition, LockModeType.PESSIMISTIC_WRITE)
+            verify(entityManager).lock(caseDefinition, LockModeType.PESSIMISTIC_WRITE)
+            verify(entityManager).refresh(caseDefinition)
             verify(caseDefinitionChecker).canUpdateCaseDefinition(caseDefinitionId)
         }
     }
@@ -81,7 +82,8 @@ class BuildingBlockReferenceUpdateApplierTest {
         applier(caseDefinitionChecker).assertWritable(planWritingTo(caseDraft))
 
         inOrder(entityManager, caseDefinitionChecker) {
-            verify(entityManager).refresh(caseDefinition, LockModeType.PESSIMISTIC_WRITE)
+            verify(entityManager).lock(caseDefinition, LockModeType.PESSIMISTIC_WRITE)
+            verify(entityManager).refresh(caseDefinition)
             verify(caseDefinitionChecker).canUpdateCaseDefinition(caseDefinitionId)
         }
     }
@@ -92,7 +94,7 @@ class BuildingBlockReferenceUpdateApplierTest {
             .isInstanceOf(UnknownBuildingBlockDefinitionException::class.java)
             .hasMessage("Building block definition with id send-email:1.0.0 could not be found")
         verify(entityManager).find(BuildingBlockDefinition::class.java, sendEmail)
-        verify(entityManager, never()).refresh(any(), any<LockModeType>())
+        verify(entityManager, never()).lock(any(), any<LockModeType>())
     }
 
     @Test
@@ -101,9 +103,9 @@ class BuildingBlockReferenceUpdateApplierTest {
 
         val thrown = catchProblem { applier().lock(missing) }
 
-        assertThat(thrown.status).isEqualTo(Status.NOT_FOUND)
+        assertThat(thrown.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
         assertThat(thrown.message).isEqualTo("case moving 9.0.0 no longer exists. Refresh the preview and try again.")
-        verify(entityManager, never()).refresh(any(), any<LockModeType>())
+        verify(entityManager, never()).lock(any(), any<LockModeType>())
     }
 
     @Test

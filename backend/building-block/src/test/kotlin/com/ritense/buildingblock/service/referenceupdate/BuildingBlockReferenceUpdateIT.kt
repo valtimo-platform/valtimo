@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.service.referenceupdate
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeFactory
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
@@ -1181,7 +1181,7 @@ class BuildingBlockReferenceUpdateIT @Autowired constructor(
         return repositoryService.createProcessDefinitionQuery()
             .processDefinitionIdIn(*ids.toTypedArray())
             .processDefinitionKey(processKey)
-            .singleResult()
+            .singleResult()!!
             .id
     }
 
@@ -1198,7 +1198,7 @@ class BuildingBlockReferenceUpdateIT @Autowired constructor(
             .single()
 
     private fun callActivityOf(link: BuildingBlockProcessLink): CallActivity =
-        repositoryService.getBpmnModelInstance(link.processDefinitionId).getModelElementById(link.activityId)
+        repositoryService.getBpmnModelInstance(link.processDefinitionId).getModelElementById<CallActivity>(link.activityId)!!
 
     private fun calledVersionTag(link: BuildingBlockProcessLink) = callActivityOf(link).operatonCalledElementVersionTag
 
