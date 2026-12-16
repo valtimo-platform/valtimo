@@ -16,7 +16,7 @@
 
 package com.ritense.notificatiesapi
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.notificatiesapi.NotificatiesApiPlugin.Companion.NOTIFICATIES_API_PLUGIN_DEFINITION_KEY
 import com.ritense.notificatiesapi.NotificatiesApiPlugin.Companion.RECEIVE_NOTIFICATIE_ACTION_KEY
 import com.ritense.notificatiesapi.domain.Abonnement

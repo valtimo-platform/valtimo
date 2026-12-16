@@ -16,8 +16,8 @@
 
 package com.ritense.notificatiesapi.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.notificatiesapi.BaseIntegrationTest
 import com.ritense.notificatiesapi.NotificatiesApiPlugin
 import com.ritense.notificatiesapi.repository.NotificatiesApiAbonnementLinkRepository
@@ -34,8 +34,8 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
-import org.springframework.boot.test.mock.mockito.MockBean
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.core.task.TaskExecutor
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
@@ -47,10 +47,10 @@ import java.util.UUID
 @AutoConfigureMockMvc
 class NotificatiesApiManualAbonnementIT : BaseIntegrationTest() {
 
-    @MockBean
+    @MockitoBean
     lateinit var pluginService: PluginService
 
-    @MockBean(name = "notificatiesApiAbonnementRegistrationExecutor")
+    @MockitoBean(name = "notificatiesApiAbonnementRegistrationExecutor")
     lateinit var registrationExecutor: TaskExecutor
 
     @Autowired
