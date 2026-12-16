@@ -20,8 +20,8 @@ import com.ritense.valtimo.contract.security.RequestBodySizeLimitFilter
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 import org.springframework.security.web.util.matcher.AndRequestMatcher
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher
 import org.springframework.security.web.util.matcher.RequestMatcher
 
 /**
@@ -37,7 +37,7 @@ class TemporaryResourceJsonUploadSizeFilter(maxFileSizeInBytes: Long) :
         const val ENVELOPE_BYTES = 65_536L
 
         private val JSON_UPLOAD_MATCHER = AndRequestMatcher(
-            AntPathRequestMatcher("/api/v1/resource/temp", HttpMethod.POST.name()),
+            pathPattern(HttpMethod.POST, "/api/v1/resource/temp"),
             RequestMatcher(::isJson),
         )
 

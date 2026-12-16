@@ -16,7 +16,6 @@
 
 package com.ritense.valtimo.contract.security
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.ReadListener
 import jakarta.servlet.ServletInputStream
 import jakarta.servlet.http.HttpServletRequest
@@ -26,13 +25,14 @@ import org.junit.jupiter.api.Test
 import org.springframework.mock.web.MockFilterChain
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
+import tools.jackson.databind.json.JsonMapper
 import java.io.ByteArrayInputStream
 
 class RequestBodySizeLimitFilterTest {
 
     private val limit = 1_000
-    private val filter = RequestBodySizeLimitFilter(AntPathRequestMatcher("/api/limited/**"), limit.toLong())
+    private val filter = RequestBodySizeLimitFilter(pathPattern("/api/limited/**"), limit.toLong())
 
     @Test
     fun `a body within the cap is replayed downstream`() {
@@ -79,10 +79,10 @@ class RequestBodySizeLimitFilterTest {
         assertThat(chain.request).isNull()
         assertThat(response.status).isEqualTo(413)
         assertThat(response.contentType).startsWith("application/json")
-        val body = ObjectMapper().readTree(response.contentAsString)
-        assertThat(body.get("status").asText()).isEqualTo("error")
-        assertThat(body.get("errorCode").asText()).isEqualTo("PAYLOAD_TOO_LARGE")
-        assertThat(body.get("errorMessage").asText()).contains("$limit")
+        val body = JsonMapper.builder().build().readTree(response.contentAsString)
+        assertThat(body.get("status").asString()).isEqualTo("error")
+        assertThat(body.get("errorCode").asString()).isEqualTo("PAYLOAD_TOO_LARGE")
+        assertThat(body.get("errorMessage").asString()).contains("$limit")
         assertThat(streamed.bytesRead).isEqualTo(limit + 1)
     }
 

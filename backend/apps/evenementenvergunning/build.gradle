@@ -29,9 +29,7 @@ dependencies {
     implementation(project(":backend:mail:local-mail"))
     implementation(project(":backend:document-generation:smartdocuments"))
 
-    // Plugins
-    implementation("com.ritense.valtimoplugins:freemarker:$freemarkerPluginVersion")
-    implementation("com.ritense.valtimoplugins:smtpmail:$smtpmailPluginVersion")
+    // Plugins (freemarker and smtpmail have no Spring Boot 4 release yet)
 
     implementation("io.github.oshai:kotlin-logging")
 
@@ -40,7 +38,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 
     // Database
-    implementation "org.postgresql:postgresql:$postgresqlDriverVersion"
+    implementation "org.postgresql:postgresql"
 
     if (System.getProperty("os.arch") == "aarch64") {
         runtimeOnly("io.netty:netty-resolver-dns-native-macos::osx-aarch_64")

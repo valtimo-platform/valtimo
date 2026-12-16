@@ -17,7 +17,7 @@
 package com.ritense.externalplugin.security
 
 import com.ritense.valtimo.contract.security.RequestBodySizeLimitFilter
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 /**
  * Caps the body of requests under `/api/v1/plugin-contract` before anything parses it: the payload
@@ -30,6 +30,6 @@ class ExternalPluginContractRequestSizeFilter(maxPayloadBytes: Int) :
         /** Room for `contract`, `operation`, `replyTo` and the other envelope fields around the payload. */
         const val ENVELOPE_BYTES = 65_536
 
-        private val CONTRACT_MATCHER = AntPathRequestMatcher("/api/v1/plugin-contract/**")
+        private val CONTRACT_MATCHER = pathPattern("/api/v1/plugin-contract/**")
     }
 }

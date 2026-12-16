@@ -1,6 +1,7 @@
 package com.ritense.case_.widget.text
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.jsontype.NamedType
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.case_.rest.dto.CaseWidgetTabWidgetDto
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.widget.domain.NavigateToWidgetAction
@@ -14,7 +15,7 @@ class TextCaseWidgetDtoJsonTest {
      * `WidgetJacksonModule`); a unit test has to register them by hand. `WidgetAction` resolves its
      * subtype by DEDUCTION, so it needs its candidates registered to be deserializable at all.
      */
-    private val mapper = MapperSingleton.get().copy().apply {
+    private val mapper = MapperSingleton.get().rebuildWith {
         registerSubtypes(
             NamedType(TextCaseWidgetDto::class.java),
             NamedType(NavigateToWidgetAction::class.java),

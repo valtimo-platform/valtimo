@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.processlink.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.processlink.domain.BuildingBlockInputMapping
@@ -146,9 +146,9 @@ class BuildingBlockCallActivityListenerIT @Autowired constructor(
         val instance = buildingBlockInstanceRepository.findAll().single()
 
         // The building block process runs with businessKey == building block document id
-        val bbProcessInstance = runtimeService.createProcessInstanceQuery()
+        val bbProcessInstance = requireNotNull(runtimeService.createProcessInstanceQuery()
             .processInstanceBusinessKey(instance.documentId.toString())
-            .singleResult()
+            .singleResult()) { "bbProcessInstance returned null" }
         assertThat(bbProcessInstance).isNotNull
 
         // Resolve the same way PluginService resolves action properties for a service task inside
@@ -323,7 +323,7 @@ class BuildingBlockCallActivityListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
         }

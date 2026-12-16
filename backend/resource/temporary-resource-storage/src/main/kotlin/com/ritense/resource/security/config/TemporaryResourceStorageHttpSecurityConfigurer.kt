@@ -23,7 +23,7 @@ import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.web.authentication.logout.LogoutFilter
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class TemporaryResourceStorageHttpSecurityConfigurer(
     private val jsonUploadSizeFilter: TemporaryResourceJsonUploadSizeFilter,
@@ -34,8 +34,8 @@ class TemporaryResourceStorageHttpSecurityConfigurer(
             // Early in the chain, ahead of authentication, so an oversized body is rejected before anything reads it.
             http.addFilterBefore(jsonUploadSizeFilter, LogoutFilter::class.java)
             http.authorizeHttpRequests { requests ->
-                requests.requestMatchers(antMatcher(POST, "/api/v1/resource/temp")).authenticated()
-                requests.requestMatchers(antMatcher(GET, "/api/v1/resource-storage/{resourceStorageFieldId}/metadata/{metadataKey}")).authenticated()
+                requests.requestMatchers(pathPattern(POST, "/api/v1/resource/temp")).authenticated()
+                requests.requestMatchers(pathPattern(GET, "/api/v1/resource-storage/{resourceStorageFieldId}/metadata/{metadataKey}")).authenticated()
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)

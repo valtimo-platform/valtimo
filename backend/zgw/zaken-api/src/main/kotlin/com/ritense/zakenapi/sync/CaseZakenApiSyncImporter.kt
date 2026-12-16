@@ -16,8 +16,8 @@
 
 package com.ritense.zakenapi.sync
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.catalogiapi.service.CatalogiService
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.Importer
