@@ -29,6 +29,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.util.TimeZone
 import java.util.UUID
 
 class CloudEventGoldenIntTest : BaseIntegrationTest() {
@@ -53,7 +54,14 @@ class CloudEventGoldenIntTest : BaseIntegrationTest() {
             )
         )
 
-        outboxService.send { GoldenEvent(payload) }
+        // Event time takes the JVM offset; fix it so the golden holds in any zone
+        val defaultZone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone(ZoneOffset.ofHours(1)))
+        try {
+            outboxService.send { GoldenEvent(payload) }
+        } finally {
+            TimeZone.setDefault(defaultZone)
+        }
 
         GoldenJson.assertMatchesGolden(javaClass, "cloud-event", outboxMessageRepository.findAll().single().message)
     }
