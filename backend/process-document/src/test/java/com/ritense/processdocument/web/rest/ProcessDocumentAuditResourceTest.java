@@ -17,6 +17,7 @@
 package com.ritense.processdocument.web.rest;
 
 import static com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.audit.domain.AuditRecord;
 import com.ritense.audit.domain.AuditRecordBuilder;
 import com.ritense.audit.domain.AuditRecordId;
@@ -47,7 +48,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -126,10 +127,9 @@ public class ProcessDocumentAuditResourceTest extends BaseTest {
         );
     }
 
-    private MappingJackson2HttpMessageConverter jacksonMessageConverter() {
+    private JacksonJsonHttpMessageConverter jacksonMessageConverter() {
         ObjectMapper objectMapper = MapperSingleton.INSTANCE.get();
-        MappingJackson2HttpMessageConverter converter = new MappingJackson2HttpMessageConverter();
-        converter.setObjectMapper(objectMapper);
+        JacksonJsonHttpMessageConverter converter = JacksonHttp.converter(objectMapper);
         return converter;
     }
 

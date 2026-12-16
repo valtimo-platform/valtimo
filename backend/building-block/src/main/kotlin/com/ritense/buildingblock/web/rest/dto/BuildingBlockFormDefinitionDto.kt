@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.web.rest.dto
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.form.domain.FormIoFormDefinition
 import java.util.UUID
 

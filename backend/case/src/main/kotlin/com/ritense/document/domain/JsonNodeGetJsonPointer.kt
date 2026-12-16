@@ -16,10 +16,10 @@
 
 package com.ritense.document.domain
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
 
 fun JsonNode.getJsonPointers(): List<JsonPointer> {
     return getJsonPointers("", this).map { JsonPointer.valueOf(it) }

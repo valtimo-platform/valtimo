@@ -16,7 +16,8 @@
 
 package com.ritense.iko.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.iko.exception.IkoServerException
 import com.ritense.iko.service.IkoWidgetService
 import com.ritense.valtimo.contract.json.MapperSingleton
@@ -35,7 +36,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.aop.framework.ProxyFactory
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
@@ -57,7 +58,7 @@ internal class IkoWidgetResourceTest {
 
     @BeforeEach
     fun init() {
-        objectMapper = MapperSingleton.get().copy().apply {
+        objectMapper = MapperSingleton.get().rebuildWith {
             this.registerSubtypes(FieldsWidget::class.java)
             this.registerSubtypes(FieldsWidgetDto::class.java)
         }
@@ -69,7 +70,7 @@ internal class IkoWidgetResourceTest {
         }.proxy as IkoWidgetResource
         mockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(objectMapper))
+            .setMessageConverters(JacksonHttp.converter(objectMapper))
             .setValidator(validator)
             .setControllerAdvice(ExceptionTranslator(Optional.empty()))
             .build()

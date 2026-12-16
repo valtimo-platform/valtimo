@@ -17,7 +17,7 @@
 package com.ritense.valtimo.dashboard
 
 import com.fasterxml.jackson.annotation.JsonAlias
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.annotation.JsonDeserialize
 import com.ritense.valtimo.contract.conditions.ConditionNode
 import com.ritense.valtimo.contract.conditions.ConditionNodeDeserializer
 

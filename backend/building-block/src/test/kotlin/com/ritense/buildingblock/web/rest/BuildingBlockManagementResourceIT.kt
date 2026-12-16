@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinition
 import com.ritense.buildingblock.web.rest.dto.BuildingBlockDefinitionDto

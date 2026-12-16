@@ -2264,7 +2264,12 @@
     "allCases": "All cases",
     "noSearchResultsTitle": "No tasks found",
     "noSearchResultsDescription": "There are no tasks that match your search criteria.",
-    "refreshTasks": "Refresh tasks"
+    "lastUpdated": "Last updated {{time}}",
+    "more": "More",
+    "refreshTasks": "Refresh tasks",
+    "refreshing": "Refreshing…",
+    "turnOffAutoRefresh": "Turn off automatic refresh",
+    "turnOnAutoRefresh": "Turn on automatic refresh"
   },
   "Task": "Task",
   "Tasks": "Tasks",
@@ -3620,6 +3625,8 @@
       "outputSource": "Building block output",
       "syncTiming": "Sync timing",
       "selectedBuildingBlockFieldPlaceholder": "Select a field...",
+      "invalidTargetPath": "Enter a document path, such as doc:/list/0/field.",
+      "duplicateTarget": "This field is already in use. Choose a different field.",
       "sync": {
         "title": "Sync",
         "continuous": "Continuous",
@@ -4688,10 +4695,6 @@
         "showAllCaseDefinitionsInMenu": {
           "title": "Show all case definitions in the menu",
           "description": "Show every case definition the user has access to in the Cases menu, instead of only their pinned case groups and case types. Pinning is turned off."
-        },
-        "enableManualTaskListRefresh": {
-          "title": "Enable manual task list refresh",
-          "description": "Show a refresh button in the task list instead of refreshing it automatically when tasks change."
         }
       }
     },
