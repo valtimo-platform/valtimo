@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.buildingblock.domain.BuildingBlockDefinitionMainProcessDefinitionDto
 import com.ritense.buildingblock.repository.ProcessDefinitionBuildingBlockDefinitionRepository
 import com.ritense.exporter.ExportFile
@@ -61,7 +61,7 @@ class BuildingBlockProcessDefinitionLinkExporter(
         }
 
         val exportFile = ByteArrayOutputStream().use {
-            objectMapper.writer(ExportPrettyPrinter()).writeValue(
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(
                 it,
                 BuildingBlockDefinitionMainProcessDefinitionDto(
                     processDefinitionKey = mainProcessDefinition.key

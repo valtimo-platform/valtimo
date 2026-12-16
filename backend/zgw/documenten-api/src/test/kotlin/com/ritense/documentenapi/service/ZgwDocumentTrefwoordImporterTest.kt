@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.documentenapi.repository.ZgwDocumentTrefwoordRepository
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.ValtimoImportTypes.Companion.DOCUMENT_DEFINITION

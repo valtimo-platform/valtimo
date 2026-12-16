@@ -16,8 +16,8 @@
 
 package com.ritense.klantinteractiesapi
 
-import com.fasterxml.jackson.databind.Module
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.ObjectMapper
 import com.ritense.klantinteractiesapi.autoconfigure.PartijIdentificatieModule
 import com.ritense.klantinteractiesapi.client.KlantinteractiesApiClient
 import com.ritense.klantinteractiesapi.ikorepository.KlantinteractiesApiIkoRepository
@@ -60,7 +60,7 @@ class KlantinteractiesApiAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(PartijIdentificatieModule::class)
-    fun partijIdentificatieModule(): Module {
+    fun partijIdentificatieModule(): JacksonModule {
         return PartijIdentificatieModule()
     }
 }

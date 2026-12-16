@@ -19,7 +19,7 @@ package com.ritense.valtimo.contract.json.patch.operation;
 import static com.ritense.valtimo.contract.utils.AssertionConcern.assertArgumentNotNull;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonPointer;
+import tools.jackson.core.JsonPointer;
 import java.util.Objects;
 
 public abstract class JsonPatchOperation {

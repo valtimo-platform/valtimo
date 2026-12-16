@@ -16,14 +16,14 @@
 
 package com.ritense.documentenapi.client
 
-import com.fasterxml.jackson.core.Base64Variants
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
+import tools.jackson.core.Base64Variants
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
 import java.io.InputStream
 
-class Base64StreamSerializer: JsonSerializer<InputStream>() {
-    override fun serialize(value: InputStream, gen: JsonGenerator, serializers: SerializerProvider) {
+class Base64StreamSerializer: ValueSerializer<InputStream>() {
+    override fun serialize(value: InputStream, gen: JsonGenerator, serializers: SerializationContext) {
         gen.writeBinary(Base64Variants.getDefaultVariant(), value, -1)
     }
 }

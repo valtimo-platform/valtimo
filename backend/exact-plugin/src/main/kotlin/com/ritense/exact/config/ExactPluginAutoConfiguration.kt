@@ -1,6 +1,6 @@
 package com.ritense.exact.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exact.plugin.ExactPluginFactory
 import com.ritense.exact.security.ExactPluginSecurityConfigurer
 import com.ritense.exact.service.ExactService
@@ -31,9 +31,11 @@ class ExactPluginAutoConfiguration {
     )
 
     @Bean
-    fun exactClient(@Value("\${exact.baseUrl}") baseUrl: String): RestClient =
-        RestClient
-            .builder()
+    fun exactClient(
+        @Value("\${exact.baseUrl}") baseUrl: String,
+        restClientBuilder: RestClient.Builder,
+    ): RestClient =
+        restClientBuilder
             .baseUrl(baseUrl)
             .defaultHeader("Accept", "application/json")
             .build()
