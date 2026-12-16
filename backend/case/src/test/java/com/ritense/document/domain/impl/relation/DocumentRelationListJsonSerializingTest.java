@@ -17,8 +17,9 @@
 package com.ritense.document.domain.impl.relation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.document.domain.impl.JsonSchemaDocumentId;
 import com.ritense.document.domain.relation.DocumentRelationType;
 import com.ritense.valtimo.contract.json.MapperSingleton;
@@ -42,7 +43,7 @@ public class DocumentRelationListJsonSerializingTest {
     @BeforeEach
     public void setUp() {
         ObjectMapper objectMapper = MapperSingleton.INSTANCE.get();
-        JacksonTester.initFields(this, objectMapper);
+        JacksonTester.initFields(this, (JsonMapper) objectMapper);
         jsonString = """
             [
             {

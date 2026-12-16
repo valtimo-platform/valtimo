@@ -16,7 +16,7 @@
 
 package com.ritense.iko.importer
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.iko.service.IkoWidgetService
 import com.ritense.importer.ValtimoImportTypes.Companion.IKO_SEARCH_ACTION
 import org.assertj.core.api.Assertions.assertThat

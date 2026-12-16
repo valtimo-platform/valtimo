@@ -16,20 +16,27 @@
 
 package com.ritense.formflow.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
+import tools.jackson.databind.MapperFeature
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer
+import tools.jackson.databind.module.SimpleModule
+import java.text.SimpleDateFormat
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import com.ritense.valtimo.contract.json.MapperSingleton as ContractMapperSingleton
 
 object MapperSingleton {
 
     const val DATE_TIME_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
 
-    val customizer = Jackson2ObjectMapperBuilderCustomizer { builder ->
-        builder.simpleDateFormat(DATE_TIME_FORMAT)
-        builder.serializers(LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)))
-        builder.defaultViewInclusion(false)
+    val customizer = JsonMapperBuilderCustomizer { builder ->
+        builder.defaultDateFormat(SimpleDateFormat(DATE_TIME_FORMAT))
+        builder.disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
+        builder.addModule(
+            SimpleModule("FormFlowMapperSingleton")
+                .addSerializer(LocalDateTime::class.java, LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)))
+        )
     }
 
     private var mapper: ObjectMapper
@@ -41,9 +48,8 @@ object MapperSingleton {
     fun get(): ObjectMapper = mapper
 
     init {
-        val builder = Jackson2ObjectMapperBuilder()
+        val builder = ContractMapperSingleton.jackson2DefaultsBuilder()
         customizer.customize(builder)
-        builder.findModulesViaServiceLoader(true)
         mapper = builder.build()
     }
 

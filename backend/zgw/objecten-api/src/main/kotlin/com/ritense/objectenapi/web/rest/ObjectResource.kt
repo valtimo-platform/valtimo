@@ -16,7 +16,7 @@
 
 package com.ritense.objectenapi.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.form.domain.FormDefinition
 import com.ritense.objectenapi.client.ObjectWrapper
 import com.ritense.objectenapi.service.ZaakObjectService
@@ -75,7 +75,7 @@ class ObjectResource(
     )
     @GetMapping
     fun getObjectByUrl(
-        @RequestParam(name = "objectUrl") objectUrl: URI): ResponseEntity<ObjectWrapper?> =
+        @RequestParam(name = "objectUrl") objectUrl: URI): ResponseEntity<ObjectWrapper> =
          ResponseEntity.ok(zaakObjectService.getObjectByObjectUrl(objectUrl))
 
 }

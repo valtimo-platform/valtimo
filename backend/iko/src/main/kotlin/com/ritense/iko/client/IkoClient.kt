@@ -16,8 +16,8 @@
 
 package com.ritense.iko.client
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.iko.dto.ContainerParam
 import com.ritense.iko.exception.IkoServerException
 import com.ritense.valtimo.contract.utils.SecurityUtils

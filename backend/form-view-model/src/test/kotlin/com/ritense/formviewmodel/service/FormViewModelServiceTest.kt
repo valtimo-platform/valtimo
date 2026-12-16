@@ -1,7 +1,8 @@
 package com.ritense.formviewmodel.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationService
 import com.ritense.document.service.impl.JsonSchemaDocumentService
 import com.ritense.form.domain.FormDefinition
@@ -134,7 +135,7 @@ class FormViewModelServiceTest(
     @Test
     fun `should not parse ViewModel of wrong type`() {
         val submission = submission()
-        assertThrows<IllegalArgumentException> {
+        assertThrows<JacksonException> {
             formViewModelService.parseViewModel(
                 submission = submission,
                 viewModelType = RandomViewModel::class

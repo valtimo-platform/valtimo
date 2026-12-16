@@ -16,8 +16,8 @@
 
 package com.ritense.externalplugin.service.schema
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.service.schema.ExternalPluginSchemaValidator.Compiled
 import com.ritense.externalplugin.service.schema.ExternalPluginSchemaValidator.Outcome
 import org.assertj.core.api.Assertions.assertThat
@@ -96,10 +96,59 @@ class ExternalPluginSchemaValidatorTest {
     }
 
     @Test
+    fun `a violation names the field it is about`() {
+        val outcome = validateWithin2s(
+            """{"type":"object","properties":{"port":{"type":"integer"}}}""",
+            json("""{"port":"x"}"""),
+        )
+
+        assertThat((outcome as Outcome.Violations).messages).containsExactly("/port: string found, integer expected")
+    }
+
+    @Test
     fun `a remote reference is an invalid schema`() {
         val outcome = validateWithin2s("""{"${'$'}ref":"https://schemas.example.com/plan.json"}""", objectMapper.valueToTree("x"))
 
         assertThat(outcome).isInstanceOf(Outcome.SchemaInvalid::class.java)
+    }
+
+    @Test
+    fun `a classpath reference is an invalid schema`() {
+        val outcome = validateWithin2s("""{"${'$'}ref":"classpath:/config/application.yml"}""", objectMapper.valueToTree("x"))
+
+        assertThat(outcome).isInstanceOf(Outcome.SchemaInvalid::class.java)
+    }
+
+    @Test
+    fun `a json-schema·org address that isn't a bundled meta-schema is an invalid schema`() {
+        val outcome = validateWithin2s(
+            """{"${'$'}ref":"https://json-schema.org/schema/classpath-probe.json"}""",
+            objectMapper.valueToTree("x"),
+        )
+
+        assertThat(outcome).isInstanceOf(Outcome.SchemaInvalid::class.java)
+    }
+
+    @Test
+    fun `a reference within the schema and a meta-schema resolve`() {
+        val schema = """
+            {
+              "${'$'}schema": "https://json-schema.org/draft/2020-12/schema",
+              "${'$'}defs": { "code": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+              "${'$'}ref": "#/${'$'}defs/code"
+            }
+        """.trimIndent()
+
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree("ABC"))).isEqualTo(Outcome.Valid)
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree("abc"))).isInstanceOf(Outcome.Violations::class.java)
+    }
+
+    @Test
+    fun `an older draft's meta-schema resolves`() {
+        val schema = """{"${'$'}schema":"http://json-schema.org/draft-07/schema#","type":"string"}"""
+
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree("x"))).isEqualTo(Outcome.Valid)
+        assertThat(validateWithin2s(schema, objectMapper.valueToTree(1))).isInstanceOf(Outcome.Violations::class.java)
     }
 
     @Test

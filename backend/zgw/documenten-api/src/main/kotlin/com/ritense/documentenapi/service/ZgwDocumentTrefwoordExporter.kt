@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.documentenapi.domain.ZgwDocumentTrefwoord
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
@@ -48,7 +48,7 @@ class ZgwDocumentTrefwoordExporter(
 
         val trefwoordenExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, caseName),
-            objectMapper.writer(ExportPrettyPrinter())
+            objectMapper.writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(trefwoorden.content.map(ZgwDocumentTrefwoord::value))
         )
 

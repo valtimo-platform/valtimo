@@ -16,25 +16,27 @@
 
 package com.ritense.formflow.service
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.jsontype.NamedType
 import com.ritense.formflow.domain.definition.configuration.FormFlowStepType
 import com.ritense.formflow.domain.definition.configuration.step.FormStepTypeProperties
 import com.ritense.formflow.domain.definition.configuration.step.StepTypeProperties
 import com.ritense.formflow.json.MapperSingleton
+import com.ritense.formflow.json.StepTypePropertiesJacksonModule
+import com.ritense.valtimo.contract.json.rebuildWith
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-internal class ObjectMapperConfigurerTest {
+internal class StepTypePropertiesJacksonModuleTest {
 
-    private val mapper = MapperSingleton.get().copy()
-    private val objectMapperConfigurer = ObjectMapperConfigurer(
-        mapper,
-        listOf(
-            NamedType(FormStepTypeProperties::class.java, "form"),
-            NamedType(TestFlowStepTypeProperties::class.java, "test")
+    private val mapper = MapperSingleton.get().rebuildWith {
+        addModule(
+            StepTypePropertiesJacksonModule(
+                listOf(
+                    NamedType(FormStepTypeProperties::class.java, "form"),
+                    NamedType(TestFlowStepTypeProperties::class.java, "test")
+                )
+            )
         )
-    ).apply {
-        this.configure()
     }
 
     @Test

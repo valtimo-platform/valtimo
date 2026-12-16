@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.listener
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
@@ -100,7 +100,7 @@ class BuildingBlockEndEventListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val bbDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bbDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = bbDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(bbDocument, updatedContent)
         }
@@ -151,7 +151,7 @@ class BuildingBlockEndEventListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val bbDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bbDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = bbDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(bbDocument, updatedContent)
         }
@@ -269,7 +269,7 @@ class BuildingBlockEndEventListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val bbDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = bbDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = bbDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(bbDocument, updatedContent)
         }
