@@ -16,7 +16,7 @@
 
 package com.ritense.team.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext
 import com.ritense.team.BaseIntegrationTest
 import com.ritense.team.domain.Team

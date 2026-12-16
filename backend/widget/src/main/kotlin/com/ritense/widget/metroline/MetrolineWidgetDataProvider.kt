@@ -16,8 +16,9 @@
 
 package com.ritense.widget.metroline
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.ObjectMapper
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
@@ -41,7 +42,7 @@ class MetrolineWidgetDataProvider(
         if (!collectionNode.isArray) return emptyList()
 
         return collectionNode.mapNotNull { row ->
-            if (!row.isContainerNode) return@mapNotNull null
+            if (!row.isContainer) return@mapNotNull null
             val title = resolveStringAt(row, widget.properties.titlePath) ?: return@mapNotNull null
             val label = widget.properties.labelPath?.let { resolveStringAt(row, it) }
             val completed = resolveLocalDateTimeAt(row, widget.properties.completedPath)
@@ -52,13 +53,13 @@ class MetrolineWidgetDataProvider(
     private fun resolveStringAt(row: JsonNode, path: String): String? {
         val node = resolveNodeAt(row, path) ?: return null
         if (!node.isValueNode || node.isNull) return null
-        return node.asText()
+        return node.asTextLenient()
     }
 
     private fun resolveLocalDateTimeAt(row: JsonNode, path: String): LocalDateTime? {
         val node = resolveNodeAt(row, path) ?: return null
         if (!node.isValueNode || node.isNull) return null
-        val text = node.asText().takeIf { it.isNotBlank() } ?: return null
+        val text = node.asTextLenient().takeIf { it.isNotBlank() } ?: return null
         return Iso8601Deserializer.parseOrNull(text)?.toLocalDateTime()
     }
 

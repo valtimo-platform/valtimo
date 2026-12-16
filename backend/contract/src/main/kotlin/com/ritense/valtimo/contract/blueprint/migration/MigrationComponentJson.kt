@@ -16,12 +16,13 @@
 
 package com.ritense.valtimo.contract.blueprint.migration
 
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.JsonMappers
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.ObjectMapper
 
 /** A copy of [mapper] that refuses an unknown property instead of dropping it. Plan files are hand-written, so `sourse` has to fail rather than quietly turn a copy into a clear. The feature has to be enabled on the mapper: `@JsonIgnoreProperties(ignoreUnknown = false)` only declines to force-ignore and defers to exactly this flag, which the product's mapper disables. */
 object MigrationComponentJson {
 
     fun strict(mapper: ObjectMapper): ObjectMapper =
-        mapper.copy().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        JsonMappers.rebuild(mapper).enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()
 }

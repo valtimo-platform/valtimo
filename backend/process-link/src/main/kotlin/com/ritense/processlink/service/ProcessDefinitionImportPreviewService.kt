@@ -16,12 +16,12 @@
 
 package com.ritense.processlink.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.importer.exception.ImportServiceException
 import com.ritense.processlink.autodeployment.ProcessLinkDeployDto
@@ -253,7 +253,7 @@ class ProcessDefinitionImportPreviewService(
         }
         // The process definition is only known once the process is deployed, so a placeholder is used
         if (!node.has(PROCESS_DEFINITION_ID)) {
-            node.set<ObjectNode>(PROCESS_DEFINITION_ID, TextNode.valueOf(PROCESS_DEFINITION_ID_PLACEHOLDER))
+            node.set(PROCESS_DEFINITION_ID, StringNode.valueOf(PROCESS_DEFINITION_ID_PLACEHOLDER))
         }
         return try {
             objectMapper.treeToValue<ProcessLinkDeployDto>(node)

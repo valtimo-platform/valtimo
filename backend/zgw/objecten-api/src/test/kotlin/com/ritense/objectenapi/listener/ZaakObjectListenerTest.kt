@@ -16,9 +16,9 @@
 
 package com.ritense.objectenapi.listener
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.IntNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.IntNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.objectenapi.ObjectenApiPlugin
 import com.ritense.objectenapi.client.ObjectRecord
 import com.ritense.objectenapi.client.ObjectRequest
@@ -58,8 +58,8 @@ class ZaakObjectListenerTest {
         val currentTypeVersion = 2
 
         val currentZaakObjectData = mapOf("person" to
-            mapOf("firstname" to TextNode("Current"),
-                  "lastname" to TextNode("Value")))
+            mapOf("firstname" to StringNode("Current"),
+                  "lastname" to StringNode("Value")))
         val zaakObjectJsonData =  MapperSingleton.get().valueToTree<JsonNode>(currentZaakObjectData)
         val objectWrapper = ObjectWrapper(
             objectUrl,
@@ -74,8 +74,8 @@ class ZaakObjectListenerTest {
         )
 
         val eventData = mapOf("zaakobject" to
-            mapOf("objecttype:/person/firstname" to TextNode("John"),
-                  "objecttype:/person/lastname" to TextNode("Doe"),
+            mapOf("objecttype:/person/firstname" to StringNode("John"),
+                  "objecttype:/person/lastname" to StringNode("Doe"),
                   "objecttype:/person/age" to IntNode(30)))
         val event = ExternalDataSubmittedEvent(
             data = eventData,

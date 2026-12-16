@@ -16,9 +16,10 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.externalplugin.client.ExternalPluginHostClient
 import com.ritense.externalplugin.client.ExternalPluginHostClient.HostConfigurationSummary
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
@@ -145,7 +146,7 @@ class ExternalPluginDiscoveryService(
             val conflicts = mutableListOf<PluginRegistrationConflict>()
             transactionTemplate.executeWithoutResult {
                 plugins.forEach { manifest ->
-                    val pluginId = manifest.get("pluginId")?.asText()
+                    val pluginId = manifest.get("pluginId")?.asTextLenient()
                     if (pluginId.isNullOrBlank()) return@forEach
                     val defId = upsertDefinition(host, pluginId, manifest, conflicts)
                     if (defId != null) seenDefinitionIds += defId
@@ -322,12 +323,12 @@ class ExternalPluginDiscoveryService(
         // translations, ...}}. The manifest carries no top-level name/description — those live
         // per-locale under `translations` (see localizedManifestValue).
         val manifest = pluginEntry.get("manifest") ?: pluginEntry
-        val version = pluginEntry.get("version")?.asText() ?: manifest.get("version")?.asText() ?: "0.0.0"
+        val version = pluginEntry.get("version")?.asTextLenient() ?: manifest.get("version")?.asTextLenient() ?: "0.0.0"
         // Hosts without package hashing (URL apps that only serve a manifest) get a hash *derived*
         // from the manifest itself, so a manifest change under the same pluginId@version trips the
         // exact same pinning/re-acceptance flow as a changed plugin-host package. The derived form
         // is prefixed so it can never collide with a host-provided package hash.
-        val discoveredContentHash = pluginEntry.get("contentHash")?.asText()?.takeIf { it.isNotBlank() }
+        val discoveredContentHash = pluginEntry.get("contentHash")?.asTextLenient()?.takeIf { it.isNotBlank() }
             ?: manifestContentHash(manifest)
 
         val existing = definitionRepository.findByPluginIdAndVersion(pluginId, version)
@@ -407,9 +408,9 @@ class ExternalPluginDiscoveryService(
 
         definition.name = localizedManifestValue(manifest, "name") ?: definition.name
         definition.description = localizedManifestValue(manifest, "description") ?: definition.description
-        definition.provider = manifest.get("provider")?.asText() ?: definition.provider
-        definition.minGzacVersion = manifest.path("compatibility").get("minGzacVersion")?.asText() ?: definition.minGzacVersion
-        definition.maxGzacVersion = manifest.path("compatibility").get("maxGzacVersion")?.asText() ?: definition.maxGzacVersion
+        definition.provider = manifest.get("provider")?.asTextLenient() ?: definition.provider
+        definition.minGzacVersion = manifest.path("compatibility").get("minGzacVersion")?.asTextLenient() ?: definition.minGzacVersion
+        definition.maxGzacVersion = manifest.path("compatibility").get("maxGzacVersion")?.asTextLenient() ?: definition.maxGzacVersion
         definition.configSchema = newConfigSchema
         definition.manifestJson = if (manifest is ObjectNode) manifest.deepCopy() else null
         definition.baseUrl = "${host.baseUrl}/plugins/$pluginId"
@@ -480,11 +481,11 @@ class ExternalPluginDiscoveryService(
     }
 
     private fun canonicalJson(node: JsonNode): String = when {
-        // Field names go through TextNode so they are JSON-escaped like every scalar value —
+        // Field names go through StringNode so they are JSON-escaped like every scalar value —
         // unescaped, two structurally different manifests could canonicalise to the same string
         // and share a pin, letting a manifest change slip past re-acceptance.
-        node.isObject -> node.fieldNames().asSequence().sorted().joinToString(",", "{", "}") { field ->
-            TextNode.valueOf(field).toString() + ":" + canonicalJson(node.get(field))
+        node.isObject -> node.propertyNames().asSequence().sorted().joinToString(",", "{", "}") { field ->
+            StringNode.valueOf(field).toString() + ":" + canonicalJson(node.get(field))
         }
 
         node.isArray -> node.joinToString(",", "[", "]") { canonicalJson(it) }
@@ -512,9 +513,9 @@ class ExternalPluginDiscoveryService(
     private fun localizedManifestValue(manifest: JsonNode, key: String): String? {
         val translations = manifest.path("translations")
         if (!translations.isObject) return null
-        translations.path("en").path(key).asText("").takeIf { it.isNotBlank() }?.let { return it }
-        val firstLocale = translations.fields().asSequence().firstOrNull()?.value ?: return null
-        return firstLocale.path(key).asText("").takeIf { it.isNotBlank() }
+        translations.path("en").path(key).asTextLenient("").takeIf { it.isNotBlank() }?.let { return it }
+        val firstLocale = translations.properties().asSequence().firstOrNull()?.value ?: return null
+        return firstLocale.path(key).asTextLenient("").takeIf { it.isNotBlank() }
     }
 
     private val reportedGrantMismatches = ConcurrentHashMap.newKeySet<UUID>()

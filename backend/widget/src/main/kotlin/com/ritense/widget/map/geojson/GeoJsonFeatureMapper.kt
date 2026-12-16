@@ -16,9 +16,10 @@
 
 package com.ritense.widget.map.geojson
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
 import com.ritense.valtimo.contract.annotation.AllOpen
 
 @AllOpen
@@ -26,7 +27,7 @@ class GeoJsonFeatureMapper(
     private val objectMapper: ObjectMapper,
 ) : GeoJsonMapper {
 
-    override fun supports(node: JsonNode) = node.isObject && node["type"]?.textValue() == "Feature"
+    override fun supports(node: JsonNode) = node.isObject && node["type"]?.textOrNull() == "Feature"
 
     override fun mapToFeatures(node: JsonNode): List<GeoJson.Feature> {
         return listOf(objectMapper.convertValue(node))

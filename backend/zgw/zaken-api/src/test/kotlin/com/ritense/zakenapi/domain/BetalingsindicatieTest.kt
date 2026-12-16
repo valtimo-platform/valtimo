@@ -16,8 +16,8 @@
 
 package com.ritense.zakenapi.domain
 
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -29,21 +29,21 @@ class BetalingsindicatieTest {
 
     @Test
     fun `should deserialize to null when empty`() {
-        val result: Betalingsindicatie? = objectMapper.treeToValue(TextNode(""))
+        val result: Betalingsindicatie? = objectMapper.treeToValue(StringNode(""))
 
         assertNull(result)
     }
 
     @Test
     fun `should deserialize to null when value does not exist`() {
-        val result: Betalingsindicatie? = objectMapper.treeToValue(TextNode("invalid key"))
+        val result: Betalingsindicatie? = objectMapper.treeToValue(StringNode("invalid key"))
 
         assertNull(result)
     }
 
     @Test
     fun `should deserialize to enum when key exists`() {
-        val result: Betalingsindicatie = objectMapper.treeToValue(TextNode(Betalingsindicatie.NVT.key))
+        val result: Betalingsindicatie = objectMapper.treeToValue(StringNode(Betalingsindicatie.NVT.key))
 
         assertEquals(Betalingsindicatie.NVT, result)
     }
