@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.service.BuildingBlockFormFlowDefinitionService
 import com.ritense.formflow.domain.definition.FormFlowDefinition

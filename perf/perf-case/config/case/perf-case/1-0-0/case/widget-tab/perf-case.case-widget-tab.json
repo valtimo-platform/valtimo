@@ -1,0 +1,44 @@
+[
+    {
+        "key": "widgets",
+        "widgets": [
+            {
+                "type": "fields",
+                "key": "gegevens",
+                "title": "Gegevens",
+                "width": 2,
+                "highContrast": true,
+                "properties": {
+                    "columns": [
+                        [
+                            { "key": "referentie", "title": "Referentie", "value": "doc:/referentie", "displayProperties": { "type": "text" } },
+                            { "key": "voornaam", "title": "Voornaam", "value": "doc:/voornaam", "displayProperties": { "type": "text" } },
+                            { "key": "achternaam", "title": "Achternaam", "value": "doc:/achternaam", "displayProperties": { "type": "text" } },
+                            { "key": "plaats", "title": "Plaats", "value": "doc:/plaats", "displayProperties": { "type": "text" } }
+                        ],
+                        [
+                            { "key": "categorie", "title": "Categorie", "value": "doc:/categorie", "displayProperties": { "type": "text" } },
+                            { "key": "aanvraagDatum", "title": "Aanvraagdatum", "value": "doc:/aanvraagDatum", "displayProperties": { "type": "date" } },
+                            { "key": "goedgekeurd", "title": "Goedgekeurd", "value": "doc:/goedgekeurd", "displayProperties": { "type": "boolean" } }
+                        ]
+                    ]
+                }
+            },
+            {
+                "type": "fields",
+                "key": "beoordeling",
+                "title": "Beoordeling",
+                "width": 2,
+                "highContrast": false,
+                "properties": {
+                    "columns": [
+                        [
+                            { "key": "spoed", "title": "Spoed", "value": "doc:/spoed", "displayProperties": { "type": "boolean" } },
+                            { "key": "opmerking", "title": "Opmerking", "value": "doc:/opmerking", "displayProperties": { "type": "text" } }
+                        ]
+                    ]
+                }
+            }
+        ]
+    }
+]

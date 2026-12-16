@@ -51,6 +51,19 @@ export class CaseDetailTabAuditComponent implements OnInit {
   private static getTranslationKey(auditEvent: AuditEvent) {
     const classNameArray = auditEvent.className.split('.');
     const eventName = classNameArray[classNameArray.length - 1];
+
+    if (
+      eventName === 'DocumentAssigneeChangedEvent' &&
+      !auditEvent['assigneeName'] &&
+      auditEvent['assignedTeamTitle']
+    ) {
+      return 'events.DocumentTeamAssignedEvent';
+    }
+
+    if (eventName === 'DocumentUnassignedEvent' && auditEvent['teamKey']) {
+      return 'events.DocumentTeamUnassignedEvent';
+    }
+
     return 'events.' + eventName;
   }
 

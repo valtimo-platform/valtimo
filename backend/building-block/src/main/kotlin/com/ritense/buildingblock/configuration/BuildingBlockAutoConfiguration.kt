@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.configuration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.buildingblock.listener.BuildingBlockCaseAssigneeListener
 import com.ritense.buildingblock.listener.BuildingBlockContinuousSyncListener
@@ -183,7 +183,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.DependsOn
@@ -525,16 +525,17 @@ class BuildingBlockAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(BuildingBlockProcessLinkMapper::class)
     fun buildingBlockProcessLinkMapper(
-        objectMapper: ObjectMapper,
         @Lazy processLinkService: ProcessLinkService,
         processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
         repositoryService: RepositoryService,
     ) = BuildingBlockProcessLinkMapper(
-        objectMapper,
         processLinkService,
         processDefinitionBuildingBlockDefinitionRepository,
         repositoryService,
     )
+
+    @Bean
+    fun buildingBlockProcessLinkJacksonModule() = BuildingBlockProcessLinkMapper.jacksonModule()
 
     @Bean
     @ConditionalOnMissingBean(name = ["jsonSchemaDocumentCaseDefinitionMapper"])

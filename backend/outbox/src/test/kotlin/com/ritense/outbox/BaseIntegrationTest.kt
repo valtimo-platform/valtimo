@@ -16,7 +16,7 @@
 
 package com.ritense.outbox
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.outbox.config.condition.OnOutboxEnabledCondition
 import com.ritense.outbox.publisher.MessagePublishResult
 import com.ritense.outbox.publisher.MessagePublisher

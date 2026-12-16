@@ -16,8 +16,8 @@
 
 package com.ritense.document.opensearch.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.opensearch.domain.DocumentIndexRejection
 import com.ritense.document.opensearch.domain.JsonSchemaDocumentOsDocument

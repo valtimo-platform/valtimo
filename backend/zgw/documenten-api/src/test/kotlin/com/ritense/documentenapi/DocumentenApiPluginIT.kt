@@ -16,8 +16,8 @@
 
 package com.ritense.documentenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.request.NewDocumentRequest
 import com.ritense.documentenapi.client.DocumentInformatieObject
@@ -78,7 +78,6 @@ internal class DocumentenApiPluginIT @Autowired constructor(
 
     @BeforeEach
     internal fun setUp() {
-        objectMapper.addMixIn(DocumentInformatieObject::class.java, DocumentInformatieObjectMixin::class.java)
 
         server = MockWebServer()
         setupMockDocumentenApiServer()
@@ -107,10 +106,10 @@ internal class DocumentenApiPluginIT @Autowired constructor(
             "documentenapi"
         )
 
-        processDefinitionId = repositoryService.createProcessDefinitionQuery()
+        processDefinitionId = requireNotNull(repositoryService.createProcessDefinitionQuery()
             .processDefinitionKey("documenten-api-plugin")
             .latestVersion()
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .id
     }
 
@@ -141,9 +140,9 @@ internal class DocumentenApiPluginIT @Autowired constructor(
         val newDocumentAndStartProcessResult =
             runWithoutAuthorization { processDocumentService.newDocumentAndStartProcess(request) }
 
-        val resourceId = runtimeService.createVariableInstanceQuery()
+        val resourceId = requireNotNull(runtimeService.createVariableInstanceQuery()
             .variableName("storedDocumentVariableName")
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .value as String
 
         val recordedRequest = server.takeRequest()
@@ -218,9 +217,9 @@ internal class DocumentenApiPluginIT @Autowired constructor(
 
         runWithoutAuthorization { processDocumentService.newDocumentAndStartProcess(request) }
 
-        val resourceId = runtimeService.createVariableInstanceQuery()
+        val resourceId = requireNotNull(runtimeService.createVariableInstanceQuery()
             .variableName("resourceId")
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .value as String
         val documentInputStream = temporaryResourceStorageService.getResourceContentAsInputStream(resourceId)
         val documentMetadata = temporaryResourceStorageService.getResourceMetadata(resourceId)
@@ -247,9 +246,9 @@ internal class DocumentenApiPluginIT @Autowired constructor(
 
         runWithoutAuthorization { processDocumentService.newDocumentAndStartProcess(request) }
 
-        val resourceId = runtimeService.createVariableInstanceQuery()
+        val resourceId = requireNotNull(runtimeService.createVariableInstanceQuery()
             .variableName("processVariableName")
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .value as String
         val documentInputStream = temporaryResourceStorageService.getResourceContentAsInputStream(resourceId)
         val documentMetadata = temporaryResourceStorageService.getResourceMetadata(resourceId)
@@ -269,9 +268,9 @@ internal class DocumentenApiPluginIT @Autowired constructor(
 
         runWithoutAuthorization { processDocumentService.newDocumentAndStartProcess(request) }
 
-        val resourceId = runtimeService.createVariableInstanceQuery()
+        val resourceId = requireNotNull(runtimeService.createVariableInstanceQuery()
             .variableName("resourceId")
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .value as String
         val documentInputStream = temporaryResourceStorageService.getResourceContentAsInputStream(resourceId)
         val documentMetadata = temporaryResourceStorageService.getResourceMetadata(resourceId)
@@ -293,9 +292,9 @@ internal class DocumentenApiPluginIT @Autowired constructor(
 
         runWithoutAuthorization { processDocumentService.newDocumentAndStartProcess(request) }
 
-        val resourceId = runtimeService.createVariableInstanceQuery()
+        val resourceId = requireNotNull(runtimeService.createVariableInstanceQuery()
             .variableName("resourceId")
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .value as String
         val documentInputStream = temporaryResourceStorageService.getResourceContentAsInputStream(resourceId)
         assertEquals("TEST_DOCUMENT_CONTENT", documentInputStream.bufferedReader().use { it.readText() })
@@ -350,6 +349,35 @@ internal class DocumentenApiPluginIT @Autowired constructor(
         assertNotNull(varInst, "Expected 'documentUrl' process variable to be set on the related process")
         val value = varInst.value as String
         assertTrue(value.startsWith(server.url("/").toString()))
+    }
+
+    @Test
+    fun `should store document when related process instance no longer exists`() {
+        saveProcessLink("store-uploaded-document", "{}")
+
+        val resourceId = temporaryResourceStorageService.store(
+            "content".byteInputStream(),
+            mutableMapOf(
+                MetadataType.FILE_NAME.key to "upload.pdf",
+                "title" to "t",
+                "status" to "in_bewerking",
+                "language" to "nld",
+                "informatieobjecttype" to "ioType",
+                StorageMetadataKeys.PROCESS_INSTANCE_ID.key to UUID.randomUUID().toString()
+            )
+        )
+
+        runWithoutAuthorization {
+            processDocumentService.newDocumentAndStartProcess(
+                NewDocumentAndStartProcessRequest(PROCESS_DEFINITION_KEY, newDocumentRequest())
+                    .withProcessVars(mapOf("resourceId" to resourceId))
+            )
+        }
+
+        val documentUrl =
+            temporaryResourceStorageService.getMetadataValueOrNull(resourceId, StorageMetadataKeys.DOCUMENT_URL)
+        assertNotNull(documentUrl)
+        assertTrue(documentUrl.startsWith(server.url("/").toString()))
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.ritense.form.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.form.web.rest.dto.FormSubmissionResult
 import java.util.UUID
 

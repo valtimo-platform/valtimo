@@ -1,0 +1,23 @@
+{
+  "key" : "value",
+  "number" : 1.5,
+  "nested" : {
+    "a" : [
+      1,
+      {
+        "b" : null
+      }
+    ],
+    "empty" : {},
+    "emptyArray" : []
+  },
+  "list" : [
+    [],
+    [
+      {}
+    ],
+    "text with ✓ and \"quotes\""
+  ],
+  "bool" : true,
+  "null" : null
+}

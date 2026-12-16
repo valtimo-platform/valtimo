@@ -17,6 +17,7 @@
 package com.ritense.externalplugin.service
 
 import com.ritense.externalplugin.repository.ExternalPluginConfigurationRepository
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.externalplugin.repository.ExternalPluginDefinitionRepository
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import org.springframework.stereotype.Service
@@ -49,13 +50,13 @@ class ExternalPluginBundleUrlResolver(
         val bundles = definition.manifestJson?.get("frontendBundles") ?: return null
         if (!bundles.isArray) return null
 
-        val typedBundles = bundles.filter { it.get("type")?.asText() == bundleType }
+        val typedBundles = bundles.filter { it.get("type")?.asTextLenient() == bundleType }
         val bundle = when {
-            bundleKey != null -> typedBundles.firstOrNull { it.get("key")?.asText() == bundleKey }
+            bundleKey != null -> typedBundles.firstOrNull { it.get("key")?.asTextLenient() == bundleKey }
             else -> typedBundles.singleOrNull() ?: typedBundles.firstOrNull()
         } ?: return null
 
-        val path = bundle.get("path")?.asText() ?: return null
+        val path = bundle.get("path")?.asTextLenient() ?: return null
         return "${definition.baseUrl}/${definition.version}$path"
     }
 }
