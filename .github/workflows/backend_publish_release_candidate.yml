@@ -82,17 +82,7 @@ jobs:
             fi
           fi
 
-      - name: Publish to Sonatype staging
-        env:
-          ORG_GRADLE_PROJECT_sonatypeUsername: ${{ env.SONATYPE_USERNAME }}
-          ORG_GRADLE_PROJECT_sonatypePassword: ${{ env.SONATYPE_PASSWORD }}
-        run: ./gradlew --no-parallel publishAllPublicationsToSonatypeRepository -PprojectVersion="${{ steps.version.outputs.version_rc }}"
-
-      - name: Deploy with JReleaser to Maven Central
-        env:
-          ORG_GRADLE_PROJECT_sonatypeUsername: ${{ env.SONATYPE_USERNAME }}
-          ORG_GRADLE_PROJECT_sonatypePassword: ${{ env.SONATYPE_PASSWORD }}
-        run: ./gradlew :backend:jreleaserDeploy --stacktrace -PprojectVersion="${{ steps.version.outputs.version_rc }}"
+      # RC 13.57.1-1: S3 only, keep off Maven Central
 
       - name: Archive Reports
         if: always()
