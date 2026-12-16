@@ -31,6 +31,7 @@
         * [Process migration](configuration-guides/cases/migration/process-migration.md)
         * [Building blocks](configuration-guides/cases/migration/building-blocks.md)
         * [Running a plan](configuration-guides/cases/migration/running-a-plan.md)
+    * [Configuration](configuration-guides/cases/configuration.md)
     * [Forms](configuration-guides/cases/forms.md)
         * [E-mail preview component](configuration-guides/cases/forms/email-preview-component.md)
     * [Form flows](configuration-guides/cases/form-flows.md)

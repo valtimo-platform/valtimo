@@ -8,7 +8,13 @@ Release date: 16-12-2026
 
 ### Configuration per case definition
 
-A new Configuration tab on a case definition lets administrators declare keys with a default value, and set an environment value for each key in every environment, also on a final version and without changing the definition itself. A process reads the value through the `config:` value resolver, for example `${valueResolverDelegateService.resolveValue(execution, 'config:notificationEmail')}`; keys can also be deployed automatically from `case/configuration/<name>.case-configuration.json`, where whitelisted `${property}` placeholders are filled in at deployment, and an export carries the keys and default values but never the environment values.
+Values that differ per environment, such as an email address or whether a step is switched on, no longer have to be built into a process. Add them on the new **Configuration** tab of a case definition, each with a default value. Each environment can then use its own value, also on a finalized version, without changing the case definition.
+
+The tab shows the value each key has in this environment, and whether it is the environment value or the default value. Click a row to change the value, or click **Use default value** to go back to the default.
+
+Each key has a type: text, number, yes/no or JSON. A value that does not match its type cannot be saved, so a typo shows up right away instead of when a process runs.
+
+**[Try it out →](../../../configuration-guides/cases/configuration.md)**
 
 ---
 

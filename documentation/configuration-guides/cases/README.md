@@ -12,6 +12,7 @@ From here you can configure:
 - **[Decision tables](decision-tables.md)** — DMN decision tables for automated decisions
 - **[Document](document.md)** — JSON schema defining the case's data structure
 - **[Migration](migration/README.md)** — Moving running cases from an older version to a newer one
+- **[Configuration](configuration.md)** — Values that differ per environment, read by processes
 - **[Forms](forms.md)** — Form definitions available for the case
 - **[Form flows](form-flows.md)** — Multi-step form sequences
 - **[Tasks](tasks/README.md)** — Task list column and search field configuration
