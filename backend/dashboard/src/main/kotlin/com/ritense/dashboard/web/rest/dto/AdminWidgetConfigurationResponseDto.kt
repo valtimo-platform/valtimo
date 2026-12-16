@@ -16,7 +16,7 @@
 
 package com.ritense.dashboard.web.rest.dto
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.dashboard.domain.WidgetConfiguration
 import java.net.URI
 

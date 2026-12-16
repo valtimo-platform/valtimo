@@ -16,7 +16,7 @@
 
 package com.ritense.notificatiesapi.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.notificatiesapi.BaseIntegrationTest
 import com.ritense.notificatiesapi.config.NotificatiesApiProcessingProperties
 import com.ritense.notificatiesapi.domain.NotificatiesApiInboundEvent

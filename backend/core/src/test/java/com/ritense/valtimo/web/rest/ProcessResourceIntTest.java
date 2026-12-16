@@ -25,7 +25,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import com.ritense.valtimo.BaseIntegrationTest;
 import com.ritense.valtimo.repository.operaton.dto.ProcessInstance;
 import com.ritense.valtimo.web.rest.dto.ProcessInstanceSearchDTO;
@@ -62,6 +63,7 @@ class ProcessResourceIntTest extends BaseIntegrationTest {
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.standaloneSetup(processResource)
+            .setMessageConverters(JacksonHttp.serverConverters())
             .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
             .build();
     }

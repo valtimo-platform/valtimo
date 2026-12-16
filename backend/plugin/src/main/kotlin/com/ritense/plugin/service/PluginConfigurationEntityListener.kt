@@ -16,7 +16,7 @@
 
 package com.ritense.plugin.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.plugin.domain.PluginConfiguration
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.persistence.PostLoad
