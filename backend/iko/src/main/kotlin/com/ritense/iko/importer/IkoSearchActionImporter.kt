@@ -16,8 +16,8 @@
 
 package com.ritense.iko.importer
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.iko.service.IkoViewService
 import com.ritense.iko.service.IkoSearchActionService
 import com.ritense.importer.ImportRequest

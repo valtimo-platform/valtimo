@@ -16,13 +16,14 @@
 
 package com.ritense.form.web.rest
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.form.BaseIntegrationTest
 import com.ritense.form.domain.IntermediateSubmission
 import com.ritense.form.repository.IntermediateSubmissionRepository
 import com.ritense.form.service.IntermediateSubmissionService
 import com.ritense.form.web.rest.dto.IntermediateSaveRequest
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.operaton.domain.OperatonExecution
 import com.ritense.valtimo.operaton.domain.OperatonTask
 import com.ritense.valtimo.contract.authentication.ManageableUser
@@ -82,6 +83,7 @@ class IntermediateSubmissionResourceIntTest : BaseIntegrationTest() {
     @BeforeEach
     internal fun init() {
         mockMvc = MockMvcBuilders.standaloneSetup(intermediateSubmissionResource)
+            .setMessageConverters(*JacksonHttp.serverConverters())
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
             .setControllerAdvice(ExceptionTranslator(Optional.empty()))
             .alwaysDo<StandaloneMockMvcBuilder>(MockMvcResultHandlers.print())
@@ -189,7 +191,7 @@ class IntermediateSubmissionResourceIntTest : BaseIntegrationTest() {
                 """
             )
             val requestJson = jacksonObjectMapper().writeValueAsString(
-                IntermediateSaveRequest(submission = submission as com.fasterxml.jackson.databind.node.ObjectNode, taskInstanceId = "taskInstanceId")
+                IntermediateSaveRequest(submission = submission as tools.jackson.databind.node.ObjectNode, taskInstanceId = "taskInstanceId")
             )
             mockMvc.perform(
                 post(BASE_URL)
@@ -229,7 +231,7 @@ class IntermediateSubmissionResourceIntTest : BaseIntegrationTest() {
                 """
             )
             val requestJson = jacksonObjectMapper().writeValueAsString(
-                IntermediateSaveRequest(submission = submission as com.fasterxml.jackson.databind.node.ObjectNode, taskInstanceId = "taskInstanceId")
+                IntermediateSaveRequest(submission = submission as tools.jackson.databind.node.ObjectNode, taskInstanceId = "taskInstanceId")
             )
             mockMvc.perform(
                 post(BASE_URL)
@@ -261,7 +263,7 @@ class IntermediateSubmissionResourceIntTest : BaseIntegrationTest() {
                   "container": { "containerProperty1": "c1", "rowPreview": "<b>evil</b>" }
                 }
                 """
-            ) as com.fasterxml.jackson.databind.node.ObjectNode
+            ) as tools.jackson.databind.node.ObjectNode
             intermediateSubmissionRepository.save(
                 IntermediateSubmission.new(content = content, taskInstanceId = "taskInstanceId", createdBy = "username")
             )

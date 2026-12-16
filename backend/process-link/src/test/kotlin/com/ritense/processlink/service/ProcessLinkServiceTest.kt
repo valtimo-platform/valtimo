@@ -72,7 +72,7 @@ class ProcessLinkServiceTest {
     fun before() {
         processLinkService = ProcessLinkService(
             processLinkRepository,
-            listOf(TestProcessLinkMapper(MapperSingleton.get())),
+            listOf(TestProcessLinkMapper()),
             emptyList(),
             operatonRepositoryService,
             caseDefinitionChecker,

@@ -16,7 +16,7 @@
 
 package com.ritense.plugin.web.rest.result
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.plugin.domain.PluginConfiguration
 import java.util.Locale
 import java.util.UUID

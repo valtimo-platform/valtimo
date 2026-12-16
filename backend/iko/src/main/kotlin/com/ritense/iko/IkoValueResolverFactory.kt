@@ -16,9 +16,9 @@
 
 package com.ritense.iko
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.case_.service.CaseWidgetService
 import com.ritense.case_.widget.collection.CollectionCaseWidget
 import com.ritense.case_.widget.table.TableCaseWidgetDto

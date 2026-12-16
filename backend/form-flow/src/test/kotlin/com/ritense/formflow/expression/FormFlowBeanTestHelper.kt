@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.expression
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import org.springframework.stereotype.Component
 
 @FormFlowBean

@@ -16,8 +16,8 @@
 
 package com.ritense.widget
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.databind.module.SimpleModule
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.module.SimpleModule
 
 class WidgetJacksonModule(
     private val annotatedClassResolver: WidgetAnnotatedClassResolver

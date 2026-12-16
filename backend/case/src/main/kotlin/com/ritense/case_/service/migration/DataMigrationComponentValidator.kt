@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.migration.MigrationComponentValidator
 import com.ritense.valueresolver.ValueResolverFactory

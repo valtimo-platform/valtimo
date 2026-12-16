@@ -16,7 +16,7 @@
 
 package com.ritense.case.event
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.outbox.domain.BaseEvent
 
 class ConfigurationIssueUpdated(
