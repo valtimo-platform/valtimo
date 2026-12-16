@@ -8,16 +8,6 @@ This release contains security fixes. See [Security](#security) for details.
 
 ---
 
-## New Features
-
-### Zaakeigenschappen from the Zaken API
-
-A new Zaken API plugin action makes the zaakeigenschappen of a zaak available to a process:
-
-- **Get zaakeigenschappen** stores every zaakeigenschap of the zaak that matches a given property URL and/or name in a process variable. Leaving both empty returns every zaakeigenschap of the zaak.
-
----
-
 ## Enhancements
 
 ### Add plugin host addresses without replacing the default list
