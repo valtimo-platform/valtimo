@@ -16,7 +16,7 @@
 
 package com.ritense.iko.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -57,7 +57,7 @@ class IkoSearchActionsExporter(
 
         val ikoSearchActionsExport = ExportFile(
             PATH.format(request.ikoViewKey, request.ikoViewKey),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchActionsDto)
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(ikoSearchActionsDto)
         )
         return ExportResult(
             ikoSearchActionsExport, ikoSearchActions.map { ikoSearchAction ->

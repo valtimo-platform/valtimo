@@ -16,7 +16,7 @@
 
 package com.ritense.zakenapi.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.documentenapi.authorization.ZgwDocument

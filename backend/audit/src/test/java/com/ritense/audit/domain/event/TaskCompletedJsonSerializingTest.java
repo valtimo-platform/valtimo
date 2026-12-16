@@ -17,8 +17,9 @@
 package com.ritense.audit.domain.event;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.audit.AbstractTestHelper;
 import com.ritense.valtimo.contract.event.TaskCompletedEvent;
 import com.ritense.valtimo.contract.json.MapperSingleton;
@@ -44,7 +45,7 @@ public class TaskCompletedJsonSerializingTest extends AbstractTestHelper {
 
     @BeforeEach
     public void setUp() throws IOException {
-        JacksonTester.initFields(this, objectMapper);
+        JacksonTester.initFields(this, (JsonMapper) objectMapper);
         jsonString = TestHelper.getResourceAsString("json/event/TaskCompletedEvent.json");
     }
 

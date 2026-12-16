@@ -34,13 +34,11 @@
     <logger name="com.sun" level="WARN"/>
     <logger name="com.zaxxer" level="WARN"/>
     <logger name="io.github.resilience4j.circuitbreaker" level="WARN"/>
-    <logger name="io.hypersistence.utils.hibernate" level="WARN"/>
     <logger name="jakarta.activation" level="WARN"/>
     <logger name="jakarta.mail" level="WARN"/>
     <logger name="jakarta.xml.bind" level="WARN"/>
     <logger name="javax.management.remote.rmi" level="WARN"/>
     <logger name="liquibase" level="WARN"/>
-    <logger name="net.sf.ehcache" level="WARN"/>
     <logger name="okhttp3" level="WARN"/>
     <logger name="org.apache" level="WARN"/>
     <logger name="org.apache.catalina.startup.DigesterFactory" level="OFF"/>

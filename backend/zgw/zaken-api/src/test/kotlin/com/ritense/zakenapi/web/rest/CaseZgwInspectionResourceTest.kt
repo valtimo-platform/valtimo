@@ -16,7 +16,8 @@
 
 package com.ritense.zakenapi.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.AuthorizationRequest
 import com.ritense.authorization.request.EntityAuthorizationRequest
@@ -68,7 +69,7 @@ class CaseZgwInspectionResourceTest {
     private lateinit var zaakInstanceLinkService: ZaakInstanceLinkService
     private lateinit var pluginService: PluginService
 
-    private val objectMapper: ObjectMapper = ObjectMapper().findAndRegisterModules()
+    private val objectMapper: ObjectMapper = JsonMapper.builder().findAndAddModules().build()
 
     private lateinit var resource: CaseZgwInspectionResource
 
@@ -142,7 +143,7 @@ class CaseZgwInspectionResourceTest {
     @Test
     fun `should return warning when no ZakenApiPlugin matches the zaak URL host`() {
         whenever(zaakInstanceLinkService.getByDocumentId(caseId)).thenReturn(zaakInstanceLink())
-        whenever(pluginService.createInstance(eqClass(), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eqClass(), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(null)
 
         val body = resource.getZgwInspection(caseId).body!!
@@ -157,7 +158,7 @@ class CaseZgwInspectionResourceTest {
     fun `should aggregate every section on the happy path`() {
         whenever(zaakInstanceLinkService.getByDocumentId(caseId)).thenReturn(zaakInstanceLink())
         val plugin = mock<ZakenApiPlugin>()
-        whenever(pluginService.createInstance(eqClass(), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eqClass(), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(plugin)
 
         whenever(plugin.getZaak(zaakUrl)).thenReturn(zaakResponse())
@@ -187,7 +188,7 @@ class CaseZgwInspectionResourceTest {
     fun `should short-circuit and skip other sections when getZaak fails`() {
         whenever(zaakInstanceLinkService.getByDocumentId(caseId)).thenReturn(zaakInstanceLink())
         val plugin = mock<ZakenApiPlugin>()
-        whenever(pluginService.createInstance(eqClass(), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eqClass(), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(plugin)
 
         whenever(plugin.getZaak(zaakUrl)).thenThrow(RuntimeException("404 Not Found"))
@@ -220,7 +221,7 @@ class CaseZgwInspectionResourceTest {
     fun `should record a warning when a single section fails and keep the rest`() {
         whenever(zaakInstanceLinkService.getByDocumentId(caseId)).thenReturn(zaakInstanceLink())
         val plugin = mock<ZakenApiPlugin>()
-        whenever(pluginService.createInstance(eqClass(), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eqClass(), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(plugin)
 
         whenever(plugin.getZaak(zaakUrl)).thenReturn(zaakResponse())
@@ -245,7 +246,7 @@ class CaseZgwInspectionResourceTest {
     fun `should serialise the zaak as a JsonNode for the raw view`() {
         whenever(zaakInstanceLinkService.getByDocumentId(caseId)).thenReturn(zaakInstanceLink())
         val plugin = mock<ZakenApiPlugin>()
-        whenever(pluginService.createInstance(eqClass(), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eqClass(), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(plugin)
         whenever(plugin.getZaak(zaakUrl)).thenReturn(zaakResponse())
         whenever(plugin.getZaakeigenschappen(zaakUrl)).thenReturn(emptyList())
