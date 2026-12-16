@@ -52,7 +52,7 @@ To make changes, create a new draft version of the building block.
 ## Deleting a building block version
 
 {% hint style="info" %}
-Available since Valtimo 13.58.0
+Available since Valtimo 13.59.0
 {% endhint %}
 
 You can delete a building block version that was created for testing or by mistake. Both draft and final versions can
