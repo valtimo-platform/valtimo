@@ -16,9 +16,9 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.ProcessDefinitionBuildingBlockDefinition
@@ -187,7 +187,7 @@ class NestedBuildingBlockAdoptionIT @Autowired constructor(
                     UUID.fromString(processInstance.businessKey), mapOf("doc:/$field" to "via $processKey")
                 )
                 taskService.complete(
-                    taskService.createTaskQuery().processInstanceId(processInstance.processInstanceId).singleResult().id
+                    taskService.createTaskQuery().processInstanceId(processInstance.processInstanceId).singleResult()!!.id
                 )
             }
         }
@@ -245,7 +245,7 @@ class NestedBuildingBlockAdoptionIT @Autowired constructor(
             runtimeService.createProcessInstanceQuery()
                 .superProcessInstanceId(processB.processInstanceId)
                 .processDefinitionKey(processKey)
-                .singleResult()
+                .singleResult()!!
         }
         (listOf(processB) + below).forEach { processInstance ->
             val processKey = repositoryService.getProcessDefinition(processInstance.processDefinitionId).key
@@ -315,7 +315,7 @@ class NestedBuildingBlockAdoptionIT @Autowired constructor(
         runtimeService.createProcessInstanceQuery()
             .superProcessInstanceId(parent.processInstanceId!!)
             .processDefinitionKey(processKey)
-            .singleResult()
+            .singleResult()!!
 
     private fun associatedDocumentIdOf(processInstanceId: String): UUID? = runWithoutAuthorization {
         processDocumentAssociationService.findProcessDocumentInstance(OperatonProcessInstanceId(processInstanceId))
@@ -331,7 +331,7 @@ class NestedBuildingBlockAdoptionIT @Autowired constructor(
         repositoryService.createProcessDefinitionQuery()
             .processDefinitionKey(processDefinitionKey)
             .versionTag(versionTag)
-            .singleResult()
+            .singleResult()!!
             .id
 
     private fun blockTag(block: BuildingBlockDefinitionId) = "BB:${block.key}:${block.versionTag}"
