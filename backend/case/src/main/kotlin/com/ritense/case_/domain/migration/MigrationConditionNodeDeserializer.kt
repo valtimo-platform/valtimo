@@ -16,22 +16,22 @@
 
 package com.ritense.case_.domain.migration
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.JsonNode
 
 /** Reads a [MigrationConditionNode] from the shape of the JSON rather than a type discriminator, so plan files — and rows deployed before grouping existed — stay readable and unchanged. */
-class MigrationConditionNodeDeserializer : JsonDeserializer<MigrationConditionNode>() {
+class MigrationConditionNodeDeserializer : ValueDeserializer<MigrationConditionNode>() {
 
     override fun deserialize(parser: JsonParser, context: DeserializationContext): MigrationConditionNode {
         val node = parser.readValueAsTree<JsonNode>()
         require(node.isObject) { "A migration condition must be a JSON object, but was '$node'" }
 
         return when {
-            node.has(ALL_OF) -> parser.codec.treeToValue(node, AllOfMigrationCondition::class.java)
-            node.has(ANY_OF) -> parser.codec.treeToValue(node, AnyOfMigrationCondition::class.java)
-            node.has(PATH) -> parser.codec.treeToValue(node, MigrationCondition::class.java)
+            node.has(ALL_OF) -> context.readTreeAsValue(node, AllOfMigrationCondition::class.java)
+            node.has(ANY_OF) -> context.readTreeAsValue(node, AnyOfMigrationCondition::class.java)
+            node.has(PATH) -> context.readTreeAsValue(node, MigrationCondition::class.java)
             else -> throw IllegalArgumentException(
                 "A migration condition must have a '$PATH', or be a '$ALL_OF' or '$ANY_OF' group, but was '$node'"
             )

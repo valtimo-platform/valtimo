@@ -16,7 +16,7 @@
 
 package com.ritense.processdocument.migration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.migration.domain.ProcessVariablePatch
 import com.ritense.valtimo.operaton.repository.OperatonExecutionRepository
 import com.ritense.valueresolver.ValueResolverService

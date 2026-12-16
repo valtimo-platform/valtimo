@@ -16,8 +16,8 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
@@ -108,7 +108,7 @@ class ExternalPluginCaseWidgetResolverImplTest {
             title = "test",
         )
         val manifest = objectMapper.createObjectNode()
-            .set<ObjectNode>("frontendBundles", objectMapper.readTree(bundlesJson))
+            .set("frontendBundles", objectMapper.readTree(bundlesJson))
         val definition = ExternalPluginDefinition(
             id = definitionId,
             pluginId = "case-summary",

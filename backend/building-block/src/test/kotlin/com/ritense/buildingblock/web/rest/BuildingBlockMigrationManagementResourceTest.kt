@@ -16,7 +16,9 @@
 
 package com.ritense.buildingblock.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.case_.service.migration.CaseMigrationService
 import com.ritense.case_.service.migration.MigrationPlanExporter
 import com.ritense.case_.service.migration.MigrationPlanImporter
@@ -24,6 +26,7 @@ import com.ritense.case_.service.migration.MigrationSuggestionService
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -34,15 +37,18 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.http.HttpStatus
+import org.springframework.web.server.ResponseStatusException
 
 @ExtendWith(MockitoExtension::class)
 class BuildingBlockMigrationManagementResourceTest {
 
     private val suggestionService = mock<MigrationSuggestionService>()
+    private val migrationPlanImporter = mock<MigrationPlanImporter>()
 
     private val resource = BuildingBlockMigrationManagementResource(
         mock<CaseMigrationService>(),
-        mock<MigrationPlanImporter>(),
+        migrationPlanImporter,
         mock<MigrationPlanExporter>(),
         suggestionService,
     )
@@ -122,6 +128,35 @@ class BuildingBlockMigrationManagementResourceTest {
         val response = suggest(mode = "remove", block = nested)
 
         assertThat(response.body?.has("owner")).isTrue()
+    }
+
+    @Test
+    fun `a plan section with the wrong shape is answered 400 when a validator reads it`() {
+        whenever(suggestionService.findPlanProblems(any(), any())).thenAnswer { readObjectAsList() }
+
+        assertThatThrownBy { resource.saveMigrationPlan(owner.key, owner.versionTag.toString(), ObjectMapper().createObjectNode()) }
+            .isInstanceOf(ResponseStatusException::class.java)
+            .satisfies({ thrown ->
+                assertThat((thrown as ResponseStatusException).statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+            })
+    }
+
+    @Test
+    fun `a plan section with the wrong shape is answered 400 when a deployer reads it`() {
+        whenever(suggestionService.findPlanProblems(any(), any())).thenReturn(emptyList())
+        whenever(migrationPlanImporter.deploy(any(), any())).thenAnswer { readObjectAsList() }
+
+        assertThatThrownBy { resource.saveMigrationPlan(owner.key, owner.versionTag.toString(), ObjectMapper().createObjectNode()) }
+            .isInstanceOf(ResponseStatusException::class.java)
+            .satisfies({ thrown ->
+                assertThat((thrown as ResponseStatusException).statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+            })
+    }
+
+    // What the validators and deployers do with a section: an object where a list belongs fails in Jackson itself
+    private fun readObjectAsList(): List<Map<String, Any>> {
+        val mapper = JsonMapper()
+        return mapper.convertValue(mapper.readTree("""{"target":"doc:/x"}"""), object : TypeReference<List<Map<String, Any>>>() {})
     }
 
     /** Only an `add` asks: a remove reads the block's own processes, which need no second version. */

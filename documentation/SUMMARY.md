@@ -90,6 +90,7 @@
 * [14.x.x](release-notes/14.x.x/)
   * [14.0.0](release-notes/14.x.x/14.0.0/README.md)
 * [13.x.x](release-notes/13.x.x/)
+  * [13.59.0](release-notes/13.x.x/13.59.0/README.md)
   * [13.58.0](release-notes/13.x.x/13.58.0/README.md)
   * [13.57.0](release-notes/13.x.x/13.57.0/README.md)
   * [13.56.0](release-notes/13.x.x/13.56.0/README.md)

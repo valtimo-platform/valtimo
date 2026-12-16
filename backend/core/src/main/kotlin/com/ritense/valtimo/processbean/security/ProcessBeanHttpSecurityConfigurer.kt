@@ -21,7 +21,7 @@ import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationE
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
 import org.springframework.http.HttpMethod.GET
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class ProcessBeanHttpSecurityConfigurer : HttpSecurityConfigurer {
 
@@ -29,8 +29,8 @@ class ProcessBeanHttpSecurityConfigurer : HttpSecurityConfigurer {
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/process-bean")).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/process-bean/{beanName}")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/process-bean")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/process-bean/{beanName}")).hasAuthority(ADMIN)
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)
