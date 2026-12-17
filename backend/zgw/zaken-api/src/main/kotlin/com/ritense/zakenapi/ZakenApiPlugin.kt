@@ -50,6 +50,7 @@ import com.ritense.zakenapi.domain.CreateZaakNotitieRequest
 import com.ritense.zakenapi.domain.CreateZaakRequest
 import com.ritense.zakenapi.domain.CreateZaakResultaatRequest
 import com.ritense.zakenapi.domain.CreateZaakStatusRequest
+import com.ritense.zakenapi.domain.CreateZaakStatusResponse
 import com.ritense.zakenapi.domain.CreateZaakSubstatusRequest
 import com.ritense.zakenapi.domain.CreateZaakeigenschapRequest
 import com.ritense.zakenapi.domain.Doelgroep
@@ -1024,19 +1025,29 @@ class ZakenApiPlugin(
                 ZonedDateTime.parse(datumStatusGezet).toLocalDateTime()
             }
 
-            client.createZaakStatus(
-                authenticationPluginConfiguration,
-                url,
-                CreateZaakStatusRequest(
-                    zaak = zaakUrl,
-                    statustype = statustypeUrl,
-                    datumStatusGezet = convertedDatumStatusGezet ?: LocalDateTime.now().minusSeconds(5),
-                    statustoelichting = statustoelichting,
-                )
-            )
-
-            logger.info { "Zaak status with type URL '$statustypeUrl' set successfully for zaak with URL '$zaakUrl'" }
+            createZaakStatus(zaakUrl, statustypeUrl, convertedDatumStatusGezet, statustoelichting)
         }
+    }
+
+    fun createZaakStatus(
+        zaakUrl: URI,
+        statustypeUrl: URI,
+        datumStatusGezet: LocalDateTime? = null,
+        statustoelichting: String? = null,
+    ): CreateZaakStatusResponse {
+        val status = client.createZaakStatus(
+            authenticationPluginConfiguration,
+            url,
+            CreateZaakStatusRequest(
+                zaak = zaakUrl,
+                statustype = statustypeUrl,
+                datumStatusGezet = datumStatusGezet ?: LocalDateTime.now().minusSeconds(5),
+                statustoelichting = statustoelichting,
+            )
+        )
+
+        logger.info { "Zaak status with type URL '$statustypeUrl' set successfully for zaak with URL '$zaakUrl'" }
+        return status
     }
 
     @PluginAction(
@@ -1061,8 +1072,19 @@ class ZakenApiPlugin(
         ) {
             logger.debug { "Setting zaak substatus for zaak with URL '$zaakUrl' and document with id '$documentId'" }
 
-            val resolvedStatusUrl = statusUrl?.let { URI(it) } ?: getZaak(zaakUrl).status
-            val convertedTijdstip = tijdstip?.let {
+            val currentStatus = getZaakStatus(zaakUrl)
+            val desiredStatustype = statusUrl?.takeIf { it.isNotBlank() }?.let { URI(it) }
+
+            val resolvedStatusUrl = if (desiredStatustype == null) {
+                requireNotNull(currentStatus) { "Zaak '$zaakUrl' has no status and no 'statusUrl' was provided" }.url
+            } else if (currentStatus != null && currentStatus.statustype == desiredStatustype) {
+                currentStatus.url
+            } else {
+                logger.debug { "Zaak '$zaakUrl' has no status for statustype '$desiredStatustype' yet, creating it" }
+                createZaakStatus(zaakUrl, desiredStatustype).url
+            }
+
+            val convertedTijdstip = tijdstip?.takeIf { it.isNotBlank() }?.let {
                 ZonedDateTime.parse(it).toLocalDateTime()
             } ?: LocalDateTime.now().minusSeconds(5)
 

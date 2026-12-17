@@ -26,7 +26,7 @@
                 "required": true
             },
             "attributes": {
-                "data-testid": "kies-zaakstatus-statusType"
+                "data-testid": "fill-zaakstatus-statusType"
             },
             "properties": {
                 "sourceKey": "pv:statusTypeUrl"
@@ -40,7 +40,7 @@
                 "sourceKey": "pv:statusTypen"
             },
             "attributes": {
-                "data-testid": "kies-zaakstatus-statusTypenContainer"
+                "data-testid": "fill-zaakstatus-statusTypenContainer"
             },
             "type": "hidden",
             "input": true
@@ -54,7 +54,7 @@
                 "required": true
             },
             "attributes": {
-                "data-testid": "kies-zaakstatus-toelichting"
+                "data-testid": "fill-zaakstatus-toelichting"
             },
             "properties": {
                 "sourceKey": "pv:statustoelichting"

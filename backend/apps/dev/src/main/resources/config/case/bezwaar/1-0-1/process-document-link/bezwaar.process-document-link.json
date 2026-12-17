@@ -60,7 +60,7 @@
         "startableByUser": true
     },
     {
-        "processDefinitionKey": "kies-zaakstatus",
+        "processDefinitionKey": "handle-zaakstatus",
         "canInitializeDocument": false,
         "startableByUser": true
     }

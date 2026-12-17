@@ -37,6 +37,6 @@
     },
     {
         "type": "PROCESS",
-        "key": "kies-zaakstatus"
+        "key": "handle-zaakstatus"
     }
 ]

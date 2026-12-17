@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:operaton="http://operaton.org/schema/1.0/bpmn" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.53.0">
+  <bpmn:process id="handle-zaakstatus" name="Handle zaakstatus" processType="None" isClosed="false" isExecutable="true" operaton:versionTag="CD:bezwaar:1.0.1">
+    <bpmn:startEvent id="ut-choose-action" name="choose action">
+      <bpmn:outgoing>Flow_to_choose_action</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="gw-actie" name="Actie?" default="Flow_substatus">
+      <bpmn:incoming>Flow_to_choose_action</bpmn:incoming>
+      <bpmn:outgoing>Flow_status</bpmn:outgoing>
+      <bpmn:outgoing>Flow_substatus</bpmn:outgoing>
+      <bpmn:outgoing>Flow_show_status</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="st-get-statustypen" name="Get Statustypen" implementation="##WebService" operaton:asyncAfter="true" operaton:expression="${true}">
+      <bpmn:incoming>Flow_status</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_choose</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="ut-fill-zaakstatus" name="Kies zaakstatus" implementation="##unspecified" camunda:candidateGroups="ROLE_USER">
+      <bpmn:incoming>Flow_to_choose</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_set</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="st-set-zaakstatus" name="Set zaakstatus" implementation="##WebService" operaton:asyncAfter="true" operaton:expression="${true}">
+      <bpmn:incoming>Flow_to_set</bpmn:incoming>
+      <bpmn:outgoing>Flow_status_to_end</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="st-get-statustypen-substatus" name="Get Statustypen" implementation="##WebService" operaton:asyncAfter="true" operaton:expression="${true}">
+      <bpmn:incoming>Flow_substatus</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_vul</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="ut-vul-substatus-in" name="Vul substatusgegevens in" implementation="##unspecified" camunda:candidateGroups="ROLE_USER">
+      <bpmn:incoming>Flow_to_vul</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_substatus</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="st-set-zaak-substatus" name="Set zaak substatus" implementation="##WebService" operaton:asyncAfter="true" operaton:expression="${true}">
+      <bpmn:incoming>Flow_to_substatus</bpmn:incoming>
+      <bpmn:outgoing>Flow_substatus_to_end</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="ut-show-status" name="Huidige status tonen" implementation="##unspecified" camunda:candidateGroups="ROLE_USER">
+      <bpmn:incoming>Flow_show_status</bpmn:incoming>
+      <bpmn:outgoing>Flow_show_status_to_end</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_1">
+      <bpmn:incoming>Flow_status_to_end</bpmn:incoming>
+      <bpmn:incoming>Flow_substatus_to_end</bpmn:incoming>
+      <bpmn:incoming>Flow_show_status_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_to_choose_action" sourceRef="ut-choose-action" targetRef="gw-actie" />
+    <bpmn:sequenceFlow id="Flow_status" name="Status" sourceRef="gw-actie" targetRef="st-get-statustypen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${zaakActie == 'status'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_show_status" name="Toon status" sourceRef="gw-actie" targetRef="ut-show-status">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${zaakActie == 'show-status'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_substatus" name="Substatus" sourceRef="gw-actie" targetRef="st-get-statustypen-substatus" />
+    <bpmn:sequenceFlow id="Flow_to_choose" sourceRef="st-get-statustypen" targetRef="ut-fill-zaakstatus" />
+    <bpmn:sequenceFlow id="Flow_to_set" sourceRef="ut-fill-zaakstatus" targetRef="st-set-zaakstatus" />
+    <bpmn:sequenceFlow id="Flow_status_to_end" sourceRef="st-set-zaakstatus" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_to_vul" sourceRef="st-get-statustypen-substatus" targetRef="ut-vul-substatus-in" />
+    <bpmn:sequenceFlow id="Flow_to_substatus" sourceRef="ut-vul-substatus-in" targetRef="st-set-zaak-substatus" />
+    <bpmn:sequenceFlow id="Flow_substatus_to_end" sourceRef="st-set-zaak-substatus" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_show_status_to_end" sourceRef="ut-show-status" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="handle-zaakstatus">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="ut-choose-action">
+        <dc:Bounds x="173" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="157" y="225" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_actie_di" bpmnElement="gw-actie" isMarkerVisible="true">
+        <dc:Bounds x="410" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="469.5" y="193" width="31" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_get_di" bpmnElement="st-get-statustypen">
+        <dc:Bounds x="510" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_choose_di" bpmnElement="ut-fill-zaakstatus">
+        <dc:Bounds x="660" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_set_di" bpmnElement="st-set-zaakstatus">
+        <dc:Bounds x="810" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_show_status_di" bpmnElement="ut-show-status">
+        <dc:Bounds x="510" y="160" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_get_substatus_di" bpmnElement="st-get-statustypen-substatus">
+        <dc:Bounds x="510" y="260" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_vul_di" bpmnElement="ut-vul-substatus-in">
+        <dc:Bounds x="660" y="260" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_substatus_di" bpmnElement="st-set-zaak-substatus">
+        <dc:Bounds x="810" y="260" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1010" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_to_choose_action_di" bpmnElement="Flow_to_choose_action">
+        <di:waypoint x="209" y="200" />
+        <di:waypoint x="410" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_status_di" bpmnElement="Flow_status">
+        <di:waypoint x="435" y="175" />
+        <di:waypoint x="435" y="120" />
+        <di:waypoint x="510" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="434" y="138" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_show_status_di" bpmnElement="Flow_show_status">
+        <di:waypoint x="460" y="200" />
+        <di:waypoint x="510" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="462" y="182" width="46" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_substatus_di" bpmnElement="Flow_substatus">
+        <di:waypoint x="435" y="225" />
+        <di:waypoint x="435" y="300" />
+        <di:waypoint x="510" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="426" y="253" width="49" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_choose_di" bpmnElement="Flow_to_choose">
+        <di:waypoint x="610" y="120" />
+        <di:waypoint x="660" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_set_di" bpmnElement="Flow_to_set">
+        <di:waypoint x="760" y="120" />
+        <di:waypoint x="810" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_status_to_end_di" bpmnElement="Flow_status_to_end">
+        <di:waypoint x="910" y="120" />
+        <di:waypoint x="960" y="120" />
+        <di:waypoint x="960" y="200" />
+        <di:waypoint x="1010" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_show_status_to_end_di" bpmnElement="Flow_show_status_to_end">
+        <di:waypoint x="610" y="200" />
+        <di:waypoint x="1010" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_vul_di" bpmnElement="Flow_to_vul">
+        <di:waypoint x="610" y="300" />
+        <di:waypoint x="660" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_substatus_di" bpmnElement="Flow_to_substatus">
+        <di:waypoint x="760" y="300" />
+        <di:waypoint x="810" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_substatus_to_end_di" bpmnElement="Flow_substatus_to_end">
+        <di:waypoint x="910" y="300" />
+        <di:waypoint x="960" y="300" />
+        <di:waypoint x="960" y="200" />
+        <di:waypoint x="1010" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
