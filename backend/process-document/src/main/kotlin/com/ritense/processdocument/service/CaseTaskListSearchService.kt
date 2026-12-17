@@ -58,6 +58,7 @@ import com.ritense.valtimo.operaton.repository.OperatonTaskSpecificationHelper.C
 import com.ritense.valtimo.service.OperatonTaskService.TaskFilter
 import com.ritense.valtimo.service.TaskBusinessKeyResolver
 import com.ritense.valueresolver.ValueResolverService
+import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.persistence.EntityManager
 import jakarta.persistence.criteria.AbstractQuery
 import jakarta.persistence.criteria.CriteriaBuilder
@@ -426,12 +427,17 @@ class CaseTaskListSearchService(
     }
 
     // Column shows full name, column stores username
-    private fun findUsernamesBySearchTerms(values: List<Any>): Set<String> = runWithoutAuthorization {
-        values.filterIsInstance<String>()
-            .filter { it.isNotBlank() }
-            .flatMap { userManagementService.queryUsers(it.trim(), Pageable.unpaged()).content }
-            .mapNotNull { it.username }
-            .toSet()
+    private fun findUsernamesBySearchTerms(values: List<Any>): Set<String> = try {
+        runWithoutAuthorization {
+            values.filterIsInstance<String>()
+                .filter { it.isNotBlank() }
+                .flatMap { userManagementService.queryUsers(it.trim(), Pageable.unpaged()).content }
+                .mapNotNull { it.username }
+                .toSet()
+        }
+    } catch (e: Exception) {
+        logger.warn(e) { "User lookup for task assignee search failed; searching on username only" }
+        emptySet()
     }
 
     private fun handleSpecialPaths(
@@ -801,6 +807,8 @@ class CaseTaskListSearchService(
         property.split(".").joinToString(".") { "\"${it}\"" }
 
     companion object {
+        private val logger = KotlinLogging.logger {}
+
         val defaultColumns: List<TaskListColumn> = listOf(
             TaskListColumn(
                 id = TaskListColumnId("Default", "createTime"),

@@ -751,6 +751,17 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
         assertThat(searchResult!!.content[0].name).isEqualTo("Akkoord op lening?")
     }
 
+    @Test
+    fun `should find task by assignee username when user lookup fails`() {
+        assignTaskToJamesVance()
+        whenever(userManagementService.queryUsers(any(), any())).thenThrow(IllegalStateException("Keycloak unavailable"))
+
+        val searchResult = searchTasks(assigneeFilter("jvance"))
+
+        assertThat(searchResult).hasSize(1)
+        assertThat(searchResult!!.content[0].name).isEqualTo("Akkoord op lening?")
+    }
+
     private fun assignTaskToJamesVance() {
         val task = engineTaskService.createTaskQuery()
             .processInstanceBusinessKey(originalDocument!!.resultingDocument().orElseThrow().id().toString())
