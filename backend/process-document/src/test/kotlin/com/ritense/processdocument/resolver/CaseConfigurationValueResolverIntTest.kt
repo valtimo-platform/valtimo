@@ -16,7 +16,6 @@
 
 package com.ritense.processdocument.resolver
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.case_.caseconfiguration.service.CaseConfigurationService
 import com.ritense.document.domain.impl.request.NewDocumentRequest
@@ -35,6 +34,7 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.ObjectMapper
 
 @Transactional
 class CaseConfigurationValueResolverIntTest : BaseIntegrationTest() {
@@ -98,7 +98,7 @@ class CaseConfigurationValueResolverIntTest : BaseIntegrationTest() {
         assertThat(content.get("socratesEnabled").booleanValue()).isFalse()
         assertThat(content.get("extraProcesses").isArray).isTrue()
         assertThat(content.at("/extraProcesses/0/wachten").isBoolean).isTrue()
-        assertThat(content.at("/extraProcesses/0/proces").asText()).isEqualTo("dh-controle-socrates")
+        assertThat(content.at("/extraProcesses/0/proces").asString()).isEqualTo("dh-controle-socrates")
         assertThat(valueResolverService.resolveValues(documentId, listOf("config:socratesEnabled")))
             .containsEntry("config:socratesEnabled", false)
     }
@@ -130,7 +130,7 @@ class CaseConfigurationValueResolverIntTest : BaseIntegrationTest() {
         val documentId = startProcessAndGetDocumentId()
         return runWithoutAuthorization {
             documentService.get(documentId)
-        }.content().asJson().get("notificationEmail").asText()
+        }.content().asJson().get("notificationEmail").asString()
     }
 
     private fun startProcessAndGetDocumentId(): String {

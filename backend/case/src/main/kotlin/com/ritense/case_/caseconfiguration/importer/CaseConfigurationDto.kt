@@ -16,9 +16,9 @@
 
 package com.ritense.case_.caseconfiguration.importer
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationDeclaration
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType
+import tools.jackson.databind.JsonNode
 
 // Default value is written as native JSON: a number, boolean or JSON value is not quoted
 data class CaseConfigurationDto(

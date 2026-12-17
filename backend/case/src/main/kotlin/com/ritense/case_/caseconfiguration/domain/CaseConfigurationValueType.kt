@@ -17,11 +17,13 @@
 package com.ritense.case_.caseconfiguration.domain
 
 import com.fasterxml.jackson.annotation.JsonValue
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.TextNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.StringNode
 
 // Values are stored as text; the type decides what a stored value may be and what it resolves to
 enum class CaseConfigurationValueType {
@@ -53,11 +55,11 @@ enum class CaseConfigurationValueType {
 
     fun toNode(value: String): JsonNode {
         if (this == TEXT) {
-            return TextNode(value)
+            return StringNode(value)
         }
         val node = try {
             OBJECT_MAPPER.readTree(value)
-        } catch (e: JsonProcessingException) {
+        } catch (e: JacksonException) {
             throw IllegalArgumentException("Value is not a valid ${this.value}: ${e.originalMessage}", e)
         }
         require(accepts(node)) { "Value is not a valid ${this.value}" }
@@ -69,9 +71,9 @@ enum class CaseConfigurationValueType {
         val value = when {
             this == TEXT -> {
                 require(node.isValueNode) { "Value is not a valid ${this.value}" }
-                node.asText()
+                node.asTextLenient()
             }
-            this != JSON && node.isTextual -> node.textValue()
+            this != JSON && node.isString -> node.stringValue()
             else -> OBJECT_MAPPER.writeValueAsString(node)
         }
         validate(value)
@@ -86,6 +88,6 @@ enum class CaseConfigurationValueType {
     }
 
     private companion object {
-        val OBJECT_MAPPER: ObjectMapper = ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        val OBJECT_MAPPER: ObjectMapper = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build()
     }
 }

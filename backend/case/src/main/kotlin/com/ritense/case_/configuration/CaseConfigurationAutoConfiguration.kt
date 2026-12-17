@@ -16,7 +16,6 @@
 
 package com.ritense.case_.configuration
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.case_.caseconfiguration.exporter.CaseConfigurationExporter
 import com.ritense.case_.caseconfiguration.importer.CaseConfigurationImporter
@@ -30,10 +29,11 @@ import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.valtimo.contract.case_.CaseDefinitionChecker
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.core.annotation.Order
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
+import tools.jackson.databind.ObjectMapper
 
 @AutoConfiguration
 @EnableJpaRepositories(basePackageClasses = [CaseConfigurationDeclarationRepository::class])

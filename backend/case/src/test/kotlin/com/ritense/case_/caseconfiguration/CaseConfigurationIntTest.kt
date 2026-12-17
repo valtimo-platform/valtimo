@@ -16,11 +16,6 @@
 
 package com.ritense.case_.caseconfiguration
 
-import com.fasterxml.jackson.databind.node.BooleanNode
-import com.fasterxml.jackson.databind.node.IntNode
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import com.ritense.BaseIntegrationTest
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.case.service.CaseDefinitionService
@@ -47,6 +42,11 @@ import org.springframework.core.io.ByteArrayResource
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.node.BooleanNode
+import tools.jackson.databind.node.IntNode
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 
 @Transactional
 class CaseConfigurationIntTest @Autowired constructor(
@@ -200,7 +200,7 @@ class CaseConfigurationIntTest @Autowired constructor(
         assertThat(file.path).isEqualTo("config/case/definition-test/1-0-0/case/configuration/definition-test.case-configuration.json")
         assertThat(String(file.content)).doesNotContain("afdeling@example.com")
         assertThat(jacksonObjectMapper().readValue<List<CaseConfigurationDto>>(file.content)).isEqualTo(EXPORTED)
-        val defaultValues = jacksonObjectMapper().readTree(file.content).associate { it["key"].asText() to it["defaultValue"] }
+        val defaultValues = jacksonObjectMapper().readTree(file.content).associate { it["key"].asString() to it["defaultValue"] }
         assertThat(defaultValues["maxAttempts"]!!.isNumber).isTrue()
         assertThat(defaultValues["socratesEnabled"]!!.isBoolean).isTrue()
         assertThat(defaultValues["extraProcesses"]!!.isArray).isTrue()
@@ -321,9 +321,9 @@ class CaseConfigurationIntTest @Autowired constructor(
         const val EXTRA_PROCESSES = """[{"na":"dienst-in-socrates-opgevoerd","proces":"dh-controle-socrates","wachten":true}]"""
         val EXPORTED = listOf(
             CaseConfigurationDto("extraProcesses", JSON, jacksonObjectMapper().readTree(EXTRA_PROCESSES)),
-            CaseConfigurationDto("mailProvider", TEXT, TextNode("smtp")),
+            CaseConfigurationDto("mailProvider", TEXT, StringNode("smtp")),
             CaseConfigurationDto("maxAttempts", NUMBER, IntNode(3)),
-            CaseConfigurationDto("notificationEmail", TEXT, TextNode("test@example.com")),
+            CaseConfigurationDto("notificationEmail", TEXT, StringNode("test@example.com")),
             CaseConfigurationDto("socratesEnabled", BOOLEAN, BooleanNode.TRUE),
         )
     }

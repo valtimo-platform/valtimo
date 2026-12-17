@@ -16,7 +16,6 @@
 
 package com.ritense.case_.caseconfiguration.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.case_.caseconfiguration.importer.CaseConfigurationDto
 import com.ritense.case_.caseconfiguration.service.CaseConfigurationService
 import com.ritense.exporter.ExportFile
@@ -25,6 +24,7 @@ import com.ritense.exporter.ExportResult
 import com.ritense.exporter.Exporter
 import com.ritense.exporter.request.DocumentDefinitionExportRequest
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.ObjectMapper
 
 // Exports declarations only: environment values belong to the environment and never travel
 @Transactional(readOnly = true)
@@ -45,7 +45,7 @@ class CaseConfigurationExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedVersion, request.name),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(declarations.map(CaseConfigurationDto::of))
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(declarations.map(CaseConfigurationDto::of))
             )
         )
     }

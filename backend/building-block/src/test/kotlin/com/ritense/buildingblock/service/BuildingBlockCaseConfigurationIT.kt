@@ -16,7 +16,6 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
@@ -42,6 +41,7 @@ import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.engine.RuntimeService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 
 @Transactional
@@ -110,7 +110,7 @@ class BuildingBlockCaseConfigurationIT @Autowired constructor(
         val buildingBlockDocument = runWithoutAuthorization {
             documentService.get(buildingBlockInstance().documentId.toString())
         } as JsonSchemaDocument
-        assertThat(buildingBlockDocument.content().asJson().get("communicatie").asText()).isEqualTo("nee")
+        assertThat(buildingBlockDocument.content().asJson().get("communicatie").asString()).isEqualTo("nee")
     }
 
     @Test
@@ -198,7 +198,7 @@ class BuildingBlockCaseConfigurationIT @Autowired constructor(
             .processInstanceBusinessKey(buildingBlockInstance().documentId.toString())
             .processDefinitionKey(BUILDING_BLOCK_PROCESS_KEY)
             .singleResult()
-        return runtimeService.getActiveActivityIds(processInstance.id)
+        return runtimeService.getActiveActivityIds(processInstance!!.id)
     }
 
     private companion object {

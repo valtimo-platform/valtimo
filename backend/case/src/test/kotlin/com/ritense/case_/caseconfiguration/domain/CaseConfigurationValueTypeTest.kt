@@ -16,11 +16,6 @@
 
 package com.ritense.case_.caseconfiguration.domain
 
-import com.fasterxml.jackson.databind.node.BooleanNode
-import com.fasterxml.jackson.databind.node.IntNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.BOOLEAN
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.JSON
 import com.ritense.case_.caseconfiguration.domain.CaseConfigurationValueType.NUMBER
@@ -29,6 +24,11 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
+import tools.jackson.databind.node.BooleanNode
+import tools.jackson.databind.node.IntNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.jacksonObjectMapper
 
 class CaseConfigurationValueTypeTest {
 
@@ -65,17 +65,17 @@ class CaseConfigurationValueTypeTest {
 
     @Test
     fun `should write a value as native JSON and read it back`() {
-        assertThat(TEXT.toNode("ja")).isEqualTo(TextNode("ja"))
+        assertThat(TEXT.toNode("ja")).isEqualTo(StringNode("ja"))
         assertThat(NUMBER.toNode("3")).isEqualTo(IntNode(3))
         assertThat(BOOLEAN.toNode("true")).isEqualTo(BooleanNode.TRUE)
         assertThat(JSON.toNode("[]")).isEqualTo(JsonNodeFactory.instance.arrayNode())
 
         val mapper = jacksonObjectMapper()
-        assertThat(TEXT.fromNode(TextNode("ja"))).isEqualTo("ja")
+        assertThat(TEXT.fromNode(StringNode("ja"))).isEqualTo("ja")
         assertThat(NUMBER.fromNode(IntNode(3))).isEqualTo("3")
         assertThat(BOOLEAN.fromNode(BooleanNode.TRUE)).isEqualTo("true")
         assertThat(JSON.fromNode(mapper.readTree("""[{"a": 1}]"""))).isEqualTo("""[{"a":1}]""")
-        assertThat(JSON.fromNode(TextNode("[]"))).isEqualTo("\"[]\"")
+        assertThat(JSON.fromNode(StringNode("[]"))).isEqualTo("\"[]\"")
     }
 
     @Test
@@ -87,9 +87,9 @@ class CaseConfigurationValueTypeTest {
 
     @Test
     fun `should read a quoted number or boolean so a property placeholder can fill it`() {
-        assertThat(NUMBER.fromNode(TextNode("3"))).isEqualTo("3")
-        assertThat(BOOLEAN.fromNode(TextNode("false"))).isEqualTo("false")
-        assertThrows<IllegalArgumentException> { NUMBER.fromNode(TextNode("drie")) }
+        assertThat(NUMBER.fromNode(StringNode("3"))).isEqualTo("3")
+        assertThat(BOOLEAN.fromNode(StringNode("false"))).isEqualTo("false")
+        assertThrows<IllegalArgumentException> { NUMBER.fromNode(StringNode("drie")) }
     }
 
     @Test

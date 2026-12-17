@@ -16,8 +16,6 @@
 
 package com.ritense.case_.caseconfiguration.importer
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.case_.caseconfiguration.service.CaseConfigurationService
 import com.ritense.importer.ImportRequest
@@ -25,6 +23,8 @@ import com.ritense.importer.Importer
 import com.ritense.importer.ValtimoImportTypes.Companion.CASE_CONFIGURATION
 import com.ritense.importer.ValtimoImportTypes.Companion.CASE_DEFINITION
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
 
 @Transactional
 class CaseConfigurationImporter(

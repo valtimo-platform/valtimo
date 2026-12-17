@@ -157,7 +157,7 @@ class CaseConfigurationManagementResource(
         }
     }
 
-    private fun <T> handle(block: () -> ResponseEntity<T>): ResponseEntity<T> {
+    private fun <T : Any> handle(block: () -> ResponseEntity<T>): ResponseEntity<T> {
         return try {
             block()
         } catch (ex: CaseConfigurationAlreadyExistsException) {
