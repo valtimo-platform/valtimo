@@ -35,9 +35,13 @@ their own code or plugins, or with a MySQL database, need to make changes before
 
 ## New Features
 
-### New feature title
+### Configuration per case definition
 
-New feature explanation.
+Values that differ per environment, such as an email address or whether a step is switched on, no longer have to be built into a process. Each environment can use its own value, also on a finalized version, without changing the case definition.
+
+Add the values on the new **Configuration** tab of a case definition, each with a type and a default value.
+
+**[Try it out →](../../../configuration-guides/cases/configuration.md)**
 
 ---
 

@@ -24,6 +24,7 @@ export const CASE_MANAGEMENT_LIST_TEST_IDS = {
 
 export const CASE_MANAGEMENT_DETAIL_TEST_IDS = {
   tabs: 'caseManagementTabs',
+  configurationTab: 'caseManagementConfigurationTab',
 } as const;
 
 export const CASE_MANAGEMENT_UPLOAD_TEST_IDS = {
@@ -160,6 +161,29 @@ export const CASE_MANAGEMENT_TAGS_TEST_IDS = {
 
 export const CASE_MANAGEMENT_DOCUMENT_TEST_IDS = {
   downloadButton: 'caseManagementDocumentDownloadButton',
+} as const;
+
+export const CASE_MANAGEMENT_CONFIGURATION_TEST_IDS = {
+  list: 'caseConfigurationList',
+  addButton: 'caseConfigurationAddButton',
+  valueInUse: 'caseConfigurationValueInUse',
+  source: 'caseConfigurationSource',
+} as const;
+
+export const CASE_MANAGEMENT_CONFIGURATION_MODAL_TEST_IDS = {
+  keyInput: 'caseConfigurationKeyInput',
+  typeDropdown: 'caseConfigurationTypeDropdown',
+  defaultValueInput: 'caseConfigurationDefaultValueInput',
+  cancelButton: 'caseConfigurationCancelButton',
+  addConfirmButton: 'caseConfigurationAddConfirmButton',
+  saveButton: 'caseConfigurationSaveButton',
+} as const;
+
+export const CASE_MANAGEMENT_CONFIGURATION_ENVIRONMENT_VALUE_MODAL_TEST_IDS = {
+  valueInput: 'caseConfigurationEnvironmentValueInput',
+  cancelButton: 'caseConfigurationEnvironmentValueCancelButton',
+  useDefaultValueButton: 'caseConfigurationUseDefaultValueButton',
+  saveButton: 'caseConfigurationEnvironmentValueSaveButton',
 } as const;
 
 export const CASE_MANAGEMENT_COLOR_TEST_IDS = {
