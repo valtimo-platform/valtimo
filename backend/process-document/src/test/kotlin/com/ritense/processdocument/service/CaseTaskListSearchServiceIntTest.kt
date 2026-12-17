@@ -36,6 +36,7 @@ import com.ritense.search.service.SearchFieldV2Service
 import com.ritense.search.web.rest.dto.SearchFieldV2Dto
 import com.ritense.valtimo.contract.Constants
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants
+import com.ritense.valtimo.contract.authentication.model.ValtimoUserBuilder
 import com.ritense.valtimo.service.OperatonTaskService
 import com.ritense.valtimo.task.domain.TaskTeam
 import com.ritense.valtimo.task.repository.TaskTeamRepository
@@ -44,8 +45,13 @@ import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.whenever
+import org.operaton.bpm.engine.TaskService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.security.test.context.support.WithMockUser
@@ -75,6 +81,9 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
 
     @Autowired
     lateinit var entityManager: EntityManager
+
+    @Autowired
+    lateinit var engineTaskService: TaskService
 
     private var definition: JsonSchemaDocumentDefinition? = null
 
@@ -716,6 +725,58 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
                 )
             )
         }
+    }
+
+    @Test
+    fun `should find task by assignee full name`() {
+        assignTaskToJamesVance()
+        whenever(userManagementService.queryUsers(eq("James Vance"), any())).thenReturn(
+            PageImpl(listOf(ValtimoUserBuilder().username("jvance").firstName("James").lastName("Vance").build()))
+        )
+
+        val searchResult = searchTasks(assigneeFilter("James Vance"))
+
+        assertThat(searchResult).hasSize(1)
+        assertThat(searchResult!!.content[0].name).isEqualTo("Akkoord op lening?")
+    }
+
+    @Test
+    fun `should still find task by assignee username`() {
+        assignTaskToJamesVance()
+        whenever(userManagementService.queryUsers(any(), any())).thenReturn(PageImpl(emptyList()))
+
+        val searchResult = searchTasks(assigneeFilter("jvance"))
+
+        assertThat(searchResult).hasSize(1)
+        assertThat(searchResult!!.content[0].name).isEqualTo("Akkoord op lening?")
+    }
+
+    private fun assignTaskToJamesVance() {
+        val task = engineTaskService.createTaskQuery()
+            .processInstanceBusinessKey(originalDocument!!.resultingDocument().orElseThrow().id().toString())
+            .singleResult()!!
+        engineTaskService.setAssignee(task.id, "jvance")
+
+        searchFieldV2Service.create(
+            SearchFieldV2Dto(
+                id = UUID.randomUUID(),
+                ownerId = definition!!.id!!.name(),
+                ownerType = SEARCH_FIELD_OWNER_TYPE,
+                key = "assignee",
+                title = "Assignee",
+                path = "task:assignee",
+                order = 1,
+                dataType = DataType.TEXT,
+                fieldType = FieldType.TEXT_CONTAINS,
+                matchType = SearchFieldMatchType.LIKE,
+                dropdownDataProvider = null
+            )
+        )
+    }
+
+    private fun assigneeFilter(value: String) = SearchWithConfigRequest.SearchWithConfigFilter().apply {
+        key = "assignee"
+        setValues(listOf(value))
     }
 
     private fun searchTasks(
