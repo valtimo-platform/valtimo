@@ -651,6 +651,36 @@ class FormIoFormDefinitionTest extends BaseTest {
     }
 
     @Test
+    void removeNonSubmittableDataShouldRemoveDocumentPreviews() throws JacksonException {
+        final var definition = MapperSingleton.get().readTree("""
+            {
+              "components": [
+                { "key": "documentPreview", "type": "valtimo-document-preview", "input": true,
+                  "properties": { "sourceKey": "pv:beschikkingUrl" } },
+                { "key": "keep", "type": "textfield", "input": true },
+                { "key": "grid", "type": "datagrid", "input": true, "components": [
+                  { "key": "name", "type": "textfield", "input": true },
+                  { "key": "preview", "type": "valtimo-document-preview", "input": true }
+                ]}
+              ]
+            }
+            """);
+        final var data = MapperSingleton.get().readTree("""
+            {
+              "documentPreview": "/api/v1/documenten-api/plugin/files/doc/download",
+              "keep": "k",
+              "grid": [ { "name": "a", "preview": [ { "data": { "resourceId": "temp-1" } } ] } ]
+            }
+            """);
+
+        final var result = FormIoFormDefinition.removeNonSubmittableData(definition, data);
+
+        assertEquals(MapperSingleton.get().readTree("""
+            { "keep": "k", "grid": [ { "name": "a" } ] }
+            """), result);
+    }
+
+    @Test
     void removeNonSubmittableDataShouldRemoveFlatDottedKeys() throws JacksonException {
         final var definition = MapperSingleton.get().readTree("""
             {

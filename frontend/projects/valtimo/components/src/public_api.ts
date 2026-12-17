@@ -131,6 +131,10 @@ export * from './lib/components/form-io/components/form-io-currency/currency.for
 export * from './lib/components/form-io/components/form-io-mail-preview/mail-preview.component';
 export * from './lib/components/form-io/components/form-io-mail-preview/mail-preview.formio';
 
+export * from './lib/components/form-io/components/form-io-document-preview/document-preview.component';
+export * from './lib/components/form-io/components/form-io-document-preview/document-preview.formio';
+export * from './lib/components/form-io/components/form-io-document-preview/document-preview.models';
+
 export * from './lib/components/form-io/components/form-io-resource-selector/form-io-resource-selector.formio';
 
 export * from './lib/components/form-io/components/object-management-select/object-management-select.component';

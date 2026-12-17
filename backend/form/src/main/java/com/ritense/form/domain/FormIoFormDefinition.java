@@ -99,7 +99,10 @@ public class FormIoFormDefinition extends AbstractAggregateRoot<FormIoFormDefini
                 && JsonNodes.asBooleanLenient(objectNode.get(DISABLED_KEY))
         );
 
-    public static final Set<String> DISPLAY_ONLY_COMPONENT_TYPES = Set.of("valtimo-mail-preview");
+    public static final Set<String> DISPLAY_ONLY_COMPONENT_TYPES = Set.of(
+        "valtimo-mail-preview",
+        "valtimo-document-preview"
+    );
 
     public static final Predicate<JsonNode> SUBMITTABLE = objectNode ->
         !(

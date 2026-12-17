@@ -5321,5 +5321,20 @@
         "content": "Are you sure you want to remove this member from the team?"
       }
     }
+  },
+  "documentPreview": {
+    "placeholder": "The document is shown here.",
+    "load": "Show document",
+    "loading": "Loading document…",
+    "openInNewTab": "Open in new tab",
+    "noSupport": "This browser cannot show the document. Open it in a new tab.",
+    "notPreviewable": "This file type cannot be shown. Open it in a new tab.",
+    "error": {
+      "noAccess": "You do not have access to this document.",
+      "notFound": "The document was not found.",
+      "notAvailable": "The document is not available yet. It may still be processing.",
+      "unsupportedUrl": "This document cannot be shown here, because it is not retrieved through Valtimo.",
+      "generic": "The document could not be loaded."
+    }
   }
 }
