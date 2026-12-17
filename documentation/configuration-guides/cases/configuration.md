@@ -169,3 +169,18 @@ building block mapping, use `config:` followed by the key:
 
 The process always receives the value in this environment: the environment value if there is one,
 otherwise the default value. A key without either gives no value.
+
+### Reading part of a JSON value
+
+To read one part of a JSON value, put a `/` before the key and add the path into the value, the
+same way as `doc:/path`. For a key `mailSettings` with the value
+`{"sender": {"name": "Gemeente Voorbeeld", "address": "noreply@example.com"}}`:
+
+| Reference | Result |
+|-----------|--------|
+| `config:/mailSettings` | The whole JSON value |
+| `config:/mailSettings/sender` | `{"name": "Gemeente Voorbeeld", "address": "noreply@example.com"}` |
+| `config:/mailSettings/sender/address` | The text `noreply@example.com` |
+
+Items in a JSON list are counted from `0`, so `config:/followUpProcesses/0` gives the first item.
+A path that does not exist in the value gives no value.

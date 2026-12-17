@@ -37,11 +37,9 @@ their own code or plugins, or with a MySQL database, need to make changes before
 
 ### Configuration per case definition
 
-Values that differ per environment, such as an email address or whether a step is switched on, no longer have to be built into a process. Add them on the new **Configuration** tab of a case definition, each with a default value. Each environment can then use its own value, also on a finalized version, without changing the case definition.
+Values that differ per environment, such as an email address or whether a step is switched on, no longer have to be built into a process. Each environment can use its own value, also on a finalized version, without changing the case definition.
 
-The tab shows the value each key has in this environment, and whether it is the environment value or the default value. Click a row to change the value, or click **Use default value** to go back to the default.
-
-Each key has a type: text, number, yes/no or JSON. A value that does not match its type cannot be saved, so a typo shows up right away instead of when a process runs.
+Add the values on the new **Configuration** tab of a case definition, each with a type and a default value.
 
 **[Try it out →](../../../configuration-guides/cases/configuration.md)**
 

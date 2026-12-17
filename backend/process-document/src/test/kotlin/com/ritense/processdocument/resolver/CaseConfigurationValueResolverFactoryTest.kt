@@ -92,6 +92,36 @@ class CaseConfigurationValueResolverFactoryTest {
     }
 
     @Test
+    fun `should resolve a JSON pointer into a JSON value`() {
+        val processInstanceId = UUID.randomUUID().toString()
+        val variableScope: DelegateTask = mock()
+        whenever(processDocumentService.getCaseDocument(OperatonProcessInstanceId(processInstanceId), variableScope)).thenReturn(document)
+        whenever(caseConfigurationService.resolveValue(caseDefinitionId, "myConfig"))
+            .thenReturn(mapOf("path" to mapOf("to" to "value", "list" to listOf(1, 2))))
+
+        val resolve = resolver.createResolver(processInstanceId, variableScope)
+
+        assertThat(resolve.apply("/myConfig")).isEqualTo(mapOf("path" to mapOf("to" to "value", "list" to listOf(1, 2))))
+        assertThat(resolve.apply("/myConfig/path")).isEqualTo(mapOf("to" to "value", "list" to listOf(1, 2)))
+        assertThat(resolve.apply("/myConfig/path/to")).isEqualTo("value")
+        assertThat(resolve.apply("/myConfig/path/list/1")).isEqualTo(2)
+        assertThat(resolve.apply("/myConfig/path/unknown")).isNull()
+    }
+
+    @Test
+    fun `should resolve a JSON pointer to a non-JSON value`() {
+        val processInstanceId = UUID.randomUUID().toString()
+        val variableScope: DelegateTask = mock()
+        whenever(processDocumentService.getCaseDocument(OperatonProcessInstanceId(processInstanceId), variableScope)).thenReturn(document)
+        whenever(caseConfigurationService.resolveValue(caseDefinitionId, "mail.provider")).thenReturn("smtp")
+
+        val resolve = resolver.createResolver(processInstanceId, variableScope)
+
+        assertThat(resolve.apply("/mail.provider")).isEqualTo("smtp")
+        assertThat(resolve.apply("/mail.provider/path")).isNull()
+    }
+
+    @Test
     fun `should fail when no case document is found for a document id`() {
         val documentId = UUID.randomUUID()
         whenever(caseDocumentResolver.resolveCaseDocumentId(documentId))

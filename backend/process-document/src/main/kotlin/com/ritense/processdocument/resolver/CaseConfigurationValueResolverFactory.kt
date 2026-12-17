@@ -28,6 +28,9 @@ import com.ritense.valueresolver.ValueResolverFactory
 import com.ritense.valueresolver.ValueResolverOption
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
 import org.operaton.bpm.engine.delegate.VariableScope
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 import java.util.function.Function
 
@@ -75,10 +78,27 @@ class CaseConfigurationValueResolverFactory(
 
     private fun createResolver(document: Document): Function<String, Any?> {
         val caseDefinitionId = document.definitionId().caseDefinitionId()
-        return Function { key -> caseConfigurationService.resolveValue(caseDefinitionId, key) }
+        return Function { requestedValue ->
+            if (requestedValue.startsWith("/")) {
+                resolveForJsonPointer(caseDefinitionId, JsonPointer.compile(requestedValue))
+            } else {
+                caseConfigurationService.resolveValue(caseDefinitionId, requestedValue)
+            }
+        }
+    }
+
+    // First segment is the key, rest points into its value
+    private fun resolveForJsonPointer(caseDefinitionId: CaseDefinitionId, pointer: JsonPointer): Any? {
+        val value = caseConfigurationService.resolveValue(caseDefinitionId, pointer.matchingProperty)
+        if (pointer.tail().matches()) {
+            return value
+        }
+        val node = OBJECT_MAPPER.valueToTree<JsonNode>(value).at(pointer.tail())
+        return if (node.isMissingNode || node.isNull) null else OBJECT_MAPPER.treeToValue(node, Any::class.java)
     }
 
     companion object {
         const val PREFIX = "config"
+        private val OBJECT_MAPPER = JsonMapper.builder().build()
     }
 }
