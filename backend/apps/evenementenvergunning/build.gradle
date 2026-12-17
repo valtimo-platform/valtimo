@@ -29,7 +29,9 @@ dependencies {
     implementation(project(":backend:mail:local-mail"))
     implementation(project(":backend:document-generation:smartdocuments"))
 
-    // Plugins (freemarker and smtpmail have no Spring Boot 4 release yet)
+    // Plugins
+    implementation("com.ritense.valtimoplugins:freemarker:$freemarkerPluginVersion")
+    implementation("com.ritense.valtimoplugins:smtpmail:$smtpmailPluginVersion")
 
     implementation("io.github.oshai:kotlin-logging")
 
