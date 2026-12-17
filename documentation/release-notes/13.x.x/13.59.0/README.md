@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Task list | A search field on `task:assignee` now also finds tasks by the assignee's full name, as shown in the task list. |
