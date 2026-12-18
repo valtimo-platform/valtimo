@@ -354,6 +354,20 @@ class ValueResolverServiceImpl(
         }
     }
 
+    override fun preProcessValuesForNewDocument(
+        values: Map<String, Any?>,
+        blueprintId: BlueprintId
+    ): Map<String, Any> {
+        return toResolverFactoryMap(values.keys).mapValues { (resolverFactory, propertyPaths) ->
+            resolverFactory.preProcessValuesForNewDocument(
+                mapPropertyPaths(propertyPaths, values),
+                blueprintId
+            )
+        }.mapKeys { (resolverFactory, _) ->
+            resolverFactory.supportedPrefix()
+        }
+    }
+
     private fun optionsOf(
         prefix: String,
         enumerate: (ValueResolverFactory) -> List<ValueResolverOption>,

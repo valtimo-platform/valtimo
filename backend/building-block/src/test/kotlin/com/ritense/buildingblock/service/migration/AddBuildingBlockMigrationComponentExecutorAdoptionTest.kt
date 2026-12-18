@@ -37,6 +37,7 @@ import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
 import com.ritense.processdocument.service.ProcessDocumentAssociationService
 import com.ritense.processlink.service.ProcessLinkService
 import com.ritense.valtimo.contract.blueprint.migration.BlueprintMigrationId
+import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.migration.MigrationWarnings
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
@@ -150,7 +151,7 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         whenever(instanceRepository.findByProcessInstanceId(any())).thenReturn(null)
         whenever(processLinkService.getProcessLinks(any(), any())).thenReturn(emptyList())
         whenever(valueResolverService.resolveValues(any<String>(), any())).thenReturn(emptyMap())
-        whenever(valueResolverService.preProcessValuesForNewDocument(any(), any()))
+        whenever(valueResolverService.preProcessValuesForNewDocument(any(), any<BlueprintId>()))
             .thenReturn(mapOf("doc" to emptyMap<String, Any>()))
         whenever(processDefinitionRepository.findAllByIdBuildingBlockDefinitionId(any())).thenReturn(emptyList())
         stubProcessInstanceQueries()
@@ -241,7 +242,9 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         executor.execute(migrationId, target, caseDocumentId)
 
         val written = argumentCaptor<Map<String, Any?>>()
-        verify(valueResolverService).preProcessValuesForNewDocument(written.capture(), any())
+        verify(valueResolverService).preProcessValuesForNewDocument(
+            written.capture(), eq(BuildingBlockDefinitionId.of("bijstand-uitvoeren", "1.0.0"))
+        )
         assertThat(written.lastValue.values).doesNotContainNull()
         assertThat(written.lastValue).hasSize(1)
         assertThat(created).hasSize(1)
