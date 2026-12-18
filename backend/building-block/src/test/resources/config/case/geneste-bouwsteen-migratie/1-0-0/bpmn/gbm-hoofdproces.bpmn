@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_gbm_hoofdproces_1_0_0" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="gbm-hoofdproces" name="Hoofdproces" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent" name="Start"><bpmn:outgoing>Flow_In_CallA</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_In_CallA" sourceRef="StartEvent" targetRef="CallA" />
+    <bpmn:callActivity id="CallA" name="Proces A" calledElement="gbm-a"
+                       camunda:calledElementBinding="versionTag"
+                       camunda:calledElementVersionTag="CD:geneste-bouwsteen-migratie:1.0.0">
+      <bpmn:extensionElements>
+        <camunda:in businessKey="#{execution.processBusinessKey}" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_In_CallA</bpmn:incoming>
+      <bpmn:outgoing>Flow_Out_CallA</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:sequenceFlow id="Flow_Out_CallA" sourceRef="CallA" targetRef="EndEvent" />
+    <bpmn:endEvent id="EndEvent" name="Klaar"><bpmn:incoming>Flow_Out_CallA</bpmn:incoming></bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

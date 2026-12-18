@@ -1,0 +1,32 @@
+[
+    {
+        "activityId": "CallA",
+        "activityType": "bpmn:CallActivity:start",
+        "processLinkType": "building-block",
+        "buildingBlockDefinitionKey": "gbm-bouwsteen-a",
+        "buildingBlockDefinitionVersionTag": "1.0.0",
+        "inputMappings": [
+            {
+                "source": "doc:/onderwerp",
+                "target": "doc:/onderwerp"
+            }
+        ],
+        "outputMappings": [
+            {
+                "source": "doc:/beoordelingB1",
+                "target": "doc:/beoordelingB1",
+                "syncTiming": "CONTINUOUS"
+            },
+            {
+                "source": "doc:/beoordelingB2",
+                "target": "doc:/beoordelingB2",
+                "syncTiming": "CONTINUOUS"
+            },
+            {
+                "source": "doc:/bStatus",
+                "target": "doc:/bStatus",
+                "syncTiming": "CONTINUOUS"
+            }
+        ]
+    }
+]
