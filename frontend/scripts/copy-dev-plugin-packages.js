@@ -29,7 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DEV_PLUGIN_PACKAGES = ['@epistola.app/valtimo-plugin'];
+const DEV_PLUGIN_PACKAGES = [];
 
 const frontendRoot = path.resolve(__dirname, '..');
 const targetRoot = path.join(frontendRoot, 'dev-plugin-packages');
