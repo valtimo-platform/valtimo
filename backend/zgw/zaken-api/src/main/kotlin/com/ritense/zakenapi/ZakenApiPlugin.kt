@@ -1584,14 +1584,45 @@ class ZakenApiPlugin(
         return result
     }
 
-    fun getZaakRollen(zaakUrl: URI, omschrijvingGeneriek: RolTypeGeneriekeBeschrijving? = null): List<Rol> {
+    fun getZaakRollen(
+        zaakUrl: URI,
+        omschrijvingGeneriek: RolTypeGeneriekeBeschrijving? = null,
+        roltypeUrl: URI? = null,
+    ): List<Rol> {
         logger.debug { "Fetching zaak rollen for zaak with URL '$zaakUrl'" }
         return Page.getAll(100) { page ->
             client.getZaakRollen(
                 authenticationPluginConfiguration,
-                url, zaakUrl, page, omschrijvingGeneriek
+                url, zaakUrl, page, omschrijvingGeneriek, roltypeUrl
             )
         }
+    }
+
+    @PluginAction(
+        key = "get-zaak-rollen",
+        title = "Get zaak rollen",
+        description = "Retrieves rollen for a zaak, optionally filtered by omschrijvingGeneriek and/or roltype",
+        activityTypes = [SERVICE_TASK_START]
+    )
+    fun getZaakRollen(
+        execution: DelegateExecution,
+        @PluginActionProperty omschrijvingGeneriek: String? = null,
+        @PluginActionProperty roltypeUrl: String? = null,
+        @PluginActionProperty resultaatProcessVariableName: String,
+    ) {
+        logger.debug { "Fetching zaak rollen for document with id '${execution.businessKey}'" }
+        val documentId = execution.getJsonSchemaDocumentId()
+        val zaakUrl = zaakUrlProvider.getZaakUrl(documentId)
+
+        val rollen = getZaakRollen(
+            zaakUrl = zaakUrl,
+            omschrijvingGeneriek = omschrijvingGeneriek?.let { RolTypeGeneriekeBeschrijving.valueOf(it.uppercase()) },
+            roltypeUrl = roltypeUrl?.let { URI(it) },
+        )
+
+        execution.setVariable(resultaatProcessVariableName, objectMapper.convertValue(rollen))
+
+        logger.info { "Retrieved ${rollen.size} zaak rollen for zaak with URL '$zaakUrl' and document with id '$documentId'" }
     }
 
     fun getZaakStatus(zaakUrl: URI): ZaakStatus? {

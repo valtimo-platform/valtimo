@@ -220,6 +220,12 @@ interface GetZaakbesluitenConfig {
   resultProcessVariable: string;
 }
 
+interface GetZaakRollenConfig {
+  omschrijvingGeneriek?: string;
+  roltypeUrl?: string;
+  resultaatProcessVariableName: string;
+}
+
 interface CreateZaakNotitieConfig {
   onderwerp: string;
   tekst: string;
@@ -266,6 +272,7 @@ export {
   PatchZaakConfig,
   RelateerZakenConfig,
   GetZaakbesluitenConfig,
+  GetZaakRollenConfig,
   CreateZaakNotitieConfig,
   PatchZaakNotitieConfig,
 };

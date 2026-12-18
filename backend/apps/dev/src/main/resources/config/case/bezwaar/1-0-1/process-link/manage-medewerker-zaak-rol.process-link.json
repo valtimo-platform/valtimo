@@ -1,0 +1,114 @@
+[
+    {
+        "activityId": "StartEvent_1",
+        "activityType": "bpmn:StartEvent:start",
+        "formDefinitionName": "empty-form",
+        "formDisplayType": "modal",
+        "formSize": "medium",
+        "processLinkType": "form"
+    },
+    {
+        "activityId": "st-create-medewerker-1",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "create-medewerker-zaak-rol",
+        "actionProperties": {
+            "roltypeUrl": "${VALTIMO_CATALOGI_API_URL}roltypen/7c8f7b09-1fc6-4f14-ad55-2c6e1a2ab8b4",
+            "rolToelichting": "Behandelend medewerker 1",
+            "identificatie": "medewerker-demo-1",
+            "achternaam": "Jansen",
+            "voorletters": "J.",
+            "resultProcessVariable": "medewerkerUuid1"
+        }
+    },
+    {
+        "activityId": "st-create-medewerker-2",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "create-medewerker-zaak-rol",
+        "actionProperties": {
+            "roltypeUrl": "${VALTIMO_CATALOGI_API_URL}roltypen/7c8f7b09-1fc6-4f14-ad55-2c6e1a2ab8b4",
+            "rolToelichting": "Behandelend medewerker 2",
+            "identificatie": "medewerker-demo-2",
+            "achternaam": "Whistler",
+            "voorletters": "M.",
+            "resultProcessVariable": "medewerkerUuid2"
+        }
+    },
+    {
+        "activityId": "st-create-natuurlijk-persoon",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "create-natuurlijk-persoon-zaak-rol",
+        "actionProperties": {
+            "roltypeUrl": "${VALTIMO_CATALOGI_API_URL}roltypen/1c359a1b-c38d-47b8-bed5-994db88ead61",
+            "rolToelichting": "Behandelend fietsemaker 1",
+            "identificatie": "fietsemaker-demo-1",
+            "achternaam": "De Bruin",
+            "voorletters": "PAC",
+            "inpBsn": "999993653",
+            "resultProcessVariable": "natuurlijkPersoonUuid"
+        }
+    },
+    {
+        "activityId": "st-create-niet-natuurlijk-persoon",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "create-niet-natuurlijk-persoon-zaak-rol",
+        "actionProperties": {
+            "roltypeUrl": "${VALTIMO_CATALOGI_API_URL}roltypen/1c359a1b-c38d-47b8-bed5-994db88ead61",
+            "rolToelichting": "fietsenwinkel",
+            "innNnpId": "123456782",
+            "annIdentificatie": "fietsenspaak",
+            "kvkNummer": "79979431",
+            "vestigingsNummer": "000012345678",
+            "resultProcessVariable": "nietNatuurlijkPersoonUuid"
+        }
+    },
+    {
+        "activityId": "st-get-zaak-rollen",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "get-zaak-rollen",
+        "actionProperties": {
+            "resultaatProcessVariableName": "alleZaakRollen"
+        }
+    },
+    {
+        "activityId": "st-get-zaak-rollen-omschrijving",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "get-zaak-rollen",
+        "actionProperties": {
+            "omschrijvingGeneriek": "behandelaar",
+            "resultaatProcessVariableName": "omschrijvingZaakRollen"
+        }
+    },
+    {
+        "activityId": "st-get-zaak-rollen-roltypeUrl",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "get-zaak-rollen",
+        "actionProperties": {
+            "roltypeUrl": "${VALTIMO_CATALOGI_API_URL}roltypen/1c359a1b-c38d-47b8-bed5-994db88ead61",
+            "resultaatProcessVariableName": "roltypeUrlZaakRollen"
+        }
+    },
+    {
+        "activityId": "st-delete-all-rollen",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "delete-zaak-rol",
+        "actionProperties": {
+            "rolUuid": "pv:zaakRol.uuid"
+        }
+    }
+]

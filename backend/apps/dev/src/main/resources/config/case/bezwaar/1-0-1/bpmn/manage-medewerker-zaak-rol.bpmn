@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:operaton="http://operaton.org/schema/1.0/bpmn" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.53.0">
+  <bpmn:process id="manage-medewerker-zaak-rol" name="Manage Medewerker ZaakRol" processType="None" isClosed="false" isExecutable="true" operaton:versionTag="CD:bezwaar:1.0.1">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_to_create</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="st-create-natuurlijk-persoon" name="Create natuurlijk_persoon ZaakRol" implementation="##WebService" operaton:asyncAfter="true" operaton:expression="${null}">
+      <bpmn:incoming>Flow_0f12vlo</bpmn:incoming>
+      <bpmn:outgoing>Flow_create_to_review1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="st-get-zaak-rollen" name="Get Zaak Rollen all" implementation="##WebService" operaton:asyncAfter="true" operaton:expression="${null}">
+      <bpmn:incoming>Flow_199b2dy</bpmn:incoming>
+      <bpmn:outgoing>Flow_get_to_review2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_1">
+      <bpmn:incoming>Flow_1p4xvbq</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_to_create" sourceRef="StartEvent_1" targetRef="st-create-medewerker-1" />
+    <bpmn:sequenceFlow id="Flow_create_to_review1" sourceRef="st-create-natuurlijk-persoon" targetRef="st-create-medewerker-2" />
+    <bpmn:sequenceFlow id="Flow_get_to_review2" sourceRef="st-get-zaak-rollen" targetRef="Gateway_03whygi" />
+    <bpmn:serviceTask id="st-create-medewerker-2" name="Create Medewerker ZaakRol" implementation="##WebService">
+      <bpmn:incoming>Flow_create_to_review1</bpmn:incoming>
+      <bpmn:outgoing>Flow_035esm3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="st-create-medewerker-1" name="Create medewerker ZaakRol" implementation="##WebService">
+      <bpmn:incoming>Flow_to_create</bpmn:incoming>
+      <bpmn:outgoing>Flow_0f12vlo</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0f12vlo" sourceRef="st-create-medewerker-1" targetRef="st-create-natuurlijk-persoon" />
+    <bpmn:sequenceFlow id="Flow_035esm3" sourceRef="st-create-medewerker-2" targetRef="st-get-zaak-rollen-omschrijving" />
+    <bpmn:serviceTask id="st-get-zaak-rollen-roltypeUrl" name="Get Zaak Rollen type url" implementation="##WebService">
+      <bpmn:incoming>Flow_0d70flw</bpmn:incoming>
+      <bpmn:outgoing>Flow_199b2dy</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="st-get-zaak-rollen-omschrijving" name="Get Zaak Rollen omschrijving" implementation="##WebService">
+      <bpmn:incoming>Flow_035esm3</bpmn:incoming>
+      <bpmn:outgoing>Flow_0d70flw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0d70flw" sourceRef="st-get-zaak-rollen-omschrijving" targetRef="st-get-zaak-rollen-roltypeUrl" />
+    <bpmn:sequenceFlow id="Flow_199b2dy" sourceRef="st-get-zaak-rollen-roltypeUrl" targetRef="st-get-zaak-rollen" />
+    <bpmn:exclusiveGateway id="Gateway_03whygi" default="Flow_0665qq5">
+      <bpmn:incoming>Flow_get_to_review2</bpmn:incoming>
+      <bpmn:outgoing>Flow_0665qq5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0vftjlo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_1pvd28i">
+      <bpmn:incoming>Flow_0665qq5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0665qq5" sourceRef="Gateway_03whygi" targetRef="Event_1pvd28i" />
+    <bpmn:sequenceFlow id="Flow_1p4xvbq" sourceRef="st-create-niet-natuurlijk-persoon" targetRef="EndEvent_1" />
+    <bpmn:serviceTask id="st-create-niet-natuurlijk-persoon" name="create niet natuurlijk persoon">
+      <bpmn:incoming>Flow_1i1lddk</bpmn:incoming>
+      <bpmn:outgoing>Flow_1p4xvbq</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="st-delete-all-rollen" name="Delete all Zaak Rollen" camunda:asyncAfter="true" implementation="##WebService">
+      <bpmn:incoming>Flow_0vftjlo</bpmn:incoming>
+      <bpmn:outgoing>Flow_1i1lddk</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics camunda:collection="alleZaakRollen" camunda:elementVariable="zaakRol" operaton:collection="alleZaakRollen" operaton:elementVariable="zaakRol" />
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0vftjlo" name="rollen found" sourceRef="Gateway_03whygi" targetRef="st-delete-all-rollen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${omschrijvingZaakRollen.size() == 2 &amp;&amp; alleZaakRollen.size() == 3 &amp;&amp; roltypeUrlZaakRollen.size() == 1}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1i1lddk" sourceRef="st-delete-all-rollen" targetRef="st-create-niet-natuurlijk-persoon" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="manage-medewerker-zaak-rol">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="173" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_create_di" bpmnElement="st-create-natuurlijk-persoon">
+        <dc:Bounds x="410" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_get_di" bpmnElement="st-get-zaak-rollen">
+        <dc:Bounds x="570" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0ro5cav" bpmnElement="st-create-medewerker-2">
+        <dc:Bounds x="570" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_12z6sz7" bpmnElement="st-create-medewerker-1">
+        <dc:Bounds x="260" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1kgclg6" bpmnElement="st-get-zaak-rollen-roltypeUrl">
+        <dc:Bounds x="410" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0pit5wp" bpmnElement="st-get-zaak-rollen-omschrijving">
+        <dc:Bounds x="260" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_03whygi_di" bpmnElement="Gateway_03whygi" isMarkerVisible="true">
+        <dc:Bounds x="715" y="255" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1pvd28i_di" bpmnElement="Event_1pvd28i">
+        <dc:Bounds x="812" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_146r8by_di" bpmnElement="st-create-niet-natuurlijk-persoon">
+        <dc:Bounds x="410" y="420" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_119nix4" bpmnElement="st-delete-all-rollen">
+        <dc:Bounds x="260" y="420" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="602" y="442" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_to_create_di" bpmnElement="Flow_to_create">
+        <di:waypoint x="209" y="120" />
+        <di:waypoint x="260" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_create_to_review1_di" bpmnElement="Flow_create_to_review1">
+        <di:waypoint x="510" y="120" />
+        <di:waypoint x="570" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_get_to_review2_di" bpmnElement="Flow_get_to_review2">
+        <di:waypoint x="670" y="280" />
+        <di:waypoint x="715" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0f12vlo_di" bpmnElement="Flow_0f12vlo">
+        <di:waypoint x="360" y="120" />
+        <di:waypoint x="410" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_035esm3_di" bpmnElement="Flow_035esm3">
+        <di:waypoint x="670" y="120" />
+        <di:waypoint x="690" y="120" />
+        <di:waypoint x="690" y="200" />
+        <di:waypoint x="310" y="200" />
+        <di:waypoint x="310" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0d70flw_di" bpmnElement="Flow_0d70flw">
+        <di:waypoint x="360" y="280" />
+        <di:waypoint x="410" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_199b2dy_di" bpmnElement="Flow_199b2dy">
+        <di:waypoint x="510" y="280" />
+        <di:waypoint x="570" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0665qq5_di" bpmnElement="Flow_0665qq5">
+        <di:waypoint x="765" y="280" />
+        <di:waypoint x="812" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1p4xvbq_di" bpmnElement="Flow_1p4xvbq">
+        <di:waypoint x="510" y="460" />
+        <di:waypoint x="602" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0vftjlo_di" bpmnElement="Flow_0vftjlo">
+        <di:waypoint x="740" y="305" />
+        <di:waypoint x="740" y="370" />
+        <di:waypoint x="310" y="370" />
+        <di:waypoint x="310" y="420" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="497" y="352" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1i1lddk_di" bpmnElement="Flow_1i1lddk">
+        <di:waypoint x="360" y="460" />
+        <di:waypoint x="410" y="460" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

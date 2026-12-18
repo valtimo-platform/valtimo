@@ -555,6 +555,54 @@ internal class ZakenApiClientTest {
     }
 
     @Test
+    fun `should include roltype query parameter when roltypeUrl is provided`() {
+        val client = zakenApiClient()
+        val roltypeUrl = URI("$HTTPS_EXAMPLE_COM/roltype")
+
+        mockApi.enqueue(mockResponse(emptyRollenPageResponseBody()))
+
+        client.getZaakRollen(
+            authentication = TestAuthentication(),
+            baseUrl = zakenApiBaseUri(),
+            zaakUrl = exampleUri(),
+            page = 1,
+            roltypeUrl = roltypeUrl
+        )
+
+        val requestUrl = mockApi.takeRequest().requestUrl
+
+        assertEquals(roltypeUrl.toString(), requestUrl?.queryParameter("roltype"))
+    }
+
+    @Test
+    fun `should not include roltype query parameter when roltypeUrl is null`() {
+        val client = zakenApiClient()
+
+        mockApi.enqueue(mockResponse(emptyRollenPageResponseBody()))
+
+        client.getZaakRollen(
+            authentication = TestAuthentication(),
+            baseUrl = zakenApiBaseUri(),
+            zaakUrl = exampleUri(),
+            page = 1,
+            roltypeUrl = null
+        )
+
+        val requestUrl = mockApi.takeRequest().requestUrl
+
+        assertNull(requestUrl?.queryParameter("roltype"))
+    }
+
+    private fun emptyRollenPageResponseBody() = """
+        {
+          "count": 0,
+          "next": null,
+          "previous": null,
+          "results": []
+        }
+    """.trimIndent()
+
+    @Test
     fun `should send outbox message on retrieving zaakrollen`() {
         val client = zakenApiClient()
 

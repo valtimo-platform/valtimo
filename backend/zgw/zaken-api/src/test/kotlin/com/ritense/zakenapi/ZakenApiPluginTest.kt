@@ -90,6 +90,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doThrow
@@ -328,8 +329,85 @@ internal class ZakenApiPluginTest {
         val zaakUrl = zaakUri()
         val zaakRollen = plugin.getZaakRollen(zaakUrl)
 
-        verify(zakenApiClient, times(2)).getZaakRollen(any(), any(), any(), any(), eq(null))
+        verify(zakenApiClient, times(2)).getZaakRollen(any(), any(), any(), any(), eq(null), eq(null))
         assertEquals(3, zaakRollen.size)
+    }
+
+    @Test
+    fun `get-zaak-rollen action stores the unfiltered rollen in the result process variable`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val authenticationMock: ZakenApiAuthentication = mock()
+        val executionMock = mock<DelegateExecution>()
+        val objectMapper = MapperSingleton.get()
+
+        val caseDocumentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rol = behandelaarRol(uuid = UUID.randomUUID(), toelichting = "Behandelend medewerker")
+
+        whenever(executionMock.businessKey).thenReturn(caseDocumentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(caseDocumentId)).thenReturn(zaakUrl)
+        whenever(
+            zakenApiClient.getZaakRollen(
+                eq(authenticationMock), any(), eq(zaakUrl), eq(1), eq(null), eq(null)
+            )
+        ).thenReturn(Page(1, null, null, listOf(rol)))
+
+        val plugin = zakenApiPlugin(
+            zakenApiClient = zakenApiClient,
+            zaakUrlProvider = zaakUrlProvider,
+            authenticationMock = authenticationMock,
+            objectMapper = objectMapper,
+        )
+
+        plugin.getZaakRollen(
+            execution = executionMock,
+            omschrijvingGeneriek = null,
+            roltypeUrl = null,
+            resultaatProcessVariableName = "alleZaakRollen",
+        )
+
+        val captor = argumentCaptor<Any>()
+        verify(executionMock).setVariable(eq("alleZaakRollen"), captor.capture())
+
+        val expected: List<Map<String, Any?>> =
+            objectMapper.convertValue(listOf(rol), object : TypeReference<List<Map<String, Any?>>>() {})
+        assertEquals(expected, captor.firstValue)
+    }
+
+    @Test
+    fun `get-zaak-rollen action passes omschrijvingGeneriek and roltypeUrl filters through to the client`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val authenticationMock: ZakenApiAuthentication = mock()
+        val executionMock = mock<DelegateExecution>()
+
+        val caseDocumentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val roltypeUrl = URI("${zakenApiUrl()}/catalogi/api/v1/roltypen/7c8f7b09-1fc6-4f14-ad55-2c6e1a2ab8b4")
+
+        whenever(executionMock.businessKey).thenReturn(caseDocumentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(caseDocumentId)).thenReturn(zaakUrl)
+        whenever(
+            zakenApiClient.getZaakRollen(any(), any(), any(), any(), anyOrNull(), anyOrNull())
+        ).thenReturn(Page(0, null, null, emptyList()))
+
+        val plugin = zakenApiPlugin(
+            zakenApiClient = zakenApiClient,
+            zaakUrlProvider = zaakUrlProvider,
+            authenticationMock = authenticationMock,
+        )
+
+        plugin.getZaakRollen(
+            execution = executionMock,
+            omschrijvingGeneriek = "behandelaar",
+            roltypeUrl = roltypeUrl.toString(),
+            resultaatProcessVariableName = "alleZaakRollen",
+        )
+
+        verify(zakenApiClient).getZaakRollen(
+            eq(authenticationMock), any(), eq(zaakUrl), eq(1), eq(RolTypeGeneriekeBeschrijving.BEHANDELAAR), eq(roltypeUrl)
+        )
     }
 
     @Test
@@ -2133,7 +2211,7 @@ internal class ZakenApiPluginTest {
         val externalRolUuid = UUID.randomUUID()
         val noUuidRolUrl = URI("${zakenApiUrl()}/zaken/api/v1/rollen/no-uuid")
 
-        whenever(zakenApiClient.getZaakRollen(eq(authenticationMock), any(), eq(zaakUrl), eq(1), eq(RolTypeGeneriekeBeschrijving.BEHANDELAAR)))
+        whenever(zakenApiClient.getZaakRollen(eq(authenticationMock), any(), eq(zaakUrl), eq(1), eq(RolTypeGeneriekeBeschrijving.BEHANDELAAR), eq(null)))
             .thenReturn(
                 Page(
                     3, null, null,

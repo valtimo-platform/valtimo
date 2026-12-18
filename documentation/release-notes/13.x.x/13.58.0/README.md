@@ -35,10 +35,6 @@ their own code or plugins, or with a MySQL database, need to make changes before
 
 ## New Features
 
-### New feature title
-
-New feature explanation.
-
 ---
 
 ## Enhancements

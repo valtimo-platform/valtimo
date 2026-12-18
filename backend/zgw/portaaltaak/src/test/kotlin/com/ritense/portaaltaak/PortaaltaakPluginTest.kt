@@ -42,6 +42,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
@@ -115,7 +116,7 @@ internal class PortaaltaakPluginTest {
         whenever(objecttypenApiPlugin.getObjectTypeUrlById(any())).thenReturn(objectTypeUrl)
         whenever(delegateTask.processInstanceId).thenReturn(UUID.randomUUID().toString())
         whenever(zaakInstanceLinkService.getByDocumentId(any())).thenReturn(getZaakInstanceLink())
-        whenever(zakenApiPlugin.getZaakRollen(any(), any())).thenReturn(getRol(BetrokkeneType.NATUURLIJK_PERSOON))
+        whenever(zakenApiPlugin.getZaakRollen(any(), any(), anyOrNull())).thenReturn(getRol(BetrokkeneType.NATUURLIJK_PERSOON))
         whenever(zaakInstanceLinkService.getByDocumentId(documentId)).thenReturn(getZaakInstanceLink())
         whenever(delegateTask.name).thenReturn("delegateTaskName")
         whenever(delegateTask.id).thenReturn("delegateTaskId")
@@ -182,7 +183,7 @@ internal class PortaaltaakPluginTest {
         whenever(objecttypenApiPlugin.getObjectTypeUrlById(any())).thenReturn(objectTypeUrl)
         whenever(delegateTask.processInstanceId).thenReturn(UUID.randomUUID().toString())
         whenever(zaakInstanceLinkService.getByDocumentId(any())).thenReturn(getZaakInstanceLink())
-        whenever(zakenApiPlugin.getZaakRollen(any(), any())).thenReturn(getRol(BetrokkeneType.NATUURLIJK_PERSOON))
+        whenever(zakenApiPlugin.getZaakRollen(any(), any(), anyOrNull())).thenReturn(getRol(BetrokkeneType.NATUURLIJK_PERSOON))
         whenever(zaakInstanceLinkService.getByDocumentId(documentId)).thenReturn(getZaakInstanceLink())
         whenever(delegateTask.name).thenReturn("delegateTaskName")
         whenever(delegateTask.id).thenReturn("delegateTaskId")
@@ -251,7 +252,7 @@ internal class PortaaltaakPluginTest {
         whenever(objecttypenApiPlugin.getObjectTypeUrlById(any())).thenReturn(objectTypeUrl)
         whenever(delegateTask.processInstanceId).thenReturn(UUID.randomUUID().toString())
         whenever(zaakInstanceLinkService.getByDocumentId(any())).thenReturn(getZaakInstanceLink())
-        whenever(zakenApiPlugin.getZaakRollen(any(), any())).thenReturn(getRol(BetrokkeneType.NATUURLIJK_PERSOON))
+        whenever(zakenApiPlugin.getZaakRollen(any(), any(), anyOrNull())).thenReturn(getRol(BetrokkeneType.NATUURLIJK_PERSOON))
         whenever(zaakInstanceLinkService.getByDocumentId(documentId)).thenThrow(
             ZaakInstanceLinkNotFoundException("No ZaakInstanceLink found")
         )
@@ -360,7 +361,7 @@ internal class PortaaltaakPluginTest {
         whenever(zaakInstanceLinkService.getByDocumentId(documentId)).thenReturn(getZaakInstanceLink())
         whenever(pluginService.createInstance(any<Class<ZakenApiPlugin>>(), any())).thenReturn(zakenApiPlugin)
         whenever(
-            zakenApiPlugin.getZaakRollen(any(), any())
+            zakenApiPlugin.getZaakRollen(any(), any(), anyOrNull())
         ).thenReturn(getRol(BetrokkeneType.NATUURLIJK_PERSOON))
 
 
@@ -397,7 +398,7 @@ internal class PortaaltaakPluginTest {
         whenever(zaakInstanceLinkService.getByDocumentId(documentId)).thenReturn(getZaakInstanceLink())
         whenever(pluginService.createInstance(any<Class<ZakenApiPlugin>>(), any())).thenReturn(zakenApiPlugin)
         whenever(
-            zakenApiPlugin.getZaakRollen(any(), any())
+            zakenApiPlugin.getZaakRollen(any(), any(), anyOrNull())
         ).thenReturn(emptyList())
 
         val result = assertThrows<IllegalArgumentException> {
@@ -416,7 +417,7 @@ internal class PortaaltaakPluginTest {
         whenever(zaakInstanceLinkService.getByDocumentId(documentId)).thenReturn(getZaakInstanceLink())
         whenever(pluginService.createInstance(any<Class<ZakenApiPlugin>>(), any())).thenReturn(zakenApiPlugin)
         whenever(
-            zakenApiPlugin.getZaakRollen(any(), any())
+            zakenApiPlugin.getZaakRollen(any(), any(), anyOrNull())
         ).thenReturn(getRol(BetrokkeneType.MEDEWERKER))
 
         val result = assertThrows<IllegalArgumentException> {
