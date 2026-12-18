@@ -1,0 +1,84 @@
+<!--
+  ~ Copyright 2015-2026 Ritense BV, the Netherlands.
+  ~
+  ~ Licensed under EUPL, Version 1.2 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" basis,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<div class="document-preview">
+  <p class="document-preview__source">{{ sourceKey }}</p>
+
+  <div *ngIf="items.length === 0" class="document-preview__placeholder">
+    {{ 'documentPreview.placeholder' | translate }}
+  </div>
+
+  <div *ngIf="showLoadButton" class="document-preview__actions">
+    <button cdsButton="primary" size="md" [disabled]="loadRequested" (click)="onLoadClick()">
+      {{ buttonLabel || ('documentPreview.load' | translate) }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="loadRequested">
+    <div *ngFor="let item of items" class="document-preview__item">
+      <div *ngIf="displayName(item) || item.state === 'ready'" class="document-preview__item-header">
+        <span class="document-preview__name">{{ displayName(item) }}</span>
+
+        <button
+          *ngIf="item.state === 'ready'"
+          cdsButton="ghost"
+          size="sm"
+          (click)="onOpen(item)"
+        >
+          {{ 'documentPreview.openInNewTab' | translate }}
+        </button>
+      </div>
+
+      <div
+        *ngIf="item.state === 'loading'"
+        class="document-preview__status"
+        role="status"
+        aria-live="polite"
+      >
+        <cds-loading size="sm"></cds-loading>
+        <span>{{ 'documentPreview.loading' | translate }}</span>
+      </div>
+
+      <p *ngIf="item.state === 'error'" class="document-preview__error" role="alert">
+        {{ errorKey(item) | translate }}
+      </p>
+
+      <ng-container *ngIf="item.state === 'ready'">
+        <object
+          *ngIf="item.kind === 'pdf'"
+          class="document-preview__frame"
+          type="application/pdf"
+          [data]="item.safeUrl"
+          [style.height.px]="height"
+        >
+          <p class="document-preview__message">{{ 'documentPreview.noSupport' | translate }}</p>
+        </object>
+
+        <img
+          *ngIf="item.kind === 'image'"
+          class="document-preview__image"
+          [src]="item.safeUrl"
+          [alt]="displayName(item)"
+          [style.max-height.px]="height"
+        />
+
+        <p *ngIf="item.kind === 'other'" class="document-preview__message">
+          {{ 'documentPreview.notPreviewable' | translate }}
+        </p>
+      </ng-container>
+    </div>
+  </ng-container>
+</div>
