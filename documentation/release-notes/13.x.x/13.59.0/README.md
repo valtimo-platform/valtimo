@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Cases | The audit trail of a case now also shows the task and process events of its building blocks, such as a completed task. |
