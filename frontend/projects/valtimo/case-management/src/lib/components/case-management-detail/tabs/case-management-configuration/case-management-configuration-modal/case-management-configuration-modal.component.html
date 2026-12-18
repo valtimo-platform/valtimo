@@ -51,6 +51,7 @@
           [attr.data-test-id]="testIds.keyInput"
           [attr.modal-primary-focus]="!$isEdit()"
           [invalid]="key.dirty && key.invalid"
+          [readonly]="$isEdit()"
         />
       </cds-label>
 

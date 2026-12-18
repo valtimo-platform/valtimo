@@ -27,27 +27,26 @@
         {{ 'caseManagement.configuration.environmentValueDescription' | translate }}
       </p>
 
-      <cds-label [disabled]="true">
+      <cds-label>
         {{ 'caseManagement.configuration.columns.key' | translate }}
 
-        <input cdsText readonly [disabled]="true" [value]="item?.key ?? ''" />
+        <input cdsText readonly [value]="item?.key ?? ''" />
       </cds-label>
 
-      <cds-label [disabled]="true">
+      <cds-label>
         {{ 'caseManagement.configuration.type' | translate }}
 
         <input
           cdsText
           readonly
-          [disabled]="true"
           [value]="item ? ('caseManagement.configuration.types.' + item.type | translate) : ''"
         />
       </cds-label>
 
-      <cds-label [disabled]="true">
+      <cds-label>
         {{ 'caseManagement.configuration.columns.defaultValue' | translate }}
 
-        <input cdsText readonly [disabled]="true" [value]="$defaultValue()" />
+        <input cdsText readonly [value]="$defaultValue()" />
       </cds-label>
 
       <valtimo-case-management-configuration-value-field

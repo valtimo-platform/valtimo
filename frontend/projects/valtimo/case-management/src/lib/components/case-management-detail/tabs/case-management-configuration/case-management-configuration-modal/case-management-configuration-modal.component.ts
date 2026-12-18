@@ -179,7 +179,6 @@ export class CaseManagementConfigurationModalComponent implements OnChanges {
       type: this.item?.type ?? 'text',
       defaultValue: this.item?.defaultValue ?? '',
     });
-    if (isEdit) this.key.disable();
   }
 
   private onTypeChange(type: CaseConfigurationValueType): void {
@@ -203,6 +202,5 @@ export class CaseManagementConfigurationModalComponent implements OnChanges {
   private enable(): void {
     this.$disabled.set(false);
     this.formGroup.enable();
-    if (this.$isEdit()) this.key.disable();
   }
 }

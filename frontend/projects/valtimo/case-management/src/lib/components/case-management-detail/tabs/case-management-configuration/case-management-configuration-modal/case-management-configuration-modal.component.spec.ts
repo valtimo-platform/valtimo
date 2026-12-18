@@ -59,7 +59,17 @@ describe('CaseManagementConfigurationModalComponent', () => {
   it('rejects a blank key, a key with whitespace or URL-reserved characters and a key already in use', () => {
     open(null);
 
-    for (const key of ['', '   ', 'api url', 'api/url', 'api%url', 'api;url', '.', '..', 'api-url']) {
+    for (const key of [
+      '',
+      '   ',
+      'api url',
+      'api/url',
+      'api%url',
+      'api;url',
+      '.',
+      '..',
+      'api-url',
+    ]) {
       component.key.setValue(key);
       expect(component.key.valid).withContext(key).toBeFalse();
     }
@@ -115,11 +125,11 @@ describe('CaseManagementConfigurationModalComponent', () => {
     expect(component.formGroup.controls.defaultValue.value).toBe('');
   });
 
-  it('fixes the key when editing and sends the type and default value', () => {
+  it('keeps the key read-only instead of disabled when editing and sends the type and default value', () => {
     open(ITEM);
 
     expect(component.$isEdit()).toBeTrue();
-    expect(component.key.disabled).toBeTrue();
+    expect(component.key.disabled).toBeFalse();
 
     component.formGroup.controls.defaultValue.setValue('https://b');
     component.save();
