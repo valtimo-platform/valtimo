@@ -32,4 +32,4 @@ New enhancement explanation.
 
 | Severity | Fix |
 |----------|-----|
-| High | A plugin host deployment file (`*.externalplugin.json`) in an uploaded import archive could read the server's settings through `${…}` placeholders, and make Valtimo read local files or call any address through a package's `resource`. An administrator account could use this to read secrets such as database passwords. An uploaded deployment file with a `${…}` placeholder is now refused; write the values out instead. Placeholders still work in deployment files that Valtimo reads from its own resources at startup. A package's `resource` must now start with `classpath:`. |
+| Medium | Fixed exposure of server settings and files, and requests to unintended addresses, through a plugin host deployment file (`*.externalplugin.json`) in an uploaded import. Uploaded deployment files can no longer contain `${…}` placeholders, and plugin packages must be referenced with `classpath:`. |
