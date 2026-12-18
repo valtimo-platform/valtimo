@@ -19,6 +19,7 @@ package com.ritense.resource.web.rest
 import com.ritense.resource.domain.MetadataType
 import com.ritense.resource.domain.TemporaryResourceUploadedEvent
 import com.ritense.resource.service.TemporaryResourceStorageService
+import com.ritense.resource.web.rest.request.TemporaryResourceUploadRequest
 import com.ritense.resource.web.rest.response.ResourceDto
 import com.ritense.resource.web.rest.response.StorageMetadataValue
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
@@ -28,15 +29,18 @@ import com.ritense.valtimo.contract.utils.SecurityUtils
 import org.springframework.context.ApplicationEventPublisher
 import com.ritense.temporaryresource.domain.StorageMetadataKeys
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType.APPLICATION_JSON_VALUE
 import org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import java.util.Base64
 import org.springframework.web.server.ResponseStatusException
 
 @RestController
@@ -70,6 +74,37 @@ class TemporaryResourceStorageResource(
                 resourceId,
                 mutableMetaData[MetadataType.FILE_NAME.key] as String?,
                 file.size
+            )
+        )
+    }
+
+    @EndpointDescription(
+        en = "Upload temporary resource with metadata as base64 encoded JSON",
+        nl = "Tijdelijk bestand uploaden met metadata als base64-gecodeerde JSON",
+    )
+    @PostMapping("/v1/resource/temp", consumes = [APPLICATION_JSON_VALUE])
+    fun uploadBase64FileWithMetadata(
+        @RequestBody request: TemporaryResourceUploadRequest,
+    ): ResponseEntity<ResourceDto> {
+        val content = try {
+            Base64.getDecoder().decode(request.content)
+        } catch (e: IllegalArgumentException) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "content is not valid base64")
+        }
+
+        val mutableMetaData = request.metaData.toMutableMap()
+        mutableMetaData.putIfAbsent(MetadataType.FILE_NAME.key, request.fileName)
+        request.contentType?.let { mutableMetaData.putIfAbsent(MetadataType.CONTENT_TYPE.key, it) }
+        SecurityUtils.getCurrentUserLogin()?.let { mutableMetaData.put(MetadataType.USER.key, it) }
+
+        val resourceId = resourceService.store(content.inputStream(), mutableMetaData)
+        applicationEventPublisher.publishEvent(TemporaryResourceUploadedEvent(resourceId))
+
+        return ResponseEntity.ok(
+            ResourceDto(
+                resourceId,
+                mutableMetaData[MetadataType.FILE_NAME.key] as String?,
+                content.size.toLong()
             )
         )
     }

@@ -41,10 +41,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers.print
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
+import java.util.Base64
 import java.util.Optional
 
 @AutoConfigureMockMvc
@@ -97,6 +100,54 @@ internal class TemporaryResourceStorageResourceIT @Autowired constructor(
         assertThat(resourceMetaData).containsEntry("contentType", "text/plain")
         assertThat(resourceMetaData).containsEntry("filename", "hello.txt")
         assertThat(resourceMetaData).containsEntry("user", USER_EMAIL)
+    }
+
+    @Test
+    @WithMockUser(USER_EMAIL)
+    fun `should upload base64 encoded file with meta data as json`() {
+        val content = Base64.getEncoder().encodeToString("Hello World!".toByteArray())
+
+        mockMvc.perform(
+            post("/api/v1/resource/temp")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                        "fileName": "hello.txt",
+                        "contentType": "text/plain",
+                        "content": "$content",
+                        "metaData": {"titel": "Groet", "informatieobjecttype": "http://example.com/iot/1"}
+                    }
+                    """.trimIndent()
+                )
+        )
+            .andDo(print())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.filename").value("hello.txt"))
+            .andExpect(jsonPath("$.sizeInBytes").value(12))
+
+        val captor = argumentCaptor<TemporaryResourceUploadedEvent>()
+        verify(myEventListener, atLeastOnce()).listen(captor.capture())
+        val resourceId = captor.firstValue.resourceId
+        val resourceContent = temporaryResourceStorageService.getResourceContentAsInputStream(resourceId)
+        val resourceMetaData = temporaryResourceStorageService.getResourceMetadata(resourceId)
+        assertThat(resourceContent.bufferedReader().readText()).isEqualTo("Hello World!")
+        assertThat(resourceMetaData).containsEntry("titel", "Groet")
+        assertThat(resourceMetaData).containsEntry("informatieobjecttype", "http://example.com/iot/1")
+        assertThat(resourceMetaData).containsEntry("contentType", "text/plain")
+        assertThat(resourceMetaData).containsEntry("filename", "hello.txt")
+        assertThat(resourceMetaData).containsEntry("user", USER_EMAIL)
+    }
+
+    @Test
+    @WithMockUser(USER_EMAIL)
+    fun `should reject json upload with content that is not base64`() {
+        mockMvc.perform(
+            post("/api/v1/resource/temp")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName": "hello.txt", "content": "not base64!"}""")
+        )
+            .andExpect(status().isBadRequest)
     }
 
     @Test

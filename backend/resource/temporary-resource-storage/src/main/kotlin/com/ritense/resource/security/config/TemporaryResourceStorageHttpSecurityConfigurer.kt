@@ -16,17 +16,23 @@
 
 package com.ritense.resource.security.config
 
+import com.ritense.resource.security.TemporaryResourceJsonUploadSizeFilter
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.authentication.logout.LogoutFilter
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
-class TemporaryResourceStorageHttpSecurityConfigurer : HttpSecurityConfigurer {
+class TemporaryResourceStorageHttpSecurityConfigurer(
+    private val jsonUploadSizeFilter: TemporaryResourceJsonUploadSizeFilter,
+) : HttpSecurityConfigurer {
 
     override fun configure(http: HttpSecurity) {
         try {
+            // Early in the chain, ahead of authentication, so an oversized body is rejected before anything reads it.
+            http.addFilterBefore(jsonUploadSizeFilter, LogoutFilter::class.java)
             http.authorizeHttpRequests { requests ->
                 requests.requestMatchers(pathPattern(POST, "/api/v1/resource/temp")).authenticated()
                 requests.requestMatchers(pathPattern(GET, "/api/v1/resource-storage/{resourceStorageFieldId}/metadata/{metadataKey}")).authenticated()
