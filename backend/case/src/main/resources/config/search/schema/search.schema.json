@@ -49,6 +49,13 @@
                             "like"
                         ],
                         "description": "The match type of the form field"
+                    },
+                    "dropdownValues": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "(Optional) fixed dropdown options (key to label), used with the dropdownDatabaseDataProvider"
                     }
                 },
                 "required": [

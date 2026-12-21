@@ -17,6 +17,8 @@
 package com.ritense.document.exporter
 
 import tools.jackson.databind.ObjectMapper
+import com.ritense.dataprovider.service.DataProviderService
+import com.ritense.document.domain.search.FixedDropdownValues
 import com.ritense.document.domain.search.SearchConfigurationDto
 import com.ritense.document.service.SearchFieldService
 import com.ritense.exporter.ExportFile
@@ -31,7 +33,10 @@ import java.io.ByteArrayOutputStream
 class SearchFieldExporter(
     private val objectMapper: ObjectMapper,
     private val searchFieldService: SearchFieldService,
+    dataProviderService: DataProviderService,
 ) : Exporter<DocumentDefinitionExportRequest> {
+
+    private val fixedDropdownValues = FixedDropdownValues(dataProviderService)
 
     override fun supports() = DocumentDefinitionExportRequest::class.java
 
@@ -46,8 +51,13 @@ class SearchFieldExporter(
             "${it.major}-${it.minor}-${it.patch}"
         }
 
+        val searchConfiguration = SearchConfigurationDto(searchFields)
+        searchConfiguration.searchFields
+            .filter { fixedDropdownValues.isFixed(it.dropdownDataProvider) }
+            .forEach { it.dropdownValues = fixedDropdownValues.get(request.caseDefinitionId.key, it.key) }
+
         val exportFile = ByteArrayOutputStream().use {
-            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(it, SearchConfigurationDto(searchFields))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(it, searchConfiguration)
 
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),
