@@ -1,0 +1,27 @@
+[
+    {
+        "key": "notificationEmail",
+        "defaultValue": "${valtimo.case-configuration-test.notification-email}"
+    },
+    {
+        "key": "mailProvider",
+        "defaultValue": "smtp"
+    },
+    {
+        "key": "maxAttempts",
+        "type": "number",
+        "defaultValue": "${valtimo.case-configuration-test.max-attempts}"
+    },
+    {
+        "key": "socratesEnabled",
+        "type": "boolean",
+        "defaultValue": true
+    },
+    {
+        "key": "extraProcesses",
+        "type": "json",
+        "defaultValue": [
+            { "na": "dienst-in-socrates-opgevoerd", "proces": "dh-controle-socrates", "wachten": true }
+        ]
+    }
+]

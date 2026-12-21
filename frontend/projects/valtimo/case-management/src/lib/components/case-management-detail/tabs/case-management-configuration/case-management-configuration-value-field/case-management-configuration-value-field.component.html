@@ -1,0 +1,76 @@
+<!--
+  ~ Copyright 2015-2026 Ritense BV, the Netherlands.
+  ~
+  ~ Licensed under EUPL, Version 1.2 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" basis,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+@switch (type) {
+  @case ('boolean') {
+    <cds-dropdown
+      [attr.data-test-id]="testId"
+      [formControl]="control"
+      [helperText]="helperText"
+      [itemValueKey]="'value'"
+      [label]="label"
+      [placeholder]="'caseManagement.configuration.noValue' | translate"
+    >
+      <cds-dropdown-list [items]="(booleanItems$ | async) ?? []"></cds-dropdown-list>
+    </cds-dropdown>
+  }
+
+  @case ('json') {
+    <div class="value-field">
+      <span class="cds--label">{{ label }}</span>
+
+      <div
+        class="value-field__editor"
+        [attr.data-test-id]="testId"
+        [class.value-field__editor--invalid]="control.invalid"
+      >
+        <valtimo-editor
+          [disabled]="disabled"
+          [heightPx]="240"
+          [model]="$editorModel()"
+          (valueChangeEvent)="onEditorValueChange($event)"
+        ></valtimo-editor>
+      </div>
+
+      @if (control.invalid) {
+        <div class="cds--form-requirement value-field__error">
+          {{ 'caseManagement.configuration.invalidJson' | translate }}
+        </div>
+      } @else if (helperText) {
+        <div class="cds--form__helper-text">{{ helperText }}</div>
+      }
+    </div>
+  }
+
+  @default {
+    <cds-label
+      [helperText]="helperText"
+      [invalid]="control.dirty && control.invalid"
+      [invalidText]="'caseManagement.configuration.invalidNumber' | translate"
+    >
+      {{ label }}
+
+      <input
+        cdsText
+        [attr.data-test-id]="testId"
+        [attr.inputmode]="type === 'number' ? 'decimal' : null"
+        [attr.modal-primary-focus]="primaryFocus"
+        [formControl]="control"
+        [invalid]="control.dirty && control.invalid"
+      />
+    </cds-label>
+  }
+}

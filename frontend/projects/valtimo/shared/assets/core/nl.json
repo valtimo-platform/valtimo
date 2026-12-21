@@ -1365,6 +1365,7 @@
       "formFlows": "Form flows",
       "tasks": "Taken",
       "migration": "Migratie",
+      "configuration": "Configuratie",
       "generalTab": {
         "readOnlyNotification": {
           "title": "Alleen-lezen",
@@ -1667,6 +1668,46 @@
       "noResultsFinalVersion": {
         "description": "Er zijn geen tags aangemaakt voor dit dossiertype."
       }
+    },
+    "configuration": {
+      "add": "Configuratie toevoegen",
+      "setEnvironmentValue": "Omgevingswaarde instellen",
+      "deleteText": "Weet je zeker dat je deze configuratie wilt verwijderen? Als geen andere versie deze sleutel gebruikt, wordt ook de omgevingswaarde verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
+      "environmentValueDescription": "De omgevingswaarde geldt alleen voor deze omgeving en overschrijft de standaardwaarde. Ze maakt geen deel uit van de dossierdefinitie. Laat het veld leeg om de standaardwaarde te gebruiken.",
+      "keyHelperText": "De sleutel kan na het aanmaken niet meer worden gewijzigd",
+      "keyInvalid": "De sleutel is verplicht en mag alleen letters, cijfers, '.', '_' en '-' bevatten",
+      "keyNotUnique": "Deze sleutel is al in gebruik",
+      "defaultValueHelperText": "Optioneel",
+      "columns": {
+        "key": "Sleutel",
+        "type": "Type",
+        "defaultValue": "Standaardwaarde",
+        "environmentValue": "Omgevingswaarde",
+        "valueInUse": "Waarde in deze omgeving",
+        "source": "Bron"
+      },
+      "noResults": {
+        "title": "Er is nog geen configuratie",
+        "description": "Klik hier om configuratie aan deze dossierdefinitie toe te voegen"
+      },
+      "noResultsFinalVersion": {
+        "description": "Deze versie van de dossierdefinitie heeft geen configuratie."
+      },
+      "type": "Type",
+      "typeHelperText": "Processen krijgen de waarde als dit type",
+      "types": {
+        "text": "Tekst",
+        "number": "Getal",
+        "boolean": "Ja/nee",
+        "json": "JSON"
+      },
+      "noValue": "Geen waarde",
+      "invalidNumber": "Waarde is geen geldig getal",
+      "invalidJson": "Waarde is geen geldige JSON",
+      "editDefinition": "Definitie bewerken",
+      "useDefaultValue": "Standaardwaarde gebruiken",
+      "useDefaultValueText": "De omgevingswaarde wordt verwijderd. In deze omgeving wordt dan weer {{value}} gebruikt.",
+      "useDefaultValueNoDefaultText": "De omgevingswaarde wordt verwijderd. Deze sleutel heeft geen standaardwaarde, dus processen in deze omgeving krijgen dan geen waarde."
     },
     "draftWarning": {
       "title": "Niet gekoppeld aan een versie van het dossiertype",

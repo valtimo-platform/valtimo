@@ -1,0 +1,22 @@
+[
+    {
+        "key": "notificationEmail",
+        "defaultValue": "test@example.com"
+    },
+    {
+        "key": "mailProvider",
+        "defaultValue": "smtp"
+    },
+    {
+        "key": "socratesEnabled",
+        "type": "boolean",
+        "defaultValue": true
+    },
+    {
+        "key": "extraProcesses",
+        "type": "json",
+        "defaultValue": [
+            { "na": "dienst-in-socrates-opgevoerd", "proces": "dh-controle-socrates", "wachten": true }
+        ]
+    }
+]
