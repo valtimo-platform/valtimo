@@ -238,6 +238,44 @@ public class OperatonProcessJsonSchemaDocumentAssociationServiceTest extends Bas
         assertThat(dto.getStartedOn()).isNotNull();
     }
 
+    @Test
+    public void shouldListAProcessWhoseDefinitionCanNoLongerBeFound() {
+        final var documentId = documentId();
+        final var processInstanceId = processInstanceId();
+        final var document = mock(JsonSchemaDocument.class);
+        final var processDocumentInstance = mock(OperatonProcessJsonSchemaDocumentInstance.class);
+        final var processDocumentInstanceId = OperatonProcessJsonSchemaDocumentInstanceId.existingId(processInstanceId, documentId);
+        final var historicProcessInstanceQuery = mock(HistoricProcessInstanceQuery.class);
+        final var historicProcessInstance = mock(HistoricProcessInstance.class);
+
+        doReturn(Optional.of(document)).when(documentService).findBy(any());
+        when(document.definitionId()).thenReturn(mock());
+
+        when(processDocumentInstanceRepository.findAllByProcessDocumentInstanceIdDocumentIdIncludingBuildingBlocks(documentId.getId()))
+            .thenReturn(List.of(processDocumentInstance));
+        when(processDocumentInstance.getId()).thenReturn(processDocumentInstanceId);
+        when(processDocumentInstance.processName()).thenReturn("Example subprocess");
+
+        when(historyService.createHistoricProcessInstanceQuery()).thenReturn(historicProcessInstanceQuery);
+        when(historicProcessInstanceQuery.processInstanceIds(Set.of(processInstanceId.toString()))).thenReturn(historicProcessInstanceQuery);
+        when(historicProcessInstanceQuery.list()).thenReturn(List.of(historicProcessInstance));
+        when(historicProcessInstance.getId()).thenReturn(processInstanceId.toString());
+        when(historicProcessInstance.getEndTime()).thenReturn(Date.from(Instant.now()));
+        when(historicProcessInstance.getProcessDefinitionKey()).thenReturn("example-subprocess");
+        when(historicProcessInstance.getStartTime()).thenReturn(Date.from(Instant.now()));
+        when(historicProcessInstance.getProcessDefinitionVersion()).thenReturn(4);
+
+        when(repositoryService.findProcessDefinitions(any())).thenReturn(List.of());
+
+        final var result = service.findProcessDocumentInstanceDtos(documentId);
+
+        assertThat(result).hasSize(1);
+        final var dto = result.get(0);
+        assertThat(dto.processName()).isEqualTo("Example subprocess");
+        assertThat(dto.getVersion()).isEqualTo(4);
+        assertThat(dto.getLatestVersion()).isEqualTo(4);
+    }
+
     /**
      * The process name is nullable on an association, and one written without a name left the case's
      * progress tab with nothing to label the process with. The process definition answers for those.

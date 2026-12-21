@@ -41,6 +41,7 @@ import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.service.OperatonProcessService
 import com.ritense.valtimo.service.OperatonTaskService
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -129,6 +130,12 @@ class ProcessLinkActivityService(
                 val activityResult = openTask(UUID.fromString(task.taskDto.id))
                 ProcessLinkActivityResultWithTask(task, activityResult)
             } catch (e: ProcessLinkNotFoundException) {
+                ProcessLinkActivityResultWithTask(task, null)
+            } catch (e: AccessDeniedException) {
+                throw e
+            } catch (e: Exception) {
+                // One broken task must not hide the others; opening it still reports the error
+                logger.warn(e) { "Could not open process link of task '${task.taskDto.id}'." }
                 ProcessLinkActivityResultWithTask(task, null)
             }
         }

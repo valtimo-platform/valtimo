@@ -436,7 +436,7 @@ public class OperatonProcessJsonSchemaDocumentAssociationService implements Proc
             processNameOf(process, processDefinition),
             process.isActive(),
             operatonProcess.getProcessDefinitionVersion(),
-            processDefinition.getVersion(),
+            processDefinition == null ? operatonProcess.getProcessDefinitionVersion() : processDefinition.getVersion(),
             startedBy,
             startDateTime
         );
