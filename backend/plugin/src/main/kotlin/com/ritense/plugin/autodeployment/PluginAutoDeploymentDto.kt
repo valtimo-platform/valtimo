@@ -17,8 +17,8 @@
 
 package com.ritense.plugin.autodeployment
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import java.util.UUID
 
 data class PluginAutoDeploymentDto(

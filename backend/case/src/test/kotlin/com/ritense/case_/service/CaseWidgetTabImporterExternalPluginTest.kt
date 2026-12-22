@@ -16,8 +16,9 @@
 
 package com.ritense.case_.service
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.jsontype.NamedType
+import com.ritense.valtimo.contract.json.rebuildWith
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case_.domain.tab.CaseWidgetTab
 import com.ritense.case_.domain.tab.CaseWidgetTabWidget
 import com.ritense.case_.repository.CaseWidgetTabRepository
@@ -40,7 +41,7 @@ import java.util.UUID
 
 class CaseWidgetTabImporterExternalPluginTest {
 
-    private val objectMapper = jacksonObjectMapper().apply {
+    private val objectMapper = jacksonObjectMapper().rebuildWith {
         registerSubtypes(NamedType(ExternalPluginCaseWidgetDto::class.java, "external-plugin"))
     }
     private val validator = Validation.buildDefaultValidatorFactory().validator

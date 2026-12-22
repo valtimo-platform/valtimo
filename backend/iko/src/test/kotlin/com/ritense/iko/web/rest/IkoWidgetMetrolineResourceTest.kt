@@ -16,7 +16,8 @@
 
 package com.ritense.iko.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.iko.service.IkoWidgetService
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
 import com.ritense.valtimo.contract.json.MapperSingleton
@@ -32,7 +33,7 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -55,7 +56,7 @@ internal class IkoWidgetMetrolineResourceTest {
 
     @BeforeEach
     fun init() {
-        objectMapper = MapperSingleton.get().copy().apply {
+        objectMapper = MapperSingleton.get().rebuildWith {
             registerSubtypes(MetrolineWidget::class.java)
             registerSubtypes(MetrolineWidgetDto::class.java)
         }
@@ -65,11 +66,11 @@ internal class IkoWidgetMetrolineResourceTest {
         managementResource = IkoWidgetManagementResource(service)
         widgetMockMvc = MockMvcBuilders.standaloneSetup(resource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(objectMapper))
+            .setMessageConverters(JacksonHttp.converter(objectMapper))
             .build()
         managementMockMvc = MockMvcBuilders.standaloneSetup(managementResource)
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(MappingJackson2HttpMessageConverter(objectMapper))
+            .setMessageConverters(JacksonHttp.converter(objectMapper))
             .build()
     }
 

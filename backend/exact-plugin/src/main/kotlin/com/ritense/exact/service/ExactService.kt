@@ -1,6 +1,7 @@
 package com.ritense.exact.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.exact.client.endpoints.ExchangeTokenEndpoint
 import com.ritense.exact.client.endpoints.RefreshAccessTokenEndpoint
 import com.ritense.exact.plugin.ExactPlugin
@@ -52,7 +53,7 @@ class ExactService(
     fun getPluginConfiguration(plugin: ExactPlugin): PluginConfiguration {
         return pluginService
             .getPluginConfigurations(PluginConfigurationSearchParameters(category = "exact-supplier")).first {
-                it.properties?.get("clientId")?.asText()!! == plugin.clientId
+                it.properties?.get("clientId")?.asTextLenient()!! == plugin.clientId
             }
     }
 
@@ -65,16 +66,16 @@ class ExactService(
 
         logger.info { "Access token expires on $expiresOn it is now ${LocalDateTime.now()}" }
         if (expiresOn.minusSeconds(30).isBefore(LocalDateTime.now())) {
-            return refreshTokens(pluginConfiguration).properties?.get("accessToken")?.asText()!!
+            return refreshTokens(pluginConfiguration).properties?.get("accessToken")?.asTextLenient()!!
         }
 
-        return pluginConfiguration.properties?.get("accessToken")?.asText()!!
+        return pluginConfiguration.properties?.get("accessToken")?.asTextLenient()!!
     }
 
     private fun refreshTokens(pluginConfiguration: PluginConfiguration): PluginConfiguration {
-        val clientId = pluginConfiguration.properties?.get("clientId")?.asText()!!
-        val clientSecret = pluginConfiguration.properties?.get("clientSecret")?.asText()!!
-        val refreshToken = pluginConfiguration.properties?.get("refreshToken")?.asText()!!
+        val clientId = pluginConfiguration.properties?.get("clientId")?.asTextLenient()!!
+        val clientSecret = pluginConfiguration.properties?.get("clientSecret")?.asTextLenient()!!
+        val refreshToken = pluginConfiguration.properties?.get("refreshToken")?.asTextLenient()!!
 
         val resp = RefreshAccessTokenEndpoint(
             clientId,

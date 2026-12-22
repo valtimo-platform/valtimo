@@ -16,7 +16,7 @@
 
 package com.ritense.zakenapi.sync
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.exporter.request.DocumentDefinitionExportRequest
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import java.net.URI

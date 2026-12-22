@@ -15,8 +15,9 @@
  */
 package com.ritense.search.autodeployment
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.search.domain.SearchListColumn
 import com.ritense.search.domain.SearchListColumnConfigurationAutoDeploymentFinishedEvent
 import com.ritense.search.service.SearchListColumnService
@@ -48,7 +49,6 @@ class SearchListColumnDefinitionDeploymentService(
         val resources = loadResources()
 
         val searchListColumnList = resources.map { resource ->
-            require(resource != null)
             try {
                 val searchListColumn = objectMapper.readValue<SearchListColumn>(resource.inputStream)
 
@@ -63,6 +63,8 @@ class SearchListColumnDefinitionDeploymentService(
                 }
             } catch (e: IOException) {
                 throw RuntimeException("Error while deploying search list column configurations", e)
+            } catch (e: JacksonException) {
+                throw RuntimeException("Error while deploying search list column configurations", e)
             }
         }
 
@@ -73,7 +75,7 @@ class SearchListColumnDefinitionDeploymentService(
         )
     }
 
-    private fun loadResources(): Array<Resource?> {
+    private fun loadResources(): Array<out Resource> {
         return try {
             ResourcePatternUtils.getResourcePatternResolver(resourceLoader).getResources(PATH)
         } catch (ioe: IOException) {

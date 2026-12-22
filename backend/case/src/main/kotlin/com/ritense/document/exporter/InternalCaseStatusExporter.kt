@@ -16,7 +16,7 @@
 
 package com.ritense.document.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.document.importer.InternalCaseStatusDto
 import com.ritense.document.service.InternalCaseStatusService
 import com.ritense.exporter.ExportFile
@@ -47,7 +47,7 @@ class InternalCaseStatusExporter(
 
         val internalCaseStatusExport = ExportFile(
             PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),
-            objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(statuses.map(InternalCaseStatusDto::of))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(statuses.map(InternalCaseStatusDto::of))
         )
 
         return ExportResult(internalCaseStatusExport)
