@@ -25,4 +25,4 @@ New enhancement explanation.
 | Area | Fix |
 |------|-----|
 | Cases | The audit trail of a case now also shows the task and process events of its building blocks, such as a completed task. |
-| Cases | Changing a case and starting a process in one request now checks, before the case is changed, that the user may modify the case as it was and may start the process. |
+| Cases | Changing a case and starting a process in one request now checks if the user may modify the case as it was and may start the process up front, rather than after the fact. |
