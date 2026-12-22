@@ -24,4 +24,5 @@ A case list can show columns whose value is looked up from another source, for e
 
 | Area | Fix |
 |------|-----|
+| Cases | The audit trail of a case now also shows the task and process events of its building blocks, such as a completed task. |
 | Case list | A case list no longer stays empty, or stuck on the loading indicator, when a column value, the status options, or a permission check cannot be loaded. The list recovers on the next filter, tab, or page change, without a full page refresh. |
