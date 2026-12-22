@@ -25,3 +25,4 @@ New enhancement explanation.
 | Area | Fix |
 |------|-----|
 | Cases | The audit trail of a case now also shows the task and process events of its building blocks, such as a completed task. |
+| IKO | A required search field of type number no longer keeps the search button disabled after a value is entered. |
