@@ -25,3 +25,4 @@ New enhancement explanation.
 | Area | Fix |
 |------|-----|
 | Cases | The audit trail of a case now also shows the task and process events of its building blocks, such as a completed task. |
+| Case management | Opening a search field right after closing another one no longer shows an empty form. |
