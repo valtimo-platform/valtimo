@@ -21,8 +21,6 @@ import java.util.Set;
 
 public class FormSecuritySmokeIntegrationTest extends SecuritySmokeIntegrationTest {
     public FormSecuritySmokeIntegrationTest() {
-        super("com.ritense.form", Set.of(
-            "GET /api/v1/form-file"
-        ));
+        super("com.ritense.form", Set.of());
     }
 }
