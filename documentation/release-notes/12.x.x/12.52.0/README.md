@@ -1,11 +1,5 @@
 # 12.52.0
 
-## New Features
-
-* **New feature title**
-
-  New feature explanation.
-
 ## Enhancements
 
 * **S3 resource and AWS modules now ship with Valtimo**
@@ -19,10 +13,6 @@
   valtimo-backend-plus-libraries, switch to the Valtimo version. If you use the Valtimo BOM, remove the version from
   these dependencies. Apart from the fixes under [Security](#security), the modules work the same as in
   `12.2.0.RELEASE`.
-
-## Bugfixes
-
-* New bugfix.
 
 ## Security
 
