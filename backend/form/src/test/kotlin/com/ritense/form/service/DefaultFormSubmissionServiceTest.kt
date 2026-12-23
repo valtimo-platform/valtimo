@@ -568,7 +568,7 @@ class DefaultFormSubmissionServiceTest {
 
         assertThat(formSubmissionResult).isInstanceOf(FormSubmissionResultSucceeded::class.java)
         val captor = argumentCaptor<Map<String, Any?>>()
-        verify(valueResolverService, times(2)).preProcessValuesForNewDocument(captor.capture(), any())
+        verify(valueResolverService, times(2)).preProcessValuesForNewDocument(captor.capture(), any<String>())
         val submittedKeys = captor.allValues.flatMap { it.keys }
         assertThat(submittedKeys).contains("doc:/voornaam", "pv:other")
         assertThat(submittedKeys).doesNotContain("doc:/mailPreview/body", "pv:mailPreview")
