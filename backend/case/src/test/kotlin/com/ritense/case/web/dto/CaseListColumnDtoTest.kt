@@ -16,8 +16,9 @@
 
 package com.ritense.case.web.dto
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.jsontype.NamedType
+import com.ritense.valtimo.contract.json.rebuildWith
+import tools.jackson.module.kotlin.readValue
 import com.ritense.case.web.rest.dto.CaseListColumnDto
 import com.ritense.search.domain.DateFormatDisplayTypeParameter
 import com.ritense.search.domain.DisplayType
@@ -66,7 +67,7 @@ class CaseListColumnDtoTest {
     }
 
     companion object {
-        private val MAPPER = MapperSingleton.get().copy().apply {
+        private val MAPPER = MapperSingleton.get().rebuildWith {
             registerSubtypes(NamedType(DateFormatDisplayTypeParameter::class.java, "date"))
         }
         private const val JSON_WITH_EMPTY_FIELDS = """

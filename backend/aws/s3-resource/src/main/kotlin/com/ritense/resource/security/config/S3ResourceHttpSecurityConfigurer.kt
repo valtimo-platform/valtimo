@@ -23,17 +23,17 @@ import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class S3ResourceHttpSecurityConfigurer : HttpSecurityConfigurer {
 
     override fun configure(http: HttpSecurity) {
         try {
             http.authorizeHttpRequests { requests ->
-                requests.requestMatchers(antMatcher(GET, "/api/v1/resource/pre-signed-url/{fileName}")).hasAuthority(USER)
-                requests.requestMatchers(antMatcher(GET, "/api/v1/resource/{resourceId}")).hasAuthority(USER)
-                requests.requestMatchers(antMatcher(DELETE, "/api/v1/resource/{resourceId}")).hasAuthority(USER)
-                requests.requestMatchers(antMatcher(PUT, "/api/v1/resource")).hasAuthority(USER)
+                requests.requestMatchers(pathPattern(GET, "/api/v1/resource/pre-signed-url/{fileName}")).hasAuthority(USER)
+                requests.requestMatchers(pathPattern(GET, "/api/v1/resource/{resourceId}")).hasAuthority(USER)
+                requests.requestMatchers(pathPattern(DELETE, "/api/v1/resource/{resourceId}")).hasAuthority(USER)
+                requests.requestMatchers(pathPattern(PUT, "/api/v1/resource")).hasAuthority(USER)
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)

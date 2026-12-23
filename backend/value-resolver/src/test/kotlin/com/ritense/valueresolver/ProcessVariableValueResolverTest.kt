@@ -16,9 +16,9 @@
 
 package com.ritense.valueresolver
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.module.kotlin.convertValue
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.JsonNode
+import tools.jackson.module.kotlin.convertValue
+import tools.jackson.module.kotlin.readValue
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.BeforeEach

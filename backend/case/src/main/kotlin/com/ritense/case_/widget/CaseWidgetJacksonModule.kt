@@ -16,8 +16,8 @@
 
 package com.ritense.case_.widget
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.databind.module.SimpleModule
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.module.SimpleModule
 
 class CaseWidgetJacksonModule(
     private val annotatedClassResolver: CaseWidgetAnnotatedClassResolver

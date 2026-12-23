@@ -16,8 +16,8 @@
 
 package com.ritense.documentenapi.importer
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.documentenapi.deployment.ZgwDocumentListColumn
 import com.ritense.documentenapi.domain.DocumentenApiColumn

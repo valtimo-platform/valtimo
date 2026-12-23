@@ -16,9 +16,10 @@
 
 package com.ritense.externalplugin.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.domain.EventQueueMode
 import com.ritense.externalplugin.security.ExternalPluginHmacSigner
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -55,7 +56,7 @@ class ExternalPluginHostClientHmacTest {
 
     @BeforeEach
     fun setup() {
-        restTemplate = RestTemplate()
+        restTemplate = JacksonHttp.restTemplate()
         server = MockRestServiceServer.createServer(restTemplate)
         client = ExternalPluginHostClient(restTemplate, objectMapper)
     }
@@ -348,7 +349,7 @@ class ExternalPluginHostClientHmacTest {
 
     @Test
     fun `contract deliveries and replies go through the contract RestTemplate with the correlation id`() {
-        val contractRestTemplate = RestTemplate()
+        val contractRestTemplate = JacksonHttp.restTemplate()
         val contractServer = MockRestServiceServer.createServer(contractRestTemplate)
         val contractClient = ExternalPluginHostClient(restTemplate, objectMapper, contractRestTemplate)
         val body = objectMapper.createObjectNode().put("jobId", "job-1")
@@ -377,7 +378,7 @@ class ExternalPluginHostClientHmacTest {
         val path = "/plugins/openplan/1.0.0/contracts/nl.ritense.openplan@1/list"
         server.expect(requestTo("$baseUrl$path"))
             .andExpect { request ->
-                assertThat(request.headers.containsKey("X-Valtimo-Correlation-Id")).isFalse()
+                assertThat(request.headers.containsHeader("X-Valtimo-Correlation-Id")).isFalse()
             }
             .andRespond(withStatus(HttpStatus.OK).contentType(MediaType.APPLICATION_JSON).body("""{"status":"completed"}"""))
 

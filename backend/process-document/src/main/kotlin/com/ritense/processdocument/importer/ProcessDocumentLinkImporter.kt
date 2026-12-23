@@ -16,9 +16,9 @@
 
 package com.ritense.processdocument.importer
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.Importer
@@ -52,7 +52,7 @@ class ProcessDocumentLinkImporter(
         deploy(request.caseDefinitionId!!, request.content.toString(Charsets.UTF_8))
     }
 
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun deploy(caseDefinitionId: CaseDefinitionId, content: String) {
         val processDocumentLinkConfigItems: List<ProcessDocumentLinkConfigItem> = getJson(content)
         processDocumentLinkConfigItems.forEach { item ->

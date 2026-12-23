@@ -16,7 +16,7 @@
 
 package com.ritense.processlink.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -68,7 +68,7 @@ class GlobalProcessLinkExporter(
             exportFiles = setOf(
                 ExportFile(
                     PATH.format(getProcessDefinitionKey(request.processDefinitionId)),
-                    objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
+                    objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
                 )
             ),
             relatedRequests = relatedRequests,

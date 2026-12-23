@@ -17,7 +17,7 @@
 package com.ritense.document.event
 
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.outbox.domain.BaseEvent
 
 class DocumentsExported(exportRequest: ObjectNode) : BaseEvent(

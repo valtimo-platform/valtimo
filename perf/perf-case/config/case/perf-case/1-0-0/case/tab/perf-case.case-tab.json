@@ -1,0 +1,4 @@
+[
+    { "key": "widgets", "name": "Widgets", "type": "widgets", "contentKey": "-", "showTasks": true },
+    { "key": "audit", "name": "Audit", "type": "standard", "contentKey": "audit" }
+]

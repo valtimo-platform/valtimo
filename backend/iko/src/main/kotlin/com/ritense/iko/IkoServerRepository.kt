@@ -16,9 +16,9 @@
 
 package com.ritense.iko
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ContainerNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ContainerNode
 import com.ritense.iko.client.IkoClient
 import com.ritense.iko.dto.ContainerParam
 import com.ritense.valtimo.contract.iko.DataFilter

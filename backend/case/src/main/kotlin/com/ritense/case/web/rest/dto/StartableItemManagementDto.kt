@@ -16,7 +16,7 @@
 
 package com.ritense.case.web.rest.dto
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 data class ManagementStartableItemDto(
     val type: StartableItemType,
