@@ -36,6 +36,8 @@ dockerCompose {
 dependencies {
     api project(':backend:resource')
     implementation project(':backend:aws')
+    implementation project(':backend:authorization')
+    implementation project(':backend:document')
     api 'software.amazon.awssdk:s3'
 
     implementation "org.springframework.boot:spring-boot-starter"
@@ -62,6 +64,7 @@ dependencies {
     testImplementation "org.springframework.security:spring-security-test"
     testImplementation "org.mockito.kotlin:mockito-kotlin:${mockitoKotlinVersion}"
     testImplementation project(':backend:test-utils-common')
+    testImplementation project(':backend:core')
 
     jar {
         enabled = true

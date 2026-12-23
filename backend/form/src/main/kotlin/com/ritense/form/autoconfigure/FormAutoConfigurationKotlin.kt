@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  *  Licensed under EUPL, Version 1.2 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -40,10 +40,12 @@ import com.ritense.form.web.rest.IntermediateSubmissionResource
 import com.ritense.processdocument.service.ProcessDocumentAssociationService
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.processlink.service.ProcessLinkService
+import com.ritense.resource.service.ResourceService
 import com.ritense.valtimo.camunda.service.CamundaRepositoryService
 import com.ritense.valtimo.contract.authentication.UserManagementService
 import com.ritense.valtimo.service.CamundaTaskService
 import com.ritense.valueresolver.ValueResolverService
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
@@ -146,12 +148,22 @@ class FormAutoConfigurationKotlin {
         intermediateSubmissionRepository: IntermediateSubmissionRepository,
         userManagementService: UserManagementService,
         authorizationService: AuthorizationService,
-        camundaTaskService: CamundaTaskService
+        camundaTaskService: CamundaTaskService,
+        processLinkService: ProcessLinkService,
+        formDefinitionService: FormIoFormDefinitionService,
+        processDocumentAssociationService: ProcessDocumentAssociationService,
+        applicationEventPublisher: ApplicationEventPublisher,
+        resourceService: ObjectProvider<ResourceService>
     ) = IntermediateSubmissionService(
         intermediateSubmissionRepository = intermediateSubmissionRepository,
         userManagementService = userManagementService,
         authorizationService = authorizationService,
-        camundaTaskService = camundaTaskService
+        camundaTaskService = camundaTaskService,
+        processLinkService = processLinkService,
+        formDefinitionService = formDefinitionService,
+        processDocumentAssociationService = processDocumentAssociationService,
+        applicationEventPublisher = applicationEventPublisher,
+        resourceService = resourceService
     )
 
     @Bean

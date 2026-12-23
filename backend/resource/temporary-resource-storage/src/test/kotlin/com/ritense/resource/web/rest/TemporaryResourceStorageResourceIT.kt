@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ package com.ritense.resource.web.rest
 import com.ritense.resource.BaseIntegrationTest
 import com.ritense.temporaryresource.domain.ResourceStorageMetadata
 import com.ritense.temporaryresource.domain.ResourceStorageMetadataId
+import com.ritense.temporaryresource.domain.StorageMetadataKeys
 import com.ritense.resource.domain.TemporaryResourceUploadedEvent
 import com.ritense.temporaryresource.domain.getEnumFromKey
 import com.ritense.temporaryresource.repository.ResourceStorageMetadataRepository
@@ -134,6 +135,52 @@ internal class TemporaryResourceStorageResourceIT @Autowired constructor(
         }
     }
 
+    @Test
+    fun `should return not found for metadata keys other than downloadUrl`() {
+        mockMvc
+            .get("/api/v1/resource-storage/12345/metadata/user") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isNotFound() }
+            }
+    }
+
+    @Test
+    fun `should not return the document id of a temporary resource`() {
+        val resourceStorageFieldId = "12345"
+        val key = StorageMetadataKeys.DOCUMENT_ID
+        `when`(resourceStorageMetadataRepository.findById(ResourceStorageMetadataId(resourceStorageFieldId, key)))
+            .thenReturn(
+                Optional.of(
+                    ResourceStorageMetadata(ResourceStorageMetadataId(resourceStorageFieldId, key), "some-document-id")
+                )
+            )
+
+        mockMvc
+            .get("/api/v1/resource-storage/$resourceStorageFieldId/metadata/${key.key}") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isNotFound() }
+            }
+    }
+
+    @Test
+    @WithMockUser(USER_EMAIL)
+    fun `should record the uploader even when the upload sets another user`() {
+        val file = MockMultipartFile("file", "hello.txt", MediaType.TEXT_PLAIN_VALUE, "Hello".byteInputStream())
+
+        mockMvc.perform(
+            multipart("/api/v1/resource/temp")
+                .file(file)
+                .param("user", "someone-else@valtimo.nl")
+                .contentType(MULTIPART_FORM_DATA_VALUE)
+        ).andExpect(status().isOk)
+
+        val captor = argumentCaptor<TemporaryResourceUploadedEvent>()
+        verify(myEventListener, atLeastOnce()).listen(captor.capture())
+        val resourceMetaData = temporaryResourceStorageService.getResourceMetadata(captor.lastValue.resourceId)
+        assertThat(resourceMetaData).containsEntry("user", USER_EMAIL)
+    }
 
     class MyEventListener {
         @EventListener(TemporaryResourceUploadedEvent::class)

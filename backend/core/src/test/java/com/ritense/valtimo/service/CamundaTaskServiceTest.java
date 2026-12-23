@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -39,6 +40,7 @@ import com.ritense.authorization.AuthorizationService;
 import com.ritense.authorization.specification.AuthorizationSpecification;
 import com.ritense.outbox.OutboxService;
 import com.ritense.outbox.domain.BaseEvent;
+import com.ritense.resource.service.ResourceService;
 import com.ritense.valtimo.camunda.domain.CamundaTask;
 import com.ritense.valtimo.camunda.repository.CamundaTaskRepository;
 import com.ritense.valtimo.contract.authentication.ManageableUser;
@@ -47,6 +49,7 @@ import com.ritense.valtimo.contract.json.MapperSingleton;
 import com.ritense.valtimo.contract.utils.SecurityUtils;
 import com.ritense.valtimo.helper.DelegateTaskHelper;
 import com.ritense.valtimo.security.exceptions.TaskNotFoundException;
+import com.ritense.valtimo.web.rest.dto.TaskCompletionDTO;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -54,6 +57,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 import org.camunda.bpm.engine.AuthorizationException;
 import org.camunda.bpm.engine.FormService;
@@ -319,6 +323,25 @@ class CamundaTaskServiceTest {
             () -> camundaTaskService.completeTaskWithFormData(TASK_ID, variables)
         );
         verify(outboxService, times(0)).send(any());
+    }
+
+    @Test
+    void completeTaskAndDeleteFiles_ignoresFilesToDelete() {
+        ResourceService resourceService = mock(ResourceService.class);
+        CamundaTaskService service = spy(new CamundaTaskService(
+            taskService, formService, delegateTaskHelper, camundaTaskRepository, null,
+            Optional.of(resourceService), applicationEventPublisher, runtimeService, userManagementService,
+            entityManager, authorizationService, outboxService, objectMapper
+        ));
+        doNothing().when(service).completeTaskWithFormData(anyString(), any());
+        TaskCompletionDTO dto = mock(TaskCompletionDTO.class);
+        when(dto.getFilesToDelete()).thenReturn(List.of(UUID.randomUUID()));
+
+        service.completeTaskAndDeleteFiles(TASK_ID, dto);
+
+        verify(service, times(1)).completeTaskWithFormData(anyString(), any());
+        verify(resourceService, never()).removeResource(any(UUID.class));
+        verify(resourceService, never()).removeResource(anyString());
     }
 
     @Test
