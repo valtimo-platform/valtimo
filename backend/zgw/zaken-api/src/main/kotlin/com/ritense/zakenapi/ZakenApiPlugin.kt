@@ -114,6 +114,7 @@ import org.springframework.transaction.support.TransactionTemplate
 import java.net.URI
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit.DAYS
 import java.util.UUID
@@ -1080,13 +1081,28 @@ class ZakenApiPlugin(
             } else if (currentStatus != null && currentStatus.statustype == desiredStatustype) {
                 currentStatus.url
             } else {
-                logger.debug { "Zaak '$zaakUrl' has no status for statustype '$desiredStatustype' yet, creating it" }
-                createZaakStatus(zaakUrl, desiredStatustype).url
+                val existingStatus = getZaakStatussen(zaakUrl)
+                    .filter { it.statustype == desiredStatustype }
+                    .maxByOrNull { it.datumStatusGezet }
+
+                requireNotNull(existingStatus) {
+                    logger.error {
+                        "Zaak substatus statusUrl '$desiredStatustype' does not match an existing status for zaak with URL '$zaakUrl'"
+                    }
+                    "Zaak '$zaakUrl' has no existing status for statustype '$desiredStatustype'"
+                }.url
             }
 
             val convertedTijdstip = tijdstip?.takeIf { it.isNotBlank() }?.let {
-                ZonedDateTime.parse(it).toLocalDateTime()
+                // Normalize to the server's zone instead of dropping the offset, so a tijdstip
+                // sent in a different zone (e.g. the frontend's UTC 'Z') isn't read as that wall clock time.
+                ZonedDateTime.parse(it).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()
             } ?: LocalDateTime.now().minusSeconds(5)
+
+            require(!convertedTijdstip.isAfter(LocalDateTime.now())) {
+                logger.error { "Zaak substatus tijdstip '$convertedTijdstip' is in the future for zaak with URL '$zaakUrl'" }
+                "Tijdstip '$convertedTijdstip' must be in the past or present"
+            }
 
             val substatus = client.createZaakSubstatus(
                 authenticationPluginConfiguration,

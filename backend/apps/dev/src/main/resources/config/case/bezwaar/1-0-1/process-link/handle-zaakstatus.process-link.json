@@ -26,19 +26,9 @@
         }
     },
     {
-        "activityId": "st-get-statustypen-substatus",
-        "activityType": "bpmn:ServiceTask:start",
-        "processLinkType": "plugin",
-        "pluginConfigurationId": "22c78b91-0b0f-4008-8d8f-c4a84b8e71ec",
-        "pluginActionDefinitionKey": "get-statustypen",
-        "actionProperties": {
-            "processVariable": "statusTypen"
-        }
-    },
-    {
-        "activityId": "ut-fill-zaakstatus",
+        "activityId": "ut-fill-zaakstatus-form",
         "activityType": "bpmn:UserTask:create",
-        "formDefinitionName": "fill-zaakstatus",
+        "formDefinitionName": "handle-status-fill-zaakstatus",
         "formDisplayType": "panel",
         "formSize": "medium",
         "processLinkType": "form"
@@ -55,9 +45,9 @@
         }
     },
     {
-        "activityId": "ut-vul-substatus-in",
+        "activityId": "ut-vul-substatus-form",
         "activityType": "bpmn:UserTask:create",
-        "formDefinitionName": "fill-substatus",
+        "formDefinitionName": "handle-status-fill-substatus",
         "formDisplayType": "modal",
         "formSize": "medium",
         "processLinkType": "form"
@@ -74,6 +64,20 @@
             "tijdstip": "pv:substatusTijdstip",
             "statusUrl": "pv:substatusStatusUrl",
             "resultProcessVariable": "substatusUrl"
+        }
+    },
+    {
+        "activityId": "st-set-zaak-substatus-direct",
+        "activityType": "bpmn:ServiceTask:start",
+        "processLinkType": "plugin",
+        "pluginConfigurationId": "3079d6fe-42e3-4f8f-a9db-52ce2507b7ee",
+        "pluginActionDefinitionKey": "set-zaak-substatus",
+        "actionProperties": {
+            "omschrijving": "pv:omschrijving",
+            "doelgroep": "pv:doelgroep",
+            "tijdstip": "pv:tijdstip",
+            "statusUrl": "pv:statusUrl",
+            "resultProcessVariable": "pv:resultProcessVariable"
         }
     }
 ]

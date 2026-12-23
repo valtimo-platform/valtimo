@@ -67,6 +67,20 @@
             "input": true,
             "label": "Tijdstip",
             "description": "Optioneel. Leeg laten voor het huidige tijdstip.",
+            "format": "yyyy-MM-dd hh:mm a",
+            "enableDate": true,
+            "enableTime": true,
+            "datePicker": {
+                "disableWeekdays": false,
+                "disableWeekends": false,
+                "minDate": null,
+                "maxDate": "moment()"
+            },
+            "timePicker": {
+                "hourStep": 1,
+                "minuteStep": 1,
+                "showMeridian": false
+            },
             "validate": {
                 "required": false
             },
@@ -100,6 +114,24 @@
             "properties": {
                 "sourceKey": "pv:substatusStatusUrl"
             }
+        },
+        {
+            "key": "resultProcessVariable",
+            "type": "textarea",
+            "input": true,
+            "label": "Resultaat procesvariabele",
+            "description": "Maximaal 80 tekens.",
+            "validate": {
+                "required": true,
+                "maxLength": 80
+            },
+            "attributes": {
+                "data-testid": "fill-substatus-resultProcessVariable"
+            },
+            "properties": {
+                "sourceKey": "pv:resultProcessVariable"
+            },
+            "defaultValue": "substatusUrl"
         },
         {
             "label": "Status typen container",

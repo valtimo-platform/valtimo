@@ -129,6 +129,7 @@ const zakenApiPluginSpecification: PluginSpecification = {
       now: 'Huidige datum/tijd gebruiken',
       text: 'Tekst',
       selection: 'Selectie',
+      datetime: 'Datum/tijd',
       'create-natuurlijk-persoon-zaak-rol': 'Zaakrol aanmaken - Natuurlijk persoon',
       'create-niet-natuurlijk-persoon-zaak-rol': 'Zaakrol aanmaken - Niet-natuurlijk persoon',
       'create-medewerker-zaak-rol': 'Zaakrol aanmaken - Medewerker',
@@ -352,8 +353,13 @@ const zakenApiPluginSpecification: PluginSpecification = {
       doelgroepTooltip:
         '(Optioneel) Voor wie de substatus zichtbaar is: betrokkenen of intern. Standaard: betrokkenen.',
       tijdstip: 'Tijdstip',
+      tijdstipInputType: 'Invoertype tijdstip',
       tijdstipTooltip:
         '(Optioneel) Het tijdstip waarop de substatus is verkregen, in ISO 8601-formaat. Dit veld ondersteunt ook procesvariabelen. Standaard: het huidige tijdstip.',
+      tijdstipInFutureError:
+        'Het opgegeven tijdstip ligt in de toekomst. Kies een tijdstip dat niet in de toekomst ligt.',
+      tijdstipInPastWarning:
+        'Het opgegeven tijdstip ligt in het verleden. Controleer of dit de bedoeling is.',
       substatusStatusUrl: 'Status-URL',
       substatusStatusUrlTooltip:
         '(Optioneel) URL-referentie naar de hoofdstatus waaronder de substatus wordt aangemaakt. Standaard: de huidige status van de zaak.',
@@ -410,6 +416,7 @@ const zakenApiPluginSpecification: PluginSpecification = {
       now: 'Use current date/time',
       text: 'Text',
       selection: 'Selection',
+      datetime: 'Date/time',
       'create-natuurlijk-persoon-zaak-rol': 'Create Zaakrol - natural person',
       'create-niet-natuurlijk-persoon-zaak-rol': 'Create Zaakrol - not a natural person',
       'create-medewerker-zaak-rol': 'Create Zaakrol - Employee',
@@ -633,8 +640,12 @@ const zakenApiPluginSpecification: PluginSpecification = {
       doelgroepTooltip:
         '(Optional) Who can see the substatus: betrokkenen (involved parties) or intern. Default: betrokkenen.',
       tijdstip: 'Timestamp',
+      tijdstipInputType: 'Input type timestamp',
       tijdstipTooltip:
         '(Optional) The moment the substatus was acquired, in ISO 8601 format. This field also supports process variables. Default: the current moment.',
+      tijdstipInFutureError:
+        'The given timestamp is in the future. Choose a timestamp that is not in the future.',
+      tijdstipInPastWarning: 'The given timestamp is in the past. Check whether this is intended.',
       substatusStatusUrl: 'Status URL',
       substatusStatusUrlTooltip:
         '(Optional) URL reference to the main status under which the substatus is created. Default: the current status of the zaak.',

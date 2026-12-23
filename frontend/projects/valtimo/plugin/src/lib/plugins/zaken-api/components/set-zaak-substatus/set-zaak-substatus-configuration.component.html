@@ -46,7 +46,17 @@
     [presetOptions]="doelgroepOptions"
   ></v-input>
 
+  <v-radio
+    name="tijdstipInputType"
+    [disabled]="obs.disabled"
+    [title]="'tijdstipInputType' | pluginTranslate: pluginId | async"
+    [radioValues]="tijdstipInputTypeOptions$ | async"
+    [defaultValue]="obs.prefill?.tijdstipInputType || 'text'"
+    [margin]="true"
+  ></v-radio>
+
   <v-input
+    *ngIf="$tijdstipInputType() === 'text'"
     name="tijdstip"
     [title]="'tijdstip' | pluginTranslate: pluginId | async"
     [tooltip]="'tijdstipTooltip' | pluginTranslate: pluginId | async"
@@ -57,6 +67,48 @@
     [trim]="true"
     [fullWidth]="true"
   ></v-input>
+
+  <div *ngIf="$tijdstipInputType() === 'datetime'" class="date-time-row">
+    <cds-date-picker
+      [attr.data-carbon-theme]="theme$ | async"
+      [label]="'tijdstip' | pluginTranslate: pluginId | async"
+      placeholder="DD-MM-YYYY"
+      [dateFormat]="'d-m-Y'"
+      [value]="[selectedTijdstipDate]"
+      (valueChange)="onTijdstipDateSelected($event)"
+    ></cds-date-picker>
+
+    <cds-timepicker
+      class="timepicker"
+      [attr.data-carbon-theme]="theme$ | async"
+      [value]="selectedTijdstipTime"
+      (valueChange)="onTijdstipTimeSelected($event)"
+    ></cds-timepicker>
+  </div>
+
+  <div *ngIf="$tijdstipState() === 'future'" class="notification--margin">
+    <cds-inline-notification
+      [notificationObj]="{
+        type: 'error',
+        message: 'tijdstipInFutureError' | pluginTranslate: pluginId | async,
+        showClose: false,
+        lowContrast: true,
+      }"
+    >
+    </cds-inline-notification>
+  </div>
+
+  <div *ngIf="$tijdstipState() === 'past'" class="notification--margin">
+    <cds-inline-notification
+      [notificationObj]="{
+        type: 'warning',
+        message: 'tijdstipInPastWarning' | pluginTranslate: pluginId | async,
+        showClose: false,
+        lowContrast: true,
+      }"
+    >
+    </cds-inline-notification>
+  </div>
 
   <v-input
     name="statusUrl"

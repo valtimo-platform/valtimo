@@ -20,8 +20,12 @@
                     "value": "status"
                 },
                 {
-                    "label": "Substatus zetten",
-                    "value": "substatus"
+                    "label": "Zet substatus",
+                    "value": "zet-substatus"
+                },
+                {
+                    "label": "Zelf substatus kiezen en vullen",
+                    "value": "fill-substatus"
                 },
                 {
                     "label": "Huidige status tonen",

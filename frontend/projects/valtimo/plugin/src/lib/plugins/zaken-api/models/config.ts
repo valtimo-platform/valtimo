@@ -241,6 +241,7 @@ interface SetZaakSubstatusConfig {
   omschrijving: string;
   doelgroep?: string;
   tijdstip?: string;
+  tijdstipInputType?: 'text' | 'datetime';
   statusUrl?: string;
   resultProcessVariable?: string;
 }
