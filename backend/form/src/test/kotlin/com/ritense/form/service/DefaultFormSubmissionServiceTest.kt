@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,13 +36,17 @@ import com.ritense.form.service.impl.FormIoFormDefinitionService
 import com.ritense.form.web.rest.dto.FormSubmissionResultFailed
 import com.ritense.form.web.rest.dto.FormSubmissionResultSucceeded
 import com.ritense.processdocument.domain.impl.CamundaProcessDefinitionKey
+import com.ritense.processdocument.domain.impl.CamundaProcessInstanceId
 import com.ritense.processdocument.domain.impl.CamundaProcessJsonSchemaDocumentDefinition
 import com.ritense.processdocument.domain.impl.CamundaProcessJsonSchemaDocumentDefinitionId
+import com.ritense.processdocument.domain.impl.CamundaProcessJsonSchemaDocumentInstance
+import com.ritense.processdocument.domain.impl.CamundaProcessJsonSchemaDocumentInstanceId
 import com.ritense.processdocument.domain.impl.request.ModifyDocumentAndCompleteTaskRequest
 import com.ritense.processdocument.domain.impl.request.ModifyDocumentAndStartProcessRequest
 import com.ritense.processdocument.domain.impl.request.NewDocumentAndStartProcessRequest
 import com.ritense.processdocument.service.impl.CamundaProcessJsonSchemaDocumentAssociationService
 import com.ritense.processdocument.service.impl.CamundaProcessJsonSchemaDocumentService
+import com.ritense.processdocument.service.impl.result.ModifyDocumentAndCompleteTaskResultFailed
 import com.ritense.processdocument.service.impl.result.ModifyDocumentAndCompleteTaskResultSucceeded
 import com.ritense.processlink.domain.ActivityTypeWithEventName
 import com.ritense.processlink.domain.ActivityTypeWithEventName.START_EVENT_START
@@ -50,10 +54,14 @@ import com.ritense.processlink.domain.ActivityTypeWithEventName.USER_TASK_CREATE
 import com.ritense.processlink.service.ProcessLinkService
 import com.ritense.valtimo.camunda.domain.CamundaExecution
 import com.ritense.valtimo.camunda.domain.CamundaProcessDefinition
+import com.ritense.valtimo.camunda.domain.CamundaTask
 import com.ritense.valtimo.camunda.service.CamundaRepositoryService
+import com.ritense.valtimo.contract.document.event.DocumentRelatedFileSubmittedEvent
 import com.ritense.valtimo.contract.event.ExternalDataSubmittedEvent
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valtimo.contract.json.patch.JsonPatchBuilder
+import com.ritense.valtimo.contract.result.FunctionResult
+import com.ritense.valtimo.contract.result.OperationError
 import com.ritense.valtimo.service.CamundaTaskService
 import com.ritense.valueresolver.ValueResolverService
 import io.mockk.every
@@ -62,8 +70,10 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.isA
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
@@ -122,6 +132,12 @@ class DefaultFormSubmissionServiceTest {
             valueResolverService,
             MapperSingleton.get()
         )
+
+        val task = mock<CamundaTask>()
+        whenever(task.getProcessInstanceId()).thenReturn(PROCESS_INSTANCE_ID)
+        whenever(camundaTaskService.findTaskById(TASK_INSTANCE_ID)).thenReturn(task)
+        doReturn(FunctionResult.Successful(mock<CamundaProcessJsonSchemaDocumentInstance>()))
+            .whenever(processDocumentAssociationService).getProcessDocumentInstanceResult(any())
 
         documentSequenceGeneratorService = mock()
         whenever(documentSequenceGeneratorService.next(any())).thenReturn(1L)
@@ -241,7 +257,7 @@ class DefaultFormSubmissionServiceTest {
             processLinkId = formProcessLink.id,
             formData = formData,
             documentId = documentId,
-            taskInstanceId = "myTaskInstanceId",
+            taskInstanceId = TASK_INSTANCE_ID,
             documentDefinitionName = null
         )
 
@@ -253,6 +269,61 @@ class DefaultFormSubmissionServiceTest {
     }
 
     @Test
+    fun `task submission for a document the task does not belong to is rejected before form fields are processed`() {
+        val documentId = UUID.randomUUID().toString()
+        val formData = formData()
+        val document = createDocument(JsonDocumentContent.build(formData))
+        whenever(documentService.get(documentId)).thenReturn(document)
+        doReturn(FunctionResult.Erroneous<CamundaProcessJsonSchemaDocumentInstance>(OperationError.FromString(NOT_ASSOCIATED)))
+            .whenever(processDocumentAssociationService).getProcessDocumentInstanceResult(any())
+        whenever(processDocumentService.dispatch(any()))
+            .thenReturn(ModifyDocumentAndCompleteTaskResultFailed(OperationError.FromString(NOT_ASSOCIATED)))
+
+        val formSubmissionResult = defaultFormSubmissionService.handleSubmission(
+            processLinkId = formProcessLink.id,
+            formData = formData,
+            documentId = documentId,
+            taskInstanceId = TASK_INSTANCE_ID,
+            documentDefinitionName = null
+        )
+
+        verify(applicationEventPublisher, never()).publishEvent(isA<DocumentRelatedFileSubmittedEvent>())
+        verify(processDocumentService, never()).dispatch(any())
+        assertThat(formSubmissionResult).isInstanceOf(FormSubmissionResultFailed::class.java)
+        assertThat(formSubmissionResult.errors().map { it.asString() }).containsExactly(NOT_ASSOCIATED)
+        verify(processDocumentAssociationService).getProcessDocumentInstanceResult(
+            CamundaProcessJsonSchemaDocumentInstanceId.existingId(
+                CamundaProcessInstanceId(PROCESS_INSTANCE_ID),
+                document.id()
+            )
+        )
+    }
+
+    @Test
+    fun `task submission for the task's own document processes form fields`() {
+        val documentId = UUID.randomUUID().toString()
+        val formData = formData()
+        whenever(processDocumentAssociationService.getProcessDocumentDefinition(any(), any()))
+            .thenReturn(processDocumentDefinition("aName"))
+        val document = createDocument(JsonDocumentContent.build(formData))
+        whenever(documentService.get(documentId)).thenReturn(document)
+        whenever(processDocumentService.dispatch(any()))
+            .thenReturn(ModifyDocumentAndCompleteTaskResultSucceeded(document))
+
+        val formSubmissionResult = defaultFormSubmissionService.handleSubmission(
+            processLinkId = formProcessLink.id,
+            formData = formData,
+            documentId = documentId,
+            taskInstanceId = TASK_INSTANCE_ID,
+            documentDefinitionName = null
+        )
+
+        assertThat(formSubmissionResult).isInstanceOf(FormSubmissionResultSucceeded::class.java)
+        verify(applicationEventPublisher).publishEvent(isA<DocumentRelatedFileSubmittedEvent>())
+        verify(processDocumentService).dispatch(isA<ModifyDocumentAndCompleteTaskRequest>())
+    }
+
+    @Test
     fun `should not handle submission`() {
         val formData = JsonNodeFactory.instance.objectNode()
         formData.put("name", "value")
@@ -261,7 +332,7 @@ class DefaultFormSubmissionServiceTest {
             processLinkId = formProcessLink.id,
             formData = formData,
             documentId = UUID.randomUUID().toString(),
-            taskInstanceId = "myTaskInstanceId",
+            taskInstanceId = TASK_INSTANCE_ID,
             documentDefinitionName = null
         )
 
@@ -281,7 +352,7 @@ class DefaultFormSubmissionServiceTest {
             processLinkId = formProcessLink.id,
             formData = formData(),
             documentId = documentId,
-            taskInstanceId = "myTaskInstanceId",
+            taskInstanceId = TASK_INSTANCE_ID,
             documentDefinitionName = null
         )
 
@@ -305,7 +376,7 @@ class DefaultFormSubmissionServiceTest {
             processLinkId = formProcessLink.id,
             formData = formData,
             documentId = documentId,
-            taskInstanceId = "myTaskInstanceId",
+            taskInstanceId = TASK_INSTANCE_ID,
             documentDefinitionName = null
         )
 
@@ -327,7 +398,7 @@ class DefaultFormSubmissionServiceTest {
             processLinkId = formProcessLink.id,
             formData = formData,
             documentId = documentId,
-            taskInstanceId = "myTaskInstanceId",
+            taskInstanceId = TASK_INSTANCE_ID,
             documentDefinitionName = null
         )
 
@@ -456,5 +527,8 @@ class DefaultFormSubmissionServiceTest {
     companion object {
         private const val USERNAME = "test@test.com"
         private const val PROCESS_DEFINITION_KEY = "formlink-one-task-process"
+        private const val TASK_INSTANCE_ID = "myTaskInstanceId"
+        private const val PROCESS_INSTANCE_ID = "44444444-4444-4444-4444-444444444444"
+        private const val NOT_ASSOCIATED = "Corresponding process-document-instance is not associated with process-document-instance-id"
     }
 }

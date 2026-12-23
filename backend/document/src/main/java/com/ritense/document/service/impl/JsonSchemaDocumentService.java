@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -452,6 +452,7 @@ public class JsonSchemaDocumentService implements DocumentService {
             throw new RuntimeException("No ResourceService implementation was provided. Resource assignment is unavailable.");
         }
 
+        resourceService.claimForDocument(resourceId, documentId.getId());
         final Resource resource = resourceService.getResource(resourceId);
         document.addRelatedFile(
             JsonSchemaRelatedFile.from(resource).withCreatedBy(SecurityUtils.getCurrentUserLogin()), metadata);
