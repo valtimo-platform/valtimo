@@ -252,4 +252,19 @@ describe('GroupSearchFieldModalComponent', () => {
       expect(component.formGroup.get('matchType')?.value).toBe('exact');
     });
   });
+
+  describe('translated items', () => {
+    it('shows translated data types and field types in the dropdowns', () => {
+      (component as any).translateService.instant.and.callFake((key: string) => `t:${key}`);
+
+      component.ngOnInit();
+
+      expect(component.dataTypeItems.find(item => item.value === 'text')?.content).toBe(
+        't:searchFields.text'
+      );
+      expect(component.fieldTypeItems.find(item => item.value === 'single')?.content).toBe(
+        't:searchFieldsOverview.single'
+      );
+    });
+  });
 });
