@@ -28,6 +28,7 @@ New enhancement explanation.
 | Cases | Changing a case and starting a process in one request now checks if the user may modify the case as it was and may start the process up front, rather than after the fact. |
 | Case management | Opening a search field right after closing another one no longer shows an empty form. |
 | Case management | The types of list columns and search fields in a case group are now shown in the selected language, in the lists and in the add and edit windows. |
+| Tasks | A completed task now disappears from the case task list of other users who have the case open, also when completing it ends the process. |
 
 ---
 
