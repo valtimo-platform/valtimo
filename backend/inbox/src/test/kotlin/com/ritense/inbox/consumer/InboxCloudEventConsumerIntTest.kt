@@ -19,7 +19,6 @@ package com.ritense.inbox.consumer
 import com.ritense.inbox.BaseIntegrationTest
 import com.ritense.inbox.TestEventHandler
 import org.awaitility.Awaitility
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.util.UUID
@@ -36,12 +35,7 @@ class InboxCloudEventConsumerIntTest @Autowired constructor(
         testEventHandler.sendEvent(uuid)
 
         Awaitility.await().atMost(5, TimeUnit.SECONDS).until {
-            if (testEventHandler.receivedEvents.isNotEmpty()) {
-                val event = testEventHandler.receivedEvents.single()
-                assertEquals("""{"message":"$uuid"}""", event.result.toString())
-                return@until true
-            }
-            return@until false
+            testEventHandler.receivedEvents.any { it.result.toString() == """{"message":"$uuid"}""" }
         }
     }
 

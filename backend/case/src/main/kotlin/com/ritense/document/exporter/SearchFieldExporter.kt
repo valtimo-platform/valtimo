@@ -16,7 +16,7 @@
 
 package com.ritense.document.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.document.domain.search.SearchConfigurationDto
 import com.ritense.document.service.SearchFieldService
 import com.ritense.exporter.ExportFile
@@ -47,7 +47,7 @@ class SearchFieldExporter(
         }
 
         val exportFile = ByteArrayOutputStream().use {
-            objectMapper.writer(ExportPrettyPrinter()).writeValue(it, SearchConfigurationDto(searchFields))
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(it, SearchConfigurationDto(searchFields))
 
             ExportFile(
                 PATH.format(request.caseDefinitionId.key, formattedCaseDefinitionVersion, request.name),

@@ -16,8 +16,8 @@
 
 package com.ritense.klantinteractiesapi.autoconfigure
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.databind.module.SimpleModule
+import tools.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.klantinteractiesapi.domain.PersoonPartijIndentificatie
 
 class PartijIdentificatieModule : SimpleModule("PartijIdentificatieModule") {

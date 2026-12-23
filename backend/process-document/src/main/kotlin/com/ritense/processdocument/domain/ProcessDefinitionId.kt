@@ -15,14 +15,14 @@
  */
 package com.ritense.processdocument.domain
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.annotation.JsonSerialize
 import com.ritense.valtimo.contract.utils.AssertionConcern
 import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
@@ -44,13 +44,13 @@ data class ProcessDefinitionId(
     }
 }
 
-class ProcessDefinitionIdSerializer : JsonSerializer<ProcessDefinitionId>() {
-    override fun serialize(value: ProcessDefinitionId, gen: JsonGenerator, serializers: SerializerProvider) {
+class ProcessDefinitionIdSerializer : ValueSerializer<ProcessDefinitionId>() {
+    override fun serialize(value: ProcessDefinitionId, gen: JsonGenerator, serializers: SerializationContext) {
         gen.writeString(value.id)
     }
 }
 
-class ProcessDefinitionIdDeserializer : JsonDeserializer<ProcessDefinitionId>() {
+class ProcessDefinitionIdDeserializer : ValueDeserializer<ProcessDefinitionId>() {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): ProcessDefinitionId {
         return ProcessDefinitionId(p.valueAsString)
     }

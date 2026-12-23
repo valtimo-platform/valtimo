@@ -16,7 +16,7 @@
 
 package com.ritense.plugin.web.rest.request
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import java.util.UUID
 
 class CreatePluginConfigurationDto(

@@ -16,7 +16,7 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.importer.exception.ImportServiceException
 import com.ritense.valtimo.contract.importer.ImportPreviewContribution
 import com.ritense.valtimo.contract.importer.ImportPreviewContributor
