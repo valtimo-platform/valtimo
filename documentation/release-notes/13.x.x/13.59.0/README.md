@@ -27,6 +27,7 @@ New enhancement explanation.
 | Cases | The audit trail of a case now also shows the task and process events of its building blocks, such as a completed task. |
 | Cases | Changing a case and starting a process in one request now checks if the user may modify the case as it was and may start the process up front, rather than after the fact. |
 | Case management | Opening a search field right after closing another one no longer shows an empty form. |
+| Case management | The types of list columns and search fields in a case group are now shown in the selected language, in the lists and in the add and edit windows. |
 
 ---
 
