@@ -166,9 +166,83 @@ Fill in the new version details:
 
 The new draft version opens in edit mode, ready for configuration changes.
 
+### Finalizing building blocks
+
+{% hint style="info" %}
+Available since Valtimo 13.59.0
+{% endhint %}
+
+A draft version can only be finalized when every building block it uses is final. This includes
+building blocks used inside other building blocks. Until then, **Finalize draft** is disabled and
+a warning explains why. Instead of making each building block final one by one, you can finalize
+all of them at once from that warning.
+
+{% stepper %}
+{% step %}
+Navigate to the deployment page of the draft version and click **Finalize building blocks** in
+the warning
+
+<figure><img src="../../assets/configuration-guides/cases/14-finalize-building-blocks-button.png" alt=""><figcaption>Finalize building blocks action in the warning of a draft version</figcaption></figure>
+{% endstep %}
+{% step %}
+Review the building blocks that will be made final:
+
+<figure><img src="../../assets/configuration-guides/cases/15-finalize-building-blocks-modal.png" alt=""><figcaption>Draft building blocks that will be made final</figcaption></figure>
+
+- **Building block** — Name and key of the building block. Click the name to open the building
+  block
+- **Version** — The building block version that will be made final
+- **Nested in** — The building block that uses it (click it to open that building block), or
+  *Used directly by this case definition*
+- **Also used by** — Other case definitions and building blocks that use the same version, with
+  their status (draft or final)
+
+Building blocks that are already final are not listed and stay unchanged.
+{% endstep %}
+{% step %}
+Click **Finalize** to confirm
+{% endstep %}
+{% step %}
+Click **Finalize draft** to publish the draft version, as described in
+[Finalizing a draft version](#finalizing-a-draft-version)
+{% endstep %}
+{% endstepper %}
+
+{% hint style="warning" %}
+A building block version is shared by everything that uses it. When a building block is listed
+under **Also used by**, finalizing it also makes it final for those case definitions and building
+blocks. They can then no longer change it, and need a new draft version of the building block
+instead. Finalizing cannot be undone.
+{% endhint %}
+
+<figure><img src="../../assets/configuration-guides/cases/16-finalize-building-blocks-shared.png" alt=""><figcaption>Warning for building blocks that are also used elsewhere</figcaption></figure>
+
+#### When building blocks cannot be finalized
+
+Building blocks are finalized all together or not at all. If one of them cannot be finalized,
+nothing is finalized and the window lists the building blocks that block it, with the reason:
+
+- **Contains process definitions that are still in draft** — Finalize the draft process
+  definitions of the building block first
+- **The building block version no longer exists** — A process refers to a building block version
+  that no longer exists. Fix the reference in the process
+- **Contains a nested building block that cannot be finalized** — Solve the problem of that nested
+  building block first
+
+Click the name of a building block to open it and solve the problem. Then open
+**Finalize building blocks** again.
+
+If the building blocks changed after you opened the window, for example because someone else
+finalized one, the window shows the updated list. Review it and confirm again.
+
 ### Finalizing a draft version
 
 To publish a draft version:
+
+{% hint style="info" %}
+**Finalize draft** is disabled while the version uses draft building blocks. Finalize them first,
+see [Finalizing building blocks](#finalizing-building-blocks).
+{% endhint %}
 
 {% stepper %}
 {% step %}

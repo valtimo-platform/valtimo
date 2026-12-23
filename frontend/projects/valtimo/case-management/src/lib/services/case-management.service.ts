@@ -28,7 +28,10 @@ import {CaseVersionListItem} from '../models/case-version-list.model';
 import {
   CaseDefinition,
   CaseDefinitionConfigurationIssue,
+  BuildingBlockFinalizationPreview,
+  BuildingBlockReference,
   CaseDefinitionFinalizationCheckResult,
+  FinalizeBuildingBlocksResult,
   CaseDefinitionImportPreview,
   DanglingPluginConfiguration,
   DraftVersion,
@@ -223,6 +226,30 @@ export class CaseManagementService extends BaseApiService {
         `management/v1/case-definition/${caseDefinitionKey}/version/${caseDefinitionVersionTag}/plugin-configuration-mappings`
       ),
       mappings
+    );
+  }
+
+  public getBuildingBlockFinalizationPreview(
+    caseDefinitionKey: string,
+    caseDefinitionVersionTag: string
+  ): Observable<BuildingBlockFinalizationPreview> {
+    return this.httpClient.get<BuildingBlockFinalizationPreview>(
+      this.getApiUrl(
+        `management/v1/case-definition/${caseDefinitionKey}/version/${caseDefinitionVersionTag}/building-block/finalization-preview`
+      )
+    );
+  }
+
+  public finalizeBuildingBlocks(
+    caseDefinitionKey: string,
+    caseDefinitionVersionTag: string,
+    buildingBlocks: BuildingBlockReference[]
+  ): Observable<FinalizeBuildingBlocksResult> {
+    return this.httpClient.post<FinalizeBuildingBlocksResult>(
+      this.getApiUrl(
+        `management/v1/case-definition/${caseDefinitionKey}/version/${caseDefinitionVersionTag}/building-block/finalize`
+      ),
+      {buildingBlocks}
     );
   }
 

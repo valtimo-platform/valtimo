@@ -1310,6 +1310,46 @@
         "CONFIGURATION_ISSUES": "The case definition contains unresolved configuration issues. Please review and fix all configuration warnings before finalizing.",
         "PROCESS_DEFINITION_IN_DRAFT": "The case definition contains process definitions that are still in draft. Finalize all process definitions before finalizing the case definition.",
         "PROCESS_LINK_FORM_MISSING": "The case definition contains a process link that points to a form that no longer exists. Select an existing form for this process link before finalizing the case definition."
+      },
+      "finalizeBuildingBlocks": {
+        "openButton": "Finalize building blocks",
+        "title": "Finalize building blocks",
+        "summary": "The following draft building blocks will be finalized. Building blocks that are already final stay unchanged.",
+        "directlyUsed": "Used directly by this case definition",
+        "confirm": "Finalize",
+        "final": "Final",
+        "draft": "Draft",
+        "successMessage": "Building blocks finalized",
+        "errorMessage": "The building blocks could not be finalized",
+        "loadErrorMessage": "The building blocks could not be loaded",
+        "columns": {
+          "name": "Building block",
+          "version": "Version",
+          "nestedIn": "Nested in",
+          "usedBy": "Also used by"
+        },
+        "usageTypes": {
+          "CASE_DEFINITION": "Case definition",
+          "BUILDING_BLOCK": "Building block",
+          "PROCESS_DEFINITION": "Process"
+        },
+        "shared": {
+          "title": "Some building blocks are shared",
+          "message": "Some of these building block versions are also used by other case definitions or building blocks, listed under 'Also used by'. After finalization they can't be changed there either. To make changes, create a new draft version."
+        },
+        "blocked": {
+          "title": "These building blocks cannot be finalized",
+          "message": "Nothing is finalized until the building blocks below are fixed."
+        },
+        "blockers": {
+          "BUILDING_BLOCK_NOT_FOUND": "the building block version no longer exists",
+          "PROCESS_DEFINITION_IN_DRAFT": "contains process definitions that are still in draft",
+          "NESTED_BUILDING_BLOCK_BLOCKED": "contains a nested building block that cannot be finalized"
+        },
+        "selectionChanged": {
+          "title": "The building blocks changed",
+          "message": "The building blocks were changed in the meantime. Nothing was finalized. Review the updated list and confirm again."
+        }
       }
     },
     "environmentConfig": {

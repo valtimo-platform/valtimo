@@ -27,13 +27,39 @@
     importOriginEntries: importOriginEntries$ | async,
   } as obs"
 >
-  <cds-notification
-    *ngIf="
-      obs.canUpdateGlobalConfiguration && obs.isDraftVersion && obs.deploymentNotificationObject
-    "
-    class="deployment-warning-notification"
-    [notificationObj]="obs.deploymentNotificationObject"
-  ></cds-notification>
+  @if (obs.canUpdateGlobalConfiguration && obs.isDraftVersion && obs.deploymentNotificationObject) {
+    @if (obs.caseDefinitionFinalizationCheckResult?.code === 'BUILDING_BLOCK_NOT_FINAL') {
+      <cds-actionable-notification
+        class="deployment-warning-notification"
+        [notificationObj]="{
+          type: 'warning',
+          variant: 'inline',
+          title: obs.deploymentNotificationObject.title,
+          message: obs.deploymentNotificationObject.message,
+          showClose: false,
+          lowContrast: true,
+          actionsTemplate: finalizeBuildingBlocksAction,
+        }"
+      ></cds-actionable-notification>
+    } @else {
+      <cds-notification
+        class="deployment-warning-notification"
+        [notificationObj]="obs.deploymentNotificationObject"
+      ></cds-notification>
+    }
+  }
+
+  <ng-template #finalizeBuildingBlocksAction>
+    <button
+      cdsButton="ghost"
+      size="sm"
+      cdsActionableButton
+      [attr.data-test-id]="FINALIZE_BUILDING_BLOCKS_TEST_IDS.openButton"
+      (click)="openFinalizeBuildingBlocksModal()"
+    >
+      {{ 'caseManagement.deployment.finalizeBuildingBlocks.openButton' | translate }}
+    </button>
+  </ng-template>
 
   <div class="header-buttons">
     <button cdsButton="secondary" (click)="goBack()">
@@ -54,6 +80,7 @@
 
           <button
             cdsButton="primary"
+            [attr.data-test-id]="DEPLOYMENT_TEST_IDS.finalizeDraftButton"
             (click)="openFinalizeDraftConfirmationModal()"
             [disabled]="!obs?.caseDefinitionFinalizationCheckResult?.finalizable"
           >
@@ -195,6 +222,13 @@
   cancelButtonTextTranslationKey="interface.cancel"
   titleTranslationKey="caseManagement.deployment.finalizeDraftConfirmationModal.title"
 ></valtimo-confirmation-modal>
+
+<valtimo-case-management-finalize-building-blocks-modal
+  [caseDefinitionKey]="caseDefinitionKey$ | async"
+  [caseDefinitionVersionTag]="caseDefinitionVersionTag$ | async"
+  [open]="showFinalizeBuildingBlocksModal$ | async"
+  (closeEvent)="onCloseFinalizeBuildingBlocksModal($event)"
+></valtimo-case-management-finalize-building-blocks-modal>
 
 <valtimo-case-management-create-draft-version
   [open]="showCreateDraftVersionConfirmationModal$ | async"

@@ -41,6 +41,10 @@ import {
   CaseDefinitionFinalizationCheckResult,
   ConfigurationIssueUpdatedSseEvent,
 } from '../../models';
+import {
+  CASE_MANAGEMENT_DEPLOYMENT_TEST_IDS,
+  CASE_MANAGEMENT_FINALIZE_BUILDING_BLOCKS_TEST_IDS,
+} from '../../constants';
 import {CaseManagementService} from '../../services';
 
 @Component({
@@ -63,6 +67,10 @@ export class CaseManagementDeploymentComponent implements OnInit, AfterViewInit,
   public readonly showDeleteDraftConfirmationModal$ = new BehaviorSubject<boolean>(false);
   public readonly showFinalizeDraftConfirmationModal$ = new BehaviorSubject<boolean>(false);
   public readonly showCreateDraftVersionConfirmationModal$ = new BehaviorSubject<boolean>(false);
+  public readonly showFinalizeBuildingBlocksModal$ = new BehaviorSubject<boolean>(false);
+  public readonly DEPLOYMENT_TEST_IDS = CASE_MANAGEMENT_DEPLOYMENT_TEST_IDS;
+  public readonly FINALIZE_BUILDING_BLOCKS_TEST_IDS =
+    CASE_MANAGEMENT_FINALIZE_BUILDING_BLOCKS_TEST_IDS;
   private readonly refreshDraftVersion$ = new BehaviorSubject<null>(null);
   private readonly _refreshFinalizationCheck$ = new BehaviorSubject<null>(null);
   private readonly _subscriptions = new Subscription();
@@ -344,6 +352,15 @@ export class CaseManagementDeploymentComponent implements OnInit, AfterViewInit,
 
   public closeFinalizeDraftModal(): void {
     this.showFinalizeDraftConfirmationModal$.next(false);
+  }
+
+  public openFinalizeBuildingBlocksModal(): void {
+    this.showFinalizeBuildingBlocksModal$.next(true);
+  }
+
+  public onCloseFinalizeBuildingBlocksModal(finalized: boolean): void {
+    this.showFinalizeBuildingBlocksModal$.next(false);
+    if (finalized) this._refreshFinalizationCheck$.next(null);
   }
 
   public openCreateDraftVersionConfirmationModal(): void {

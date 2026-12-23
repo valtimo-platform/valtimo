@@ -1310,6 +1310,46 @@
         "CONFIGURATION_ISSUES": "De dossierdefinitie bevat onopgeloste configuratieproblemen. Controleer en los alle configuratiewaarschuwingen op voordat je deze definitief maakt.",
         "PROCESS_DEFINITION_IN_DRAFT": "De dossierdefinitie bevat procesdefinities die nog in concept zijn. Maak alle procesdefinities definitief voordat je de dossierdefinitie definitief maakt.",
         "PROCESS_LINK_FORM_MISSING": "De dossierdefinitie bevat een proceskoppeling naar een formulier dat niet meer bestaat. Selecteer een bestaand formulier voor deze proceskoppeling voordat je de dossierdefinitie definitief maakt."
+      },
+      "finalizeBuildingBlocks": {
+        "openButton": "Bouwblokken definitief maken",
+        "title": "Bouwblokken definitief maken",
+        "summary": "De volgende conceptbouwblokken worden definitief gemaakt. Bouwblokken die al definitief zijn, blijven ongewijzigd.",
+        "directlyUsed": "Direct gebruikt door deze dossierdefinitie",
+        "confirm": "Definitief maken",
+        "final": "Definitief",
+        "draft": "Concept",
+        "successMessage": "Bouwblokken definitief gemaakt",
+        "errorMessage": "De bouwblokken konden niet definitief worden gemaakt",
+        "loadErrorMessage": "De bouwblokken konden niet worden geladen",
+        "columns": {
+          "name": "Bouwblok",
+          "version": "Versie",
+          "nestedIn": "Genest in",
+          "usedBy": "Ook gebruikt door"
+        },
+        "usageTypes": {
+          "CASE_DEFINITION": "Dossierdefinitie",
+          "BUILDING_BLOCK": "Bouwblok",
+          "PROCESS_DEFINITION": "Proces"
+        },
+        "shared": {
+          "title": "Sommige bouwblokken worden gedeeld",
+          "message": "Sommige van deze bouwblokversies worden ook gebruikt door andere dossierdefinities of bouwblokken, zie 'Ook gebruikt door'. Na het definitief maken kun je ze daar ook niet meer wijzigen. Maak een nieuwe conceptversie om wijzigingen aan te brengen."
+        },
+        "blocked": {
+          "title": "Deze bouwblokken kunnen niet definitief worden gemaakt",
+          "message": "Er wordt niets definitief gemaakt totdat de onderstaande bouwblokken zijn opgelost."
+        },
+        "blockers": {
+          "BUILDING_BLOCK_NOT_FOUND": "de bouwblokversie bestaat niet meer",
+          "PROCESS_DEFINITION_IN_DRAFT": "bevat procesdefinities die nog in concept zijn",
+          "NESTED_BUILDING_BLOCK_BLOCKED": "bevat een genest bouwblok dat niet definitief kan worden gemaakt"
+        },
+        "selectionChanged": {
+          "title": "De bouwblokken zijn gewijzigd",
+          "message": "De bouwblokken zijn intussen gewijzigd. Er is niets definitief gemaakt. Controleer de bijgewerkte lijst en bevestig opnieuw."
+        }
       }
     },
     "environmentConfig": {

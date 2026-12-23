@@ -103,6 +103,7 @@ import {CaseManagementHeaderComponent} from './components/case-management-detail
 import {CaseManagementMissingPluginConfigurationsComponent} from './components/case-management-detail/tabs/case-management-general/components/case-management-missing-plugin-configurations/case-management-missing-plugin-configurations.component';
 import {CaseManagementColorComponent} from './components/case-management-detail/tabs/case-management-general/components/case-management-color/case-management-color.component';
 import {CaseDefinitionGroupListComponent} from './components/case-definition-group-list/case-definition-group-list.component';
+import {CaseManagementFinalizeBuildingBlocksModalComponent} from './components/case-management-finalize-building-blocks-modal/case-management-finalize-building-blocks-modal.component';
 
 @NgModule({
   declarations: [
@@ -196,6 +197,7 @@ import {CaseDefinitionGroupListComponent} from './components/case-definition-gro
     CaseManagementMissingPluginConfigurationsComponent,
     CaseManagementColorComponent,
     CaseDefinitionGroupListComponent,
+    CaseManagementFinalizeBuildingBlocksModalComponent,
   ],
   providers: [TabManagementService],
 })

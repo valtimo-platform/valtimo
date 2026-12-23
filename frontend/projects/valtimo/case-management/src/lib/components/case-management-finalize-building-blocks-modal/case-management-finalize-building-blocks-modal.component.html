@@ -1,0 +1,195 @@
+<!--
+  ~ Copyright 2015-2026 Ritense BV, the Netherlands.
+  ~
+  ~ Licensed under EUPL, Version 1.2 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" basis,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<cds-modal
+  *ngIf="{
+    blockedItems: blockedItems$ | async,
+    hasSharedBuildingBlocks: hasSharedBuildingBlocks$ | async,
+    loading: loading$ | async,
+    open: open$ | async,
+    preview: preview$ | async,
+    selectionChanged: selectionChanged$ | async,
+    submitting: submitting$ | async,
+  } as obs"
+  valtimoCdsModal
+  size="lg"
+  [attr.data-test-id]="TEST_IDS.modal"
+  [open]="obs.open"
+  (close)="onClose()"
+>
+  <cds-modal-header showCloseButton="true" (closeSelect)="onClose()">
+    <h3 cdsModalHeaderHeading>
+      {{ 'caseManagement.deployment.finalizeBuildingBlocks.title' | translate }}
+    </h3>
+  </cds-modal-header>
+
+  <section cdsModalContent [cdsLayer]="1" class="finalize-building-blocks">
+    <cds-loading *ngIf="obs.loading" size="sm" [isActive]="true"></cds-loading>
+
+    <ng-container *ngIf="!obs.loading && obs.preview as preview">
+      <p [attr.data-test-id]="TEST_IDS.summary">
+        {{ 'caseManagement.deployment.finalizeBuildingBlocks.summary' | translate }}
+      </p>
+
+      <cds-inline-notification
+        *ngIf="obs.selectionChanged"
+        [notificationObj]="{
+          type: 'info',
+          title:
+            'caseManagement.deployment.finalizeBuildingBlocks.selectionChanged.title' | translate,
+          message:
+            'caseManagement.deployment.finalizeBuildingBlocks.selectionChanged.message' | translate,
+          showClose: false,
+          lowContrast: true,
+        }"
+      ></cds-inline-notification>
+
+      <div *ngIf="obs.blockedItems?.length" [attr.data-test-id]="TEST_IDS.blockerList">
+        <cds-inline-notification
+          [notificationObj]="{
+            type: 'error',
+            title: 'caseManagement.deployment.finalizeBuildingBlocks.blocked.title' | translate,
+            message: 'caseManagement.deployment.finalizeBuildingBlocks.blocked.message' | translate,
+            showClose: false,
+            lowContrast: true,
+          }"
+        ></cds-inline-notification>
+
+        <ul class="finalize-building-blocks__blockers">
+          <li *ngFor="let item of obs.blockedItems; trackBy: trackByItem">
+            <a cdsLink [routerLink]="buildingBlockRoute(item)">{{ item.name || item.key }}</a>
+            ({{ item.key }} {{ item.versionTag }}):
+            <ng-container *ngFor="let blocker of item.blockers; let last = last">
+              {{ 'caseManagement.deployment.finalizeBuildingBlocks.blockers.' + blocker | translate
+              }}{{ last ? '' : ', ' }}
+            </ng-container>
+          </li>
+        </ul>
+      </div>
+
+      <cds-inline-notification
+        *ngIf="obs.hasSharedBuildingBlocks"
+        [attr.data-test-id]="TEST_IDS.sharedWarning"
+        [notificationObj]="{
+          type: 'warning',
+          title: 'caseManagement.deployment.finalizeBuildingBlocks.shared.title' | translate,
+          message: 'caseManagement.deployment.finalizeBuildingBlocks.shared.message' | translate,
+          showClose: false,
+          lowContrast: true,
+        }"
+      ></cds-inline-notification>
+
+      <table *ngIf="preview.buildingBlocks.length" class="cds--data-table cds--data-table--sm">
+        <thead>
+          <tr>
+            <th>
+              {{ 'caseManagement.deployment.finalizeBuildingBlocks.columns.name' | translate }}
+            </th>
+
+            <th>
+              {{ 'caseManagement.deployment.finalizeBuildingBlocks.columns.version' | translate }}
+            </th>
+
+            <th>
+              {{ 'caseManagement.deployment.finalizeBuildingBlocks.columns.nestedIn' | translate }}
+            </th>
+
+            <th>
+              {{ 'caseManagement.deployment.finalizeBuildingBlocks.columns.usedBy' | translate }}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let item of preview.buildingBlocks; trackBy: trackByItem"
+            [attr.data-test-id]="TEST_IDS.row"
+            [attr.data-building-block-key]="item.key"
+          >
+            <td>
+              <a
+                cdsLink
+                [attr.data-test-id]="TEST_IDS.buildingBlockLink"
+                [routerLink]="buildingBlockRoute(item)"
+                >{{ item.name || item.key }}</a
+              >
+
+              <div class="finalize-building-blocks__key">{{ item.key }}</div>
+            </td>
+
+            <td>{{ item.versionTag }}</td>
+
+            <td>
+              <ng-container *ngIf="item.nestedIn.length; else directlyUsed">
+                <div *ngFor="let parent of item.nestedIn">
+                  <a cdsLink [routerLink]="buildingBlockRoute(parent)">
+                    {{ parent.key }} {{ parent.versionTag }}
+                  </a>
+                </div>
+              </ng-container>
+
+              <ng-template #directlyUsed>
+                {{ 'caseManagement.deployment.finalizeBuildingBlocks.directlyUsed' | translate }}
+              </ng-template>
+            </td>
+
+            <td>
+              <cds-tag
+                *ngFor="let usage of item.usedBy"
+                size="sm"
+                [type]="usage.final ? 'gray' : 'magenta'"
+                [title]="usage.name || usage.key"
+              >
+                {{
+                  'caseManagement.deployment.finalizeBuildingBlocks.usageTypes.' + usage.type
+                    | translate
+                }}: {{ usage.name || usage.key }}
+                <ng-container *ngIf="usage.versionTag">{{ usage.versionTag }}</ng-container>
+                ({{
+                  (usage.final
+                    ? 'caseManagement.deployment.finalizeBuildingBlocks.final'
+                    : 'caseManagement.deployment.finalizeBuildingBlocks.draft'
+                  ) | translate
+                }})
+              </cds-tag>
+
+              <span *ngIf="!item.usedBy.length">-</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </ng-container>
+  </section>
+
+  <cds-modal-footer>
+    <button cdsButton="ghost" [attr.data-test-id]="TEST_IDS.cancelButton" (click)="onClose()">
+      {{ 'interface.cancel' | translate }}
+    </button>
+
+    <button
+      cdsButton="primary"
+      [attr.data-test-id]="TEST_IDS.confirmButton"
+      [disabled]="
+        obs.loading ||
+        obs.submitting ||
+        !obs.preview?.finalizable ||
+        !obs.preview?.buildingBlocks?.length
+      "
+      (click)="onConfirm()"
+    >
+      {{ 'caseManagement.deployment.finalizeBuildingBlocks.confirm' | translate }}
+    </button>
+  </cds-modal-footer>
+</cds-modal>

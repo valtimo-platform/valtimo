@@ -85,7 +85,10 @@ import com.ritense.processdocument.migration.ProcessMigrationVariableResolver
 import com.ritense.processdocument.repository.ProcessDefinitionCaseDefinitionRepository
 import com.ritense.valtimo.migration.repository.ProcessMigrationConfigurationRepository
 import org.operaton.bpm.engine.RuntimeService
+import com.ritense.buildingblock.service.BuildingBlockBulkFinalizationService
 import com.ritense.buildingblock.service.BuildingBlockCaseDefinitionFinalizationChecker
+import com.ritense.buildingblock.service.BuildingBlockDependencyResolver
+import com.ritense.buildingblock.web.rest.BuildingBlockBulkFinalizationResource
 import com.ritense.buildingblock.service.BuildingBlockCaseDocumentResolver
 import com.ritense.buildingblock.service.BuildingBlockCaseAuditLogDocumentProvider
 import com.ritense.buildingblock.service.BuildingBlockCaseLogScopeContributor
@@ -374,6 +377,52 @@ class BuildingBlockAutoConfiguration {
             applicationEventPublisher
         )
     }
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockDependencyResolver::class)
+    fun buildingBlockDependencyResolver(
+        operatonProcessService: OperatonProcessService,
+        processLinkService: ProcessLinkService,
+        processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
+        caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository,
+    ) = BuildingBlockDependencyResolver(
+        operatonProcessService,
+        processLinkService,
+        processDefinitionBuildingBlockDefinitionRepository,
+        caseDefinitionBuildingBlockLinkRepository,
+    )
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockBulkFinalizationService::class)
+    fun buildingBlockBulkFinalizationService(
+        dependencyResolver: BuildingBlockDependencyResolver,
+        buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
+        buildingBlockProcessLinkRepository: BuildingBlockProcessLinkRepository,
+        caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository,
+        processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
+        processDefinitionCaseDefinitionRepository: ProcessDefinitionCaseDefinitionRepository,
+        caseDefinitionService: CaseDefinitionService,
+        repositoryService: RepositoryService,
+        buildingBlockDefinitionChecker: BuildingBlockDefinitionChecker,
+        authorizationService: AuthorizationService,
+    ) = BuildingBlockBulkFinalizationService(
+        dependencyResolver,
+        buildingBlockDefinitionRepository,
+        buildingBlockProcessLinkRepository,
+        caseDefinitionBuildingBlockLinkRepository,
+        processDefinitionBuildingBlockDefinitionRepository,
+        processDefinitionCaseDefinitionRepository,
+        caseDefinitionService,
+        repositoryService,
+        buildingBlockDefinitionChecker,
+        authorizationService,
+    )
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockBulkFinalizationResource::class)
+    fun buildingBlockBulkFinalizationResource(
+        bulkFinalizationService: BuildingBlockBulkFinalizationService,
+    ) = BuildingBlockBulkFinalizationResource(bulkFinalizationService)
 
     @Bean
     @ConditionalOnMissingBean(BuildingBlockManagementResource::class)

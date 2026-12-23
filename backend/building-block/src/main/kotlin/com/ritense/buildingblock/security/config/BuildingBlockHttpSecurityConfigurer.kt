@@ -42,6 +42,8 @@ class BuildingBlockHttpSecurityConfigurer : HttpSecurityConfigurer {
                     .requestMatchers(pathPattern(POST, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/draft")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/export")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(POST, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/finalize")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "$CASE_DEFINITION_BUILDING_BLOCK_PATH/finalization-preview")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(POST, "$CASE_DEFINITION_BUILDING_BLOCK_PATH/finalize")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/plugin")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/fields")).hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/process-definition/{processDefinitionId}/is-building-block")).hasAuthority(ADMIN)
@@ -163,5 +165,7 @@ class BuildingBlockHttpSecurityConfigurer : HttpSecurityConfigurer {
     companion object {
         const val MANAGEMENT_BASE_PATH: String = "/api/management/v1/building-block"
         const val VALUE_RESOLVER_BASE_PATH: String = "/api/management/v1/value-resolver/building-block"
+        const val CASE_DEFINITION_BUILDING_BLOCK_PATH: String =
+            "/api/management/v1/case-definition/{caseDefinitionKey}/version/{caseDefinitionVersionTag}/building-block"
     }
 }
