@@ -8,9 +8,16 @@
 
 ## Enhancements
 
-* **New enhancement title**
+* **S3 resource and AWS modules now ship with Valtimo**
 
-  New enhancement explanation.
+  The `com.ritense.valtimo:s3-resource` and `com.ritense.valtimo:aws` modules, which store uploaded files in Amazon S3,
+  now ship with Valtimo and use the Valtimo version, for example `12.52.0`. They are also in the Valtimo dependency
+  BOM. Before, they were released separately from valtimo-backend-plus-libraries with their own version, such as
+  `12.2.0.RELEASE`.
+
+  **Hint:** if your project uses `s3-resource` or `aws` with a `12.x.y.RELEASE` version from
+  valtimo-backend-plus-libraries, switch to the Valtimo version. If you use the Valtimo BOM, remove the version from
+  these dependencies. The modules work the same as in `12.2.0.RELEASE`.
 
 ## Bugfixes
 
