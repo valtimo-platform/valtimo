@@ -80,13 +80,13 @@ export class GroupSearchFieldsComponent implements OnInit, OnDestroy {
     {
       viewType: ViewType.TEXT,
       sortable: false,
-      key: 'dataType',
+      key: 'dataTypeText',
       label: 'caseManagement.groups.searchFields.dataType',
     },
     {
       viewType: ViewType.TEXT,
       sortable: false,
-      key: 'fieldType',
+      key: 'fieldTypeText',
       label: 'caseManagement.groups.searchFields.fieldType',
     },
     {
@@ -135,7 +135,11 @@ export class GroupSearchFieldsComponent implements OnInit, OnDestroy {
           return {
             ...f,
             name: f.title || f.key,
-            matchType: matchType ? this.translateService.instant(`searchFieldsOverview.${matchType}`) : '',
+            dataTypeText: this.translateService.instant(`searchFields.${f.dataType}`),
+            fieldTypeText: this.translateService.instant(`searchFieldsOverview.${f.fieldType}`),
+            matchType: matchType
+              ? this.translateService.instant(`searchFieldsOverview.${matchType}`)
+              : '',
           };
         })
     )

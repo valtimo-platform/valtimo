@@ -16,6 +16,8 @@
 
 package com.ritense.valtimo.web.rest;
 
+import com.ritense.testutilscommon.http.JacksonHttp;
+import com.ritense.valtimo.contract.domain.ValtimoMediaType;
 import com.ritense.valtimo.domain.choicefield.ChoiceField;
 import com.ritense.valtimo.domain.choicefield.ChoiceFieldValue;
 import com.ritense.valtimo.service.ChoiceFieldValueService;
@@ -27,12 +29,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.hamcrest.Matchers.hasSize;
@@ -45,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
+@ExtendWith(MockitoExtension.class)
 class ChoiceFieldValueResourceTest {
 
     @Mock
@@ -59,6 +60,7 @@ class ChoiceFieldValueResourceTest {
     @BeforeEach
     void setUp() {
         mvc = MockMvcBuilders.standaloneSetup(choiceFieldValueResource)
+            .setMessageConverters(JacksonHttp.serverConverters())
             .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
             .build();
     }
@@ -74,7 +76,7 @@ class ChoiceFieldValueResourceTest {
 
         mvc.perform(get("/api/v2/choice-field-values"))
             .andExpect(status().isOk())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8_VALUE))
+            .andExpect(content().contentType(ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE))
             .andExpect(jsonPath("$.content", hasSize(1)))
             .andExpect(jsonPath("$.content[0].id").value(choiceFieldValue.getId()))
             .andExpect(jsonPath("$.content[0].name").value(choiceFieldValue.getName()))
@@ -103,7 +105,7 @@ class ChoiceFieldValueResourceTest {
 
         mvc.perform(get("/api/v2/choice-field-values/some-name/values"))
             .andExpect(status().isOk())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8_VALUE))
+            .andExpect(content().contentType(ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE))
             .andExpect(jsonPath("$.content", hasSize(1)))
             .andExpect(jsonPath("$.content[0].id").value(choiceFieldValue.getId()))
             .andExpect(jsonPath("$.content[0].name").value(choiceFieldValue.getName()))

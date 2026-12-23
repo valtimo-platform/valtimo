@@ -16,7 +16,7 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.case.web.rest.dto.StartableItemDto
 import com.ritense.case.web.rest.dto.StartableItemType
 import com.ritense.document.domain.Document

@@ -16,8 +16,8 @@
 
 package com.ritense.notificatiesapi.listener
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeFactory
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.case.service.CaseDefinitionService
 import com.ritense.document.domain.impl.request.NewDocumentRequest
@@ -203,7 +203,9 @@ open class NotificatiesApiNotificationProcessLinkListener(
 
     private fun getMessageName(processLink: PluginProcessLink): String {
         val model = repositoryService.getBpmnModelInstance(processLink.processDefinitionId)
-        val element = model.getModelElementById<CatchEvent>(processLink.activityId)
+        val element = requireNotNull(model.getModelElementById<CatchEvent>(processLink.activityId)) {
+            "No catch event found with id ${processLink.activityId}"
+        }
         val messageEventDefinition = element.eventDefinitions
             .filterIsInstance<MessageEventDefinition>()
             .firstOrNull()

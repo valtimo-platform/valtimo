@@ -16,10 +16,11 @@
 
 package com.ritense.widget.table
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.longValueLenient
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.module.kotlin.treeToValue
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
@@ -79,7 +80,7 @@ class TableWidgetDataProvider(
         } else if (collectionNode["content"] is ArrayNode) {
             val result = collectionNode["content"] as ArrayNode
             val content = toPageContent(widget, result)
-            val total = collectionNode["totalElements"]?.longValue() ?: result.size().toLong()
+            val total = collectionNode["totalElements"]?.longValueLenient() ?: result.size().toLong()
             return ResolvedPage(
                 content = content,
                 resolved = exposedValues,
@@ -96,7 +97,7 @@ class TableWidgetDataProvider(
         content: Iterable<JsonNode>,
     ): List<Map<String, Any?>> {
         return content.onEachIndexed { index, node ->
-            if (!node.isContainerNode) {
+            if (!node.isContainer) {
                 throw InvalidCollectionNodeTypeException(index)
             }
         }.map { child ->
