@@ -34,6 +34,8 @@ include(
     ":backend:apps:dev",
     ":backend:audit",
     ":backend:authorization",
+    ":backend:aws",
+    ":backend:aws:s3-resource",
     ":backend:besluit",
     ":backend:case",
     ":backend:changelog",
