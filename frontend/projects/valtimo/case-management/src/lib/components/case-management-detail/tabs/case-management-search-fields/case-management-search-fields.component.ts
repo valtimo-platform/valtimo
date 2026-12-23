@@ -59,6 +59,7 @@ import {
   switchMap,
   take,
   tap,
+  timer,
 } from 'rxjs';
 import {v4 as uuidv4} from 'uuid';
 
@@ -624,17 +625,14 @@ export class CaseManagementSearchFieldsComponent implements OnInit, OnDestroy, A
 
   private openModalShowingSubscription(): void {
     this._subscriptions.add(
-      this.modalShowing$.subscribe(modalShowing => {
-        if (modalShowing) {
-          setTimeout(() => {
-            this.showFields$.next(true);
-          }, 0);
-        } else {
-          setTimeout(() => {
-            this.showFields$.next(false);
-          }, CARBON_CONSTANTS.modalAnimationMs);
-        }
-      })
+      this.modalShowing$
+        .pipe(
+          // switchMap: reopening cancels a pending hide
+          switchMap(modalShowing =>
+            timer(modalShowing ? 0 : CARBON_CONSTANTS.modalAnimationMs).pipe(map(() => modalShowing))
+          )
+        )
+        .subscribe(modalShowing => this.showFields$.next(modalShowing))
     );
   }
 
