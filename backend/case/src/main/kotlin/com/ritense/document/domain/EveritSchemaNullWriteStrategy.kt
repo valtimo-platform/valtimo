@@ -16,7 +16,7 @@
 
 package com.ritense.document.domain
 
-import com.fasterxml.jackson.core.JsonPointer
+import tools.jackson.core.JsonPointer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.everit.json.schema.CombinedSchema
 import org.everit.json.schema.ObjectSchema

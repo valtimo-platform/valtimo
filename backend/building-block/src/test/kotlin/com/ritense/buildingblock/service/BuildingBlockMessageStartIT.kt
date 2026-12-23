@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
@@ -79,9 +79,9 @@ class BuildingBlockMessageStartIT @Autowired constructor(
         assertThat(instance.definition.id).isEqualTo(notifyDefinitionId(NOTIFY_VERSION))
 
         // The building-block bootstrap rewrote the business key from the case to the BB document.
-        val runningInstance = runtimeService.createProcessInstanceQuery()
+        val runningInstance = requireNotNull(runtimeService.createProcessInstanceQuery()
             .processInstanceId(instance.processInstanceId!!)
-            .singleResult()
+            .singleResult()) { "runningInstance returned null" }
         assertThat(runningInstance.businessKey).isEqualTo(instance.documentId.toString())
         assertThat(runtimeService.getVariable(instance.processInstanceId!!, "messagePayload"))
             .isEqualTo("from-case")

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" expressionLanguage="http://www.w3.org/1999/XPath" id="Definitions_timer-start-process-without-case" targetNamespace="http://bpmn.io/schema/bpmn" typeLanguage="http://www.w3.org/2001/XMLSchema">
+      
+  
+  <bpmn:process camunda:versionTag="CD:house:1.0.0" id="timer-start-process-without-case" isClosed="false" isExecutable="true" name="Timer start process without case" processType="None">
+            
+    
+    <bpmn:startEvent id="timer-start-event" isInterrupting="true" parallelMultiple="false">
+                  
+      
+      <bpmn:outgoing>flow-1</bpmn:outgoing>
+                  
+      
+      <bpmn:timerEventDefinition id="timer-start-event-definition">
+                        
+        
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">2149-12-31T23:59:59Z</bpmn:timeDate>
+                      
+      
+      </bpmn:timerEventDefinition>
+                
+    
+    </bpmn:startEvent>
+            
+    
+    <bpmn:serviceTask camunda:expression="${documentDelegateService.getDocumentVersion(execution)}" completionQuantity="1" id="get-case-version" implementation="##WebService" isForCompensation="false" name="Get case version" startQuantity="1">
+                  
+      
+      <bpmn:incoming>flow-1</bpmn:incoming>
+                  
+      
+      <bpmn:outgoing>flow-2</bpmn:outgoing>
+                
+    
+    </bpmn:serviceTask>
+            
+    
+    <bpmn:userTask completionQuantity="1" id="wait-task" implementation="##unspecified" isForCompensation="false" name="Wait" startQuantity="1">
+                  
+      
+      <bpmn:incoming>flow-2</bpmn:incoming>
+                  
+      
+      <bpmn:outgoing>flow-3</bpmn:outgoing>
+                
+    
+    </bpmn:userTask>
+            
+    
+    <bpmn:endEvent id="end-event">
+                  
+      
+      <bpmn:incoming>flow-3</bpmn:incoming>
+                
+    
+    </bpmn:endEvent>
+            
+    
+    <bpmn:sequenceFlow id="flow-1" sourceRef="timer-start-event" targetRef="get-case-version"/>
+            
+    
+    <bpmn:sequenceFlow id="flow-2" sourceRef="get-case-version" targetRef="wait-task"/>
+            
+    
+    <bpmn:sequenceFlow id="flow-3" sourceRef="wait-task" targetRef="end-event"/>
+          
+  
+  </bpmn:process>
+      
+  
+  <bpmndi:BPMNDiagram id="diagram">
+            
+    
+    <bpmndi:BPMNPlane bpmnElement="timer-start-process-without-case" id="plane">
+                  
+      
+      <bpmndi:BPMNShape bpmnElement="timer-start-event" id="timer-start-event_di">
+                
+        <dc:Bounds height="36" width="36" x="152" y="102"/>
+              
+      </bpmndi:BPMNShape>
+                  
+      
+      <bpmndi:BPMNShape bpmnElement="get-case-version" id="get-case-version_di">
+                
+        <dc:Bounds height="80" width="100" x="240" y="80"/>
+              
+      </bpmndi:BPMNShape>
+                  
+      
+      <bpmndi:BPMNShape bpmnElement="wait-task" id="wait-task_di">
+                
+        <dc:Bounds height="80" width="100" x="390" y="80"/>
+              
+      </bpmndi:BPMNShape>
+                  
+      
+      <bpmndi:BPMNShape bpmnElement="end-event" id="end-event_di">
+                
+        <dc:Bounds height="36" width="36" x="542" y="102"/>
+              
+      </bpmndi:BPMNShape>
+                  
+      
+      <bpmndi:BPMNEdge bpmnElement="flow-1" id="flow-1_di">
+                
+        <di:waypoint x="188" y="120"/>
+                
+        <di:waypoint x="240" y="120"/>
+              
+      </bpmndi:BPMNEdge>
+                  
+      
+      <bpmndi:BPMNEdge bpmnElement="flow-2" id="flow-2_di">
+                
+        <di:waypoint x="340" y="120"/>
+                
+        <di:waypoint x="390" y="120"/>
+              
+      </bpmndi:BPMNEdge>
+                  
+      
+      <bpmndi:BPMNEdge bpmnElement="flow-3" id="flow-3_di">
+                
+        <di:waypoint x="490" y="120"/>
+                
+        <di:waypoint x="542" y="120"/>
+              
+      </bpmndi:BPMNEdge>
+                
+    
+    </bpmndi:BPMNPlane>
+          
+  
+  </bpmndi:BPMNDiagram>
+    
+
+</bpmn:definitions>

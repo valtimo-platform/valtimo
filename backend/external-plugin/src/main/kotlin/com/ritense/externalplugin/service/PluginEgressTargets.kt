@@ -16,7 +16,9 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asBooleanLenient
 import java.net.URI
 
 /**
@@ -49,8 +51,8 @@ object PluginEgressTargets {
     /** Names of the top-level configuration properties marked `x-egress-target: true`. */
     fun egressTargetFieldNames(schema: JsonNode?): Set<String> {
         val schemaProperties = schema?.get("properties") ?: return emptySet()
-        return schemaProperties.fields().asSequence()
-            .filter { (_, fieldSchema) -> fieldSchema?.get("x-egress-target")?.asBoolean(false) == true }
+        return schemaProperties.properties().asSequence()
+            .filter { (_, fieldSchema) -> fieldSchema?.get("x-egress-target")?.asBooleanLenient(false) == true }
             .map { (field, _) -> field }
             .toSet()
     }
@@ -93,11 +95,11 @@ object PluginEgressTargets {
         egressTargetFieldNames(schema).forEach { field ->
             val value = properties?.get(field)
             if (value == null || value.isNull) return@forEach
-            if (!value.isTextual) {
+            if (!value.isString) {
                 invalid += field
                 return@forEach
             }
-            val text = value.asText().trim()
+            val text = value.asTextLenient().trim()
             // An optional URL the admin left blank grants nothing; that is not an error.
             if (text.isEmpty()) return@forEach
             val origin = normalizeOrigin(text)

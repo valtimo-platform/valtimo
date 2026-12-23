@@ -16,7 +16,7 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case.domain.StartableItem
 import com.ritense.case.repository.StartableItemRepository
 import com.ritense.case.web.rest.dto.StartableItemType

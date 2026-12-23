@@ -20,9 +20,11 @@ import com.ritense.audit.service.AuditSearchService;
 import com.ritense.audit.service.AuditService;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.document.service.impl.JsonSchemaDocumentService;
+import com.ritense.processdocument.service.CaseAuditLogDocumentProvider;
 import com.ritense.processdocument.service.ProcessDocumentAuditService;
 import com.ritense.processdocument.service.impl.OperatonProcessJsonSchemaDocumentAuditService;
 import com.ritense.processdocument.web.rest.ProcessDocumentAuditResource;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -37,12 +39,14 @@ public class ProcessDocumentAuditAutoConfiguration {
     public OperatonProcessJsonSchemaDocumentAuditService processDocumentAuditService(
         AuditService auditService,
         JsonSchemaDocumentService documentService,
-        AuthorizationService authorizationService
+        AuthorizationService authorizationService,
+        ObjectProvider<CaseAuditLogDocumentProvider> caseAuditLogDocumentProviders
     ) {
         return new OperatonProcessJsonSchemaDocumentAuditService(
             auditService,
             documentService,
-            authorizationService
+            authorizationService,
+            caseAuditLogDocumentProviders.orderedStream().toList()
         );
     }
 

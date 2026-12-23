@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.web.rest.dto
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.externalplugin.compatibility.CompatibilityResult
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
@@ -85,7 +85,7 @@ data class DefinitionResponse(
             contractSchemaErrors: List<String> = emptyList(),
             pendingContractSchemaErrors: List<String> = emptyList(),
         ): DefinitionResponse {
-            val hasLogo = definition.manifestJson?.get("logo")?.isTextual == true
+            val hasLogo = definition.manifestJson?.get("logo")?.isString == true
             return DefinitionResponse(
                 id = definition.id,
                 pluginId = definition.pluginId,

@@ -15,7 +15,7 @@
  */
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginContractJobStatus
 import com.ritense.externalplugin.service.ExternalPluginContractJobService.CompletionResult
 import org.assertj.core.api.Assertions.assertThat
