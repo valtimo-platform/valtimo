@@ -16,7 +16,7 @@
 
 package com.ritense.mail.flowmailer.domain
 
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
 import com.ritense.mail.flowmailer.BaseTest
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.assertj.core.api.Assertions.assertThat

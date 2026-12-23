@@ -16,8 +16,9 @@
 
 package com.ritense.authorization.permission.condition
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import com.ritense.valtimo.contract.json.rebuildWith
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationEntityMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.AuthorizationServiceHolder
@@ -51,7 +52,7 @@ class ContainerPermissionConditionTest {
 
     @BeforeEach
     fun setup() {
-        mapper = MapperSingleton.get().copy().apply {
+        mapper = MapperSingleton.get().rebuildWith {
             this.registerSubtypes(ContainerPermissionCondition::class.java)
             this.registerSubtypes(FieldPermissionCondition::class.java)
             this.registerSubtypes(ExpressionPermissionCondition::class.java)

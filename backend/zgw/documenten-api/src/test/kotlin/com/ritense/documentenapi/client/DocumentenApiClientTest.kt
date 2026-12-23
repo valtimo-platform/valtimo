@@ -16,8 +16,8 @@
 
 package com.ritense.documentenapi.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationService
 import com.ritense.documentenapi.DocumentenApiAuthentication
 import com.ritense.documentenapi.event.DocumentAuditTrailListed
@@ -32,6 +32,8 @@ import com.ritense.documentenapi.event.ObjectInformatieObjectDeleted
 import com.ritense.documentenapi.web.rest.dto.DocumentSearchRequest
 import com.ritense.outbox.OutboxService
 import com.ritense.outbox.domain.BaseEvent
+import com.ritense.testutilscommon.http.JacksonHttp
+import com.ritense.testutilscommon.transaction.NoOpTransactionManager
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.zgw.Rsin
 import com.ritense.zgw.domain.Vertrouwelijkheid
@@ -109,8 +111,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send request and parse response`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val responseBody = """
             {
               "url": "http://example.com",
@@ -177,8 +179,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should make put call for bestanddelen`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val request = BestandsdelenRequest(
             inhoud = InputStream.nullInputStream()
@@ -232,8 +234,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send outbox message on saving document`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val documentURL = "http://example.com"
 
         val responseBody = """
@@ -310,8 +312,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox message on error when saving document`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         mockDocumentenApi.enqueue(mockResponse("").setResponseCode(400))
 
@@ -345,8 +347,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send get document request and parse response`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val responseBody = """
             {
@@ -419,8 +421,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send outbox message on retrieving document informatieobject`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val documentInformatieObjectUrl = "http://example.com/informatie-object/123"
         val responseBody = """
             {
@@ -482,8 +484,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox message on error retrieving document informatieobject`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         mockDocumentenApi.enqueue(mockResponse("").setResponseCode(400))
 
@@ -504,8 +506,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send get audit trail request and parse response`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val responseBody = """
             [
@@ -566,8 +568,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send outbox event on fetching audit trail`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val responseBody = """
             [
@@ -613,8 +615,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox event on error fetching audit trail`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         mockDocumentenApi.enqueue(mockResponse("").setResponseCode(400))
 
@@ -636,8 +638,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send outbox message on download document informatieobject content`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val documentInformatieObjectId = "123"
         val buffer = Buffer()
 
@@ -670,8 +672,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox message on error download document informatieobject content`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val documentInformatieObjectId = "123"
 
         mockDocumentenApi.enqueue(mockDocumentInformatieObjectResponse()) // GET document
@@ -696,8 +698,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send delete document request and send event`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val eventCapture = argumentCaptor<Supplier<BaseEvent>>()
 
         mockDocumentenApi.enqueue(mockDocumentInformatieObjectResponse()) // GET document
@@ -727,8 +729,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox message on error deleting document informatieobject`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         mockDocumentenApi.enqueue(mockDocumentInformatieObjectResponse()) // GET document
         mockDocumentenApi.enqueue(mockResponse("{}").setResponseCode(400))
@@ -751,9 +753,9 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should send patch document object request and send event`() {
-        val restClientBuilder = RestClient.builder()
+        val restClientBuilder = JacksonHttp.restClientBuilder()
             .defaultHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val eventCapture = argumentCaptor<Supplier<BaseEvent>>()
 
         val documentInformatieObjectUrl = mockDocumentenApi.url("/informatie-object/123").toUri()
@@ -849,8 +851,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox message on error updating document informatieobject`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         mockDocumentenApi.enqueue(mockDocumentInformatieObjectResponse()) // GET document
         mockDocumentenApi.enqueue(mockResponse("{}").setResponseCode(400))
@@ -1174,8 +1176,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should create objectinformatieobject and send outbox event`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val responseBody = """
             {
@@ -1229,8 +1231,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox event on failed create objectinformatieobject`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         mockDocumentenApi.enqueue(mockResponse("{}").setResponseCode(400))
 
@@ -1256,8 +1258,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should delete objectinformatieobject and send outbox event`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val baseUrl = mockDocumentenApi.url("/").toUri()
         val objectInformatieObjectUrl = mockDocumentenApi
@@ -1286,8 +1288,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should throw when delete objectinformatieobject url does not start with baseUrl`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val baseUrl = URI("http://example.com/")
         val urlFromDifferentHost = URI("http://other-host.com/objectinformatieobjecten/123")
@@ -1301,8 +1303,8 @@ internal class DocumentenApiClientTest {
 
     @Test
     fun `should not send outbox event on failed delete objectinformatieobject`() {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
 
         val baseUrl = mockDocumentenApi.url("/").toUri()
         mockDocumentenApi.enqueue(mockResponse("{}").setResponseCode(400))
@@ -1334,8 +1336,8 @@ internal class DocumentenApiClientTest {
         documentSearchRequest: DocumentSearchRequest,
         expectException: Boolean = false
     ): DocumentSearchResult {
-        val restClientBuilder = RestClient.builder()
-        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, mock(), authorizationService, mock())
+        val restClientBuilder = JacksonHttp.restClientBuilder()
+        val client = DocumentenApiClient(restClientBuilder, outboxService, objectMapper, NoOpTransactionManager(), authorizationService, mock())
         val eventCapture = argumentCaptor<Supplier<BaseEvent>>()
 
         // prevent queuing of response when exception is expected to avoid other tests breaking with old data in the queue

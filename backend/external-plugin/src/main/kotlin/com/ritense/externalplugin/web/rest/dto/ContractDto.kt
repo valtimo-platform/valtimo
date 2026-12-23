@@ -17,7 +17,7 @@
 package com.ritense.externalplugin.web.rest.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.externalplugin.domain.ExternalPluginContractJobStatus
 import com.ritense.externalplugin.domain.ExternalPluginHostKind
 import com.ritense.externalplugin.service.ContractJobState

@@ -16,8 +16,8 @@
 
 package com.ritense.widget.collection
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.IKO_VIEW_KEY
@@ -162,8 +162,8 @@ class CollectionWidgetDataProviderTest(
             PAGEABLE to Pageable.ofSize(widget.properties.defaultPageSize),
         )
         val collection = listOf(mapOf(
-            "firstName" to TextNode.valueOf("John"),
-            "lastName" to TextNode.valueOf("Doe"),
+            "firstName" to StringNode.valueOf("John"),
+            "lastName" to StringNode.valueOf("Doe"),
         ))
         mockCollection(widget, collection)
 

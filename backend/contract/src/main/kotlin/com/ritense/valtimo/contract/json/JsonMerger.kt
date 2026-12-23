@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.contract.json
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 class JsonMerger {
 

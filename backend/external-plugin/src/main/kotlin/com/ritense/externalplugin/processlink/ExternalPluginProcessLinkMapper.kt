@@ -16,8 +16,10 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JacksonModule
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginProcessLink
 import com.ritense.externalplugin.domain.ExternalPluginProcessLink.Companion.PROCESS_LINK_TYPE
@@ -61,21 +63,10 @@ import java.util.UUID
  *   from the DTO.
  */
 class ExternalPluginProcessLinkMapper(
-    objectMapper: ObjectMapper,
     private val configurationRepository: ExternalPluginConfigurationRepository,
     private val definitionRepository: ExternalPluginDefinitionRepository,
     private val processLinkRepository: ExternalPluginProcessLinkRepository,
 ) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            ExternalPluginProcessLinkCreateRequestDto::class.java,
-            ExternalPluginProcessLinkUpdateRequestDto::class.java,
-            ExternalPluginProcessLinkResponseDto::class.java,
-            ExternalPluginProcessLinkDeployDto::class.java,
-            ExternalPluginProcessLinkExportResponseDto::class.java,
-        )
-    }
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE
 
@@ -383,15 +374,25 @@ class ExternalPluginProcessLinkMapper(
         if (!actions.isArray) {
             return null
         }
-        val action = actions.firstOrNull { it.get("key")?.asText() == actionKey } ?: return emptyList()
+        val action = actions.firstOrNull { it.get("key")?.asTextLenient() == actionKey } ?: return emptyList()
         val outputs = action.get("outputs") ?: return emptyList()
         if (!outputs.isArray) {
             return emptyList()
         }
-        return outputs.mapNotNull { it.asText(null) }
+        return outputs.mapNotNull { it.asTextLenient(null) }
     }
 
     companion object {
+        /** DTO subtypes of this link type, as a module: Jackson 3 mappers can't change once built. */
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("ExternalPluginProcessLinkMapper").registerSubtypes(
+            ExternalPluginProcessLinkCreateRequestDto::class.java,
+            ExternalPluginProcessLinkUpdateRequestDto::class.java,
+            ExternalPluginProcessLinkResponseDto::class.java,
+            ExternalPluginProcessLinkDeployDto::class.java,
+            ExternalPluginProcessLinkExportResponseDto::class.java,
+        )
+
         const val ISSUE_TYPE = "external-plugin-process-link"
         private val logger = KotlinLogging.logger {}
     }
