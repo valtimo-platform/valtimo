@@ -18,6 +18,7 @@ package com.ritense.documentenapi
 
 import com.ritense.documentenapi.deployment.ZgwDocumentListColumnDeploymentService
 import com.ritense.documentenapi.event.DocumentCreated
+import com.ritense.documentenapi.service.InformatieObjectCaseResolver
 import com.ritense.plugin.repository.PluginConfigurationRepository
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimo.contract.authentication.UserManagementService
@@ -53,6 +54,9 @@ class BaseIntegrationTest {
 
     @SpyBean
     lateinit var zgwDocumentListColumnDeploymentService: ZgwDocumentListColumnDeploymentService
+
+    @MockBean
+    lateinit var informatieObjectCaseResolver: InformatieObjectCaseResolver
 
     @TestComponent
     class Consumer {
