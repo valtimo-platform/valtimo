@@ -26,6 +26,15 @@
 
 ## Security
 
+* **Deprecated Documenten API endpoints check access more strictly**
+
+  The deprecated endpoints for downloading, changing and deleting a document
+  (`/api/v1/documenten-api/{pluginConfigurationId}/files/{documentId}`) now check access more strictly. A document is
+  only available through these endpoints when it is linked to a case the user can view. This applies whether or not
+  `valtimo.authorization.zgwDocuments.enabled` is set. These endpoints will be removed in Valtimo 14.0. Use the
+  endpoints that take the case as input instead
+  (`/api/v1/zaken-api/{pluginConfigurationId}/case-document/{caseDocumentId}/files/{documentId}`).
+  
 * **Objecten API plugin only accepts objects of its own Objecten API**
 
   The Objecten API plugin now validates object URLs more strictly and only accepts URLs that belong to the Objecten API it is configured with. If your Objecten API returns object URLs with a different host, port or path than the URL in the plugin configuration, update the plugin configuration to match, otherwise those objects can no longer be opened, changed or deleted.
