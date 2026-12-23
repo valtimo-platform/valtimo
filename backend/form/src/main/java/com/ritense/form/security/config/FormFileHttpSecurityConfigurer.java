@@ -35,9 +35,9 @@ public class FormFileHttpSecurityConfigurer implements HttpSecurityConfigurer {
     public void configure(HttpSecurity http) {
         try {
             http.authorizeHttpRequests(requests ->
-                requests.requestMatchers(antMatcher(GET, "/api/v1/form-file")).permitAll()
+                requests.requestMatchers(antMatcher(GET, "/api/v1/form-file")).authenticated()
                 .requestMatchers(antMatcher(POST, "/api/v1/form-file/upload")).authenticated()
-                .requestMatchers(antMatcher(DELETE, "/api/v1/form-file")).authenticated());
+                .requestMatchers(antMatcher(DELETE, "/api/v1/form-file")).denyAll());
         } catch (Exception e) {
             throw new HttpConfigurerConfigurationException(e);
         }

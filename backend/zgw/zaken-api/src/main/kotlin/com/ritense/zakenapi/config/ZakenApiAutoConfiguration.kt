@@ -56,6 +56,7 @@ import com.ritense.zakenapi.service.DefaultZaakTypeLinkService
 import com.ritense.zakenapi.service.DocumentMetadataAvailableEventListener
 import com.ritense.zakenapi.service.UploadProcessDelegate
 import com.ritense.zakenapi.service.ZaakDocumentService
+import com.ritense.zakenapi.service.ZaakInformatieObjectCaseResolver
 import com.ritense.zakenapi.service.ZaakService
 import com.ritense.zakenapi.service.ZaakTypeLinkService
 import com.ritense.zakenapi.service.ZakenApiDocumentDeletedEventListener
@@ -158,6 +159,16 @@ class ZakenApiAutoConfiguration {
         zaakDocumentService: ZaakDocumentService
     ) = ZaakDocumentResource(
         zaakDocumentService
+    )
+
+    @Bean
+    @ConditionalOnMissingBean(ZaakInformatieObjectCaseResolver::class)
+    fun zaakInformatieObjectCaseResolver(
+        pluginService: PluginService,
+        zaakInstanceLinkRepository: ZaakInstanceLinkRepository,
+    ) = ZaakInformatieObjectCaseResolver(
+        pluginService,
+        zaakInstanceLinkRepository,
     )
 
     @Bean
