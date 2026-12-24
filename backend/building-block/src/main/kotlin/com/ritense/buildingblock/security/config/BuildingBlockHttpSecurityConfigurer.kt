@@ -152,6 +152,15 @@ class BuildingBlockHttpSecurityConfigurer : HttpSecurityConfigurer {
                     .hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/{key}/version/{versionTag}/migration/{migrationKey}/status"))
                     .hasAuthority(ADMIN)
+                    // Reference update wizard endpoints
+                    .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/reference-update/in-use"))
+                    .hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "$MANAGEMENT_BASE_PATH/reference-update/references/{key}/version/{versionTag}"))
+                    .hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(POST, "$MANAGEMENT_BASE_PATH/reference-update/preview"))
+                    .hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(POST, "$MANAGEMENT_BASE_PATH/reference-update/execute"))
+                    .hasAuthority(ADMIN)
                     .requestMatchers(pathPattern(GET, "/api/management/v1/case/{caseId}/building-blocks"))
                     .authenticated()
             }

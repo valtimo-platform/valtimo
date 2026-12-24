@@ -38,9 +38,6 @@ import java.util.UUID
 class BuildingBlockFormDefinitionDeletionIT : BaseIntegrationTest() {
 
     @Autowired
-    lateinit var buildingBlockFormDefinitionService: BuildingBlockFormDefinitionService
-
-    @Autowired
     lateinit var formDefinitionRepository: FormDefinitionRepository
 
     @PersistenceContext
