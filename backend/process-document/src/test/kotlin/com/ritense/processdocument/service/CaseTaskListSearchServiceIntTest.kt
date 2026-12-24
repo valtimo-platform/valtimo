@@ -525,6 +525,40 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
+    fun shouldSortTasksByDateFieldIncludingTimeWithinSameDay() {
+        searchFieldV2Service.create(
+            SearchFieldV2Dto(
+                id = UUID.randomUUID(),
+                ownerId = definition!!.id!!.name(),
+                ownerType = SEARCH_FIELD_OWNER_TYPE,
+                key = "inspectionDateTime",
+                title = "Inspection date time",
+                path = "doc:inspectionDateTime",
+                order = 6,
+                dataType = DataType.DATE,
+                fieldType = FieldType.SINGLE,
+                matchType = SearchFieldMatchType.EXACT,
+                dropdownDataProvider = null
+            )
+        )
+
+        val docId1 = createDocumentWithProcess("{\"street\": \"A\", \"inspectionDateTime\": \"2024-01-01T23:00:00\"}")
+        val docId2 = createDocumentWithProcess("{\"street\": \"B\", \"inspectionDateTime\": \"2024-01-01T08:30:00\"}")
+        val docId3 = createDocumentWithProcess("{\"street\": \"C\", \"inspectionDateTime\": \"2024-01-01T15:45:00\"}")
+
+        val result = runWithoutAuthorization {
+            caseTaskListSearchService.search(
+                "house",
+                AdvancedSearchRequest(),
+                PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "doc:inspectionDateTime"))
+            )
+        }
+
+        val docIds = result.content.map { it.documentInstanceId }
+        assertThat(docIds).containsSubsequence(docId2, docId3, docId1)
+    }
+
+    @Test
     fun shouldSortTasksByDateFieldChronologicallyDesc() {
         searchFieldV2Service.create(
             SearchFieldV2Dto(
