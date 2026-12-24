@@ -76,7 +76,7 @@ export class GroupListColumnsComponent implements OnInit, OnDestroy {
     {
       viewType: ViewType.TEXT,
       sortable: false,
-      key: 'displayType.type',
+      key: 'displayTypeText',
       label: 'caseManagement.groups.listColumns.displayType',
     },
     {
@@ -107,7 +107,11 @@ export class GroupListColumnsComponent implements OnInit, OnDestroy {
   // Reordering a filtered subset would drop the hidden rows on save.
   public readonly filtering$ = this._searchTerm$.pipe(map(term => !!term));
 
-  public readonly filteredColumns$ = combineLatest([this._columns$, this._searchTerm$]).pipe(
+  public readonly filteredColumns$ = combineLatest([
+    this._columns$,
+    this._searchTerm$,
+    this.translateService.stream('key'),
+  ]).pipe(
     map(([columns, term]) =>
       columns
         .filter(
@@ -116,7 +120,13 @@ export class GroupListColumnsComponent implements OnInit, OnDestroy {
             c.key.toLowerCase().includes(term) ||
             (c.title && c.title.toLowerCase().includes(term))
         )
-        .map(c => ({...c, name: c.title || c.key}))
+        .map(c => ({
+          ...c,
+          name: c.title || c.key,
+          displayTypeText: this.translateService.instant(
+            `listColumnDisplayType.${c.displayType.type}`
+          ),
+        }))
     )
   );
 
