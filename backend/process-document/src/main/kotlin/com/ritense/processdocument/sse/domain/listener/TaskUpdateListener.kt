@@ -18,13 +18,17 @@ package com.ritense.processdocument.sse.domain.listener
 
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.Document
+import com.ritense.document.domain.impl.JsonSchemaDocumentId
 import com.ritense.document.service.DocumentService
 import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
+import com.ritense.processdocument.service.ProcessDocumentAssociationService
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.processdocument.sse.event.TaskUpdateSseEvent
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.document.CaseDocumentResolver
 import com.ritense.valtimo.contract.event.TaskTeamAssignedEvent
+import com.ritense.valtimo.operaton.repository.OperatonHistoricProcessInstanceSpecificationHelper
+import com.ritense.valtimo.operaton.service.OperatonHistoryService
 import com.ritense.valtimo.security.exceptions.TaskNotFoundException
 import com.ritense.valtimo.service.OperatonProcessService
 import com.ritense.valtimo.service.OperatonTaskService
@@ -34,6 +38,7 @@ import org.operaton.bpm.spring.boot.starter.event.TaskEvent
 import org.springframework.stereotype.Component
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
+import java.util.UUID
 
 @Component
 @SkipComponentScan
@@ -44,6 +49,8 @@ class TaskUpdateListener(
     private val documentService: DocumentService,
     private val operatonTaskService: OperatonTaskService,
     private val operatonProcessService: OperatonProcessService,
+    private val operatonHistoryService: OperatonHistoryService,
+    private val processDocumentAssociationService: ProcessDocumentAssociationService,
 ) {
 
     @TransactionalEventListener(
@@ -78,10 +85,29 @@ class TaskUpdateListener(
             resolveDocument()
         } catch (e: Exception) {
             if (processInstanceExists(processInstanceId)) throw e
-            logger.debug(e) { "Process instance $processInstanceId has ended, skipping the task update notification for task $taskId" }
-            return
+            val endedDocument = findEndedProcessDocument(processInstanceId)
+            if (endedDocument == null) {
+                logger.debug(e) { "Process instance $processInstanceId has ended, skipping the task update notification for task $taskId" }
+                return
+            }
+            endedDocument
         }
         notifyTaskUpdate(taskId, document)
+    }
+
+    // Ended instances only live in history; fall back to the association when the business key is no document id.
+    private fun findEndedProcessDocument(processInstanceId: String): Document? = runWithoutAuthorization {
+        val businessKeyId = operatonHistoryService
+            .findHistoricProcessInstance(OperatonHistoricProcessInstanceSpecificationHelper.byId(processInstanceId))
+            ?.businessKey
+            ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+        val documentId = businessKeyId
+            ?: processDocumentAssociationService.findProcessDocumentInstance(OperatonProcessInstanceId(processInstanceId))
+                .orElse(null)
+                ?.processDocumentInstanceId()
+                ?.documentId()
+                ?.id
+        documentId?.let { documentService.findBy(JsonSchemaDocumentId.existingId(it)).orElse(null) }
     }
 
     private fun processInstanceExists(processInstanceId: String) =

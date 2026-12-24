@@ -1,0 +1,8 @@
+{
+    "changesetId": "modify-document-and-start-process-roles-v1",
+    "roles": [
+        "ROLE_CASE_MODIFIER",
+        "ROLE_EDITABLE_CASE_MODIFIER",
+        "ROLE_PROCESS_STARTER"
+    ]
+}

@@ -379,7 +379,7 @@ class ExternalPluginConfigurationService(
             contractBindingRepository.flush()
             saveContractBindings(id, contractBindings)
             val newTargets = contractBindings.associate { it.contract to it.targetConfigurationId }
-            val changedBy = if (fromDescriptor) "descriptor import" else AuditHelper.getActor()
+            val changedBy = if (fromDescriptor) "descriptor import by ${AuditHelper.getActor()}" else AuditHelper.getActor()
             previousTargets.filter { (contract, target) -> newTargets[contract] != target }.forEach { (contract, target) ->
                 contractJobService.failForBindingChange(
                     id, contract, target, "The binding of contract '$contract' was changed by $changedBy",

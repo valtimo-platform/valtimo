@@ -319,10 +319,12 @@ class ExternalPluginImporterTest {
     }
 
     @Test
-    fun `resolves environment placeholders before parsing`() {
+    fun `a descriptor deployed from resources resolves environment placeholders before parsing`() {
         whenever(environment.getProperty("MY_HOST_SECRET")).thenReturn("resolved-secret")
 
-        importer.import(request(descriptorJson(secret = "\${MY_HOST_SECRET:fallback}")))
+        importer.import(
+            request(descriptorJson(secret = "\${MY_HOST_SECRET:fallback}"), fromConfiguration = true)
+        )
 
         verify(hostService).register(
             any(), any(), eq("resolved-secret"), any(), anyOrNull(), anyOrNull(),
@@ -331,8 +333,10 @@ class ExternalPluginImporterTest {
     }
 
     @Test
-    fun `falls back to the placeholder default when the property is unset`() {
-        importer.import(request(descriptorJson(secret = "\${MY_HOST_SECRET:fallback}")))
+    fun `a descriptor deployed from resources falls back to the placeholder default when the property is unset`() {
+        importer.import(
+            request(descriptorJson(secret = "\${MY_HOST_SECRET:fallback}"), fromConfiguration = true)
+        )
 
         verify(hostService).register(
             any(), any(), eq("fallback"), any(), anyOrNull(), anyOrNull(),
@@ -340,13 +344,60 @@ class ExternalPluginImporterTest {
         )
     }
 
-    private fun request(json: String) =
-        ImportRequest("/global/external-plugin/dev.externalplugin.json", json.toByteArray())
+    @Test
+    fun `an uploaded descriptor with an environment placeholder is rejected`() {
+        whenever(environment.getProperty("spring.datasource.password")).thenReturn("db-password")
+
+        assertThatThrownBy {
+            importer.import(request(descriptorJson(title = "\${spring.datasource.password}")))
+        }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("\${spring.datasource.password}")
+            .hasMessageNotContaining("db-password")
+
+        verify(environment, never()).getProperty(any())
+        verify(hostService, never()).register(
+            any(), any(), any(), any(), anyOrNull(), anyOrNull(),
+            any(), anyOrNull(), any(), any(), any(),
+        )
+        verify(configurationService, never()).create(
+            any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+        )
+    }
+
+    @Test
+    fun `a package outside the classpath is rejected`() {
+        assertThatThrownBy {
+            importer.import(request(descriptorJson(withPackage = true, packageResource = "file:/etc/hosts")))
+        }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("file:/etc/hosts")
+
+        verify(packageDeployer, never()).register(any(), any())
+    }
+
+    @Test
+    fun `a package on the classpath is registered`() {
+        importer.import(request(descriptorJson(withPackage = true)))
+
+        verify(packageDeployer).register(
+            eq(hostId),
+            eq(listOf(PackageDeploymentDto("classpath:case-summary-0.1.0.zip"))),
+        )
+    }
+
+    private fun request(json: String, fromConfiguration: Boolean = false) = ImportRequest(
+        "/global/external-plugin/dev.externalplugin.json",
+        json.toByteArray(),
+        fromConfiguration = fromConfiguration,
+    )
 
     private fun descriptorJson(
         withPackage: Boolean = false,
         kind: ExternalPluginHostKind = ExternalPluginHostKind.PLUGIN_HOST,
         secret: String = "test-secret",
+        title: String = "Case summary",
+        packageResource: String = "classpath:case-summary-0.1.0.zip",
     ): String = """
         {
           "integrations": [
@@ -360,11 +411,11 @@ class ExternalPluginImporterTest {
               "eventBrokerAmqpUrl": "amqp://guest:guest@localhost:5672",
               "eventBrokerExchange": "valtimo-events",
               "frontendOrigins": ["http://localhost:4200"],
-              "packages": ${if (withPackage) """[{"resource": "classpath:case-summary-0.1.0.zip"}]""" else "[]"},
+              "packages": ${if (withPackage) """[{"resource": "$packageResource"}]""" else "[]"},
               "configurations": [
                 {
                   "id": "$configurationId",
-                  "title": "Case summary",
+                  "title": "$title",
                   "pluginId": "case-summary",
                   "pluginVersion": "0.1.0",
                   "properties": {"currency": "EUR"},
