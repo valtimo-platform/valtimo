@@ -5321,5 +5321,20 @@
         "content": "Weet je zeker dat je dit lid uit het team wilt verwijderen?"
       }
     }
+  },
+  "documentPreview": {
+    "placeholder": "Hier wordt het document getoond.",
+    "load": "Geef document weer",
+    "loading": "Document laden…",
+    "openInNewTab": "Openen in nieuw tabblad",
+    "noSupport": "Deze browser kan het document niet tonen. Open het in een nieuw tabblad.",
+    "notPreviewable": "Dit bestandstype kan niet worden getoond. Open het in een nieuw tabblad.",
+    "error": {
+      "noAccess": "Je hebt geen toegang tot dit document.",
+      "notFound": "Het document is niet gevonden.",
+      "notAvailable": "Het document is nog niet beschikbaar. Mogelijk wordt het nog verwerkt.",
+      "unsupportedUrl": "Dit document kan hier niet worden getoond, omdat het niet via Valtimo wordt opgehaald.",
+      "generic": "Het document kon niet worden geladen."
+    }
   }
 }
