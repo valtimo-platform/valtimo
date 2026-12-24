@@ -32,6 +32,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.RuntimeService
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Continuously syncs building block output mappings with [BuildingBlockSyncTiming.CONTINUOUS] to the
@@ -51,6 +52,8 @@ class BuildingBlockContinuousSyncListener(
     private val runtimeService: RuntimeService,
 ) {
 
+    private val missingLinksWarned: MutableSet<Pair<String, String>> = ConcurrentHashMap.newKeySet()
+
     @EventListener(DocumentModifiedEvent::class)
     fun onDocumentModified(event: DocumentModifiedEvent) {
         val buildingBlockInstance = buildingBlockInstanceService.getByDocumentId(event.documentId().id)
@@ -69,7 +72,7 @@ class BuildingBlockContinuousSyncListener(
             buildingBlockInstance.callerProcessDefinitionId!!,
             activityId
         ).filterIsInstance<BuildingBlockProcessLink>().singleOrNull()
-            ?: return
+            ?: return warnOnceAboutMissingLink(buildingBlockInstance, activityId)
 
         val continuousMappings = processLink.outputMappings
             .filter { it.syncTiming == BuildingBlockSyncTiming.CONTINUOUS }
@@ -110,6 +113,16 @@ class BuildingBlockContinuousSyncListener(
             }
             runWithoutAuthorization {
                 valueResolverService.handleValues(targetDocumentId, otherTargets)
+            }
+        }
+    }
+
+    private fun warnOnceAboutMissingLink(buildingBlockInstance: BuildingBlockInstance, activityId: String) {
+        if (missingLinksWarned.add(buildingBlockInstance.callerProcessDefinitionId!! to activityId)) {
+            logger.warn {
+                "Not syncing building block document '${buildingBlockInstance.documentId}' to its caller: no " +
+                    "building block process link on activity '$activityId' of process definition " +
+                    "'${buildingBlockInstance.callerProcessDefinitionId}'. Not repeated for this activity."
             }
         }
     }

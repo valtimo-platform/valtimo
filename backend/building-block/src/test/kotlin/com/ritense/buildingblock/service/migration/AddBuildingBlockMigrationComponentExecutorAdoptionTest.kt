@@ -50,6 +50,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.RETURNS_DEEP_STUBS
 import org.mockito.Mockito.RETURNS_SELF
+import org.mockito.Mockito.mockingDetails
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.anyOrNull
@@ -60,8 +61,11 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.engine.RuntimeService
+import org.operaton.bpm.engine.impl.persistence.entity.ExecutionEntity
+import org.operaton.bpm.engine.migration.MigrationPlanExecutionBuilder
 import org.operaton.bpm.engine.repository.ProcessDefinition
 import org.operaton.bpm.engine.repository.ProcessDefinitionQuery
+import org.operaton.bpm.engine.runtime.ExecutionQuery
 import org.operaton.bpm.engine.runtime.ProcessInstance
 import org.operaton.bpm.engine.runtime.ProcessInstanceQuery
 import org.springframework.jdbc.core.JdbcTemplate
@@ -102,13 +106,16 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
 
     private val created = mutableListOf<Created>()
 
+    private val migratedTo = mutableMapOf<String, String>()
+
+    private val activityOfExecution = mutableMapOf<String, String?>()
+
     private data class Node(
         val processInstanceId: String,
         val processDefinitionId: String,
         val processDefinitionKey: String,
         val parent: String? = null,
         val callerActivityId: String? = null,
-        val callerProcessDefinitionId: String? = null,
     )
 
     private data class Created(
@@ -154,6 +161,8 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             .thenReturn(mapOf("doc" to emptyMap<String, Any>()))
         whenever(processDefinitionRepository.findAllByIdBuildingBlockDefinitionId(any())).thenReturn(emptyList())
         stubProcessInstanceQueries()
+        stubExecutionQueries()
+        stubMigrationExecution()
         stubCreate()
 
         linkedResolver = mock()
@@ -196,7 +205,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:1",
             )
         )
         declares("bijstand-process:1", "UitvoerenCallActivity", "bijstand-uitvoeren", "1.0.0")
@@ -223,7 +231,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:1",
             )
         )
         declares(
@@ -255,7 +262,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:1",
             )
         )
         declares("bijstand-process:1", "UitvoerenCallActivity", "bijstand-uitvoeren", "1.0.0")
@@ -276,7 +282,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:1",
             )
         )
         declares("bijstand-process:1", "UitvoerenCallActivity", "bijstand-uitvoeren", "1.0.0")
@@ -311,6 +316,10 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         // the case version models 'uitvoeren' as a plain sub-process after all
         whenever(processLinkService.getProcessLinks("bijstand-process:1", "UitvoerenCallActivity"))
             .thenReturn(emptyList())
+        // left behind on the case's deployment: found through the target model by process key
+        val besluitLink = processLinkService.getProcessLinks("bijstand-uitvoeren:bb", "BesluitCallActivity").single()
+        whenever(linkedResolver.resolveCallActivityLinkIndex(any()))
+            .thenReturn(mapOf(("bijstand-uitvoeren" to "BesluitCallActivity") to besluitLink as BuildingBlockProcessLink))
 
         executor.execute(migrationId, target, caseDocumentId)
 
@@ -332,6 +341,7 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         val definition = definitionOf("bijstand-uitvoeren", "1.0.0") // built first: stubbing inside a
         whenever(existing.definition).thenReturn(definition)         // whenever() argument breaks Mockito
         whenever(instanceRepository.findByProcessInstanceId(uitvoerenPi)).thenReturn(existing)
+        migratedTo[uitvoerenPi] = "bijstand-uitvoeren:bb" // a block that owns its process runs the block's deployment
 
         executor.execute(migrationId, target, caseDocumentId)
 
@@ -351,7 +361,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:cd-old",
             )
         )
         // The deployment the caller is running declares nothing — `processLinkService` answers empty for it.
@@ -419,7 +428,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:1",
             )
         )
         declares("bijstand-process:1", "UitvoerenCallActivity", "bijstand-uitvoeren", "1.0.0")
@@ -482,7 +490,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:1",
             )
         )
         declares("bijstand-process:1", "UitvoerenCallActivity", "bijstand-uitvoeren", "1.0.0")
@@ -522,7 +529,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
                     pi, if (index == 0) "herhaling:cd" else "herhaling:bb", "herhaling",
                     parent = if (index == 0) rootPi else pis[index - 1],
                     callerActivityId = "HerhaalCallActivity",
-                    callerProcessDefinitionId = if (index == 0) "bijstand-process:1" else "herhaling:bb",
                 )
             )
         }
@@ -555,7 +561,6 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
                     pi, if (index == 0) "herhaling:cd" else "herhaling:bb", "herhaling",
                     parent = if (index == 0) rootPi else pis[index - 1],
                     callerActivityId = "HerhaalCallActivity",
-                    callerProcessDefinitionId = if (index == 0) "bijstand-process:1" else "herhaling:bb",
                 )
             )
         }
@@ -574,15 +579,12 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
             Node(
                 uitvoerenPi, "bijstand-uitvoeren:cd", "bijstand-uitvoeren",
                 parent = rootPi, callerActivityId = "UitvoerenCallActivity",
-                callerProcessDefinitionId = "bijstand-process:1",
             )
         )
         running(
             Node(
                 besluitPi, "bijstand-besluit:cd", "bijstand-besluit",
                 parent = uitvoerenPi, callerActivityId = "BesluitCallActivity",
-                // the caller has already been moved onto the block's deployment by the time it is read
-                callerProcessDefinitionId = "bijstand-uitvoeren:bb",
             )
         )
         declares("bijstand-process:1", "UitvoerenCallActivity", "bijstand-uitvoeren", "1.0.0")
@@ -604,21 +606,15 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
 
     private fun running(node: Node) {
         nodes += node
-
-        val processDefinition = mock<ProcessDefinition>()
-        whenever(processDefinition.key).thenReturn(node.processDefinitionKey)
-        whenever(processDefinition.name).thenReturn(bpmnNameOf(node.processDefinitionKey))
-        whenever(repositoryService.getProcessDefinition(node.processDefinitionId)).thenReturn(processDefinition)
-        val idQuery = mock<ProcessDefinitionQuery>()
-        whenever(idQuery.singleResult()).thenReturn(processDefinition)
-        whenever(processDefinitionQuery.processDefinitionId(node.processDefinitionId)).thenReturn(idQuery)
+        deployed(node.processDefinitionId, node.processDefinitionKey)
 
         val execution = mock<OperatonExecution>()
         if (node.parent != null) {
             val superExecution = mock<OperatonExecution>()
-            whenever(superExecution.id).thenReturn("${node.parent}-callactivity-execution")
-            whenever(superExecution.activityId).thenReturn(node.callerActivityId)
-            whenever(superExecution.getProcessDefinitionId()).thenReturn(node.callerProcessDefinitionId)
+            val superExecutionId = "${node.parent}-callactivity-execution"
+            whenever(superExecution.id).thenReturn(superExecutionId)
+            activityOfExecution[superExecutionId] = node.callerActivityId
+            whenever(superExecution.getProcessInstanceId()).thenReturn(node.parent)
             whenever(execution.superExecution).thenReturn(superExecution)
         } else {
             whenever(execution.superExecution).thenReturn(null)
@@ -662,12 +658,24 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         )
     }
 
+    /** The engine's view of a deployed definition, by id — running and migration targets alike. */
+    private fun deployed(processDefinitionId: String, processDefinitionKey: String) {
+        val processDefinition = mock<ProcessDefinition>()
+        whenever(processDefinition.key).thenReturn(processDefinitionKey)
+        whenever(processDefinition.name).thenReturn(bpmnNameOf(processDefinitionKey))
+        whenever(repositoryService.getProcessDefinition(processDefinitionId)).thenReturn(processDefinition)
+        val idQuery = mock<ProcessDefinitionQuery>()
+        whenever(idQuery.singleResult()).thenReturn(processDefinition)
+        whenever(processDefinitionQuery.processDefinitionId(processDefinitionId)).thenReturn(idQuery)
+    }
+
     private fun deploys(
         blockKey: String,
         blockVersionTag: String,
         processDefinitionKey: String,
         processDefinitionId: String,
     ) {
+        deployed(processDefinitionId, processDefinitionKey)
         val definition = mock<ProcessDefinitionBuildingBlockDefinition>(defaultAnswer = RETURNS_DEEP_STUBS)
         whenever(definition.processDefinitionKey).thenReturn(processDefinitionKey)
         whenever(definition.main).thenReturn(true)
@@ -727,6 +735,36 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         }
     }
 
+    private fun stubExecutionQueries() {
+        whenever(runtimeService.createExecutionQuery()).thenAnswer {
+            val query = mock<ExecutionQuery>()
+            var executionId: String? = null
+            whenever(query.executionId(any())).thenAnswer { i -> executionId = i.getArgument(0); query }
+            whenever(query.singleResult()).thenAnswer {
+                executionId?.takeIf { it in activityOfExecution }?.let { id ->
+                    mock<ExecutionEntity>().also { whenever(it.activityId).thenReturn(activityOfExecution[id]) }
+                }
+            }
+            query
+        }
+    }
+
+    /** As the engine does: a migrated instance runs its target from then on — what its children's caller lookup reads. */
+    private fun stubMigrationExecution() {
+        whenever(runtimeService.newMigration(any())).thenAnswer {
+            val builder = mock<MigrationPlanExecutionBuilder>(defaultAnswer = RETURNS_SELF)
+            whenever(builder.processInstanceIds(any<List<String>>())).thenAnswer { invocation ->
+                // Read off the call, not stubbed: deep stubs keep `createMigrationPlan(..)` verifiable.
+                val targetDefinitionId = mockingDetails(runtimeService).invocations
+                    .last { it.method.name == "createMigrationPlan" }
+                    .arguments[1] as String
+                invocation.getArgument<List<String>>(0).forEach { migratedTo[it] = targetDefinitionId }
+                builder
+            }
+            builder
+        }
+    }
+
     private fun matching(filters: Map<String, String>): List<ProcessInstance> {
         val matched = when {
             // every node in this tree carries the case document id, as an inherited business key does
@@ -748,7 +786,8 @@ class AddBuildingBlockMigrationComponentExecutorAdoptionTest {
         return matched.map { node ->
             val instance = mock<ProcessInstance>()
             whenever(instance.processInstanceId).thenReturn(node.processInstanceId)
-            whenever(instance.processDefinitionId).thenReturn(node.processDefinitionId)
+            whenever(instance.processDefinitionId)
+                .thenAnswer { migratedTo[node.processInstanceId] ?: node.processDefinitionId }
             instance
         }
     }

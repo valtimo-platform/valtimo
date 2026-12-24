@@ -1,0 +1,13 @@
+{
+    "$id": "gbm-bouwsteen-a.schema",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Bouwsteen A",
+    "type": "object",
+    "properties": {
+        "onderwerp": { "type": "string" },
+        "beoordelingB1": { "type": "string" },
+        "beoordelingB2": { "type": "string" },
+        "bStatus": { "type": "string" },
+        "migratedFrom": { "type": "string" }
+    }
+}

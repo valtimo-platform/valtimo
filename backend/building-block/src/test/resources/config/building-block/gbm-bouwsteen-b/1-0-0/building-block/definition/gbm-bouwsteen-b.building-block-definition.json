@@ -1,0 +1,7 @@
+{
+    "key": "gbm-bouwsteen-b",
+    "name": "Bouwsteen B",
+    "description": "Proces B uit geneste-bouwsteen-migratie 1.0.0, met de gewone subprocessen B1 en B2.",
+    "versionTag": "1.0.0",
+    "final": false
+}
