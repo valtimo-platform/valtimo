@@ -18,6 +18,8 @@ package com.ritense.document.importer
 
 import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
+import com.ritense.dataprovider.service.DataProviderService
+import com.ritense.document.domain.search.FixedDropdownValues
 import com.ritense.document.domain.search.SearchConfigurationDto
 import com.ritense.document.exception.SearchFieldConfigurationDeploymentException
 import com.ritense.document.service.SearchFieldService
@@ -41,7 +43,11 @@ class SearchFieldImporter(
     private val resourceLoader: ResourceLoader,
     private val searchFieldService: SearchFieldService,
     private val objectMapper: ObjectMapper,
+    dataProviderService: DataProviderService,
 ) : Importer {
+
+    private val fixedDropdownValues = FixedDropdownValues(dataProviderService)
+
     override fun type() = SEARCH
 
     override fun dependsOn() = setOf(DOCUMENT_DEFINITION)
@@ -75,6 +81,9 @@ class SearchFieldImporter(
                 searchFieldService.deleteSearchFields(caseDefinitionId.key)
                 val searchConfigurationFields = searchConfiguration.toEntity(caseDefinitionId.key)
                 searchFieldService.createSearchConfiguration(searchConfigurationFields, caseDefinitionId)
+                searchConfiguration.searchFields
+                    .filter { fixedDropdownValues.isFixed(it.dropdownDataProvider) && it.dropdownValues != null }
+                    .forEach { fixedDropdownValues.save(caseDefinitionId.key, it.key, it.dropdownValues) }
                 logger.info(
                     "Deployed search configuration for case - {}",
                     caseDefinitionId.key

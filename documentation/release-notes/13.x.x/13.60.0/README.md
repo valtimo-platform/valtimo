@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Case management | Exporting a case definition now includes the fixed options of dropdown search fields, and importing it restores them. |

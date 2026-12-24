@@ -18,6 +18,7 @@ package com.ritense.document.autoconfigure;
 
 import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.AuthorizationService;
+import com.ritense.dataprovider.service.DataProviderService;
 import com.ritense.document.exporter.SearchFieldExporter;
 import com.ritense.document.importer.SearchFieldImporter;
 import com.ritense.document.repository.DocumentRepository;
@@ -47,9 +48,10 @@ public class SearchFieldAutoConfiguration {
     @ConditionalOnMissingBean(SearchFieldExporter.class)
     public SearchFieldExporter searchFieldExporter(
         final SearchFieldService searchFieldService,
-        ObjectMapper objectMapper
+        ObjectMapper objectMapper,
+        DataProviderService dataProviderService
     ) {
-        return new SearchFieldExporter(objectMapper, searchFieldService);
+        return new SearchFieldExporter(objectMapper, searchFieldService, dataProviderService);
     }
 
     @Bean
@@ -57,9 +59,10 @@ public class SearchFieldAutoConfiguration {
     public SearchFieldImporter searchFieldImporter(
         ResourceLoader resourceLoader,
         SearchFieldService searchFieldService,
-        ObjectMapper objectMapper
+        ObjectMapper objectMapper,
+        DataProviderService dataProviderService
     ) {
-        return new SearchFieldImporter(resourceLoader, searchFieldService, objectMapper);
+        return new SearchFieldImporter(resourceLoader, searchFieldService, objectMapper, dataProviderService);
     }
 
     @Bean

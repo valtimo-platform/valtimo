@@ -23,6 +23,7 @@ import com.ritense.document.domain.impl.searchfield.SearchFieldFieldType;
 import com.ritense.document.domain.impl.searchfield.SearchFieldId;
 import com.ritense.document.domain.impl.searchfield.SearchFieldMatchType;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 public class SearchConfigurationDto {
@@ -57,6 +58,7 @@ public class SearchConfigurationDto {
         private SearchFieldMatchType matchType;
         private String dropdownDataProvider;
         private String title;
+        private Map<String, String> dropdownValues;
 
         public SearchConfigurationFieldJson() {
             // Empty constructor needed for Jackson
@@ -122,6 +124,14 @@ public class SearchConfigurationDto {
 
         public void setTitle(String title) {
             this.title = title;
+        }
+
+        public Map<String, String> getDropdownValues() {
+            return dropdownValues;
+        }
+
+        public void setDropdownValues(Map<String, String> dropdownValues) {
+            this.dropdownValues = dropdownValues;
         }
     }
 
