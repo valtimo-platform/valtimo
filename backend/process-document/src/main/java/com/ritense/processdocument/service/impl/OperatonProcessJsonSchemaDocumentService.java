@@ -19,7 +19,9 @@ package com.ritense.processdocument.service.impl;
 import com.ritense.authorization.Action;
 import com.ritense.authorization.AuthorizationContext;
 import com.ritense.authorization.AuthorizationService;
+import com.ritense.authorization.request.AuthorizationResourceContext;
 import com.ritense.authorization.request.EntityAuthorizationRequest;
+import com.ritense.authorization.request.RelatedEntityAuthorizationRequest;
 import com.ritense.document.domain.Document;
 import com.ritense.document.domain.impl.JsonSchemaDocument;
 import com.ritense.document.domain.impl.JsonSchemaDocumentId;
@@ -55,6 +57,9 @@ import com.ritense.processdocument.service.result.StartProcessForDocumentResult;
 import com.ritense.valtimo.contract.document.CaseDocumentResolver;
 import com.ritense.valtimo.contract.result.FunctionResult;
 import com.ritense.valtimo.contract.result.OperationError;
+import com.ritense.valtimo.operaton.authorization.OperatonExecutionActionProvider;
+import com.ritense.valtimo.operaton.domain.OperatonExecution;
+import com.ritense.valtimo.operaton.domain.OperatonProcessDefinition;
 import com.ritense.valtimo.operaton.domain.OperatonTask;
 import com.ritense.valtimo.operaton.domain.ProcessInstanceWithDefinition;
 import com.ritense.valtimo.service.OperatonProcessService;
@@ -69,7 +74,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static com.ritense.authorization.AuthorizationContext.runWithoutAuthorization;
 import static com.ritense.document.service.JsonSchemaDocumentActionProvider.CREATE;
-import static com.ritense.document.service.JsonSchemaDocumentActionProvider.MODIFY;
 import static com.ritense.document.service.JsonSchemaDocumentActionProvider.VIEW;
 import static com.ritense.valtimo.operaton.authorization.OperatonTaskActionProvider.COMPLETE;
 
@@ -276,22 +280,17 @@ public class OperatonProcessJsonSchemaDocumentService implements ProcessDocument
         final ModifyDocumentAndStartProcessRequest request
     ) {
         try {
-            //Part 1 Modify document
-            final var modifyDocumentResult = runWithoutAuthorization(
-                () -> documentService.modifyDocument(request.modifyDocumentRequest()));
+            final var originalDocument = runWithoutAuthorization(
+                () -> documentService.get(request.modifyDocumentRequest().documentId()));
+            requireStartProcessPermission(request.processDefinitionId(), request.processDefinitionKey(), originalDocument);
+
+            //Part 1 Modify document; checks MODIFY on the unmodified document
+            final var modifyDocumentResult = documentService.modifyDocument(request.modifyDocumentRequest());
 
             if (modifyDocumentResult.resultingDocument().isEmpty()) {
                 return new ModifyDocumentAndStartProcessResultFailed(modifyDocumentResult.errors());
             }
             final var document = modifyDocumentResult.resultingDocument().orElseThrow();
-
-            authorizationService.requirePermission(
-                new EntityAuthorizationRequest<>(
-                    JsonSchemaDocument.class,
-                    MODIFY,
-                    document
-                )
-            );
 
             request.doAdditionalModifications(document);
 
@@ -460,6 +459,26 @@ public class OperatonProcessJsonSchemaDocumentService implements ProcessDocument
      * directly. Otherwise the definition is resolved from its key and the document's blueprint, which
      * cannot tell versions of a blueprint-owned process apart.
      */
+    private void requireStartProcessPermission(
+        @Nullable String processDefinitionId,
+        String processDefinitionKey,
+        JsonSchemaDocument document
+    ) {
+        final var definitionId = processDefinitionId != null
+            ? processDefinitionId
+            : operatonProcessService
+                .findProcessDefinitionToStart(processDefinitionKey, document.definitionId().asBlueprintId())
+                .getId();
+        authorizationService.requirePermission(
+            new RelatedEntityAuthorizationRequest<>(
+                OperatonExecution.class,
+                OperatonExecutionActionProvider.CREATE,
+                OperatonProcessDefinition.class,
+                definitionId
+            ).withContext(new AuthorizationResourceContext<>(JsonSchemaDocument.class, document))
+        );
+    }
+
     private ProcessInstanceWithDefinition startProcess(
         @Nullable String processDefinitionId,
         Document document,

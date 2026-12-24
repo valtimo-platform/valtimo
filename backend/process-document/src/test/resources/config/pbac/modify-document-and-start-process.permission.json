@@ -1,0 +1,30 @@
+{
+    "changesetId": "modify-document-and-start-process-permissions-v1",
+    "permissions": [
+        {
+            "resourceType": "com.ritense.document.domain.impl.JsonSchemaDocument",
+            "action": "modify",
+            "roleKey": "ROLE_CASE_MODIFIER"
+        },
+        {
+            "resourceType": "com.ritense.document.domain.impl.JsonSchemaDocument",
+            "action": "modify",
+            "roleKey": "ROLE_EDITABLE_CASE_MODIFIER",
+            "conditions": [
+                {
+                    "type": "expression",
+                    "field": "content.content",
+                    "path": "$.street",
+                    "operator": "==",
+                    "value": "editable",
+                    "clazz": "java.lang.String"
+                }
+            ]
+        },
+        {
+            "resourceType": "com.ritense.valtimo.operaton.domain.OperatonExecution",
+            "action": "create",
+            "roleKey": "ROLE_PROCESS_STARTER"
+        }
+    ]
+}

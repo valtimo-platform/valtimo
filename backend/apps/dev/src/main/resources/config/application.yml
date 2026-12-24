@@ -204,6 +204,7 @@ valtimo:
         allowed-host-origins:
             - http://localhost:8090
             - http://localhost:8095
+            - http://localhost:7500
 
     notificaties-api:
         processing:
