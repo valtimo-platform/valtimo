@@ -1,0 +1,53 @@
+{
+    "display": "form",
+    "components": [
+        {
+            "key": "html",
+            "type": "htmlelement",
+            "input": false,
+            "label": "HTML",
+            "content": "Kies wat je wilt doen met deze zaak.",
+            "refreshOnChange": false
+        },
+        {
+            "key": "actie",
+            "type": "radio",
+            "input": true,
+            "label": "Actie",
+            "values": [
+                {
+                    "label": "Zaakstatus zetten",
+                    "value": "status"
+                },
+                {
+                    "label": "Zet substatus",
+                    "value": "zet-substatus"
+                },
+                {
+                    "label": "Zelf substatus kiezen en vullen",
+                    "value": "fill-substatus"
+                },
+                {
+                    "label": "Huidige status tonen",
+                    "value": "show-status"
+                }
+            ],
+            "validate": {
+                "required": true
+            },
+            "attributes": {
+                "data-testid": "choose-action-actie"
+            },
+            "properties": {
+                "sourceKey": "pv:zaakActie"
+            }
+        },
+        {
+            "key": "submit",
+            "type": "button",
+            "input": true,
+            "label": "Submit",
+            "disableOnInvalid": true
+        }
+    ]
+}

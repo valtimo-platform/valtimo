@@ -42,6 +42,7 @@ import {GetZaakInformatieobjectenComponent} from './components/get-zaak-informat
 import {CreateZaakNotitieConfigurationComponent} from './components/create-zaaknotitie/create-zaaknotitie-configuration.component';
 import {PatchZaakNotitieConfigurationComponent} from './components/patch-zaaknotitie/patch-zaaknotitie-configuration.component';
 import {DeleteZaakResultatenConfigurationComponent} from './components/delete-zaak-resultaten/delete-zaak-resultaten-configuration.component';
+import {SetZaakSubstatusConfigurationComponent} from './components/set-zaak-substatus/set-zaak-substatus-configuration.component';
 
 const zakenApiPluginSpecification: PluginSpecification = {
   pluginId: 'zakenapi',
@@ -73,6 +74,7 @@ const zakenApiPluginSpecification: PluginSpecification = {
     'get-zaakbesluiten': GetZaakbesluitenConfigurationComponent,
     'create-zaaknotitie': CreateZaakNotitieConfigurationComponent,
     'patch-zaaknotitie': PatchZaakNotitieConfigurationComponent,
+    'set-zaak-substatus': SetZaakSubstatusConfigurationComponent,
   },
   pluginTranslations: {
     nl: {
@@ -127,6 +129,7 @@ const zakenApiPluginSpecification: PluginSpecification = {
       now: 'Huidige datum/tijd gebruiken',
       text: 'Tekst',
       selection: 'Selectie',
+      datetime: 'Datum/tijd',
       'create-natuurlijk-persoon-zaak-rol': 'Zaakrol aanmaken - Natuurlijk persoon',
       'create-niet-natuurlijk-persoon-zaak-rol': 'Zaakrol aanmaken - Niet-natuurlijk persoon',
       'create-medewerker-zaak-rol': 'Zaakrol aanmaken - Medewerker',
@@ -343,6 +346,23 @@ const zakenApiPluginSpecification: PluginSpecification = {
         'Minimaal &eacute;&eacute;n van de volgende velden moet worden ingevuld als identificatie voor de organisatorische eenheid:<br/>- Identificatie<br/>- Naam',
       createZaakrolVestigingIdentifierFieldsInformation:
         'Minimaal &eacute;&eacute;n van de volgende velden moet worden ingevuld als identificatie voor de vestiging:<br/>- Vestigingsnummer<br/>- Handelsnaam<br/>- KVK-nummer',
+      'set-zaak-substatus': 'Sub status zetten',
+      substatusOmschrijvingTooltip:
+        'Toelichting op de substatus (maximaal 80 tekens). Dit veld ondersteunt procesvariabelen en documentwaarden, bijvoorbeeld pv:variabele of doc:/pad/naar/veld.',
+      doelgroep: 'Doelgroep',
+      doelgroepTooltip:
+        '(Optioneel) Voor wie de substatus zichtbaar is: betrokkenen of intern. Standaard: betrokkenen.',
+      tijdstip: 'Tijdstip',
+      tijdstipInputType: 'Invoertype tijdstip',
+      tijdstipTooltip:
+        '(Optioneel) Het tijdstip waarop de substatus is verkregen, in ISO 8601-formaat. Dit veld ondersteunt ook procesvariabelen. Standaard: het huidige tijdstip.',
+      tijdstipInFutureError:
+        'Het opgegeven tijdstip ligt in de toekomst. Kies een tijdstip dat niet in de toekomst ligt.',
+      tijdstipInPastWarning:
+        'Het opgegeven tijdstip ligt in het verleden. Controleer of dit de bedoeling is.',
+      substatusStatusUrl: 'Status-URL',
+      substatusStatusUrlTooltip:
+        '(Optioneel) URL-referentie naar de hoofdstatus waaronder de substatus wordt aangemaakt. Standaard: de huidige status van de zaak.',
     },
     en: {
       title: 'Zaken API',
@@ -396,6 +416,7 @@ const zakenApiPluginSpecification: PluginSpecification = {
       now: 'Use current date/time',
       text: 'Text',
       selection: 'Selection',
+      datetime: 'Date/time',
       'create-natuurlijk-persoon-zaak-rol': 'Create Zaakrol - natural person',
       'create-niet-natuurlijk-persoon-zaak-rol': 'Create Zaakrol - not a natural person',
       'create-medewerker-zaak-rol': 'Create Zaakrol - Employee',
@@ -612,6 +633,22 @@ const zakenApiPluginSpecification: PluginSpecification = {
         'At least one of the following fields must be completed to identify the organizational unit:<br/>- Identification<br/>- Name',
       createZaakrolVestigingIdentifierFieldsInformation:
         'At least one of the following fields must be completed to identify the branch:<br/>- Branch number<br/>- Trade name<br/>- Chamber of Commerce number',
+      'set-zaak-substatus': 'Set zaak substatus',
+      substatusOmschrijvingTooltip:
+        'Explanation of the substatus (maximum 80 characters). This field supports process variables and document values, for example pv:variable or doc:/path/to/field.',
+      doelgroep: 'Target audience',
+      doelgroepTooltip:
+        '(Optional) Who can see the substatus: betrokkenen (involved parties) or intern. Default: betrokkenen.',
+      tijdstip: 'Timestamp',
+      tijdstipInputType: 'Input type timestamp',
+      tijdstipTooltip:
+        '(Optional) The moment the substatus was acquired, in ISO 8601 format. This field also supports process variables. Default: the current moment.',
+      tijdstipInFutureError:
+        'The given timestamp is in the future. Choose a timestamp that is not in the future.',
+      tijdstipInPastWarning: 'The given timestamp is in the past. Check whether this is intended.',
+      substatusStatusUrl: 'Status URL',
+      substatusStatusUrlTooltip:
+        '(Optional) URL reference to the main status under which the substatus is created. Default: the current status of the zaak.',
     },
   },
 };

@@ -1,0 +1,46 @@
+{
+    "display": "form",
+    "components": [
+        {
+            "key": "html",
+            "type": "htmlelement",
+            "input": false,
+            "label": "HTML",
+            "content": "Dit is de huidige status van de zaak.",
+            "refreshOnChange": false
+        },
+        {
+            "key": "omschrijving",
+            "type": "textfield",
+            "input": true,
+            "label": "Status",
+            "disabled": true,
+            "attributes": {
+                "data-testid": "handle-status-show-status-omschrijving"
+            },
+            "properties": {
+                "sourceKey": "zaakstatus:omschrijving"
+            }
+        },
+        {
+            "key": "statustekst",
+            "type": "textarea",
+            "input": true,
+            "label": "Statustekst",
+            "disabled": true,
+            "attributes": {
+                "data-testid": "handle-status-show-status-statustekst"
+            },
+            "properties": {
+                "sourceKey": "zaakstatus:statustekst"
+            }
+        },
+        {
+            "key": "submit",
+            "type": "button",
+            "input": true,
+            "label": "Submit",
+            "disableOnInvalid": true
+        }
+    ]
+}

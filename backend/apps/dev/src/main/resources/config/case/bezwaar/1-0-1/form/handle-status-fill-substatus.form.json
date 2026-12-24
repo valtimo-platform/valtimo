@@ -1,0 +1,157 @@
+{
+    "display": "form",
+    "components": [
+        {
+            "key": "html",
+            "type": "htmlelement",
+            "input": false,
+            "label": "HTML",
+            "content": "Vul de gegevens in voor de substatus die aan de zojuist gezette zaakstatus wordt toegevoegd.",
+            "refreshOnChange": false
+        },
+        {
+            "key": "omschrijving",
+            "type": "textarea",
+            "input": true,
+            "label": "Omschrijving",
+            "description": "Maximaal 80 tekens.",
+            "validate": {
+                "required": true,
+                "maxLength": 80
+            },
+            "attributes": {
+                "data-testid": "fill-substatus-omschrijving"
+            },
+            "properties": {
+                "sourceKey": "pv:substatusOmschrijving"
+            }
+        },
+        {
+            "key": "doelgroep",
+            "type": "select",
+            "input": true,
+            "label": "Doelgroep",
+            "description": "Leeg laten voor de standaardwaarde: betrokkenen.",
+            "widget": "choicesjs",
+            "dataSrc": "values",
+            "data": {
+                "values": [
+                    {
+                        "label": "Standaard (betrokkenen)",
+                        "value": ""
+                    },
+                    {
+                        "label": "Betrokkenen",
+                        "value": "betrokkenen"
+                    },
+                    {
+                        "label": "Intern",
+                        "value": "intern"
+                    }
+                ]
+            },
+            "defaultValue": "",
+            "validate": {
+                "required": false
+            },
+            "attributes": {
+                "data-testid": "fill-substatus-doelgroep"
+            },
+            "properties": {
+                "sourceKey": "pv:substatusDoelgroep"
+            }
+        },
+        {
+            "key": "tijdstip",
+            "type": "datetime",
+            "input": true,
+            "label": "Tijdstip",
+            "description": "Optioneel. Leeg laten voor het huidige tijdstip.",
+            "format": "yyyy-MM-dd hh:mm a",
+            "enableDate": true,
+            "enableTime": true,
+            "datePicker": {
+                "disableWeekdays": false,
+                "disableWeekends": false,
+                "minDate": null,
+                "maxDate": "moment()"
+            },
+            "timePicker": {
+                "hourStep": 1,
+                "minuteStep": 1,
+                "showMeridian": false
+            },
+            "validate": {
+                "required": false
+            },
+            "attributes": {
+                "data-testid": "fill-substatus-tijdstip"
+            },
+            "properties": {
+                "sourceKey": "pv:substatusTijdstip"
+            }
+        },
+        {
+            "key": "statusUrl",
+            "data": {
+                "custom": "values = data['statusTypenContainer'];"
+            },
+            "type": "select",
+            "input": true,
+            "label": "Status-URL",
+            "description": "Optioneel. Hergebruikt dezelfde lijst als de Zaakstatus-stap, dus deze keuzes zijn eigenlijk statustype-URL's, geen status-URL's. Laat leeg om de huidige status van de zaak te gebruiken voor de substatus.",
+            "idPath": "url",
+            "widget": "choicesjs",
+            "dataSrc": "custom",
+            "template": "<span>{{ item.name }}</span>",
+            "valueProperty": "url",
+            "validate": {
+                "required": false
+            },
+            "attributes": {
+                "data-testid": "fill-substatus-statusUrl"
+            },
+            "properties": {
+                "sourceKey": "pv:substatusStatusUrl"
+            }
+        },
+        {
+            "key": "resultProcessVariable",
+            "type": "textarea",
+            "input": true,
+            "label": "Resultaat procesvariabele",
+            "description": "Maximaal 80 tekens.",
+            "validate": {
+                "required": true,
+                "maxLength": 80
+            },
+            "attributes": {
+                "data-testid": "fill-substatus-resultProcessVariable"
+            },
+            "properties": {
+                "sourceKey": "pv:resultProcessVariable"
+            },
+            "defaultValue": "substatusUrl"
+        },
+        {
+            "label": "Status typen container",
+            "persistent": "client-only",
+            "key": "statusTypenContainer",
+            "properties": {
+                "sourceKey": "pv:statusTypen"
+            },
+            "attributes": {
+                "data-testid": "fill-substatus-statusTypenContainer"
+            },
+            "type": "hidden",
+            "input": true
+        },
+        {
+            "key": "submit",
+            "type": "button",
+            "input": true,
+            "label": "Submit",
+            "disableOnInvalid": true
+        }
+    ]
+}

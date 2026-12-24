@@ -33,7 +33,6 @@ import com.ritense.plugin.annotation.PluginActionProperty
 import com.ritense.plugin.annotation.PluginProperty
 import com.ritense.plugin.domain.PluginDependency
 import com.ritense.plugin.service.PluginService
-import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
 import com.ritense.processdocument.helper.GetJsonSchemaDocumentHelper.getJsonSchemaDocumentId
 import com.ritense.processlink.domain.ActivityTypeWithEventName.SERVICE_TASK_START
 import com.ritense.resource.service.TemporaryResourceStorageService
@@ -51,7 +50,10 @@ import com.ritense.zakenapi.domain.CreateZaakNotitieRequest
 import com.ritense.zakenapi.domain.CreateZaakRequest
 import com.ritense.zakenapi.domain.CreateZaakResultaatRequest
 import com.ritense.zakenapi.domain.CreateZaakStatusRequest
+import com.ritense.zakenapi.domain.CreateZaakStatusResponse
+import com.ritense.zakenapi.domain.CreateZaakSubstatusRequest
 import com.ritense.zakenapi.domain.CreateZaakeigenschapRequest
+import com.ritense.zakenapi.domain.Doelgroep
 import com.ritense.zakenapi.domain.Geometry
 import com.ritense.zakenapi.domain.GeometryType
 import com.ritense.zakenapi.domain.Kenmerk
@@ -112,6 +114,7 @@ import org.springframework.transaction.support.TransactionTemplate
 import java.net.URI
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit.DAYS
 import java.util.UUID
@@ -1023,18 +1026,101 @@ class ZakenApiPlugin(
                 ZonedDateTime.parse(datumStatusGezet).toLocalDateTime()
             }
 
-            client.createZaakStatus(
+            createZaakStatus(zaakUrl, statustypeUrl, convertedDatumStatusGezet, statustoelichting)
+        }
+    }
+
+    fun createZaakStatus(
+        zaakUrl: URI,
+        statustypeUrl: URI,
+        datumStatusGezet: LocalDateTime? = null,
+        statustoelichting: String? = null,
+    ): CreateZaakStatusResponse {
+        val status = client.createZaakStatus(
+            authenticationPluginConfiguration,
+            url,
+            CreateZaakStatusRequest(
+                zaak = zaakUrl,
+                statustype = statustypeUrl,
+                datumStatusGezet = datumStatusGezet ?: LocalDateTime.now().minusSeconds(5),
+                statustoelichting = statustoelichting,
+            )
+        )
+
+        logger.info { "Zaak status with type URL '$statustypeUrl' set successfully for zaak with URL '$zaakUrl'" }
+        return status
+    }
+
+    @PluginAction(
+        key = "set-zaak-substatus",
+        title = "Sub status zetten",
+        description = "Creates a substatus for the (huidige) status of a zaak",
+        activityTypes = [SERVICE_TASK_START]
+    )
+    fun setZaakSubstatus(
+        execution: DelegateExecution,
+        @PluginActionProperty omschrijving: String,
+        @PluginActionProperty doelgroep: String? = null,
+        @PluginActionProperty tijdstip: String? = null,
+        @PluginActionProperty statusUrl: String? = null,
+        @PluginActionProperty resultProcessVariable: String? = null,
+    ) {
+        val documentId = execution.getJsonSchemaDocumentId()
+        val zaakUrl = zaakUrlProvider.getZaakUrl(documentId)
+
+        withLoggingContext(
+            LoggingConstants.ZAKEN_API.ZAAK to zaakUrl.toString(),
+        ) {
+            logger.debug { "Setting zaak substatus for zaak with URL '$zaakUrl' and document with id '$documentId'" }
+
+            val currentStatus = getZaakStatus(zaakUrl)
+            val desiredStatustype = statusUrl?.takeIf { it.isNotBlank() }?.let { URI(it) }
+
+            val resolvedStatusUrl = if (desiredStatustype == null) {
+                requireNotNull(currentStatus) { "Zaak '$zaakUrl' has no status and no 'statusUrl' was provided" }.url
+            } else if (currentStatus != null && currentStatus.statustype == desiredStatustype) {
+                currentStatus.url
+            } else {
+                val existingStatus = getZaakStatussen(zaakUrl)
+                    .filter { it.statustype == desiredStatustype }
+                    .maxByOrNull { it.datumStatusGezet }
+
+                requireNotNull(existingStatus) {
+                    logger.error {
+                        "Zaak substatus statusUrl '$desiredStatustype' does not match an existing status for zaak with URL '$zaakUrl'"
+                    }
+                    "Zaak '$zaakUrl' has no existing status for statustype '$desiredStatustype'"
+                }.url
+            }
+
+            val convertedTijdstip = tijdstip?.takeIf { it.isNotBlank() }?.let {
+                // Normalize to the server's zone instead of dropping the offset, so a tijdstip
+                // sent in a different zone (e.g. the frontend's UTC 'Z') isn't read as that wall clock time.
+                ZonedDateTime.parse(it).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()
+            } ?: LocalDateTime.now().minusSeconds(5)
+
+            require(!convertedTijdstip.isAfter(LocalDateTime.now())) {
+                logger.error { "Zaak substatus tijdstip '$convertedTijdstip' is in the future for zaak with URL '$zaakUrl'" }
+                "Tijdstip '$convertedTijdstip' must be in the past or present"
+            }
+
+            val substatus = client.createZaakSubstatus(
                 authenticationPluginConfiguration,
                 url,
-                CreateZaakStatusRequest(
+                CreateZaakSubstatusRequest(
                     zaak = zaakUrl,
-                    statustype = statustypeUrl,
-                    datumStatusGezet = convertedDatumStatusGezet ?: LocalDateTime.now().minusSeconds(5),
-                    statustoelichting = statustoelichting,
+                    status = resolvedStatusUrl,
+                    omschrijving = omschrijving.take(80),
+                    tijdstip = convertedTijdstip,
+                    doelgroep = Doelgroep.create(doelgroep) ?: Doelgroep.BETROKKENEN,
                 )
             )
 
-            logger.info { "Zaak status with type URL '$statustypeUrl' set successfully for zaak with URL '$zaakUrl'" }
+            resultProcessVariable?.let {
+                execution.setVariable(it, substatus.url.toString())
+            }
+
+            logger.info { "Zaak substatus with URL '${substatus.url}' created for zaak with URL '$zaakUrl'" }
         }
     }
 
