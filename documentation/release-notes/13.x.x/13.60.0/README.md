@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| IKO | A required search field of type number no longer keeps the search button disabled after a value is entered. |
