@@ -19,6 +19,7 @@ package com.ritense.audit.repository.impl;
 import com.ritense.audit.domain.AuditRecord;
 import com.ritense.audit.repository.AuditRecordRepository;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -55,6 +56,19 @@ public interface MySqlAuditRecordRepository extends AuditRecordRepository<AuditR
     Page<AuditRecord> findByEventAndDocumentId(
         List<String> eventTypes,
         UUID documentId,
+        Pageable pageable
+    );
+
+    @Query(" SELECT  ar " +
+        "    FROM    AuditRecord ar " +
+        "    WHERE   (className IN (:eventTypes) AND documentId = :documentId) " +
+        "    OR      (className IN (:relatedEventTypes) AND documentId IN (:relatedDocumentIds)) " +
+        "    ORDER BY ar.metaData.occurredOn DESC")
+    Page<AuditRecord> findByEventAndDocumentIdIncludingRelatedDocuments(
+        List<String> eventTypes,
+        UUID documentId,
+        List<String> relatedEventTypes,
+        Collection<UUID> relatedDocumentIds,
         Pageable pageable
     );
 
