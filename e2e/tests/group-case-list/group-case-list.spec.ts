@@ -356,6 +356,7 @@ test.describe('Group case list', () => {
         await expect(listPage.list.rows).toHaveCount(0);
 
         await listPage.searchFor('name', name('B2'));
+        await expect(listPage.list.rows).toHaveCount(1);
         // Only column, so cell 1 (0 is the selection checkbox)
         expect(await listPage.columnValues(1)).toEqual([name('B2')]);
       } finally {
