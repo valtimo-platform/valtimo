@@ -3,24 +3,23 @@
     "components": [
         {
             "key": "pv:zaakeigenschap-actie",
-            "type": "select",
+            "type": "radio",
             "input": true,
             "label": "Zaak eigenschap actie",
-            "data": {
-                "values": [
-                    {
-                        "label": "Maak nieuwe eigenschap aan",
-                        "value": "MAAK_NIEUWE_EIGENSCHAP_AAN"
-                    },
-                    {
-                        "label": "Zoek zaakeigenschappen",
-                        "value": "ZOEK_ZAAKEIGENSCHAPPEN"
-                    }
-
-                ]
-            },
-            "tableView": true,
-            "defaultValue": "ZOEK_ZAAKEIGENSCHAPPEN",
+            "values": [
+                {
+                    "label": "Maak nieuwe eigenschap aan",
+                    "value": "MAAK_NIEUWE_EIGENSCHAP_AAN"
+                },
+                {
+                    "label": "Zoek zaakeigenschappen formulier",
+                    "value": "ZOEK_ZAAKEIGENSCHAPPEN_FORMULIER"
+                },
+                {
+                    "label": "Zoek zaakeigenschappen preset",
+                    "value": "ZOEK_ZAAKEIGENSCHAPPEN_PRESET"
+                }
+            ],
             "validate": {
                 "required": true
             },

@@ -18,7 +18,13 @@ import {NgModule} from '@angular/core';
 import {CatalogiApiConfigurationComponent} from './components/catalogi-api-configuration/catalogi-api-configuration.component';
 import {CommonModule} from '@angular/common';
 import {PluginTranslatePipeModule} from '../../pipes';
-import {FormModule, InputModule, ParagraphModule, SelectModule} from '@valtimo/components';
+import {
+  DatePickerModule,
+  FormModule,
+  InputModule,
+  ParagraphModule,
+  SelectModule,
+} from '@valtimo/components';
 import {GetStatustypenConfigurationComponent} from './components/get-statustypen/get-statustypen-configuration.component';
 import {GetStatustypeConfigurationComponent} from './components/get-statustype/get-statustype-configuration.component';
 import {GetBesluittypeConfigurationComponent} from './components/get-besluittype/get-besluittype-configuration.component';
@@ -53,6 +59,7 @@ import {GetRoltypeConfigurationComponent} from './components/get-roltype/get-rol
     InputModule,
     SelectModule,
     ParagraphModule,
+    DatePickerModule,
   ],
   exports: [
     CatalogiApiConfigurationComponent,

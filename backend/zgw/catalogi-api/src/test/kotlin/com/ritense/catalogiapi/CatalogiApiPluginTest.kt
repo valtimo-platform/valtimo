@@ -1057,8 +1057,6 @@ internal class CatalogiApiPluginTest : BaseTest() {
                         zaaktypeIdentificatie = "ZAAKTYPE-1",
                         datumGeldigheid = datumGeldigheid,
                         status = ZaakTypePublishedStatus.CONCEPT,
-                        pageSize = 50,
-                        page = 2
                     )
                 )
             )
@@ -1085,8 +1083,6 @@ internal class CatalogiApiPluginTest : BaseTest() {
             zaaktypeIdentificatie = "ZAAKTYPE-1",
             datumGeldigheid = datumGeldigheid,
             status = "concept",
-            pageSize = 50,
-            page = 2
         )
 
         // then

@@ -250,9 +250,9 @@ class CatalogiApiPlugin(
     }
 
     @PluginAction(
-        key = "get-all-zaaktype-eigenschappen-from-zaaktype",
+        key = "get-eigenschappen-from-zaaktype",
         title = "Get Eigenschappen from zaaktype",
-        description = "Retrieve a single page of eigenschappen from zaaktype and save these in a process variable",
+        description = "Retrieve eigenschappen from zaaktype and save these in a process variable",
         activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START, ActivityTypeWithEventName.CALL_ACTIVITY_START]
     )
     fun getEigenschappenFromZaaktype(
@@ -261,8 +261,6 @@ class CatalogiApiPlugin(
         @PluginActionProperty zaaktypeIdentificatie: String? = null,
         @PluginActionProperty datumGeldigheid: LocalDate? = null,
         @PluginActionProperty status: String? = null,
-        @PluginActionProperty pageSize: Int? = null,
-        @PluginActionProperty page: Int? = null,
     ) {
         val zaaktypeUrl = getZaaktypeUrl(execution)
         logger.debug { "Retrieving eigenschappen and storing these in process variable: $processVariable" }
@@ -277,8 +275,6 @@ class CatalogiApiPlugin(
                     zaaktypeIdentificatie = zaaktypeIdentificatie,
                     datumGeldigheid = datumGeldigheid,
                     status = status?.let { ZaakTypePublishedStatus.valueOf(it.uppercase()) },
-                    pageSize = pageSize,
-                    page = page,
                 )
             ).results.map { eigenschap ->
                 eigenschapToMap(eigenschap)

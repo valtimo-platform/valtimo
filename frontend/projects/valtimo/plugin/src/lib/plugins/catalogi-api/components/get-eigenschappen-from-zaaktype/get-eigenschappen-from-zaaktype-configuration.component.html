@@ -51,18 +51,17 @@
     >
     </v-input>
 
-    <v-input
+    <v-date-picker
       name="datumGeldigheid"
       [title]="'datumGeldigheid' | pluginTranslate: pluginId | async"
       [margin]="true"
-      [defaultValue]="obs.prefill?.datumGeldigheid"
+      [defaultDate]="obs.prefill?.datumGeldigheid"
       [disabled]="obs.disabled"
       [required]="false"
-      [trim]="true"
       [tooltip]="'datumGeldigheidTooltip' | pluginTranslate: pluginId | async"
       [fullWidth]="true"
     >
-    </v-input>
+    </v-date-picker>
 
     <v-select
       [items]="statusOptions"
@@ -74,31 +73,5 @@
       [required]="false"
       [tooltip]="'statusTooltip' | pluginTranslate: pluginId | async"
     ></v-select>
-
-    <v-input
-      name="pageSize"
-      [min]="1"
-      [title]="'pageSize' | pluginTranslate: pluginId | async"
-      [margin]="true"
-      [defaultValue]="obs.prefill?.pageSize"
-      [disabled]="obs.disabled"
-      [required]="false"
-      [tooltip]="'pageSizeTooltip' | pluginTranslate: pluginId | async"
-      [fullWidth]="true"
-    >
-    </v-input>
-
-    <v-input
-      name="page"
-      [min]="1"
-      [title]="'page' | pluginTranslate: pluginId | async"
-      [margin]="true"
-      [defaultValue]="obs.prefill?.page"
-      [disabled]="obs.disabled"
-      [required]="false"
-      [tooltip]="'pageTooltip' | pluginTranslate: pluginId | async"
-      [fullWidth]="true"
-    >
-    </v-input>
   </v-form>
 </ng-container>
