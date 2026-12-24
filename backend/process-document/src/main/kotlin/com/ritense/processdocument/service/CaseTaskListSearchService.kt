@@ -58,6 +58,7 @@ import com.ritense.valtimo.operaton.repository.OperatonTaskSpecificationHelper.C
 import com.ritense.valtimo.service.OperatonTaskService.TaskFilter
 import com.ritense.valtimo.service.TaskBusinessKeyResolver
 import com.ritense.valueresolver.ValueResolverService
+import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.persistence.EntityManager
 import jakarta.persistence.criteria.AbstractQuery
 import jakarta.persistence.criteria.CriteriaBuilder
@@ -404,7 +405,7 @@ class CaseTaskListSearchService(
         val rangeFrom = searchCriteria.getRangeFrom<Comparable<Any>>()
         val rangeTo = searchCriteria.getRangeTo<Comparable<Any>>()
 
-        return when (searchCriteria.searchType) {
+        val predicate = when (searchCriteria.searchType) {
             DatabaseSearchType.LIKE -> cb.or(*searchLike(cb, value, searchCriteria.getValues()))
             DatabaseSearchType.EQUAL -> cb.or(*searchEqual(cb, value, searchCriteria.getValues()))
             DatabaseSearchType.GREATER_THAN_OR_EQUAL_TO -> searchGreaterThanOrEqualTo(cb, value, rangeFrom)
@@ -413,6 +414,30 @@ class CaseTaskListSearchService(
             DatabaseSearchType.IN -> searchIn(cb, value, searchCriteria.getValues())
             else -> throw NotImplementedException("Searching for search type '" + searchCriteria.searchType + "' hasn't been implemented.")
         }
+
+        if (searchCriteria.path != TASK_PREFIX + CaseTaskProperties.ASSIGNEE.propertyName) {
+            return predicate
+        }
+        val matchingUsernames = findUsernamesBySearchTerms(searchCriteria.getValues())
+        return if (matchingUsernames.isEmpty()) {
+            predicate
+        } else {
+            cb.or(predicate, taskRoot.get<String>(OperatonTaskSpecificationHelper.ASSIGNEE).`in`(matchingUsernames))
+        }
+    }
+
+    // Column shows full name, column stores username
+    private fun findUsernamesBySearchTerms(values: List<Any>): Set<String> = try {
+        runWithoutAuthorization {
+            values.filterIsInstance<String>()
+                .filter { it.isNotBlank() }
+                .flatMap { userManagementService.queryUsers(it.trim(), Pageable.unpaged()).content }
+                .mapNotNull { it.username }
+                .toSet()
+        }
+    } catch (e: Exception) {
+        logger.warn(e) { "User lookup for task assignee search failed; searching on username only" }
+        emptySet()
     }
 
     private fun handleSpecialPaths(
@@ -782,6 +807,8 @@ class CaseTaskListSearchService(
         property.split(".").joinToString(".") { "\"${it}\"" }
 
     companion object {
+        private val logger = KotlinLogging.logger {}
+
         val defaultColumns: List<TaskListColumn> = listOf(
             TaskListColumn(
                 id = TaskListColumnId("Default", "createTime"),
