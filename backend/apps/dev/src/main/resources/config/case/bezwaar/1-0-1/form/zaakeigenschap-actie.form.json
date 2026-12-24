@@ -1,0 +1,39 @@
+{
+    "display": "form",
+    "components": [
+        {
+            "key": "pv:zaakeigenschap-actie",
+            "type": "radio",
+            "input": true,
+            "label": "Zaak eigenschap actie",
+            "values": [
+                {
+                    "label": "Maak nieuwe eigenschap aan",
+                    "value": "MAAK_NIEUWE_EIGENSCHAP_AAN"
+                },
+                {
+                    "label": "Zoek zaakeigenschappen formulier",
+                    "value": "ZOEK_ZAAKEIGENSCHAPPEN_FORMULIER"
+                },
+                {
+                    "label": "Zoek zaakeigenschappen preset",
+                    "value": "ZOEK_ZAAKEIGENSCHAPPEN_PRESET"
+                }
+            ],
+            "validate": {
+                "required": true
+            },
+            "attributes": {
+                "data-testid": "zaakeigenschappen-kies-actie-test"
+            }
+        },
+        {
+            "key": "submit",
+            "type": "button",
+            "input": true,
+            "label": "Submit",
+            "tableView": false,
+            "disableOnInvalid": true
+        }
+    ]
+}
