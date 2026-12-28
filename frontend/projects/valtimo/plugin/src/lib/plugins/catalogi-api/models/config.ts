@@ -61,6 +61,13 @@ interface GetEigenschapConfig {
   processVariable: string;
 }
 
+interface GetEigenschappenFromZaaktypeConfig {
+  processVariable: string;
+  zaaktypeIdentificatie?: string;
+  datumGeldigheid?: string;
+  status?: string;
+}
+
 interface GetInformatieobjecttypeConfig {
   informatieobjecttype: string;
   processVariable: string;
@@ -81,6 +88,7 @@ export {
   GetStatustypenConfig,
   GetStatustypeConfig,
   GetEigenschapConfig,
+  GetEigenschappenFromZaaktypeConfig,
   GetInformatieobjecttypeConfig,
   GetInformatieobjecttypenConfig,
 };
