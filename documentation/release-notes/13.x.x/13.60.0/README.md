@@ -26,4 +26,5 @@ Searching on `task:assignee` now also finds tasks by the assignee's full name, a
 |------|-----|
 | Case list, Task list | Sorting on a column with a `date` search field now also orders cases on the same day by time. |
 | Case management | Exporting a case definition now includes the fixed options of dropdown search fields, and importing it restores them. |
+| Choice fields | Deleting a choice field now also deletes its values. Before, a new choice field with the same key showed the values of the deleted one. Values left behind by choice fields that were deleted earlier are removed during the upgrade. |
 | IKO | A required search field of type number no longer keeps the search button disabled after a value is entered. |
