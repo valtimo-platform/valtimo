@@ -19,7 +19,7 @@
     xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd"
-    logicalFilePath="config/liquibase/13-56-0/20261124-operaton-upgrade-2-2-2.xml">
+    logicalFilePath="config/liquibase/13-58-0/20261124-operaton-upgrade-2-2-2.xml">
 
     <!-- Operaton 2.2.2 ships engine schema 7.25.0. The 7.24 to 7.25 upgrade script only logs the new version. -->
     <changeSet id="1" author="Ritense">

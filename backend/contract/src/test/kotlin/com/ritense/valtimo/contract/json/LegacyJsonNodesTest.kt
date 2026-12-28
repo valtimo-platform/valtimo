@@ -31,6 +31,7 @@ import com.fasterxml.jackson.databind.node.DoubleNode as Jackson2DoubleNode
 import com.fasterxml.jackson.databind.node.FloatNode as Jackson2FloatNode
 import com.fasterxml.jackson.databind.node.IntNode as Jackson2IntNode
 import com.fasterxml.jackson.databind.node.LongNode as Jackson2LongNode
+import com.fasterxml.jackson.databind.node.MissingNode as Jackson2MissingNode
 import com.fasterxml.jackson.databind.node.NullNode as Jackson2NullNode
 import com.fasterxml.jackson.databind.node.POJONode as Jackson2POJONode
 import com.fasterxml.jackson.databind.node.ShortNode as Jackson2ShortNode
@@ -62,6 +63,28 @@ class LegacyJsonNodesTest {
     }
 
     @Test
+    fun `keeps number types and values exact when converted back`() {
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2ShortNode(7.toShort()))).isEqualTo(nodes.numberNode(7.toShort()))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2IntNode(7))).isEqualTo(nodes.numberNode(7))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2LongNode(7L))).isEqualTo(nodes.numberNode(7L))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2BigIntegerNode(BigInteger("123456789012345678901234567890"))))
+            .isEqualTo(nodes.numberNode(BigInteger("123456789012345678901234567890")))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2FloatNode(1.5f))).isEqualTo(nodes.numberNode(1.5f))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2DoubleNode(1.5))).isEqualTo(nodes.numberNode(1.5))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2DecimalNode(BigDecimal("12.50")))).isEqualTo(nodes.numberNode(BigDecimal("12.50")))
+    }
+
+    @Test
+    fun `converts binary, POJO, null and missing nodes back`() {
+        val pojo = listOf("a")
+
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2BinaryNode(byteArrayOf(1, 2)))).isEqualTo(nodes.binaryNode(byteArrayOf(1, 2)))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2POJONode(pojo))).isEqualTo(nodes.pojoNode(pojo))
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2NullNode.instance)).isEqualTo(nodes.nullNode())
+        assertThat(LegacyJsonNodes.toJackson3(Jackson2MissingNode.getInstance())).isEqualTo(nodes.nullNode())
+    }
+
+    @Test
     fun `converts binary, POJO, null and missing nodes`() {
         val pojo = listOf("a")
 
@@ -80,6 +103,36 @@ class LegacyJsonNodesTest {
         assertThat(written).isEqualTo("""{"value":$json}""")
         assertThat(LegacyJsonNodes.isJackson2Node(Jackson2Mapper().readTree(json))).isTrue()
         assertThat(LegacyJsonNodes.isJackson2Node(MapperSingleton.get().readTree(json))).isFalse()
+    }
+
+    @Test
+    fun `keeps the exact decimal of a Jackson 2 node when written`() {
+        val node = Jackson2Mapper().createObjectNode().apply { set<Jackson2Node>("amount", Jackson2DecimalNode(BigDecimal("10.50"))) }
+
+        val written = MapperSingleton.get().writeValueAsString(node)
+
+        assertThat(written).isEqualTo("""{"amount":10.50}""")
+        assertThat(LegacyJsonNodes.toJackson3(node)).isInstanceOf(JsonNode::class.java)
+        assertThat((LegacyJsonNodes.toJackson3(node) as JsonNode).get("amount").decimalValue()).isEqualTo(BigDecimal("10.50"))
+    }
+
+    @Test
+    fun `writes a Jackson 2 node nested deeper than the Jackson 3 limit`() {
+        val depth = 600
+        val json = "[".repeat(depth) + "]".repeat(depth)
+        val node = Jackson2Mapper().apply {
+            factory.setStreamReadConstraints(
+                com.fasterxml.jackson.core.StreamReadConstraints.builder().maxNestingDepth(1000).build()
+            )
+        }.readTree(json)
+
+        var current = LegacyJsonNodes.toJackson3(node) as JsonNode
+        var levels = 1
+        while (current.size() > 0) {
+            current = current.get(0)
+            levels++
+        }
+        assertThat(levels).isEqualTo(depth)
     }
 
     private fun jackson2(node: JsonNode): Jackson2Node = LegacyJsonNodes.toJackson2(node) as Jackson2Node

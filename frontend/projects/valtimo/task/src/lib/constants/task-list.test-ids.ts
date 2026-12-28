@@ -15,6 +15,9 @@
  */
 
 const TASK_LIST_TEST_IDS = {
+  autoRefreshOption: 'taskListAutoRefreshOption',
+  lastUpdated: 'taskListLastUpdated',
+  moreButton: 'taskListMoreButton',
   refreshTasksButton: 'taskListRefreshTasksButton',
 } as const;
 

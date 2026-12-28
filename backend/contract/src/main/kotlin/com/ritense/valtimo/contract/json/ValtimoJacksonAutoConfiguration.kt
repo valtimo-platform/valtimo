@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,8 @@ import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration
 import org.springframework.boot.jackson.autoconfigure.JsonFactoryBuilderCustomizer
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.context.annotation.Bean
+import org.springframework.core.Ordered
+import org.springframework.core.annotation.Order
 
 /**
  * Valtimo's settings for the context JsonMapper, see [MapperSingleton.customizer].
@@ -29,6 +31,7 @@ import org.springframework.context.annotation.Bean
 class ValtimoJacksonAutoConfiguration {
 
     @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE)
     fun valtimoJsonMapperBuilderCustomizer(): JsonMapperBuilderCustomizer = MapperSingleton.customizer
 
     /** spring.jackson.use-jackson2-defaults only reaches the mapper; this gives the factory Jackson 2's stream features. */

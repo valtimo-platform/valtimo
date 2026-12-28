@@ -10,7 +10,7 @@
 > `application.yml`, and Logback configuration. If you run the default Docker images unchanged,
 > nothing on this page applies.
 
-This page is step 2 and 3 of the [upgrade checklist](./README.md#upgrade-checklist). Code changes are on
+This page covers steps 2 and 3 of the [upgrade checklist](./README.md#upgrade-checklist). Code changes are on
 [Code and tests](./code-and-tests.md).
 
 ## Build
@@ -49,7 +49,7 @@ everything Boot manages. On top of that it sets newer versions for known CVEs:
 
 - Tomcat 11.0.29 (every artifact that Boot manages with `tomcat.version`)
 - Hibernate 7.4.17 (every artifact that Boot manages with `hibernate.version`)
-- RESTEasy 6.2.20 (all modules)
+- RESTEasy 6.2.20 (the client, core, and provider modules that Valtimo uses)
 - PostgreSQL driver 42.7.15
 - Bouncy Castle 1.87
 - mime4j 0.8.15
@@ -62,13 +62,30 @@ Do not set lower versions of these libraries yourself. A project that overrides 
 older version gets the vulnerable version back.
 {% endhint %}
 
-The platform no longer sets the Kotlin version, and `jackson-bom` and `junit-bom` are gone: Spring Boot
-manages Jackson, JUnit, and Kotlin (2.3.21). Remove your own overrides unless you have a reason for
-them.
+{% hint style="warning" %}
+The platform's versions only win in a plain Gradle platform import. Spring Boot's BOM overrides them
+when your build applies the `io.spring.dependency-management` plugin, or in Maven when your project
+uses `spring-boot-starter-parent` or imports `spring-boot-dependencies` before this BOM. You then get
+Boot 4.1.3's versions: Tomcat 11.0.27, Hibernate 7.4.15, PostgreSQL driver 42.7.14, and Liquibase
+5.0.4. Set Boot's version properties yourself, as Valtimo's own build does (`backend/build.gradle`):
+
+```groovy
+ext["tomcat.version"] = "11.0.29"
+ext["hibernate.version"] = "7.4.17.Final"
+ext["postgresql.version"] = "42.7.15"
+ext["liquibase.version"] = "4.33.0"
+```
+
+In Maven, set the same properties in `<properties>`.
+{% endhint %}
+
+`jackson-bom` and `junit-bom` are gone from the platform: Spring Boot manages Jackson, JUnit, and
+Kotlin (2.3.21). Remove your own overrides unless you have a reason for them.
 
 ### Drop versions that Boot manages
 
-Boot 4.1.3 manages the versions of the PostgreSQL and MySQL drivers and of `amqp-client`. Remove the
+The Valtimo applications no longer set versions for the PostgreSQL and MySQL drivers and for
+`amqp-client`, and the platform no longer overrides `amqp-client`. Boot manages all three. Remove
 explicit versions and let the platform decide:
 
 ```groovy
@@ -79,7 +96,7 @@ dependencies {
 }
 ```
 
-### Rename Boot starters
+### Boot starters and modules
 
 | Spring Boot 3 | Spring Boot 4 |
 |---------------|---------------|
@@ -88,14 +105,17 @@ dependencies {
 | `spring-boot-starter-oauth2-client` | `spring-boot-starter-security-oauth2-client` |
 | `spring-boot-starter-oauth2-resource-server` | `spring-boot-starter-security-oauth2-resource-server` |
 
+`spring-boot-starter-aop` no longer exists in Boot 4. The other three old names still work but are
+deprecated.
+
 Boot 4 also split its auto-configuration into modules. Features that used to work because they were
-in the big `spring-boot-autoconfigure` jar now need their own dependency. The ones Valtimo modules
-needed are:
+in the big `spring-boot-autoconfigure` jar now need their own dependency. These are the ones Valtimo
+modules needed:
 
 | Feature | Dependency |
 |---------|------------|
-| Spring cache | `spring-boot-starter-cache` |
-| Jersey (the Operaton REST API needs a `JerseyApplicationPath` bean) | `spring-boot-starter-jersey` |
+| Spring cache | `spring-boot-cache` (or `spring-boot-starter-cache`) |
+| Jersey (the Operaton REST API needs a `JerseyApplicationPath` bean) | `spring-boot-starter-jersey`. Valtimo's `core` brings it through Operaton's REST starter |
 | `RestClient` and `RestTemplate` builders | `spring-boot-restclient` (or `spring-boot-starter-restclient`) |
 | `WebClient` builder | `spring-boot-webclient` |
 | Liquibase auto-configuration | `spring-boot-liquibase` |
@@ -158,6 +178,7 @@ If you customize the OpenSearch REST client, for example to set TLS or credentia
 | `httpClientBuilder.setSSLContext(...)` and `setSSLHostnameVerifier(...)` | `setConnectionManager(PoolingAsyncClientConnectionManagerBuilder.create().setTlsStrategy(ClientTlsStrategyBuilder.create().setSslContext(...).setHostnameVerifier(...).build()).build())` |
 | `AuthScope.ANY` | `AuthScope(null, -1)` |
 | `UsernamePasswordCredentials(user, password)` | `UsernamePasswordCredentials(user, password.toCharArray())` |
+| `org.apache.http.impl.client.BasicCredentialsProvider` | `org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider` |
 
 ### Kotlin
 
@@ -200,12 +221,82 @@ with `MockitoExtension`.
 
 Plugins built against Valtimo on Boot 3 fail at startup.
 
-### Optional: guard against Jackson 2
+### Check whether you still need Jackson 2
+
+Jackson 2 stays on the classpath because Operaton, the Keycloak admin client, and jjwt use it. Code that
+imports `com.fasterxml.jackson` therefore still compiles, without a warning. That does not mean it still
+works as before: an injected Jackson 2 `ObjectMapper` is no longer Valtimo's mapper, see
+[Code that injects a Jackson 2 ObjectMapper](./code-and-tests.md#code-that-injects-a-jackson-2-objectmapper).
+Go through every place where your code uses Jackson 2, and port it to Jackson 3 unless one of the reasons
+below applies.
+
+#### Where Jackson 3 is enough
+
+When JSON only passes through your code as text, the Jackson version does not matter. The JSON is the
+same; only the Java types in your code change. Port this code to Jackson 3:
+
+- REST requests and responses, in your controllers and in HTTP clients built from Boot's builders, see
+  [HTTP clients](./code-and-tests.md#http-clients).
+- JSON columns in the database, see [JSON columns](./code-and-tests.md#json-columns).
+- JSON files and messages that your code reads or writes.
+
+#### Where the Java class is stored
+
+Operaton stores a JSON node process variable with Java serialization, so the stored variable names the
+node's Java class. Valtimo 13.57 and earlier stored Jackson 2 nodes (`com.fasterxml.jackson.databind.JsonNode`),
+and Valtimo 13.58.0 keeps storing Jackson 2 nodes:
+
+- Process instances that started before the upgrade and after it have variables of the same type, so BPMN
+  expressions and code that read them behave the same. Expressions keep Jackson 2's lenient accessors.
+- After a rollback to 13.57, which has no Jackson 3, the variables still load. A variable stored as a
+  Jackson 3 node does not: 13.57 cannot deserialize it, so every read of that variable fails.
+
+Do the same in your own code. Convert a Jackson 3 node to Jackson 2 before you store it as a process
+variable, and expect a Jackson 2 node when you read one. `LegacyJsonNodes` in
+`com.ritense.valtimo.contract.json` has the helpers:
+
+| Function | Use |
+|----------|-----|
+| `toJackson2(node)` | Convert a Jackson 3 node before you store it as a process variable |
+| `toJackson3(value)` | Convert a process variable that you read to a Jackson 3 node. Returns any other value unchanged |
+| `isJackson2Node(value)` | Check whether a value is a Jackson 2 node |
+
+The helpers take and return Jackson 3 types or `Any`, so code that uses them needs no Jackson 2 import:
+
+```kotlin
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
+import org.operaton.bpm.engine.delegate.DelegateExecution
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+
+class MyResultVariables(private val objectMapper: ObjectMapper) {
+
+    fun store(execution: DelegateExecution, result: MyResult) {
+        val node: JsonNode = objectMapper.valueToTree(result)
+        execution.setVariable("myResult", LegacyJsonNodes.toJackson2(node))
+    }
+
+    fun read(execution: DelegateExecution): JsonNode? =
+        LegacyJsonNodes.toJackson3(execution.getVariable("myResult")) as JsonNode?
+}
+```
+
+The Exact and Besluiten API plugins store their results this way. Valtimo's mapper writes Jackson 2 nodes
+as the JSON they hold, so a REST response or `valueToTree` call that contains such a variable needs no
+conversion.
+
+The other reason to keep Jackson 2 is a library that is built on it, such as the Keycloak admin client.
+Keep that code in as few files as possible.
+
+#### Guard your build
 
 Valtimo's build fails when main code uses Jackson 2 databind, core, or modules, and when code calls
-`JsonNode.map` (see [Jackson 3](./code-and-tests.md#jackson-3)). You can copy
+`JsonNode.map` (see [Jackson 3](./code-and-tests.md#jackson-3)). Its exceptions are one Keycloak service
+and `LegacyJsonNodes` itself. To keep Jackson 2 from coming back into your code, copy
 `backend/gradle/jackson3-checks.gradle` into your build. It registers the tasks `checkNoJackson2` and
-`checkNoJsonNodeMap`. Adapt the `jackson2Allowed` list to the files that may keep using Jackson 2.
+`checkNoJsonNodeMap` and runs them with `check` and `assemble`. Adapt two things: `backendDir`, which
+points at Valtimo's `backend` folder, and the `jackson2Allowed` list of files, relative to that folder,
+that may keep using Jackson 2.
 
 ## Configuration
 
@@ -227,7 +318,9 @@ For other classes, look up the new name in the
 
 Add a test that fails when an excluded class is not on the classpath. This is the test that the
 Valtimo applications use (`backend/apps/*/src/test/kotlin/com/ritense/valtimo/AutoConfigureExcludeTest.kt`).
-It reads `config/application.yml` from your application's classpath:
+It reads `config/application.yml` from your application's classpath. An exclude for a Boot module that is
+not on the classpath fails the test, so remove such an exclude instead of renaming it. The Valtimo
+application, which has no RabbitMQ, removed its `RabbitAutoConfiguration` exclude for this reason:
 
 ```kotlin
 package com.example.myapp
@@ -274,12 +367,16 @@ Valtimo's Jackson 3 mapper is the one Boot builds from the `spring.jackson.*` pr
 the mapper you get when you inject `tools.jackson.databind.ObjectMapper` or `JsonMapper`.
 
 - **`spring.jackson.*` configures Valtimo's mapper.** Keys that Boot 3 accepted may not exist in Boot 4,
-  or may silently do nothing, see below.
+  or may silently do nothing, see below. A few settings are applied by Valtimo after Boot's, so the
+  matching keys have no effect: `spring.jackson.date-format`, `spring.jackson.mapper.default-view-inclusion`,
+  and parameter name and constructor detection.
 - **Leave `use-jackson2-defaults` and `find-and-add-modules` as they are.** Valtimo sets
   `spring.jackson.use-jackson2-defaults=true`, `spring.jackson.find-and-add-modules=false`, and a maximum
   nesting depth of 1000, through `JacksonDefaultsEnvironmentPostProcessor` with the lowest precedence.
   Changing them changes Valtimo's JSON.
-- **The JVM is assumed to run in UTC.**
+- **Keep the time zone on UTC.** Valtimo sets the JVM default time zone to UTC when the application is
+  ready, or to the value of the `timezone` property. Valtimo's date format ends in a literal `Z`, so
+  any other zone writes wrong timestamps.
 - **Remove `spring.http.converters.preferred-json-mapper`** if you set it. Valtimo does not use it, and
   setting it to `jackson2` adds a second, Jackson 2 HTTP message converter.
 - **`spring.jackson2.*` only configures Boot's plain Jackson 2 mapper.** That mapper exists because
@@ -300,7 +397,7 @@ Some features were renamed on the way: `parser.allow-comments` becomes
 `spring.jackson.json.read.allow-java-comments`, and `generator.write-bigdecimal-as-plain` becomes
 `spring.jackson.write.write-bigdecimal-as-plain`. Because the `parser` and `generator` keys are
 ignored without an error, the application starts but behaves differently: without
-`write-bigdecimal-as-plain`, a number is written as `1E+3` instead of `1000`. Search your
+`write-bigdecimal-as-plain`, a `BigDecimal` such as `1E+3` is no longer written as `1000`. Search your
 configuration for both groups.
 
 Add `org.springframework.boot:spring-boot-properties-migrator` as a runtime dependency temporarily to
@@ -323,11 +420,11 @@ Valtimo's own `valtimo-defaults.xml` (module `logging`) uses this console patter
 |---------|-------|-----|
 | An auto-configuration you excluded runs again | The excluded class name is the Boot 3 name, so Boot ignores it | Update the class name, see [Auto-configuration excludes](#auto-configuration-excludes), and add `AutoConfigureExcludeTest` |
 | The application stops at startup while initializing logging | `logback-spring.xml` still declares `ApplicationNameConverter` or uses `%applicationName` | Use `%esb(){APPLICATION_NAME}` |
-| Gradle fails with a strict-version conflict on `liquibase-core` | A dependency asks for Liquibase 5 | Remove it, or keep it out of the platform's configurations, see [Liquibase](#liquibase) |
+| Gradle fails with a strict-version conflict on `liquibase-core` | Boot's BOM, applied by the `io.spring.dependency-management` plugin, or another dependency asks for Liquibase 5 | Set `ext["liquibase.version"] = "4.33.0"`, see [Bump Valtimo and keep the platform](#bump-valtimo-and-keep-the-platform). Keep other Liquibase 5 dependencies out of the platform's configurations, see [Liquibase](#liquibase) |
 | A plugin fails to load at startup | The plugin was built against Valtimo on Spring Boot 3 | Upgrade it to the version that is compatible with 13.58.0, or rebuild it |
 | A `spring.jackson.*` setting has no effect | The key group moved in Boot 4 (`parser`, `generator`) | Move it, see [Jackson](#jackson) |
 | The application fails at startup on a `spring.jackson.*` key | The feature no longer exists in that group | Move it to the group the error names |
-| A Spring or Boot feature stopped working without an error | The Boot module is no longer on the classpath | Add the module, see [Rename Boot starters](#rename-boot-starters) |
+| A Spring or Boot feature stopped working without an error | The Boot module is no longer on the classpath | Add the module, see [Boot starters and modules](#boot-starters-and-modules) |
 
 ## Related
 

@@ -6,9 +6,8 @@
 
 # Database and operations
 
-> **Audience:** operators and developers who run Valtimo against their own database server. Nothing
-> on this page changes anything when you run PostgreSQL 15 or later; the work is for MySQL
-> installations.
+> **Audience:** operators and developers who run Valtimo against their own database server. On
+> PostgreSQL 15 or later nothing on this page needs action; the work is for MySQL installations.
 
 Valtimo 13.58.0 changes which database versions are supported and removes one deprecated Hibernate
 dialect. The database schema itself upgrades in place: the only change is a new Operaton version row,
@@ -19,13 +18,13 @@ and no tables change.
 | Database | Supported | Notes |
 |----------|-----------|-------|
 | PostgreSQL | 15 or later | Tested on 15 and 17. Version 14 still works but is end of life and no longer tested. |
-| MySQL | 8.4 LTS | Required by Operaton 2.2 and by the MySQL driver (Connector/J 26). MySQL 8.0 and 8.3 are not supported. |
+| MySQL | 8.4 or later | Tested on 8.4 LTS, the version Operaton 2.2 lists in its [supported environments](https://docs.operaton.org/docs/documentation/introduction/supported-environments). MySQL 8.0 and 8.3 are not supported. |
 | MariaDB | Not supported | |
 
 ## Upgrade MySQL before Valtimo
 
-Upgrade the MySQL server to 8.4 first. Valtimo 13.x runs on MySQL 8.4 as well, so you can do this
-separately and verify it before you upgrade Valtimo.
+Upgrade the MySQL server to 8.4 or later first. An existing database of Valtimo 13.57 or earlier runs on
+MySQL 8.4 as well, so you can do this separately and verify it before you upgrade Valtimo.
 
 MySQL 8.4 disables the `mysql_native_password` authentication plugin and removes two server options.
 The data upgrades in place, but a database user that still authenticates with
@@ -55,9 +54,10 @@ plugin until you have migrated the users. Oracle has deprecated the plugin and i
 MySQL 9.
 {% endhint %}
 
-If you set `restrict_fk_on_non_standard_key=OFF` to get a new Valtimo database through MySQL 8.4,
-you can remove it. New databases no longer create the foreign keys that MySQL 8.4 rejected, and
-existing databases already ran the changesets, so their schema does not change.
+If you set `restrict_fk_on_non_standard_key=OFF` to create a new Valtimo 13.57 or earlier database on
+MySQL 8.4, you can remove it after the upgrade. Valtimo 13.58.0 no longer creates the foreign keys
+that MySQL 8.4 rejects. Existing databases already ran those changesets, so their schema does not
+change.
 
 ## Replace the MySQL dialect
 
@@ -80,18 +80,22 @@ Operaton moves from 1.0.3 to 2.2.2. The engine schema version becomes 7.25.0 and
 version row. No tables change.
 
 The Operaton cockpit's first-run admin setup is stricter. It refuses to create the admin user when
-any admin user, admin group member, or `ALL` grant exists, or when any user exists while
-authorization is disabled. On an existing installation you do not see this. It only matters when you
+any admin user or admin group member exists, when a user or a group with members has an `ALL` grant
+on all authorizations, or when any user exists while authorization is disabled. On an existing installation you do not see this. It only matters when you
 start a new, partly prepared database.
 
 Script tasks and DMN JavaScript behave as before, including `autoStoreScriptVariables`.
 
 ## JSON columns on PostgreSQL
 
-Hibernate 7 writes JSON columns as `jsonb` on PostgreSQL. A few columns that were created as plain
-`json` (the list column display types, form flow steps, and some metadata) are now stored in the
-normalized `jsonb` form: object keys are re-sorted and duplicate keys are dropped. The order of keys in
-a JSON object carries no meaning, and API output and exports are not affected. No action is needed.
+Valtimo now maps JSON columns with Hibernate's own JSON support instead of hypersistence-utils, and
+Hibernate writes JSON values as `jsonb` on PostgreSQL. A few columns were created as plain `json`: the
+display types of case list, task list, and search list columns, the form flow step columns, and the
+case's relations and related files (`json_schema_document.document_relations` and `related_files`).
+The column types do not change, but values written to them after the upgrade are in the normalized
+`jsonb` form: object keys are re-sorted and duplicate keys are dropped. Existing rows are not rewritten.
+The order of keys in a JSON object carries no meaning, and API output and exports are not affected. No
+action is needed.
 
 ## Health probes
 
@@ -107,7 +111,7 @@ explicitly. If you build your own application and defined health groups that ref
 | After upgrading MySQL, Valtimo fails to connect with an authentication error | The database user still uses `mysql_native_password` | Switch the user with `ALTER USER … IDENTIFIED WITH caching_sha2_password`, or temporarily start MySQL with `mysql_native_password=ON` |
 | MySQL 8.4 does not start with an unknown option error | The startup command still has `--default-authentication-plugin` or `--ssl` | Remove both options |
 | Login with `caching_sha2_password` fails with "Public Key Retrieval is not allowed" | The JDBC connection does not use TLS | Add `allowPublicKeyRetrieval=true` to the JDBC URL |
-| Valtimo fails at startup with a class not found error for `MySQL8Dialect` | The dialect no longer exists in Hibernate 7 | Use `org.hibernate.dialect.MySQLDialect` |
+| Valtimo fails at startup with `Unable to resolve name [org.hibernate.dialect.MySQL8Dialect] as strategy [org.hibernate.dialect.Dialect]` | The dialect no longer exists in Hibernate 7 | Use `org.hibernate.dialect.MySQLDialect` |
 
 ## Related
 

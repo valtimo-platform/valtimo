@@ -16,7 +16,7 @@
 
 package com.ritense.importer
 
-import tools.jackson.module.kotlin.jacksonObjectMapper
+import com.ritense.valtimo.contract.json.MapperSingleton
 import tools.jackson.module.kotlin.readValue
 import com.ritense.importer.ImportContext.Companion.runImporter
 import com.ritense.importer.ValtimoImportTypes.Companion.BUILDING_BLOCK_DEFINITION
@@ -140,7 +140,7 @@ class ValtimoImportService(
                 }
             val caseDefinitionContent = caseDefinitionEntries?.firstOrNull()?.content
                 ?: throw IllegalStateException("No case definition file found in the provided resources")
-            val caseDefinitionMap: Map<String, Any> = jacksonObjectMapper()
+            val caseDefinitionMap: Map<String, Any> = MapperSingleton.get()
                 .readValue(caseDefinitionContent)
             caseDefinitionId = CaseDefinitionId(
                 caseDefinitionMap["key"] as String,
@@ -296,7 +296,7 @@ class ValtimoImportService(
                 val caseDefinitionEntries = filteredImporterEntriesList.let {
                     it[it.keys.first()]
                 }
-                val caseDefinitionMap: Map<String, Any> = jacksonObjectMapper()
+                val caseDefinitionMap: Map<String, Any> = MapperSingleton.get()
                     .readValue(caseDefinitionEntries?.first()?.content!!) // TODO: Throw proper error message
                 caseDefinitionId = CaseDefinitionId(
                     keyOverride ?: (caseDefinitionMap["key"] as String),
@@ -374,7 +374,7 @@ class ValtimoImportService(
             }
 
             val definitionEntries = filteredImporterEntriesList.let { it[it.keys.first()] }
-            val definitionMap: Map<String, Any> = jacksonObjectMapper()
+            val definitionMap: Map<String, Any> = MapperSingleton.get()
                 .readValue(definitionEntries?.first()?.content!!)
             val buildingBlockDefinitionId = BuildingBlockDefinitionId(
                 definitionMap["key"] as String,

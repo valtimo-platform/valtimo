@@ -247,7 +247,6 @@ export const environment: ValtimoConfig = {
     enablePbacDocumentenApiDocuments: true,
     enableSuppressDocumentError: false,
     showAllCaseDefinitionsInMenu: false,
-    enableManualTaskListRefresh: false,
     enableZgwFeatures: true,
   },
   csp: cspHeaderParamsDev,

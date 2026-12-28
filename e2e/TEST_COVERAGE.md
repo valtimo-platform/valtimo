@@ -4,11 +4,11 @@
 
 | Category                    | Features | Functions | ✅ Covered | ❌ Not Covered | ⏳ In Progress | `N/A` |
 |-----------------------------|----------|-----------|------------|----------------|----------------|-------|
-| User Features (ROLE_USER)   | 5        | 37        | 32         | 4              | 0              | 1     |
-| Admin Features (ROLE_ADMIN) | 15       | 388       | 375        | 7              | 1              | 5     |
-| **Total**                   | **20**   | **425**   | **407**    | **11**         | **1**          | **6** |
+| User Features (ROLE_USER)   | 5        | 38        | 33         | 4              | 0              | 1     |
+| Admin Features (ROLE_ADMIN) | 15       | 390       | 377        | 7              | 1              | 5     |
+| **Total**                   | **20**   | **428**   | **410**    | **11**         | **1**          | **6** |
 
-**Coverage:** `407 / 425` — `95.8%`
+**Coverage:** `410 / 428` — `95.8%`
 
 > Counts are one per numbered row (lettered sub-rows such as `4.2a` count as their own row). Functions = ✅ + ❌ + ⏳ + `N/A`.
 
@@ -77,6 +77,7 @@
 | 3.4 | Claim task               | Claim an unassigned task                        |    ✅    | task-list.spec.ts                               |
 | 3.5 | Execute task (fill form) | Fill in task form fields                        |    ✅    | task-list.spec.ts                               |
 | 3.6 | Complete task            | Submit and complete task                        |    ✅    | task-list.spec.ts                               |
+| 3.7 | Auto refresh per user    | Manual: no reload on task change, Refresh tasks reloads · Button disabled while refreshing · Last updated time · Turn automatic refresh on/off via More menu · Choice kept after reload · Deprecated toggle copied for users without a choice |    ✅    | task-list.spec.ts                               |
 
 ---
 
@@ -148,6 +149,8 @@
 | 6.24 | Select source path               | Select source path from building block document  |    ✅    | case-details-management-process-links.spec.ts   |
 | 6.25 | Map to target case field         | Map to target case field via dropdown            |    ✅    | case-details-management-process-links.spec.ts   |
 | 6.26 | Toggle mapping input mode        | Toggle between dropdown/manual input for mapping |    ✅    | case-details-management-process-links.spec.ts   |
+| 6.26a | Map to array-item target manually | Target toggle defaults to dropdown and switches to a `doc:/` manual input · array-item target (`applicants/0/bsn`) is saved as `doc:/applicants/0/bsn` · reopened link shows it in manual mode and can be saved again |    ✅    | case-details-management-process-links.spec.ts — version change keeping the mapping is unit-tested only (one seeded BB version) |
+| 6.26b | Reject invalid manual target | `pv:` / empty segment / surrounding space / trailing slash / bare `doc:/` marked invalid · empty or duplicate target keeps Complete disabled · switching back to dropdown clears an unlisted target |    ✅    | case-details-management-process-links.spec.ts (failure scenario) |
 | 6.27 | Mark fields as required          | Mark input fields as required                    |    ✅    | case-details-management-process-links.spec.ts   |
 | 6.28 | Configure sync mapping           | Configure sync mapping (case → building block)   |    ✅    | case-details-management-process-links.spec.ts   |
 | 6.29 | Add sync field mapping           | Add sync field mapping                           |    ✅    | case-details-management-process-links.spec.ts   |
@@ -814,8 +817,8 @@ Covers the standalone `/processes` admin page (the *independent* process context
 | Metric                   |  Count  |
 |:-------------------------|:-------:|
 | Total Features           |   20    |
-| Total Functions          |   425   |
-| ✅ Covered by Playwright |   407   |
+| Total Functions          |   428   |
+| ✅ Covered by Playwright |   410   |
 | ❌ Not covered           |   11    |
 | ⏳ In progress           |    1    |
 | `N/A` Not applicable     |    6    |

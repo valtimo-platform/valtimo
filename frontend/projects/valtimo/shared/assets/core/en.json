@@ -14,7 +14,9 @@
     "DocumentRelatedFileRemovedEvent": "Related file removed",
     "BesluitAddedEvent": "Decision added > {{identificatie}}",
     "DocumentAssigneeChangedEvent": "The assignee has been changed to {{assigneeName}}",
+    "DocumentTeamAssignedEvent": "The case has been assigned to team {{assignedTeamTitle}}",
     "DocumentUnassignedEvent": "The assignee has been unassigned",
+    "DocumentTeamUnassignedEvent": "The team has been unassigned",
     "TaskDueDateSetEvent": "Task due date set > {{taskName}}",
     "CaseMigratedEvent": "Case migrated from {{fromVersionTag}} to {{toVersionTag}}",
     "ProcessTimerSkippedEvent": "Timer skipped > {{activityId}}"
@@ -2262,7 +2264,12 @@
     "allCases": "All cases",
     "noSearchResultsTitle": "No tasks found",
     "noSearchResultsDescription": "There are no tasks that match your search criteria.",
-    "refreshTasks": "Refresh tasks"
+    "lastUpdated": "Last updated {{time}}",
+    "more": "More",
+    "refreshTasks": "Refresh tasks",
+    "refreshing": "Refreshing…",
+    "turnOffAutoRefresh": "Turn off automatic refresh",
+    "turnOnAutoRefresh": "Turn on automatic refresh"
   },
   "Task": "Task",
   "Tasks": "Tasks",
@@ -2515,7 +2522,7 @@
     "noProcessesTitle": "No processes",
     "noProcessesDescription": "There are no processes connected to this Case definition yet",
     "processCreatesCase": "Process creates new case",
-    "processCreatesCaseTooltip": "When this option is selected, a new case is created when this process is started. For this to be possible, a start form must be linked to the first step in the process.",
+    "processCreatesCaseTooltip": "When this option is selected, a new case is created when this process is started. A user can start the process with a start form linked to the first step. A process with a timer start event creates a new, empty case every time the timer fires.",
     "startableWithinCase": "Can be started within existing case",
     "startableWithinCaseTooltip": "When this option is selected, this process definition will be available to start from within an existing case. This is done through the sub process menu on the detail page of the case."
   },
@@ -3618,6 +3625,8 @@
       "outputSource": "Building block output",
       "syncTiming": "Sync timing",
       "selectedBuildingBlockFieldPlaceholder": "Select a field...",
+      "invalidTargetPath": "Enter a document path, such as doc:/list/0/field.",
+      "duplicateTarget": "This field is already in use. Choose a different field.",
       "sync": {
         "title": "Sync",
         "continuous": "Continuous",
@@ -4686,10 +4695,6 @@
         "showAllCaseDefinitionsInMenu": {
           "title": "Show all case definitions in the menu",
           "description": "Show every case definition the user has access to in the Cases menu, instead of only their pinned case groups and case types. Pinning is turned off."
-        },
-        "enableManualTaskListRefresh": {
-          "title": "Enable manual task list refresh",
-          "description": "Show a refresh button in the task list instead of refreshing it automatically when tasks change."
         }
       }
     },

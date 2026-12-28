@@ -40,13 +40,14 @@ Ritense builds, tests, and supports together — pick a row and keep all three c
 
 | Valtimo (GZAC) | Plugin host | Plugin SDK | Status |
 |---|---|---|---|
-| 13.55.0 and up | 1.1.0 | 1.1.0 | Current |
-| 13.47.0 – 13.54.0 | 1.0.0 | 1.0.0 | Previous |
+| 13.56.0 and up | 1.1.0 | 1.1.0 | Current |
+| 13.47.0 – 13.55.x | 1.0.2 | 1.0.0 | Previous |
 
 Where each comes from: the host is the Docker Hub image `ritense/valtimo-plugin-host:<version>`
 (version-tagged only — no `latest`), and the SDK is the npm package
 [`@valtimo/plugin-sdk`](https://www.npmjs.com/package/@valtimo/plugin-sdk). Both are released on
-their own cadence, independently of Valtimo and of each other, so pin both explicitly.
+their own cadence, independently of Valtimo and of each other, so pin both explicitly. What
+changed in each version is in the [release notes](./release-notes/README.md).
 
 How the three relate in practice:
 

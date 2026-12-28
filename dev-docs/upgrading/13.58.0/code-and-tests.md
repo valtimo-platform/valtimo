@@ -9,7 +9,7 @@
 > **Audience:** developers who maintain custom Kotlin or Java code, plugins, and tests in a Valtimo
 > implementation. If you run the default Docker images unchanged, nothing on this page applies.
 
-This page is step 4, 5, and 7 of the [upgrade checklist](./README.md#upgrade-checklist). Do the
+This page covers steps 4, 5, and 7 of the [upgrade checklist](./README.md#upgrade-checklist). Do the
 [build and configuration](./build-and-configuration.md) changes first: without them the code does not
 compile against the new dependencies.
 
@@ -35,11 +35,8 @@ Spring Boot 4 split its auto-configuration into modules and moved many classes. 
 | `AutoConfigureMockMvc` (tests) | `org.springframework.boot.test.autoconfigure.web.servlet` | `org.springframework.boot.webmvc.test.autoconfigure` |
 | `AutoConfigureWebTestClient` (tests) | `org.springframework.boot.test.autoconfigure.web.reactive` | `org.springframework.boot.webtestclient.autoconfigure` |
 
-Two changes are not a plain move:
-
-- `ClientsConfiguredCondition` is replaced by the annotation
-  `@ConditionalOnOAuth2ClientRegistrationProperties` in `org.springframework.boot.security.oauth2.client.autoconfigure`.
-- `LiquibaseProperties.contexts` is now a `List<String>` instead of a `String`.
+One change is not a plain move: `ClientsConfiguredCondition` is replaced by the annotation
+`@ConditionalOnOAuth2ClientRegistrationProperties` in `org.springframework.boot.security.oauth2.client.autoconfigure`.
 
 ## Spring 7 nullability in Kotlin
 
@@ -67,8 +64,9 @@ Mockito matchers may need explicit type arguments, for example `any<Specificatio
 Spring Security 7 removes `AntPathRequestMatcher`. Replace
 `AntPathRequestMatcher.antMatcher(method, pattern)` with
 `PathPatternRequestMatcher.pathPattern(method, pattern)` from
-`org.springframework.security.web.servlet.util.matcher`. It takes the same arguments. The old class only
-works on Spring Boot 3.5, so make this change together with the Boot 4 upgrade.
+`org.springframework.security.web.servlet.util.matcher`. It takes the same arguments.
+`PathPatternRequestMatcher` already exists in Spring Security 6.5, so you can make this change on 13.x,
+before the upgrade.
 
 ```kotlin
 package com.example.myapp.security
@@ -102,7 +100,7 @@ class MyHttpSecurityConfigurer : HttpSecurityConfigurer {
 `PathPatternRequestMatcher` follows PathPattern rules, which are stricter than Ant rules:
 
 - A pattern must start with `/`.
-- `**` can only be used at the end of a pattern.
+- `**` can only be used once, at the start or the end of a pattern, not in the middle.
 - Each path variable name can be used once per pattern.
 
 A pattern that breaks these rules stops the application at startup, so a mistake shows up right away.
@@ -135,9 +133,10 @@ class MyApiClient(restClientBuilder: RestClient.Builder) {
 }
 ```
 
-The same applies to `RestTemplateBuilder` and `WebClient.Builder`. If you change message converters, call
-`configureMessageConverters { … }` on the builder instead of `messageConverters(…)`, so you add to the
-defaults instead of replacing them.
+The same applies to `RestTemplateBuilder` and `WebClient.Builder`. To add a message converter, keep the
+defaults: on `RestClient.Builder` call `configureMessageConverters { … }` instead of `messageConverters(…)`,
+on `RestTemplateBuilder` call `additionalMessageConverters(…)`, and on `WebClient.Builder` use
+`codecs { … }`.
 
 ## Jackson 3
 
@@ -156,7 +155,7 @@ code changes.
 | `node.fields()` | `node.properties()` |
 | `node.fieldNames()` | `node.propertyNames()` |
 | `node.elements()` | `node.values()` |
-| `node.isTextual`, `textValue()`, `asText()` | `node.isString`, `stringValue()`, `asString()` |
+| `node.isTextual`, `textValue()`, `asText()` | `node.isString`, `stringValue()`, `asString()`. The old names still compile, deprecated, and are strict, see [Strict accessors](#strict-accessors) |
 | `generator.writeStringField(…)` and the like | `generator.writeStringProperty(…)` and the like |
 | `mapper.copy()`, `mapper.registerModule(…)` | `mapper.rebuild()`, then `addModule(…)` and `build()` |
 
@@ -170,9 +169,12 @@ fun withModule(mapper: JsonMapper): JsonMapper =
     mapper.rebuild().addModule(SimpleModule("MyModule")).build()
 ```
 
+Kotlin cannot call `rebuild()` on a mapper typed `ObjectMapper`, which is how Valtimo's mapper is usually
+injected. Use `JsonMappers.rebuild(mapper)` from `com.ritense.valtimo.contract.json` instead.
+
 In Kotlin, `arrayNode.map { }` does not map the elements: Jackson 3's `JsonNode.map` member maps the node
 itself, and Kotlin picks the member over `Iterable.map`. Use `arrayNode.values().map { }`.
-The `checkNoJsonNodeMap` task in [Build](./build-and-configuration.md#optional-guard-against-jackson-2)
+The `checkNoJsonNodeMap` task in [Build](./build-and-configuration.md#guard-your-build)
 catches this.
 
 ### Strict accessors
@@ -189,11 +191,11 @@ is `JsonNodes.kt`; Java callers use the class `JsonNodes`):
 |----------------|-------------|
 | `textValue()` | `textOrNull()` |
 | `asText()` | `asTextLenient()` |
-| `asText(default)` | `asTextLenient(default)` |
-| `asInt(default)` | `asIntLenient(default)` |
-| `asLong(default)` | `asLongLenient(default)` |
-| `asDouble(default)` | `asDoubleLenient(default)` |
-| `asBoolean(default)` | `asBooleanLenient(default)` |
+| `asText(default)` | `asTextLenient(default)` (Java: `asTextLenientOrDefault`) |
+| `asInt()`, `asInt(default)` | `asIntLenient()`, `asIntLenient(default)` |
+| `asLong()`, `asLong(default)` | `asLongLenient()`, `asLongLenient(default)` |
+| `asDouble()`, `asDouble(default)` | `asDoubleLenient()`, `asDoubleLenient(default)` |
+| `asBoolean()`, `asBoolean(default)` | `asBooleanLenient()`, `asBooleanLenient(default)` |
 | `intValue()` | `intValueLenient()` |
 | `longValue()` | `longValueLenient()` |
 | `doubleValue()` | `doubleValueLenient()` |
@@ -225,12 +227,23 @@ catches `IllegalArgumentException` around a conversion must catch `JacksonExcept
 
 A built mapper cannot change, so subtypes and modules are registered with `JacksonModule` beans. Every
 `JacksonModule` bean is added to Valtimo's mapper. Code that calls `registerModule` or `registerSubtypes`
-on Valtimo's mapper must move to a bean. The `ObjectMapperConfigurer` classes in `search` and
-`form-flow` no longer exist.
+on Valtimo's mapper must move to a bean.
 
-Custom `ProcessLinkMapper` implementations no longer take an `ObjectMapper` in their constructor. Declare a
-`JacksonModule` bean with the subtypes of your DTOs instead. Valtimo's own mappers have a `jacksonModule()`
-function to copy (`FormProcessLinkMapper.jacksonModule()`, wired in `FormAutoConfiguration`):
+The `ObjectMapperConfigurer` classes in `search` and `form-flow` no longer exist. `NamedType` beans for
+display type parameters and form flow step types still work, but they must be
+`tools.jackson.databind.jsontype.NamedType`.
+
+{% hint style="warning" %}
+A Jackson 2 `com.fasterxml.jackson.databind.Module` or `NamedType` bean still compiles, because Jackson 2
+stays on the classpath, but Valtimo ignores it without an error. Check for leftover beans of these types.
+{% endhint %}
+
+A custom `ProcessLinkMapper` can no longer register the subtypes of its DTOs on the mapper, for example in
+`init`: Jackson 3's `ObjectMapper` has no `registerSubtypes`. Declare a `JacksonModule` bean with the
+subtypes instead. Valtimo's own mappers have a `jacksonModule()` function to copy
+(`FormProcessLinkMapper.jacksonModule()`, wired in `FormAutoConfiguration`). Register every DTO type of the
+link type: the create, update, deploy, response, and export response DTOs. A missing one fails only when
+that operation runs.
 
 ```kotlin
 import tools.jackson.databind.JacksonModule
@@ -243,7 +256,10 @@ class MyProcessLinkMapper /* : ProcessLinkMapper */ {
         @JvmStatic
         fun jacksonModule(): JacksonModule = SimpleModule("MyProcessLinkMapper").registerSubtypes(
             MyProcessLinkCreateRequestDto::class.java,
+            MyProcessLinkDeployDto::class.java,
+            MyProcessLinkExportResponseDto::class.java,
             MyProcessLinkResponseDto::class.java,
+            MyProcessLinkUpdateRequestDto::class.java,
         )
     }
 }
@@ -290,13 +306,16 @@ Check the result with a test that reads JSON through the injected mapper.
 
 ### Mapper classes and injection
 
-- `com.ritense.valtimo.contract.json.Mapper` and `com.ritense.form.domain.Mapper` no longer exist. Inject
-  Valtimo's `ObjectMapper`, or use `MapperSingleton.get()`.
-- Code that creates a mapper with `findAndRegisterModules()` or `findModulesViaServiceLoader(true)` can read
-  untyped JSON into Scala collections, because Operaton brings `jackson-module-scala`. Register the modules
-  from `JacksonModules.findModules()` in `contract`, or inject Valtimo's mapper.
-- A mapper that you declare yourself in a test application must be declared as `JsonMapper`: Boot's primary
-  `JsonMapper` replaces a bean that is declared as `ObjectMapper`.
+- `com.ritense.valtimo.contract.json.Mapper`, `com.ritense.form.domain.Mapper`, and
+  `com.ritense.document.domain.impl.Mapper` no longer exist. Inject Valtimo's `ObjectMapper`, or use
+  `MapperSingleton.get()`. The old `contract` `Mapper` left out `null` properties; Valtimo's mapper writes
+  them.
+- Jackson 3 code that builds a mapper with `findAndAddModules()` can read untyped JSON into Scala
+  collections, because Operaton brings `jackson-module-scala`. Add the modules from
+  `JacksonModules.findModules()` in `contract` instead, or inject Valtimo's mapper.
+- A mapper that you declare yourself in a test application must be declared as `JsonMapper`. A bean
+  declared as `ObjectMapper` does not stop Boot from adding its own primary `JsonMapper`, which is then the
+  one that gets injected.
 
 ### Code that injects a Jackson 2 ObjectMapper
 
@@ -323,8 +342,9 @@ data class MyDto(val labels: List<String?>)
 ### Exact request beans
 
 If you implement `ExactGetRequest`, `ExactPostRequest`, or `ExactPutRequest` and `handleResponse` stores
-the response as a process variable, it is stored as a Jackson 3 node, which 13.x cannot read after a
-rollback. Store `LegacyJsonNodes.toJackson2(response)` as the Exact plugin does.
+the response as a process variable, it is stored as a Jackson 3 node, which 13.57 cannot read after a
+rollback. Store `LegacyJsonNodes.toJackson2(response)` as the Exact plugin does, see
+[Where the Java class is stored](./build-and-configuration.md#where-the-java-class-is-stored).
 
 ## JSON columns
 
@@ -398,7 +418,7 @@ class CaseNotFoundException(id: UUID) : ProblemException(
 | Zalando | Valtimo |
 |---------|---------|
 | `AbstractThrowableProblem(type, title, status, detail, instance, cause, parameters)` | `ProblemException(type, title, status, detail, instance, parameters, cause)`. The arguments keep Zalando's order, but the cause is last |
-| `Status` | `org.springframework.http.HttpStatus`, also for `ValtimoProblem` and `BadRequestAlertException` |
+| `Status` | `org.springframework.http.HttpStatus`, also for `ValtimoProblem` and in subclasses of `BadRequestAlertException` that read the status |
 | `Problem.valueOf(status, detail)` | `ProblemException(null, status.reasonPhrase, status, detail)` |
 | `problem.status` | `problem.statusCode` |
 | `getCause()` overrides | Remove them. The cause is never written to the response body |
@@ -409,8 +429,9 @@ Extension points use Spring types now:
   replaces the variant with a `ProblemBuilder`.
 - An `ExceptionMapper` can return a `ResponseEntity` with a `ProblemDetail` body. Valtimo writes it like its own
   problems, with the content type the mapper sets.
-- `ExceptionTranslator` handlers return `ResponseEntity<ProblemResponse>`, and `log` takes a `ProblemDetail`
-  and an `HttpStatusCode`. Update subclasses accordingly.
+- `ExceptionTranslator` no longer implements Zalando's `ProblemHandling`, so overrides of its methods, such
+  as `process(ResponseEntity<Problem>, …)`, no longer compile. Its handlers return `ResponseEntity`s with a
+  `ProblemResponse` body, and `log` takes a `ProblemDetail` and an `HttpStatusCode`.
 
 The error responses themselves do not change.
 
@@ -424,8 +445,11 @@ The error responses themselves do not change.
 ## External plugins
 
 Manifest schemas of external plugins can only use `$ref` to the same schema or to a JSON Schema
-meta-schema. Other references, such as `classpath:` references, are refused when the manifest is uploaded.
-Put the definitions in the schema itself, under `$defs`.
+meta-schema (draft-04 to 2020-12). Other references, such as `classpath:` references, are refused. Put the
+definitions in the schema itself, under `$defs`.
+
+Upload only checks the input and output schemas of contract operations. A configuration schema with
+such a reference is accepted at upload, and fails later, when a plugin configuration is validated.
 
 ## Tests
 
@@ -440,7 +464,7 @@ Put the definitions in the schema itself, under `$defs`.
 | `mock<PlatformTransactionManager>()` hands callbacks a null status | Use `NoOpTransactionManager` from `test-utils-common` |
 | `MediaType.APPLICATION_JSON_UTF8_VALUE` is removed | Use `MediaType.APPLICATION_JSON_VALUE` |
 | `mock<T?>()` | Returns a nullable mock on Kotlin 2.4. Use `mock<T>()` |
-| `JacksonTester.initFields(this, objectMapper)` | Pass a Jackson 3 mapper, for example `JsonMapper.builder().build()` |
+| `JacksonTester.initFields(this, objectMapper)` | Pass a Jackson 3 `JsonMapper`, for example `JsonMapper.builder().build()` |
 
 `JacksonHttp` builds the converters that production gets from Boot, on Valtimo's mapper:
 
@@ -479,7 +503,7 @@ These behaviors differ in edge cases. The REST API itself does not change.
 | `LazyInitializationException` on a relation that used to load | `kotlin-jpa` on Kotlin 2.3 opens the entity, so the lazy relation is a real proxy | Use `kotlin-noarg`, see [Kotlin](./build-and-configuration.md#kotlin), or load the relation inside a transaction |
 | `registerModule` or `copy` does not compile on a mapper | Jackson 3 mappers cannot change after they are built | Use `rebuild()`, or declare a `JacksonModule` bean, see [Subtypes and modules](#subtypes-and-modules) |
 | `InvalidTypeIdException`, or JSON that misses subtypes | Subtypes are not registered in a `JacksonModule` bean | Register the subtypes in a bean |
-| The application fails at startup with a `PathPatternParseException` | A security pattern breaks the PathPattern rules (no leading `/`, `**` not at the end, a repeated variable name) | Fix the pattern, see [Spring Security 7](#spring-security-7) |
+| The application fails at startup with a `PatternParseException`, or an `IllegalArgumentException` "pattern must start with a /" | A security pattern breaks the PathPattern rules (no leading `/`, `**` in the middle, a repeated variable name) | Fix the pattern, see [Spring Security 7](#spring-security-7) |
 | Compile errors on `org.zalando.problem` | The Zalando library is gone | Extend `ProblemException`, see [Error handling](#error-handling) |
 | JSON written by your code differs from before, and the code injects `com.fasterxml.jackson.databind.ObjectMapper` | It gets Boot's plain Jackson 2 mapper now | Port the code to Jackson 3, see [Code that injects a Jackson 2 ObjectMapper](#code-that-injects-a-jackson-2-objectmapper) |
 | `JacksonException` where `IllegalArgumentException` was caught | `convertValue` throws `JacksonException` | Catch `JacksonException` |
