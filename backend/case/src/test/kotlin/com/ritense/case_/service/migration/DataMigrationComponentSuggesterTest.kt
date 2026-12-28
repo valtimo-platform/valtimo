@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case_.domain.migration.DataMigrationPatch
 import com.ritense.document.domain.impl.JsonSchema
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinition

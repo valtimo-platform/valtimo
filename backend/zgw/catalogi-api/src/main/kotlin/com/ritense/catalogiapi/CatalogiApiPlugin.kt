@@ -16,7 +16,8 @@
 
 package com.ritense.catalogiapi
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.catalogiapi.client.BesluittypeRequest
 import com.ritense.catalogiapi.client.CatalogiApiClient
 import com.ritense.catalogiapi.client.EigenschapRequest
@@ -666,7 +667,7 @@ class CatalogiApiPlugin(
         const val PLUGIN_KEY = "catalogiapi"
 
         fun findConfigurationByUrl(url: URI) = { properties: JsonNode ->
-            url.toString().startsWith(properties[URL_KEY].textValue())
+            url.toString().startsWith(properties[URL_KEY].stringValue())
         }
     }
 }

@@ -16,7 +16,7 @@
 
 package com.ritense.document.opensearch.service
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.permission.ConditionContainer
 import com.ritense.authorization.permission.Permission
@@ -193,16 +193,16 @@ class NestedContentSearchParityIntTest : BaseOpenSearchIntegrationTest() {
         val content = objectMapper.createObjectNode().apply {
             put("firstName", firstName)
             plaats?.let {
-                set<ObjectNode>("adres", objectMapper.createObjectNode().put("plaats", it))
-                set<ObjectNode>("contact", objectMapper.createObjectNode().set("adres", objectMapper.createObjectNode().put("plaats", it)))
+                set("adres", objectMapper.createObjectNode().put("plaats", it))
+                set("contact", objectMapper.createObjectNode().set("adres", objectMapper.createObjectNode().put("plaats", it)))
             }
             if (bedrag != null || omschrijving != null) {
                 val lening = objectMapper.createObjectNode()
                 bedrag?.let { lening.put("bedrag", it) }
                 omschrijving?.let { lening.put("omschrijving", it) }
-                set<ObjectNode>("lening", lening)
+                set("lening", lening)
             }
-            aangevraagd?.let { set<ObjectNode>("aanvraag", objectMapper.createObjectNode().put("datum", it)) }
+            aangevraagd?.let { set("aanvraag", objectMapper.createObjectNode().put("datum", it)) }
         }
         val document = runWithoutAuthorization {
             documentService.createDocument(NewDocumentRequest("person", "person", "1.0.0", content)).resultingDocument().get()

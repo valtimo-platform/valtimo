@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.contract.blueprint.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.valtimo.contract.BlueprintId
 
 /** Lets the module owning a plan component validate it before the plan is saved, so the API rejects an invalid plan up front. Mirrors [MigrationComponentDeployer]. */

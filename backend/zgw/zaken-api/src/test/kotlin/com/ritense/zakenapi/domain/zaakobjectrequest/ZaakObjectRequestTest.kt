@@ -1,6 +1,6 @@
 package com.ritense.zakenapi.domain.zaakobjectrequest
 
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.Test

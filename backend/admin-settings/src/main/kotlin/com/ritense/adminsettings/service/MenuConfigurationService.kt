@@ -16,8 +16,8 @@
 
 package com.ritense.adminsettings.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.adminsettings.domain.MenuConfiguration
 import com.ritense.adminsettings.domain.MenuConfiguration.Companion.SINGLETON_ID
 import com.ritense.adminsettings.repository.MenuConfigurationRepository

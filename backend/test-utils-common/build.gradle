@@ -19,22 +19,24 @@ dependencies {
     compileOnly(project(":backend:core")) {
         exclude(group: "com.ritense.valtimo", module: "authorization")
     }
+    compileOnly project(":backend:outbox")
+    compileOnly "io.cloudevents:cloudevents-core:$cloudEventsCoreVersion"
+    compileOnly "io.cloudevents:cloudevents-json-jackson3:$cloudEventsCoreVersion"
 
     api "org.springframework.security:spring-security-core"
     api "org.springframework.boot:spring-boot"
     api "org.springframework.data:spring-data-commons"
+    api "org.springframework.boot:spring-boot-webmvc-test"
+    api "org.springframework.boot:spring-boot-security-test"
 
     implementation "org.springframework.boot:spring-boot-starter"
-    implementation "org.springframework.boot:spring-boot-starter-web"
+    implementation "org.springframework.boot:spring-boot-starter-webmvc"
     implementation "org.springframework.boot:spring-boot-starter-actuator"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springframework.boot:spring-boot-starter-validation"
 
-    implementation "com.fasterxml.jackson.module:jackson-module-blackbird"
-    implementation "com.fasterxml.jackson.module:jackson-module-parameter-names"
-    implementation "com.fasterxml.jackson.module:jackson-module-jaxb-annotations"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-blackbird"
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
     implementation "org.jetbrains.kotlin:kotlin-reflect"
@@ -46,10 +48,10 @@ dependencies {
     implementation "org.junit.jupiter:junit-jupiter"
     implementation "org.springframework.boot:spring-boot-starter-test"
 
-    implementation "org.liquibase:liquibase-core:${liquibaseVersion}"
+    implementation "org.liquibase:liquibase-core"
 
-    implementation "org.postgresql:postgresql:${postgresqlDriverVersion}"
-    implementation "com.mysql:mysql-connector-j:${mysqlDriverVersion}"
+    implementation "org.postgresql:postgresql"
+    implementation "com.mysql:mysql-connector-j"
 
     implementation "org.springframework:spring-test"
     implementation "org.junit.jupiter:junit-jupiter-engine"

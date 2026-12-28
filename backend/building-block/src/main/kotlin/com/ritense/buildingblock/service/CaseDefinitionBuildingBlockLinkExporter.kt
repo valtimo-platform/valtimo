@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
 import com.ritense.buildingblock.web.rest.dto.CreateCaseDefinitionBuildingBlockLinkDto
 import com.ritense.exporter.ExportFile
@@ -63,7 +63,7 @@ class CaseDefinitionBuildingBlockLinkExporter(
         val exportFile = ExportFile(
             PATH.format(caseDefinitionKey, formattedVersion, caseDefinitionKey),
             objectMapper
-                .writer(ExportPrettyPrinter())
+                .writer().with(ExportPrettyPrinter())
                 .writeValueAsBytes(dtos)
         )
 

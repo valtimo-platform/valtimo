@@ -23,30 +23,30 @@ import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class DocumentOpenSearchHttpSecurityConfigurer : HttpSecurityConfigurer {
 
     override fun configure(http: HttpSecurity) {
         try {
             http.authorizeHttpRequests { requests ->
-                requests.requestMatchers(antMatcher(POST, "/api/management/v1/document-opensearch/reindex"))
+                requests.requestMatchers(pathPattern(POST, "/api/management/v1/document-opensearch/reindex"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(GET, "/api/management/v1/document-opensearch/reindex/runs"))
+                requests.requestMatchers(pathPattern(GET, "/api/management/v1/document-opensearch/reindex/runs"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(GET, "/api/management/v1/document-opensearch/reindex/status"))
+                requests.requestMatchers(pathPattern(GET, "/api/management/v1/document-opensearch/reindex/status"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(GET, "/api/management/v1/document-opensearch/reindex/*"))
+                requests.requestMatchers(pathPattern(GET, "/api/management/v1/document-opensearch/reindex/*"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(GET, "/api/management/v1/document-opensearch/topology"))
+                requests.requestMatchers(pathPattern(GET, "/api/management/v1/document-opensearch/topology"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(GET, "/api/management/v1/document-opensearch/rejections"))
+                requests.requestMatchers(pathPattern(GET, "/api/management/v1/document-opensearch/rejections"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(POST, "/api/management/v1/document-opensearch/rejections/retry"))
+                requests.requestMatchers(pathPattern(POST, "/api/management/v1/document-opensearch/rejections/retry"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(GET, "/api/management/v1/search-engine"))
+                requests.requestMatchers(pathPattern(GET, "/api/management/v1/search-engine"))
                     .hasAuthority(ADMIN)
-                requests.requestMatchers(antMatcher(PUT, "/api/management/v1/search-engine"))
+                requests.requestMatchers(pathPattern(PUT, "/api/management/v1/search-engine"))
                     .hasAuthority(ADMIN)
             }
         } catch (e: Exception) {

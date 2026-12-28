@@ -16,7 +16,7 @@
 
 package com.ritense.outbox.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.outbox.CloudEventFactory
 import com.ritense.outbox.LocalOutboxService
 import com.ritense.outbox.OutboxService

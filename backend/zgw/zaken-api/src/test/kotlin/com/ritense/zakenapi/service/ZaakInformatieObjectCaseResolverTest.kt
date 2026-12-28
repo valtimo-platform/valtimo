@@ -16,7 +16,7 @@
 
 package com.ritense.zakenapi.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.documentenapi.DocumentenApiPlugin
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId

@@ -17,6 +17,7 @@
 package com.ritense.processlink.service
 
 import com.ritense.importer.exception.ImportServiceException
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.processlink.domain.ActivityTypeWithEventName
 import com.ritense.processlink.importer.ProcessLinkImporterTest.TestProcessLinkDeployDto
 import com.ritense.processlink.mapper.ProcessLinkMapper
@@ -59,8 +60,8 @@ class ProcessDefinitionImportPreviewServiceTest {
     @Mock
     lateinit var repositoryService: OperatonRepositoryService
 
-    private val objectMapper = MapperSingleton.get().also {
-        it.registerSubtypes(TestProcessLinkDeployDto::class.java)
+    private val objectMapper = MapperSingleton.get().rebuildWith {
+        registerSubtypes(TestProcessLinkDeployDto::class.java)
     }
 
     private lateinit var service: ProcessDefinitionImportPreviewService

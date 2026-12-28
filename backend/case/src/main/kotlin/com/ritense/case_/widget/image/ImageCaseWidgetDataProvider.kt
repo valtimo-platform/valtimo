@@ -16,8 +16,10 @@
 
 package com.ritense.case_.widget.image
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asLongLenient
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case_.widget.CaseWidgetDataProvider
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
@@ -69,12 +71,12 @@ class ImageCaseWidgetDataProvider(
             resourceId = resourceId,
             fileName = textOrNull(node, "/originalName") ?: textOrNull(node, "/name"),
             mimeType = textOrNull(node, "/type"),
-            sizeInBytes = node.at("/size").takeUnless { it.isMissingNode || it.isNull }?.asLong(),
+            sizeInBytes = node.at("/size").takeUnless { it.isMissingNode || it.isNull }?.asLongLenient(),
         )
     }
 
     private fun textOrNull(rootNode: JsonNode, path: String): String? {
         val node = rootNode.at(path)
-        return if (node.isMissingNode || node.isNull) null else node.asText()
+        return if (node.isMissingNode || node.isNull) null else node.asTextLenient()
     }
 }

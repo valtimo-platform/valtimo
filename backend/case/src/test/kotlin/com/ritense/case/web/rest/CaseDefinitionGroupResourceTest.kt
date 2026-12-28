@@ -26,9 +26,9 @@ import com.ritense.case.domain.group.GroupSearchField
 import com.ritense.case.exception.CaseDefinitionGroupNotFoundException
 import com.ritense.case.service.CaseDefinitionService
 import com.ritense.case.service.GroupCaseInstanceService
-import com.ritense.case.web.rest.dto.GroupListColumnDto
 import com.ritense.case.web.rest.dto.CaseListRowDto
 import com.ritense.case.web.rest.dto.GroupCaseListRowDto
+import com.ritense.case.web.rest.dto.GroupListColumnDto
 import com.ritense.document.domain.InternalCaseStatus
 import com.ritense.document.domain.InternalCaseStatusColor
 import com.ritense.document.domain.InternalCaseStatusId
@@ -49,7 +49,7 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -74,8 +74,7 @@ class CaseDefinitionGroupResourceTest : BaseTest() {
         resource = CaseDefinitionGroupResource(groupCaseInstanceService, caseDefinitionService)
 
         val mapper = MapperSingleton.get()
-        val converter = MappingJackson2HttpMessageConverter()
-        converter.objectMapper = mapper
+        val converter = JacksonHttp.converter(mapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)
@@ -125,12 +124,8 @@ class CaseDefinitionGroupResourceTest : BaseTest() {
         whenever(groupCaseInstanceService.getAccessibleGroup("unknown"))
             .thenThrow(CaseDefinitionGroupNotFoundException("unknown"))
 
-        val exception = org.junit.jupiter.api.assertThrows<jakarta.servlet.ServletException> {
-            mockMvc.perform(get("/api/v1/case-definition-group/{groupKey}", "unknown"))
-        }
-
-        val cause = exception.cause as CaseDefinitionGroupNotFoundException
-        org.junit.jupiter.api.Assertions.assertEquals(org.zalando.problem.Status.NOT_FOUND, cause.status)
+        mockMvc.perform(get("/api/v1/case-definition-group/{groupKey}", "unknown"))
+            .andExpect(status().isNotFound)
 
         verify(groupCaseInstanceService).getAccessibleGroup("unknown")
     }

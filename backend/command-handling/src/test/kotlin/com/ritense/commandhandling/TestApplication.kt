@@ -16,7 +16,7 @@
 
 package com.ritense.commandhandling
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.commandhandling.autoconfigure.CommandDispatcherAutoConfiguration
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.springframework.boot.autoconfigure.SpringBootApplication

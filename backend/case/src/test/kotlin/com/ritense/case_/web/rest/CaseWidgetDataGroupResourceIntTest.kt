@@ -195,7 +195,7 @@ class CaseWidgetDataGroupResourceIntTest @Autowired constructor(
         val widgets = MapperSingleton.get()
             .readTree(result.response.contentAsString)
             .get("widgets")
-        return widgets.map { it.get("dataGroupId").asText() }
+        return widgets.values().map { it.get("dataGroupId").asText() }
     }
 
     private fun widgetTabRequest(documentId: UUID) =

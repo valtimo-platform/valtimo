@@ -16,8 +16,8 @@
 
 package com.ritense.localization.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.localization.domain.Localization
 import com.ritense.localization.repository.LocalizationRepository
 import com.ritense.localization.web.rest.dto.LocalizationUpdateRequestDto

@@ -16,8 +16,8 @@
 
 package com.ritense.processdocument.migration
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.migration.BlueprintProcessOwnership
 import com.ritense.valtimo.contract.blueprint.BlueprintType
@@ -469,9 +469,9 @@ class ProcessMigrationComponentSuggesterTest {
 
     /** (source, target) of every suggested row, target null where the suggester left it blank. */
     private fun suggestedPairs(): List<Pair<String, String?>> =
-        objectMapper.valueToTree<JsonNode>(suggester.suggest(source, target)).map { node ->
+        objectMapper.valueToTree<JsonNode>(suggester.suggest(source, target)).values().map { node ->
             node.get("sourceProcessDefinitionKey").asText() to
-                node.get("targetProcessDefinitionKey")?.takeIf { it.isTextual }?.asText()
+                node.get("targetProcessDefinitionKey")?.takeIf { it.isString }?.asText()
         }
 
     private fun entryPairs(
@@ -482,9 +482,9 @@ class ProcessMigrationComponentSuggesterTest {
         objectMapper.valueToTree<JsonNode>(
             suggester.suggestForBuildingBlockEntry(entrySource, entryTarget, running)
         )
-            .map { node ->
+            .values().map { node ->
                 node.get("sourceProcessDefinitionKey").asText() to
-                    node.get("targetProcessDefinitionKey")?.takeIf { it.isTextual }?.asText()
+                    node.get("targetProcessDefinitionKey")?.takeIf { it.isString }?.asText()
             }
 
     /** The suggestion as the editor receives it — the shape is the point, a null target included. */

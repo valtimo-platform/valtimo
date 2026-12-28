@@ -16,7 +16,7 @@
 
 package com.ritense.deployerapi.web.rest
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.deployerapi.BaseIntegrationTest
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
@@ -120,7 +120,7 @@ class DeployerCaseDefinitionResourceIntTest @Autowired constructor(
             .andReturn().response.contentAsString
 
         val declared = jacksonObjectMapper().readTree(document)
-            .path("components").path("schemas").fieldNames().asSequence().toSet()
+            .path("components").path("schemas").propertyNames().asSequence().toSet()
         val referenced = REF_PATTERN.findAll(document).map { it.groupValues[1] }.toSet()
 
         assertEquals(emptySet(), referenced - declared, "spec references schemas it does not declare")

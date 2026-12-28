@@ -16,7 +16,7 @@
 
 package com.ritense.team.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.exporter.request.GlobalExportRequest
 import com.ritense.team.domain.Team

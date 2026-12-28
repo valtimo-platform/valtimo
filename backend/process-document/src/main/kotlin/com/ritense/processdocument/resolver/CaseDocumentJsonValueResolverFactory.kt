@@ -16,11 +16,12 @@
 
 package com.ritense.processdocument.resolver
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.NullNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.NullNode
+import tools.jackson.databind.node.ObjectNode
 import com.jayway.jsonpath.InvalidPathException
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.PathNotFoundException
@@ -287,7 +288,7 @@ class CaseDocumentJsonValueResolverFactory(
     ): JsonPatch? {
         val nullStrategies = determineNullWriteStrategies(values, schemaSupplier)
         // Removals replay against the stored document, so only what exists there qualifies.
-        val original = jsonNode.deepCopy<JsonNode>()
+        val original = jsonNode.deepCopy()
         val removals = JsonPatchBuilder()
         var removed = false
         values.forEach { (key, value) ->
@@ -372,7 +373,7 @@ class CaseDocumentJsonValueResolverFactory(
     private fun validateJsonPointer(documentDefinition: JsonSchemaDocumentDefinition, jsonPointer: String) {
         if (!documentDefinition.schema.schema.definesProperty(jsonPointer)) {
             throw ValueResolverValidationException(
-                "JsonPointer '$jsonPointer' doesn't point to any property inside document definition '${documentDefinition.id.name()}'"
+                "JsonPointer '$jsonPointer' doesn't point to any property inside document definition '${documentDefinition.id?.name()}'"
             )
         }
     }
@@ -383,13 +384,13 @@ class CaseDocumentJsonValueResolverFactory(
             PathCompiler.compile(jsonPath)
         } catch (e: InvalidPathException) {
             throw ValueResolverValidationException(
-                "Failed to compile JsonPath '$jsonPath' for document definition '${documentDefinition.id.name()}'",
+                "Failed to compile JsonPath '$jsonPath' for document definition '${documentDefinition.id?.name()}'",
                 e
             )
         }
         if (!documentDefinitionService.isValidJsonPath(documentDefinition, jsonPath)) {
             throw ValueResolverValidationException(
-                "JsonPath '$jsonPath' doesn't point to any property inside document definition '${documentDefinition.id.name()}'"
+                "JsonPath '$jsonPath' doesn't point to any property inside document definition '${documentDefinition.id?.name()}'"
             )
         }
     }
@@ -413,7 +414,7 @@ class CaseDocumentJsonValueResolverFactory(
         } else if (node.isValueNode || node.isArray || node.isObject) {
             objectMapper.treeToValue(node, Object::class.java)
         } else {
-            node.asText()
+            node.asTextLenient()
         }
     }
 

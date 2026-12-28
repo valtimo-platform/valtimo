@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.repository.PluginConfigurationRepository
 import com.ritense.plugin.repository.PluginDefinitionRepository
@@ -146,18 +146,19 @@ class ProcessLinkAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(PluginProcessLinkMapper::class)
     fun pluginProcessLinkMapper(
-        objectMapper: ObjectMapper,
         pluginConfigurationRepository: PluginConfigurationRepository,
         pluginProcessLinkRepository: ValtimoPluginProcessLinkRepository,
         pluginDefinitionRepository: PluginDefinitionRepository,
     ): PluginProcessLinkMapper {
         return PluginProcessLinkMapper(
-            objectMapper,
             pluginConfigurationRepository,
             pluginProcessLinkRepository,
             pluginDefinitionRepository,
         )
     }
+
+    @Bean
+    fun pluginProcessLinkJacksonModule() = PluginProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(30)

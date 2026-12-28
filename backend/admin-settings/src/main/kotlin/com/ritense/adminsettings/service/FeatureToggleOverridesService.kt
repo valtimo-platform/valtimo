@@ -16,8 +16,8 @@
 
 package com.ritense.adminsettings.service
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
 import com.ritense.adminsettings.domain.FeatureToggleOverrides
 import com.ritense.adminsettings.repository.FeatureToggleOverridesRepository
 import com.ritense.adminsettings.web.rest.dto.FeatureToggleOverridesDto

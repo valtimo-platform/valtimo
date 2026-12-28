@@ -16,9 +16,9 @@
 
 package com.ritense.valtimo.contract.json
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDateTime

@@ -16,8 +16,8 @@
 
 package com.ritense.externalplugin.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.compatibility.GzacCompatibilityChecker
 import com.ritense.externalplugin.compatibility.GzacVersionProvider
 import com.ritense.externalplugin.compatibility.PluginPackageInspector
@@ -113,9 +113,9 @@ class ExternalPluginUploadOverwriteTest {
         assertThat(body.get("uploadedContentHash").asText()).isEqualTo("sha256:uploaded")
         assertThat(body.get("requestedEndpoints").single().get("pattern").asText())
             .isEqualTo("/api/v1/document/*")
-        assertThat(body.get("requestedEventSubscriptions").map { it.asText() })
+        assertThat(body.get("requestedEventSubscriptions").values().map { it.asText() })
             .containsExactly("com.ritense.valtimo.document.created")
-        assertThat(body.get("requestedCapabilities").map { it.asText() })
+        assertThat(body.get("requestedCapabilities").values().map { it.asText() })
             .containsExactly("gzac_api", "log")
         verify(discoveryService, never()).discoverAll()
         verify(configurationService, never()).applyApprovedOverwrite(any(), any(), anyOrNull(), anyOrNull())

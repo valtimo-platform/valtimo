@@ -16,7 +16,7 @@
 
 package com.ritense.dataprovider.defaultdataproviders.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.dataprovider.autoconfigure.DataProviderAutoConfiguration
 import com.ritense.dataprovider.defaultdataproviders.providers.dropdown.DropdownDatabaseDataProvider
 import com.ritense.dataprovider.defaultdataproviders.providers.dropdown.DropdownJsonFileDataProvider
@@ -25,7 +25,7 @@ import com.ritense.dataprovider.defaultdataproviders.repository.DropdownListRepo
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.AutoConfigureBefore
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.core.io.ResourceLoader
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories

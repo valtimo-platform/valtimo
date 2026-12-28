@@ -18,9 +18,9 @@ package com.ritense.valtimo.contract.json.patch;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.StringNode;
 import org.junit.jupiter.api.Test;
 
 public class JsonPatchBuilderTest {
@@ -29,7 +29,7 @@ public class JsonPatchBuilderTest {
     public void shouldHaveAddPropertiesOnly() {
         JsonPatchBuilder jsonPatchBuilder = new JsonPatchBuilder();
 
-        jsonPatchBuilder.add(JsonPointer.valueOf("/name"), new TextNode("aaa"));
+        jsonPatchBuilder.add(JsonPointer.valueOf("/name"), new StringNode("aaa"));
 
         JsonPatch jsonPatch = jsonPatchBuilder.build();
 

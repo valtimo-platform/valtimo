@@ -16,7 +16,7 @@
 
 package com.ritense.document.exporter
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinitionId
 import com.ritense.document.service.impl.JsonSchemaDocumentDefinitionService
 import com.ritense.exporter.ExportFile
@@ -45,18 +45,22 @@ class JsonSchemaDocumentDefinitionExporter(
             documentDefinitionService.findByBlueprintId(request.caseDefinitionId).orElseThrow()
         }
 
+        val documentDefinitionName = requireNotNull(documentDefinition.id) {
+            "Document definition has no id"
+        }.name()
+
         val formattedCaseDefinitionVersion = request.caseDefinitionId.versionTag.let {
             "${it.major}-${it.minor}-${it.patch}"
         }
 
         val exportFile = ByteArrayOutputStream().use {
-            objectMapper.writer(ExportPrettyPrinter()).writeValue(it, documentDefinition.schema.asJson())
+            objectMapper.writer().with(ExportPrettyPrinter()).writeValue(it, documentDefinition.schema.asJson())
 
             ExportFile(
                 PATH.format(
                     request.caseDefinitionId.key,
                     formattedCaseDefinitionVersion,
-                    documentDefinition.id!!.name()
+                    documentDefinitionName
                 ),
                 it.toByteArray()
             )
@@ -66,7 +70,7 @@ class JsonSchemaDocumentDefinitionExporter(
             exportFile,
             setOf(
                 FormDefinitionExportRequest(
-                    documentDefinition.id.name() + ".summary",
+                    documentDefinitionName + ".summary",
                     request.caseDefinitionId,
                     false
                 )

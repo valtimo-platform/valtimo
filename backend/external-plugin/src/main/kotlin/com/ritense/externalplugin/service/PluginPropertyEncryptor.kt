@@ -16,8 +16,10 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asBooleanLenient
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.plugin.service.EncryptionService
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import org.springframework.stereotype.Component
@@ -37,8 +39,8 @@ class PluginPropertyEncryptor(
     fun encryptSecretFields(properties: ObjectNode, schema: JsonNode?): ObjectNode {
         secretFieldNames(schema).forEach { field ->
             val value = properties.get(field)
-            if (value != null && value.isTextual && value.asText().isNotEmpty()) {
-                properties.put(field, encryptionService.encrypt(value.asText()))
+            if (value != null && value.isString && value.asTextLenient().isNotEmpty()) {
+                properties.put(field, encryptionService.encrypt(value.asTextLenient()))
             }
         }
         return properties
@@ -47,8 +49,8 @@ class PluginPropertyEncryptor(
     fun decryptSecretFields(properties: ObjectNode, schema: JsonNode?): ObjectNode {
         secretFieldNames(schema).forEach { field ->
             val value = properties.get(field)
-            if (value != null && value.isTextual && value.asText().isNotEmpty()) {
-                properties.put(field, encryptionService.decrypt(value.asText()))
+            if (value != null && value.isString && value.asTextLenient().isNotEmpty()) {
+                properties.put(field, encryptionService.decrypt(value.asTextLenient()))
             }
         }
         return properties
@@ -57,9 +59,9 @@ class PluginPropertyEncryptor(
     fun secretFieldNames(schema: JsonNode?): Set<String> {
         val schemaProperties = schema?.get("properties") ?: return emptySet()
         val secrets = mutableSetOf<String>()
-        schemaProperties.fieldNames().forEachRemaining { field ->
+        schemaProperties.propertyNames().forEach { field ->
             val fieldSchema = schemaProperties.get(field)
-            if (fieldSchema?.get("x-secret")?.asBoolean(false) == true) {
+            if (fieldSchema?.get("x-secret")?.asBooleanLenient(false) == true) {
                 secrets += field
             }
         }

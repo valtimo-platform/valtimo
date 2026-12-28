@@ -16,7 +16,7 @@
 
 package com.ritense.catalogiapi
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.catalogiapi.client.CatalogiApiClient
 import com.ritense.catalogiapi.service.ZaaktypeUrlProvider
 import com.ritense.document.service.DocumentService

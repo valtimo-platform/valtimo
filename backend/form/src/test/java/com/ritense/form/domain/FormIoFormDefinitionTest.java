@@ -24,12 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import com.ritense.form.BaseTest;
 import com.ritense.form.autoconfigure.FormAutoConfiguration;
 import com.ritense.valtimo.contract.form.DataResolvingContext;
@@ -565,7 +565,7 @@ class FormIoFormDefinitionTest extends BaseTest {
         }
     }
 
-    public JsonNode content(Object content) throws JsonProcessingException {
+    public JsonNode content(Object content) throws JacksonException {
         String jsonString = MapperSingleton.INSTANCE.get().writeValueAsString(content);
         return MapperSingleton.INSTANCE.get().readTree(jsonString);
     }
@@ -595,7 +595,7 @@ class FormIoFormDefinitionTest extends BaseTest {
     }
 
     @Test
-    void removeNonSubmittableDataShouldRemoveNestedPreviews() throws JsonProcessingException {
+    void removeNonSubmittableDataShouldRemoveNestedPreviews() throws JacksonException {
         final var definition = MapperSingleton.get().readTree("""
             {
               "components": [
@@ -651,7 +651,7 @@ class FormIoFormDefinitionTest extends BaseTest {
     }
 
     @Test
-    void removeNonSubmittableDataShouldRemoveFlatDottedKeys() throws JsonProcessingException {
+    void removeNonSubmittableDataShouldRemoveFlatDottedKeys() throws JacksonException {
         final var definition = MapperSingleton.get().readTree("""
             {
               "components": [

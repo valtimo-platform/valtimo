@@ -16,7 +16,7 @@
 
 package com.ritense.case.mapper
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case.event.ConfigurationIssueUpdated
 import com.ritense.case.event.ConfigurationIssueUpdatedSseEvent
 import com.ritense.inbox.ValtimoEvent

@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginContractJobStatus
 import com.ritense.externalplugin.event.ExternalPluginContractJobPayloadViewedEvent
 import com.ritense.externalplugin.service.ExternalPluginContractJobService.AdminJobResult

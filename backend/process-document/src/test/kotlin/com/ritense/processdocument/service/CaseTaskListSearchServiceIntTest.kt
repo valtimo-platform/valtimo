@@ -16,8 +16,8 @@
 
 package com.ritense.processdocument.service
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.JsonDocumentContent
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinition
@@ -89,8 +89,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             val result: CreateDocumentResult = documentService.createDocument(
                 NewDocumentRequest(
                     definition!!.id().name(),
-                    definition!!.id.caseDefinitionId().key,
-                    definition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content.asJson()
                 )
             )
@@ -103,8 +103,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             val result: CreateDocumentResult = documentService.createDocument(
                 NewDocumentRequest(
                     definition!!.id().name(),
-                    definition!!.id.caseDefinitionId().key,
-                    definition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content2.asJson()
                 )
             )
@@ -187,7 +187,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByStreet() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "street"
@@ -201,7 +201,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByStreet() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "street"
@@ -212,7 +212,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByCaseDefinitionName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "caseCreatedBy"
@@ -226,7 +226,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByCaseDefinitionName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "caseCreatedBy"
@@ -237,7 +237,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByTaskName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "taskName"
@@ -251,7 +251,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByTaskName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "taskName"
@@ -262,7 +262,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByHouseNumberRange() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "number"
@@ -277,7 +277,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByHouseNumberRange() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "number"
@@ -289,7 +289,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     @WithMockUser(username = "user@ritense.com", authorities = [AuthoritiesConstants.USER, "ROLE_HOUSE_OWNER"])
     fun shouldNotFindInaccessibleTasks() {
         val museumDefinition = definition("museum")
@@ -299,8 +299,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             val result: CreateDocumentResult = documentService.createDocument(
                 NewDocumentRequest(
                     museumDefinition!!.id().name(),
-                    museumDefinition!!.id.caseDefinitionId().key,
-                    museumDefinition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(museumDefinition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(museumDefinition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content.asJson()
                 )
             )
@@ -667,8 +667,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             documentService.createDocument(
                 NewDocumentRequest(
                     definition!!.id().name(),
-                    definition!!.id.caseDefinitionId().key,
-                    definition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content.asJson()
                 )
             )

@@ -16,9 +16,12 @@
 
 package com.ritense.documentenapi
 
+import com.ritense.documentenapi.client.DocumentInformatieObject
 import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.boot.runApplication
 import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
 
 @SpringBootApplication
 class TestApplication {
@@ -29,5 +32,9 @@ class TestApplication {
 
     @TestConfiguration
     class TestConfig {
+        @Bean
+        fun documentInformatieObjectMixin() = JsonMapperBuilderCustomizer {
+            it.addMixIn(DocumentInformatieObject::class.java, DocumentInformatieObjectMixin::class.java)
+        }
     }
 }

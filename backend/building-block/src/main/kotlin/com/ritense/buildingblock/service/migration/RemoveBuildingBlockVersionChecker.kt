@@ -16,7 +16,8 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.buildingblock.domain.migration.RemoveBuildingBlockInstruction
 
 /** Checks that every `removeBuildingBlock` entry names the version it dissolves. Reads raw JSON: parsing an entry without one fails inside Jackson, which reaches the editor as a 500 rather than a 400. */
@@ -25,11 +26,11 @@ class RemoveBuildingBlockVersionChecker {
     /** Descriptions of every entry in [component] that names no version; empty when they all do. */
     fun findVersionless(component: JsonNode): List<String> {
         return component.mapIndexedNotNull { index, entry ->
-            val version = entry.get(BUILDING_BLOCK_VERSION_TAG_FIELD)?.asText()
+            val version = entry.get(BUILDING_BLOCK_VERSION_TAG_FIELD)?.asTextLenient()
             if (!version.isNullOrBlank()) {
                 return@mapIndexedNotNull null
             }
-            val key = entry.get(BUILDING_BLOCK_KEY_FIELD)?.asText()?.takeUnless { it.isBlank() } ?: "(no key)"
+            val key = entry.get(BUILDING_BLOCK_KEY_FIELD)?.asTextLenient()?.takeUnless { it.isBlank() } ?: "(no key)"
             "its 'removeBuildingBlock' entry ${index + 1} for building block '$key' names no " +
                 "'$BUILDING_BLOCK_VERSION_TAG_FIELD'. An entry dissolves one version: its dataMigration " +
                 "reads that version's document schema and its processMigration names that version's " +

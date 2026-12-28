@@ -16,7 +16,7 @@
 
 package com.ritense.klantinteractiesapi
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.klantinteractiesapi.client.KlantinteractiesApiClient
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId

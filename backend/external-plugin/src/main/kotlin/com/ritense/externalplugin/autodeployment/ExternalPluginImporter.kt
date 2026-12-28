@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.autodeployment
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
@@ -58,7 +58,13 @@ class ExternalPluginImporter(
     override fun partOfCaseDefinition() = false
 
     override fun import(request: ImportRequest) {
-        val content = resolveProperties(request.content.toString(Charsets.UTF_8))
+        val raw = request.content.toString(Charsets.UTF_8)
+        val content = if (request.fromConfiguration) {
+            resolveProperties(raw)
+        } else {
+            requireNoPlaceholders(request.fileName, raw)
+            raw
+        }
         val descriptor = objectMapper.readValue(content, ExternalPluginDeploymentDto::class.java)
 
         val summary = DeploymentSummary()
@@ -174,6 +180,13 @@ class ExternalPluginImporter(
             "External plugin integration '${integration.name}' (${integration.id}) is an app but " +
                 "declares ${integration.packages.size} package(s). Apps serve their own plugin and " +
                 "accept no uploads — remove the 'packages' entry from the descriptor."
+        }
+        integration.packages.forEach { pkg ->
+            require(pkg.resource.startsWith(CLASSPATH_PREFIX)) {
+                "External plugin integration '${integration.name}' (${integration.id}) declares package " +
+                    "'${pkg.resource}'. A package must be a resource of the application, starting with " +
+                    "'$CLASSPATH_PREFIX'."
+            }
         }
         packageDeployer.register(host.id, integration.packages)
         summary.packagesPending += integration.packages.size
@@ -293,6 +306,16 @@ class ExternalPluginImporter(
         return placeholder
     }
 
+    // Uploads must not read the server environment; values are written out, as in the admin UI.
+    private fun requireNoPlaceholders(fileName: String, content: String) {
+        val placeholders = PLACEHOLDER.findAll(content).map { it.value }.distinct().toList()
+        require(placeholders.isEmpty()) {
+            "External plugin descriptor '$fileName' contains ${placeholders.joinToString(", ")}. " +
+                "Placeholders are only resolved for descriptors deployed from the application's " +
+                "resources. Write the values in the uploaded file instead."
+        }
+    }
+
     private fun resolveProperties(content: String): String {
         var resolved = content
         PLACEHOLDER.findAll(content)
@@ -334,5 +357,8 @@ class ExternalPluginImporter(
         private val FILENAME_REGEX = """/global/external-plugin/(?:.*/)?(.+)\.externalplugin\.json""".toRegex()
 
         private val PLACEHOLDER = Regex("\\$\\{([^}]+)}")
+
+        // Exact prefix only: DefaultResourceLoader treats anything else as a URL or a file path.
+        private const val CLASSPATH_PREFIX = "classpath:"
     }
 }

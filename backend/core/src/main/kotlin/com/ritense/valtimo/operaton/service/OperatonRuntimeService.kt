@@ -16,10 +16,10 @@
 
 package com.ritense.valtimo.operaton.service
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.authorization.Action
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationService
@@ -34,6 +34,7 @@ import com.ritense.valtimo.operaton.repository.OperatonVariableInstanceSpecifica
 import com.ritense.valtimo.operaton.repository.OperatonVariableInstanceSpecificationHelper.Companion.byProcessInstanceId
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import org.operaton.bpm.engine.RuntimeService
+import org.operaton.bpm.engine.variable.Variables
 import org.operaton.bpm.engine.runtime.ProcessInstance
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
@@ -110,7 +111,7 @@ class OperatonRuntimeService(
     fun setVariable(processInstanceId: String, variableName: String, value: Any?) {
         denyAuthorization()
         runWithoutAuthorization {
-            runtimeService.setVariable(processInstanceId, variableName, value)
+            runtimeService.setVariable(processInstanceId, variableName, value ?: Variables.untypedNullValue())
         }
     }
 

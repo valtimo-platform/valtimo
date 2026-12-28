@@ -20,6 +20,7 @@ import com.ritense.audit.domain.AuditRecord;
 import com.ritense.audit.domain.AuditRecordId;
 import com.ritense.valtimo.contract.audit.AuditEvent;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -29,6 +30,21 @@ public interface AuditService {
     AuditRecord findById(AuditRecordId auditRecordId);
 
     Page<AuditRecord> findByEventAndDocumentId(List<Class<? extends AuditEvent>> eventTypes, UUID documentId, Pageable pageable);
+
+    /**
+     * Like {@link #findByEventAndDocumentId}, plus the records of {@code relatedEventTypes} stored under
+     * {@code relatedDocumentIds}. Requires VIEW on {@code documentId} only: {@code relatedDocumentIds} are not
+     * checked, so pass only documents that belong to {@code documentId}.
+     */
+    default Page<AuditRecord> findByEventAndDocumentIdIncludingRelatedDocuments(
+        List<Class<? extends AuditEvent>> eventTypes,
+        UUID documentId,
+        List<Class<? extends AuditEvent>> relatedEventTypes,
+        Collection<UUID> relatedDocumentIds,
+        Pageable pageable
+    ) {
+        return findByEventAndDocumentId(eventTypes, documentId, pageable);
+    }
 
     /**
      * Find audit record.

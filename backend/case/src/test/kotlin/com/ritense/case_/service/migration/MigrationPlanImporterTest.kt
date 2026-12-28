@@ -16,8 +16,8 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.JsonNode
 import com.ritense.case_.domain.migration.AllOfMigrationCondition
 import com.ritense.case_.domain.migration.AnyOfMigrationCondition
 import com.ritense.case_.domain.migration.CaseDefinitionMigration

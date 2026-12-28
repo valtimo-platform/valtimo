@@ -16,7 +16,7 @@
 
 package com.ritense.adminsettings.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.adminsettings.importer.AdminSettingsAccentColorsImporter
 import com.ritense.adminsettings.importer.AdminSettingsFeatureToggleImporter
 import com.ritense.adminsettings.importer.AdminSettingsLogoImporter
@@ -37,7 +37,7 @@ import com.ritense.adminsettings.web.rest.MenuConfigurationResource
 import com.ritense.authorization.AuthorizationService
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.core.annotation.Order
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories

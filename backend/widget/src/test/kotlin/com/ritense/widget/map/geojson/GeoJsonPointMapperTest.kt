@@ -17,6 +17,7 @@
 package com.ritense.widget.map.geojson
 
 import com.ritense.valtimo.contract.json.MapperSingleton
+import tools.jackson.core.JacksonException
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -78,7 +79,7 @@ class GeoJsonPointMapperTest {
     fun `mapToFeatures propagates exceptions from geometryMapper`() {
         val node = objectMapper.readTree("""[1,2,"invalid"]""")
 
-        assertFailsWith<IllegalArgumentException> {
+        assertFailsWith<JacksonException> {
             mapper.mapToFeatures(node)
         }
     }

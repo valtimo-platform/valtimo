@@ -77,6 +77,8 @@ export const BB_MAPPINGS_TEST_IDS = {
   inputRequiredIndicator: 'bbMappingsInputRequiredIndicator',
   inputRequiredTargetLabel: 'bbMappingsInputRequiredTargetLabel',
   inputTargetSelectWrapper: 'bbMappingsInputTargetSelectWrapper',
+  inputTargetModeToggle: 'bbMappingsInputTargetModeToggle',
+  inputTargetManualInput: 'bbMappingsInputTargetManualInput',
   outputSourceSelectWrapper: 'bbMappingsOutputSourceSelectWrapper',
 } as const;
 

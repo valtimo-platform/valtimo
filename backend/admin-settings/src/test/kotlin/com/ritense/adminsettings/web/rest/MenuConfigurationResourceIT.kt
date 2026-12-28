@@ -16,7 +16,7 @@
 
 package com.ritense.adminsettings.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.adminsettings.BaseIntegrationTest
 import com.ritense.adminsettings.repository.MenuConfigurationRepository
 import com.ritense.adminsettings.service.MenuConfigurationService.Companion.MAX_CONFIGURATION_LENGTH

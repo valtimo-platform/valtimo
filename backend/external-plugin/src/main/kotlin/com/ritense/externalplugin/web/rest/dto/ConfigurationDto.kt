@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.web.rest.dto
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginGrantedCapability
 import com.ritense.externalplugin.domain.ExternalPluginGrantedEgress

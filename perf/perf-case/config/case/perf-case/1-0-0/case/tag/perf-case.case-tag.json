@@ -1,0 +1,5 @@
+[
+    { "key": "prioriteit", "title": "Prioriteit", "color": "RED" },
+    { "key": "extern", "title": "Extern", "color": "TEAL" },
+    { "key": "controle", "title": "Controle", "color": "GRAY" }
+]

@@ -16,9 +16,11 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import com.ritense.valtimo.contract.json.asBooleanLenient
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
@@ -188,7 +190,7 @@ class ExternalPluginTaskFormSubmissionService(
         val result = processDocumentService.dispatch(
             request.withAdditionalModifications { modified: JsonSchemaDocument ->
                 if (categorized.valueResolverValues.isNotEmpty()) {
-                    valueResolverService.handleValues(modified.id.id, categorized.valueResolverValues)
+                    valueResolverService.handleValues(modified.id().id, categorized.valueResolverValues)
                 }
             }
         )
@@ -211,7 +213,7 @@ class ExternalPluginTaskFormSubmissionService(
     private fun categorize(submission: JsonNode): Categorized {
         val processVariables = mutableMapOf<String, Any>()
         val valueResolverValues = mutableMapOf<String, Any?>()
-        submission.fields().forEach { (key, valueNode) ->
+        submission.properties().forEach { (key, valueNode) ->
             val value: Any? = if (valueNode.isNull) null else objectMapper.treeToValue(valueNode, Any::class.java)
             when {
                 key.startsWith("$PV_PREFIX$DELIMITER") -> value?.let { processVariables[key.substringAfter(DELIMITER)] = it }
@@ -228,10 +230,10 @@ class ExternalPluginTaskFormSubmissionService(
         val configuration = configurationService.get(processLink.externalPluginConfigurationId)
         val definition = definitionService.get(configuration.definitionId)
         val bundle = findTaskFormBundle(definition, processLink.bundleKey) ?: return null
-        if (bundle.get("submitHandler")?.asBoolean() != true) return null
+        if (bundle.get("submitHandler")?.asBooleanLenient() != true) return null
         // The plugin registers its handler under the bundle key (`submit("review", …)`), so the key
         // is required to route the hook.
-        val submitKey = bundle.get("key")?.asText() ?: return null
+        val submitKey = bundle.get("key")?.asTextLenient() ?: return null
         val host = hostService.get(definition.hostId)
         // Version always comes from the resolved configuration's definition, never from the link's
         // (design-time-only) reference — same rule as ExternalPluginServiceTaskStartListener. See
@@ -248,9 +250,9 @@ class ExternalPluginTaskFormSubmissionService(
     private fun findTaskFormBundle(definition: ExternalPluginDefinition, bundleKey: String?): JsonNode? {
         val bundles = definition.manifestJson?.get("frontendBundles") ?: return null
         if (!bundles.isArray) return null
-        val typed = bundles.filter { it.get("type")?.asText() == TASK_FORM_BUNDLE_TYPE }
+        val typed = bundles.filter { it.get("type")?.asTextLenient() == TASK_FORM_BUNDLE_TYPE }
         return when {
-            bundleKey != null -> typed.firstOrNull { it.get("key")?.asText() == bundleKey }
+            bundleKey != null -> typed.firstOrNull { it.get("key")?.asTextLenient() == bundleKey }
             else -> typed.singleOrNull() ?: typed.firstOrNull()
         }
     }
@@ -267,7 +269,7 @@ class ExternalPluginTaskFormSubmissionService(
             task?.id?.let { put("taskId", it) }
             task?.processInstance?.id?.let { put("processInstanceId", it) }
             documentId?.let { put("documentId", it) }
-            set<JsonNode>("submission", submission)
+            set("submission", submission)
         }
         return hostClient.invokeSubmit(
             baseUrl = hook.baseUrl,
@@ -285,21 +287,21 @@ class ExternalPluginTaskFormSubmissionService(
      */
     private fun normalizeHookOutput(body: JsonNode?): ObjectNode {
         val normalized = objectMapper.createObjectNode()
-        body?.get("variables")?.takeIf { it.isObject }?.fields()?.forEach { (key, value) ->
-            normalized.set<JsonNode>("$PV_PREFIX$DELIMITER$key", value)
+        body?.get("variables")?.takeIf { it.isObject }?.properties()?.forEach { (key, value) ->
+            normalized.set("$PV_PREFIX$DELIMITER$key", value)
         }
-        body?.get("documentContent")?.takeIf { it.isObject }?.fields()?.forEach { (path, value) ->
+        body?.get("documentContent")?.takeIf { it.isObject }?.properties()?.forEach { (path, value) ->
             val pointer = if (path.startsWith("/")) path else "/$path"
-            normalized.set<JsonNode>("$DOC_PREFIX$DELIMITER$pointer", value)
+            normalized.set("$DOC_PREFIX$DELIMITER$pointer", value)
         }
         return normalized
     }
 
     private fun hookRejection(body: JsonNode?): ExternalPluginTaskFormSubmissionResult {
         val fieldErrors = body?.get("fieldErrors")?.takeIf { it.isObject }
-            ?.let { node -> node.fields().asSequence().associate { (k, v) -> k to v.asText() } }
+            ?.let { node -> node.properties().asSequence().associate { (k, v) -> k to v.asTextLenient() } }
             ?: emptyMap()
-        val message = (body?.get("errorMessage") ?: body?.get("message"))?.asText()
+        val message = (body?.get("errorMessage") ?: body?.get("message"))?.asTextLenient()
         val errors = buildList {
             if (message != null) add(message)
             if (isEmpty() && fieldErrors.isEmpty()) add("Submission was rejected by the plugin")

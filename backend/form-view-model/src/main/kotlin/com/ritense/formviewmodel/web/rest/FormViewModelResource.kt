@@ -16,7 +16,7 @@
 
 package com.ritense.formviewmodel.web.rest
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.formviewmodel.service.FormViewModelService
 import com.ritense.formviewmodel.service.FormViewModelSubmissionService
 import com.ritense.formviewmodel.viewmodel.ViewModel
@@ -51,7 +51,7 @@ class FormViewModelResource(
     fun getStartFormViewModel(
         @RequestParam processDefinitionKey: String,
         @RequestParam(required = false) documentId: UUID?
-    ): ResponseEntity<ViewModel?> {
+    ): ResponseEntity<ViewModel> {
         val viewModel = formViewModelService.getStartFormViewModel(
             processDefinitionKey = processDefinitionKey,
             documentId = documentId
@@ -70,7 +70,7 @@ class FormViewModelResource(
     @GetMapping("/user-task")
     fun getUserTaskFormViewModel(
         @RequestParam taskInstanceId: String
-    ): ResponseEntity<ViewModel?> {
+    ): ResponseEntity<ViewModel> {
         return formViewModelService.getUserTaskFormViewModel(
             taskInstanceId = taskInstanceId,
         )?.let {

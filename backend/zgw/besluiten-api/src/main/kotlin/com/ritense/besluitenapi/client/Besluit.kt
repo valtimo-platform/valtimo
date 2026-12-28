@@ -17,7 +17,7 @@
 package com.ritense.besluitenapi.client
 
 import com.fasterxml.jackson.annotation.JsonFormat
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.annotation.JsonDeserialize
 import java.net.URI
 import java.time.LocalDate
 

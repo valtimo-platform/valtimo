@@ -16,8 +16,8 @@
 
 package com.ritense.dataprovider.defaultdataproviders.providers.dropdown
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.ritense.dataprovider.defaultdataproviders.providers.resolveClasspathJsonResource
 import com.ritense.dataprovider.domain.DataProvider
 import com.ritense.dataprovider.domain.DataProviderConstants

@@ -31,3 +31,7 @@
 application-local.yml
 # Local dev overrides (may contain secrets)
 backend/apps/dev/src/main/resources/config/application-local.yml
+
+# Gatling perf tests
+/perf/results/
+/perf/gatling/build/

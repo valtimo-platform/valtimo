@@ -1,0 +1,3 @@
+[
+    { "processDefinitionKey": "perf-case", "canInitializeDocument": true, "startableByUser": true }
+]

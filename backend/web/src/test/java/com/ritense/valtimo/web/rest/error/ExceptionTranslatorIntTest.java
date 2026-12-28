@@ -17,6 +17,7 @@
 package com.ritense.valtimo.web.rest.error;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -33,14 +34,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.zalando.problem.jackson.ProblemModule;
-import org.zalando.problem.violations.ConstraintViolationProblemModule;
 
 /**
  * Test class for the ExceptionTranslator controller advice.
@@ -52,7 +50,7 @@ import org.zalando.problem.violations.ConstraintViolationProblemModule;
 @ContextConfiguration(classes = {
     WebAutoConfiguration.class,
     ExceptionTranslatorTestController.class,
-    MappingJackson2HttpMessageConverter.class,
+    JacksonJsonHttpMessageConverter.class,
     HardeningProperties.class,
     HardeningServiceImpl.class
 })
@@ -66,18 +64,16 @@ public class ExceptionTranslatorIntTest {
     private ExceptionTranslator exceptionTranslator;
 
     @Autowired
-    private MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter;
+    private JacksonJsonHttpMessageConverter mappingJacksonHttpMessageConverter;
 
     private MockMvc mockMvc;
 
     @BeforeEach
     public void setup() {
-        mappingJackson2HttpMessageConverter.getObjectMapper().registerModule(new ProblemModule());
-        mappingJackson2HttpMessageConverter.getObjectMapper().registerModule(new ConstraintViolationProblemModule());
         //exceptionTranslator.setHardeningService(hardeningService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(exceptionTranslator)
-            .setMessageConverters(mappingJackson2HttpMessageConverter)
+            .setMessageConverters(mappingJacksonHttpMessageConverter)
             .build();
     }
 

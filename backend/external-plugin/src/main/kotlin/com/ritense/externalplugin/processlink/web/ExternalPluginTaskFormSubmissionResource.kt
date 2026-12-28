@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.processlink.web
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.externalplugin.processlink.ExternalPluginTaskFormSubmissionService
 import com.ritense.externalplugin.processlink.web.dto.ExternalPluginTaskFormSubmissionResult

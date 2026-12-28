@@ -16,7 +16,8 @@
 
 package com.ritense.plugin.service
 
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.node.StringNode
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.domain.PluginProcessLink
 import com.ritense.plugin.events.PluginConfigurationIdUpdatedEvent
@@ -36,9 +37,9 @@ class PluginConfigurationListener(
         pluginProcessLinkRepository.saveAll(processLinks)
         val configurations = pluginConfigurationRepository.findAll()
         configurations.forEach { configuration ->
-            configuration.rawProperties?.fields()?.forEachRemaining { property ->
-                if (property.value.textValue() == event.oldId.toString()) {
-                    property.setValue(TextNode.valueOf(event.newId.toString()))
+            configuration.rawProperties?.properties()?.forEach { property ->
+                if (property.value.textOrNull() == event.oldId.toString()) {
+                    property.setValue(StringNode.valueOf(event.newId.toString()))
                 }
             }
         }

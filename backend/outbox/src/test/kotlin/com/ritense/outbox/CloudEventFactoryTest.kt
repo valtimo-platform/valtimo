@@ -16,7 +16,7 @@
 
 package com.ritense.outbox
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.outbox.domain.BaseEvent
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -86,7 +86,7 @@ class CloudEventFactoryTest {
         val data = objectMapper.readTree(cloudEvent.data!!.toBytes())
 
         assertThat(data["userId"].textValue()).isEqualTo("provider-user")
-        assertThat(data["roles"].map { it.textValue() }).containsExactly("ROLE_ADMIN")
+        assertThat(data["roles"].values().map { it.textValue() }).containsExactly("ROLE_ADMIN")
     }
 
     @Test
@@ -126,6 +126,6 @@ class CloudEventFactoryTest {
         val cloudEvent = factory.create(event)
         val data = objectMapper.readTree(cloudEvent.data!!.toBytes())
 
-        assertThat(data["roles"].map { it.textValue() }).containsExactly("ROLE_FROM_EVENT")
+        assertThat(data["roles"].values().map { it.textValue() }).containsExactly("ROLE_FROM_EVENT")
     }
 }

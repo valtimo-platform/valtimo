@@ -16,8 +16,8 @@
 
 package com.ritense.form.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath
 import com.jayway.jsonpath.matchers.JsonPathMatchers.hasNoJsonPath
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
@@ -82,7 +82,7 @@ class DefaultFormSubmissionServiceIntTest @Autowired constructor(
         }
 
         val document = runWithoutAuthorization { documentService.get(submissionResult.documentId()) }
-        val businessKey = document.id.id.toString()
+        val businessKey = requireNotNull(document.id) { "id returned null" }.id.toString()
         val json = objectMapper.writeValueAsString(document.content().asJson())
         assertThat(json, hasJsonPath("""${'$'}.personalInformation.firstName""", equalTo("John")))
         assertThat(json, hasJsonPath("""${'$'}.fruitTypes[0].apples""", equalTo(3)))
@@ -117,7 +117,7 @@ class DefaultFormSubmissionServiceIntTest @Autowired constructor(
         assertThat(json, hasJsonPath("""${'$'}.aanvrager.persoonsgegevens.voornaam""", equalTo("Henk")))
 
         val pv = runWithoutAuthorization {
-            processService.findExecutionByBusinessKey(businessKey).variables
+            requireNotNull(processService.findExecutionByBusinessKey(businessKey)).variables
         }
         assertThat(pv["userLastName"], equalTo("Doe"))
         assertThat(pv["dateOfBirth"], equalTo("1980-02-03"))

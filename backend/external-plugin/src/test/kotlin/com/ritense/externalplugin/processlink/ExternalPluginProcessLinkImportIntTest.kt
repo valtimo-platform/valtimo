@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext
 import com.ritense.externalplugin.BaseIntegrationTest
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration

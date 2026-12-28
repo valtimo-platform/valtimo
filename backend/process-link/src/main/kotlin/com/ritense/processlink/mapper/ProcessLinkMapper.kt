@@ -16,7 +16,8 @@
 
 package com.ritense.processlink.mapper
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.exporter.manifest.ArtifactDependency
 import com.ritense.exporter.request.ExportRequest
 import com.ritense.processlink.autodeployment.ProcessLinkDeployDto
@@ -147,7 +148,7 @@ fun remapConfigurationIdField(
     allowNull: Boolean = true,
 ) {
     if (!node.has(fieldName)) return
-    val originalIdText = node.get(fieldName).asText(null) ?: return
+    val originalIdText = node.get(fieldName).asTextLenient(null) ?: return
     val originalId = try {
         UUID.fromString(originalIdText)
     } catch (_: IllegalArgumentException) {

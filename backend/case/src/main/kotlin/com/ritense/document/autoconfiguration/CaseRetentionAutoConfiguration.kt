@@ -16,7 +16,7 @@
 
 package com.ritense.document.autoconfiguration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case_.service.DocumentRetentionPeriodExpiredWorker
 import com.ritense.document.repository.impl.JsonSchemaDocumentRepository
 import com.ritense.document.service.impl.JsonSchemaDocumentService

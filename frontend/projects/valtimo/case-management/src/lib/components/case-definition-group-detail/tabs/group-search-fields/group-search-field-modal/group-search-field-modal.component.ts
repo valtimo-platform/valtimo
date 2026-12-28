@@ -47,6 +47,7 @@ import {
   DropdownModule,
   InputModule,
   LayerModule,
+  ListItem,
   ModalModule,
   TilesModule,
 } from 'carbon-components-angular';
@@ -141,9 +142,9 @@ export class GroupSearchFieldModalComponent implements OnChanges, OnInit, OnDest
       });
   }
 
-  public readonly DATA_TYPE_ITEMS = GROUP_SEARCH_FIELD_DATA_TYPE_ITEMS;
-  public fieldTypeItems = this.toItems(GROUP_SEARCH_FIELD_FIELD_TYPES);
-  public matchTypeItems: {content: string; value: string}[] = GROUP_SEARCH_FIELD_MATCH_TYPE_ITEMS;
+  public dataTypeItems: ListItem[] = [];
+  public fieldTypeItems: ListItem[] = [];
+  public matchTypeItems: ListItem[] = [];
   public readonly SEARCHABLE_PATH_PREFIXES = GROUP_SEARCH_FIELD_SEARCHABLE_PATH_PREFIXES;
 
   public formGroup: FormGroup = this.fb.group({
@@ -163,7 +164,7 @@ export class GroupSearchFieldModalComponent implements OnChanges, OnInit, OnDest
   public showDropdownValues = false;
   public initialDropdownValues: MultiInputValues = [];
 
-  public dropdownDataProviderItems: {content: string; value: string}[] = [];
+  public dropdownDataProviderItems: ListItem[] = [];
 
   private _dropdownValues: MultiInputValues = [];
   private _dataTypeForFieldTypes: string | null = null;
@@ -181,6 +182,22 @@ export class GroupSearchFieldModalComponent implements OnChanges, OnInit, OnDest
   ) {}
 
   public ngOnInit(): void {
+    this.translateService
+      .stream('key')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.dataTypeItems = this.toItems(
+          GROUP_SEARCH_FIELD_DATA_TYPE_ITEMS.map(item => item.value),
+          this._valueOf('dataType'),
+          'searchFields'
+        );
+        this.fieldTypeItems = this.toItems(
+          this._allowedFieldTypes(this._dataTypeForFieldTypes),
+          this._valueOf('fieldType')
+        );
+        this.cdr.markForCheck();
+      });
+
     combineLatest([
       this.documentService.getDropdownDataProviders(),
       this.translateService.stream('key'),
@@ -190,10 +207,12 @@ export class GroupSearchFieldModalComponent implements OnChanges, OnInit, OnDest
         this.dropdownDataProviderItems = providers.map(provider => ({
           content: this.translateService.instant(`searchFieldsOverview.${provider}`),
           value: provider,
+          selected: provider === this._valueOf('dropdownDataProvider'),
         }));
         this.matchTypeItems = GROUP_SEARCH_FIELD_MATCH_TYPE_ITEMS.map(item => ({
           content: this.translateService.instant(item.content),
           value: item.value,
+          selected: item.value === this._valueOf('matchType'),
         }));
         this.cdr.markForCheck();
       });
@@ -454,24 +473,35 @@ export class GroupSearchFieldModalComponent implements OnChanges, OnInit, OnDest
 
   private toItems(
     values: string[],
-    selectedValue: string | null = null
-  ): {content: string; value: string; selected: boolean}[] {
-    return values.map(value => ({content: value, value, selected: value === selectedValue}));
+    selectedValue: string | null = null,
+    translationPrefix = 'searchFieldsOverview'
+  ): ListItem[] {
+    return values.map(value => ({
+      content: this.translateService.instant(`${translationPrefix}.${value}`),
+      value,
+      selected: value === selectedValue,
+    }));
+  }
+
+  private _valueOf(controlName: string): string | null {
+    const value = this.formGroup.get(controlName)?.value;
+    return value?.value ?? value ?? null;
+  }
+
+  private _allowedFieldTypes(dataType: string | null): string[] {
+    return dataType
+      ? GROUP_SEARCH_FIELD_TYPES_BY_DATA_TYPE[dataType] || GROUP_SEARCH_FIELD_DEFAULT_FIELD_TYPES
+      : GROUP_SEARCH_FIELD_FIELD_TYPES;
   }
 
   private updateFieldTypeItems(dataType: string | null, fieldType: string | null): void {
     if (dataType === this._dataTypeForFieldTypes) return;
     this._dataTypeForFieldTypes = dataType;
 
-    const allowed =
-      (dataType && GROUP_SEARCH_FIELD_TYPES_BY_DATA_TYPE[dataType]) ||
-      GROUP_SEARCH_FIELD_DEFAULT_FIELD_TYPES;
+    const allowed = this._allowedFieldTypes(dataType);
     const isAllowed = !dataType || !fieldType || allowed.includes(fieldType);
     // New items replace the list the dropdown rendered from, so they must carry the current selection
-    this.fieldTypeItems = this.toItems(
-      dataType ? allowed : GROUP_SEARCH_FIELD_FIELD_TYPES,
-      isAllowed ? fieldType : null
-    );
+    this.fieldTypeItems = this.toItems(allowed, isAllowed ? fieldType : null);
     if (!isAllowed) {
       this.formGroup.get('fieldType')?.setValue(null);
     }

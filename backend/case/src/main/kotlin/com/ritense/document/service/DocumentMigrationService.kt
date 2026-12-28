@@ -18,10 +18,11 @@
 
 package com.ritense.document.service
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.MissingNode
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.MissingNode
 import com.ritense.document.domain.DocumentMigrationConflict
 import com.ritense.document.domain.DocumentMigrationConflictResponse
 import com.ritense.document.domain.DocumentMigrationPatch
@@ -50,7 +51,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.expression.common.TemplateParserContext
 import org.springframework.expression.spel.standard.SpelExpressionParser
 import org.springframework.expression.spel.support.SimpleEvaluationContext
-import org.springframework.integration.json.JsonPropertyAccessor
+import org.springframework.integration.json.JacksonPropertyAccessor
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -206,8 +207,8 @@ class DocumentMigrationService(
     fun handleSpelExpression(expression: String, contextMap: Map<String, Any?>): Any? {
         val parserContext = TemplateParserContext("\${", "}")
 
-        val jsonPropertyAccessor = JsonPropertyAccessor()
-        jsonPropertyAccessor.setObjectMapper(objectMapper)
+        val jsonPropertyAccessor = JacksonPropertyAccessor()
+        jsonPropertyAccessor.setObjectMapper(objectMapper as JsonMapper)
         val evaluationContext = SimpleEvaluationContext
             .forPropertyAccessors(MapAccessor(), jsonPropertyAccessor)
             .build()
@@ -224,7 +225,7 @@ class DocumentMigrationService(
         patch: DocumentMigrationPatch,
         sourceValue: SourceValue? = null
     ): MutableMap<String, Any?> {
-        val contextMap: MutableMap<String, Any?> = applicationContext.getBeansWithAnnotation(PublicBean::class.java)
+        val contextMap: MutableMap<String, Any?> = HashMap(applicationContext.getBeansWithAnnotation(PublicBean::class.java))
         contextMap["source"] = source
         contextMap["target"] = target
         contextMap["builder"] = builder

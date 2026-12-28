@@ -16,7 +16,8 @@
 
 package com.ritense.case_.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.case_.service.migration.CaseMigrationRunner
 import com.ritense.case_.service.migration.CaseMigrationService
@@ -151,7 +152,7 @@ class CaseMigrationManagementResource(
             val running = migrationSuggestionService.runningOwnerOf(owner, target, source)
             migrationSuggestionService.suggestBuildingBlockEntry(owner, block, running)
         }
-        suggestion.set<JsonNode>("owner", migrationSuggestionService.describeEntryOwner(owner))
+        suggestion.set("owner", migrationSuggestionService.describeEntryOwner(owner))
         return ResponseEntity.ok(suggestion)
     }
 
@@ -329,11 +330,13 @@ class CaseMigrationManagementResource(
         return ResponseEntity.ok(caseMigrationService.getDryRunStatus(migrationId))
     }
 
-    /** Run [block], answering 400 rather than 500 when it is the plan that is wrong — everything below refuses a bad plan with `require`, which Spring would otherwise render as a server fault. */
+    /** Run [block], answering 400 rather than 500 when it is the plan that is wrong — everything below refuses a bad plan with `require` or fails to read a malformed section with a [JacksonException], which Spring would otherwise render as a server fault. */
     private fun <T> asBadRequestOnInvalidPlan(block: () -> T): T =
         try {
             block()
         } catch (e: IllegalArgumentException) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, e.message, e)
+        } catch (e: JacksonException) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, e.message, e)
         }
 

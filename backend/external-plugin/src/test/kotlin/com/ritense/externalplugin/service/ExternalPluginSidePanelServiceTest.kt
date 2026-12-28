@@ -16,8 +16,8 @@
 
 package com.ritense.externalplugin.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
@@ -94,7 +94,7 @@ class ExternalPluginSidePanelServiceTest {
             baseUrl = "http://host:8090/plugins/pdca",
             status = status,
             manifestJson = objectMapper.createObjectNode()
-                .set<ObjectNode>("frontendBundles", objectMapper.readTree(bundlesJson)),
+                .set("frontendBundles", objectMapper.readTree(bundlesJson)),
         )
         whenever(configurationRepository.findById(configurationId)).thenReturn(Optional.of(configuration))
         whenever(definitionRepository.findById(definitionId)).thenReturn(Optional.of(definition))

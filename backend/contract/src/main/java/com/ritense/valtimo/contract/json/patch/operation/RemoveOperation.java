@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.contract.json.patch.operation;
 
-import com.fasterxml.jackson.core.JsonPointer;
+import tools.jackson.core.JsonPointer;
 
 public class RemoveOperation extends JsonPatchOperation {
 

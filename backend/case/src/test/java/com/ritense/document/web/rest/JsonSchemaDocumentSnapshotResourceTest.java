@@ -48,7 +48,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import com.ritense.testutilscommon.http.JacksonHttp;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -71,7 +71,7 @@ public class JsonSchemaDocumentSnapshotResourceTest extends BaseTest {
 
         mockMvc = MockMvcBuilders.standaloneSetup(documentSnapshotResource)
             .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
-            .setMessageConverters(new MappingJackson2HttpMessageConverter(MapperSingleton.get()))
+            .setMessageConverters(JacksonHttp.converter(MapperSingleton.get()))
             .build();
 
         document = spy(createDocument(new JsonDocumentContent("{\"street\": \"Funenpark\"}")));

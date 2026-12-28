@@ -16,7 +16,8 @@
 
 package com.ritense.externalplugin.client
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -52,7 +53,7 @@ class ExternalPluginHostClientActionResponseTest {
 
     @BeforeEach
     fun setUp() {
-        restTemplate = RestTemplate()
+        restTemplate = JacksonHttp.restTemplate()
         server = MockRestServiceServer.createServer(restTemplate)
         client = ExternalPluginHostClient(restTemplate, objectMapper)
     }

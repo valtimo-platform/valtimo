@@ -16,7 +16,6 @@
 
 package com.ritense.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.processlink.domain.AnotherTestImporter
 import com.ritense.processlink.domain.AnotherTestProcessLinkMapper
 import com.ritense.processlink.domain.AnotherTestSupportedProcessLinksHandler
@@ -41,10 +40,16 @@ class TestApplication {
     class TestConfig {
 
         @Bean
-        fun testProcessLinkMapper(objectMapper: ObjectMapper) = TestProcessLinkMapper(objectMapper)
+        fun testProcessLinkMapper() = TestProcessLinkMapper()
 
         @Bean
-        fun anotherTestProcessLinkMapper(objectMapper: ObjectMapper) = AnotherTestProcessLinkMapper(objectMapper)
+        fun testProcessLinkJacksonModule() = TestProcessLinkMapper.jacksonModule()
+
+        @Bean
+        fun anotherTestProcessLinkMapper() = AnotherTestProcessLinkMapper()
+
+        @Bean
+        fun anotherTestProcessLinkJacksonModule() = AnotherTestProcessLinkMapper.jacksonModule()
 
         @Bean
         fun testImporter() = TestImporter()

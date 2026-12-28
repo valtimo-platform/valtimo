@@ -16,7 +16,8 @@
 
 package com.ritense.processlink.domain
 
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.processlink.domain.TestProcessLink.Companion.PROCESS_LINK_TYPE_TEST
 import com.ritense.processlink.web.rest.dto.ProcessLinkUpdateRequestDto
 import com.ritense.valtimo.contract.json.MapperSingleton
@@ -30,7 +31,7 @@ import java.util.UUID
 
 class TestProcessLinkUpdateRequestDtoTest {
 
-    private val mapper = MapperSingleton.get().copy().apply {
+    private val mapper = MapperSingleton.get().rebuildWith {
         this.registerSubtypes(TestProcessLinkCreateRequestDto::class.java, TestProcessLinkUpdateRequestDto::class.java)
     }
 
