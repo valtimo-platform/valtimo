@@ -60,4 +60,3 @@ The **Enable manual task list refresh** feature toggle (`enableManualTaskListRef
 | Area | Fix |
 |------|-----|
 | Building blocks | Input mappings that point to an item in a list, such as `doc:/applicants/0/bsn` now work: choose **Manual** as the target to enter one. |
-| Choice fields | Deleting a choice field now also deletes its values. Before, a new choice field with the same key showed the values of the deleted one. |
