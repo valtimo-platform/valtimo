@@ -245,7 +245,7 @@ export class IkoSearchComponent implements OnInit, OnDestroy {
         this.validateBsnValue(searchFieldKey, value);
       }
 
-      if (value) {
+      if (value !== null && value !== undefined && value !== '') {
         this.values$.next({
           ...values,
           [searchFieldKey]: this.getSingleValue(value, dataType),
@@ -372,6 +372,8 @@ export class IkoSearchComponent implements OnInit, OnDestroy {
     if (typeof value === 'string') return value.trim().length > 0;
 
     if (typeof value === 'boolean') return true;
+
+    if (typeof value === 'number') return !Number.isNaN(value);
 
     if (Array.isArray(value)) return value.length > 0;
 
