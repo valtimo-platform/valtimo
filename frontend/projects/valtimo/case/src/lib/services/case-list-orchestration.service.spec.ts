@@ -259,7 +259,9 @@ describe('CaseListOrchestrationService document pipeline resilience', () => {
     const caseTagService = jasmine.createSpyObj('CaseTagService', [
       'getCaseTags',
     ]) as jasmine.SpyObj<CaseTagService>;
-    caseTagService.getCaseTags.and.returnValue(throwError(() => new HttpErrorResponse({status: 500})));
+    caseTagService.getCaseTags.and.returnValue(
+      throwError(() => new HttpErrorResponse({status: 500}))
+    );
 
     const statusService = new CaseListStatusService(
       listService,
@@ -347,6 +349,55 @@ describe('CaseListOrchestrationService document pipeline resilience', () => {
     expect(latest?.length).toBe(1);
     expect(latest?.[0]).toEqual(jasmine.objectContaining({id: 'doc-1', name: 'Case A'}));
   }));
+
+  it('recovers document items after mapping a page throws', fakeAsync(() => {
+    const page = {
+      content: [{id: 'doc-1', content: {name: 'Case A'}}],
+      empty: false,
+      first: true,
+      last: true,
+      number: 0,
+      numberOfElements: 1,
+      size: 10,
+      sort: false,
+      totalElements: 1,
+      totalPages: 1,
+    };
+    const documentService = {
+      getDocumentsSearch: jasmine.createSpy('getDocumentsSearch').and.returnValue(of(page)),
+      invalidSearchFields$: of([]),
+    };
+    const paginationService = {
+      pagination$: new BehaviorSubject({page: 1, size: 10, collectionSize: 0}),
+      setPagination: () => {},
+      setCollectionSize: () => {},
+      checkPage: () => {},
+    };
+    const listService = new CaseListService(documentService as any);
+    const service = buildService(documentService, paginationService, listService);
+    const mapStatusAndTagColumns = (service as any).mapStatusAndTagColumns.bind(service);
+    let throwOnMap = true;
+    spyOn(service as any, 'mapStatusAndTagColumns').and.callFake((res: any) => {
+      if (throwOnMap) throw new Error('Mapping failed');
+      return mapStatusAndTagColumns(res);
+    });
+
+    const emissions: Array<any[] | null> = [];
+    service.documentItems$.subscribe(items => emissions.push(items));
+
+    listService.setContext(definitionContext);
+    tick(50);
+
+    expect(emissions[emissions.length - 1]).toEqual([]);
+
+    throwOnMap = false;
+    listService.forceRefresh();
+    tick(50);
+
+    const latest = emissions[emissions.length - 1];
+    expect(latest?.length).toBe(1);
+    expect(latest?.[0]).toEqual(jasmine.objectContaining({id: 'doc-1', name: 'Case A'}));
+  }));
 });
 
 describe('CaseListOrchestrationService column load error toast', () => {
@@ -371,6 +422,7 @@ describe('CaseListOrchestrationService column load error toast', () => {
     service: CaseListOrchestrationService;
     showToast: jasmine.Spy;
     listService: CaseListService;
+    paginationService: {pagination$: BehaviorSubject<any>};
   } => {
     const parameterStub = {
       queryStatusParams$: of(null),
@@ -441,11 +493,12 @@ describe('CaseListOrchestrationService column load error toast', () => {
       {stream: () => NEVER, instant: (key: string) => key, get: () => of('x')} as any,
       {initParams: () => {}} as any
     );
-    return {service, showToast, listService};
+    return {service, showToast, listService, paginationService};
   };
 
   const columnToastCount = (showToast: jasmine.Spy): number =>
-    showToast.calls.allArgs().filter(args => args[0]?.title === 'case.columnLoadError.title').length;
+    showToast.calls.allArgs().filter(args => args[0]?.title === 'case.columnLoadError.title')
+      .length;
 
   it('shows exactly one column-load-error toast when a page contains a failed cell', fakeAsync(() => {
     const {service, showToast, listService} = buildService(
@@ -458,6 +511,28 @@ describe('CaseListOrchestrationService column load error toast', () => {
     tick(50);
 
     expect(columnToastCount(showToast)).toBe(1);
+  }));
+
+  it('shows the column-load-error toast once per list across page changes', fakeAsync(() => {
+    const {service, showToast, listService, paginationService} = buildService(
+      specifiedPage([{key: 'col', value: null, failed: true}])
+    );
+    service.hasApiColumnConfig$.next(true);
+    service.documentItems$.subscribe();
+
+    listService.setContext(definitionContext);
+    tick(50);
+    paginationService.pagination$.next({page: 2, size: 10, collectionSize: 20});
+    tick(50);
+    listService.forceRefresh();
+    tick(50);
+
+    expect(columnToastCount(showToast)).toBe(1);
+
+    listService.setContext({type: 'definition', key: 'person'});
+    tick(50);
+
+    expect(columnToastCount(showToast)).toBe(2);
   }));
 
   it('shows no column-load-error toast when no cell failed', fakeAsync(() => {

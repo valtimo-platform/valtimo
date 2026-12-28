@@ -119,6 +119,7 @@ export class CaseListOrchestrationService {
   private readonly _caseTagsKeys$ = new BehaviorSubject<string[]>([this.CASE_TAGS_COLUMN]);
   private readonly _refreshHiddenColumns$ = new BehaviorSubject<null>(null);
   private _groupTitle: string | null = null;
+  private _columnLoadErrorShownForList: string | null = null;
 
   public readonly noResultsMessage$ = new BehaviorSubject<CarbonListNoResultsMessage>(
     CASE_LIST_NO_RESULTS_MESSAGE
@@ -467,15 +468,20 @@ export class CaseListOrchestrationService {
           hasApiColumnConfig,
           allStatuses,
           globalSearchFilter
+        ).pipe(
+          switchMap(res => this.checkDocumentPermissions(res)),
+          map(res => this.mapDocumentsToItems(res)),
+          map(res => this.mapStatusAndTagColumns(res)),
+          tap(items =>
+            this.showColumnLoadErrorToastOncePerList(items, searchRequestWithContext.context)
+          ),
+          catchError(() => {
+            this.showSearchErrorToast();
+            return of([]);
+          })
         )
     ),
-    switchMap(res => this.checkDocumentPermissions(res)),
-    map(res => this.mapDocumentsToItems(res)),
-    map(res => this.mapStatusAndTagColumns(res)),
     tap(items => {
-      if (Array.isArray(items) && items.some(item => item?.__failedColumns?.length)) {
-        this.showColumnLoadErrorToast();
-      }
       this._documentItems$.next(items);
       this._loadingAssigneeFilter$.next(false);
       this._loadingDocumentItems$.next(false);
@@ -728,7 +734,15 @@ export class CaseListOrchestrationService {
     });
   }
 
-  private showColumnLoadErrorToast(): void {
+  private showColumnLoadErrorToastOncePerList(items: any[], context: CaseListContext): void {
+    const listKey = `${context.type}:${context.key}`;
+    if (
+      this._columnLoadErrorShownForList === listKey ||
+      !items?.some(item => item?.__failedColumns?.length)
+    ) {
+      return;
+    }
+    this._columnLoadErrorShownForList = listKey;
     this.globalNotificationService.showToast({
       title: this.translateService.instant('case.columnLoadError.title'),
       caption: this.translateService.instant('case.columnLoadError.description'),

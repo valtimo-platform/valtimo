@@ -147,7 +147,10 @@ describe('PermissionService', () => {
     let emitted: boolean | undefined;
     let completed = false;
     service
-      .requestPermission(CAN_ASSIGN_TASK_PERMISSION, {resource: TASK_RESOURCE, identifier: 'task-1'})
+      .requestPermission(CAN_ASSIGN_TASK_PERMISSION, {
+        resource: TASK_RESOURCE,
+        identifier: 'task-1',
+      })
       .subscribe({next: value => (emitted = value), complete: () => (completed = true)});
     tick(20);
 

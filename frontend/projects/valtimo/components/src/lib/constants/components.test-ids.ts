@@ -177,3 +177,7 @@ export const SIDE_PANEL_TEST_IDS = {
   origin: 'sidePanelOrigin',
   originElsewhere: 'sidePanelOriginElsewhere',
 } as const;
+
+export const CARBON_LIST_TEST_IDS = {
+  cellLoadFailed: 'carbonListCellLoadFailed',
+} as const;

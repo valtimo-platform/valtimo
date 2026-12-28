@@ -44,7 +44,9 @@ export class CaseListCaseTagService {
       context.type === 'group'
         ? of<[CaseTag[], null]>([[], null])
         : combineLatest([
-            this.caseTagsService.getCaseTags(context.key).pipe(catchError(() => of([] as CaseTag[]))),
+            this.caseTagsService
+              .getCaseTags(context.key)
+              .pipe(catchError(() => of([] as CaseTag[]))),
             this.caseParameterService.queryCaseTagsParams$,
           ]).pipe(take(1))
     ),

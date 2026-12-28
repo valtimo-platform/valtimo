@@ -238,6 +238,7 @@
   <span
     class="valtimo-carbon-list__cell-load-failed"
     ngbTooltip="{{ 'carbonList.cellLoadFailed' | translate }}"
+    [attr.data-test-id]="testIds.cellLoadFailed"
   >
     <span class="valtimo-carbon-list__cell-load-failed-dash">-</span>
     <svg cdsIcon="warning--alt" size="16"></svg>

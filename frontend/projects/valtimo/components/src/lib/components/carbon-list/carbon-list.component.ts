@@ -55,7 +55,11 @@ import {
   take,
 } from 'rxjs';
 import {filter, tap} from 'rxjs/operators';
-import {BOOLEAN_CONVERTER_VALUES, CASES_WITHOUT_STATUS_KEY} from '../../constants';
+import {
+  BOOLEAN_CONVERTER_VALUES,
+  CARBON_LIST_TEST_IDS,
+  CASES_WITHOUT_STATUS_KEY,
+} from '../../constants';
 import {
   ActionItem,
   CarbonListBatchText,
@@ -271,6 +275,7 @@ export class CarbonListComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly tagModalData$ = new BehaviorSubject<CarbonTag[]>([]);
 
   public readonly CASES_WITHOUT_STATUS_KEY = CASES_WITHOUT_STATUS_KEY;
+  public readonly testIds = CARBON_LIST_TEST_IDS;
   public readonly ViewType = ViewType;
   public skeletonModel = Table.skeletonModel(5, 5);
   public paginationModel: PaginationModel;
@@ -318,7 +323,13 @@ export class CarbonListComponent implements OnInit, AfterViewInit, OnDestroy {
     private readonly elementRef: ElementRef,
     private readonly cdr: ChangeDetectorRef
   ) {
-    this.iconService.registerAll([ArrowDown16, ArrowUp16, SettingsView16, Draggable16, WarningAlt16]);
+    this.iconService.registerAll([
+      ArrowDown16,
+      ArrowUp16,
+      SettingsView16,
+      Draggable16,
+      WarningAlt16,
+    ]);
   }
 
   public ngOnInit(): void {
