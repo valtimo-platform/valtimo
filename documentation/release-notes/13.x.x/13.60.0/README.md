@@ -25,3 +25,4 @@ New enhancement explanation.
 | Area | Fix |
 |------|-----|
 | Case management | Exporting a case definition now includes the fixed options of dropdown search fields, and importing it restores them. |
+| IKO | A required search field of type number no longer keeps the search button disabled after a value is entered. |
