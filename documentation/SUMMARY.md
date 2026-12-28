@@ -88,6 +88,8 @@
 
 ## Release notes
 * [13.x.x](release-notes/13.x.x/)
+  * [13.60.0](release-notes/13.x.x/13.60.0/README.md)
+  * [13.59.0](release-notes/13.x.x/13.59.0/README.md)
   * [13.58.0](release-notes/13.x.x/13.58.0/README.md)
   * [13.57.0](release-notes/13.x.x/13.57.0/README.md)
   * [13.56.0](release-notes/13.x.x/13.56.0/README.md)

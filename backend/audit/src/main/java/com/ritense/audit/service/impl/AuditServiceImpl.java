@@ -31,6 +31,7 @@ import com.ritense.document.service.DocumentService;
 import com.ritense.document.service.JsonSchemaDocumentActionProvider;
 import com.ritense.valtimo.contract.audit.AuditEvent;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -64,17 +65,29 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public Page<AuditRecord> findByEventAndDocumentId(List<Class<? extends AuditEvent>> eventTypes, UUID documentId, Pageable pageable) {
-        var document = AuthorizationContext.runWithoutAuthorization(() -> documentService.get(documentId.toString()));
+        requireViewPermission(documentId);
+        return auditRecordRepository.findByEventAndDocumentId(classNames(eventTypes), documentId, pageable);
+    }
 
-        authorizationService.requirePermission(
-            new EntityAuthorizationRequest(
-                JsonSchemaDocument.class,
-                JsonSchemaDocumentActionProvider.VIEW,
-                document
-            )
+    @Override
+    public Page<AuditRecord> findByEventAndDocumentIdIncludingRelatedDocuments(
+        List<Class<? extends AuditEvent>> eventTypes,
+        UUID documentId,
+        List<Class<? extends AuditEvent>> relatedEventTypes,
+        Collection<UUID> relatedDocumentIds,
+        Pageable pageable
+    ) {
+        if (relatedEventTypes.isEmpty() || relatedDocumentIds.isEmpty()) {
+            return findByEventAndDocumentId(eventTypes, documentId, pageable);
+        }
+        requireViewPermission(documentId);
+        return auditRecordRepository.findByEventAndDocumentIdIncludingRelatedDocuments(
+            classNames(eventTypes),
+            documentId,
+            classNames(relatedEventTypes),
+            relatedDocumentIds,
+            pageable
         );
-
-        return auditRecordRepository.findByEventAndDocumentId(eventTypes.stream().map(Class::getName).toList(), documentId, pageable);
     }
 
     @Override
@@ -98,6 +111,22 @@ public class AuditServiceImpl implements AuditService {
     @Override
     public void deleteAllBefore(LocalDateTime date) {
         auditRecordRepository.deleteAllBefore(date);
+    }
+
+    private void requireViewPermission(UUID documentId) {
+        var document = AuthorizationContext.runWithoutAuthorization(() -> documentService.get(documentId.toString()));
+
+        authorizationService.requirePermission(
+            new EntityAuthorizationRequest(
+                JsonSchemaDocument.class,
+                JsonSchemaDocumentActionProvider.VIEW,
+                document
+            )
+        );
+    }
+
+    private static List<String> classNames(List<Class<? extends AuditEvent>> eventTypes) {
+        return eventTypes.stream().map(Class::getName).toList();
     }
 
     private void denyAuthorization() {
