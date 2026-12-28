@@ -8,14 +8,6 @@ This release contains security fixes. See [Security](#security) for details.
 
 ---
 
-## New Features
-
-### New feature title
-
-New feature explanation.
-
----
-
 ## Enhancements
 
 ### Add plugin host addresses without replacing the default list
@@ -37,6 +29,7 @@ A process with a timer start event, linked to a case definition with **Process c
 | Area | Fix |
 |------|-----|
 | Case | The case log now shows the team name when a team is assigned to a case, instead of an unresolved `{{assigneeName}}` placeholder. |
+| Task | Task search fields with the field type single select dropdown or multi select dropdown can now be saved, instead of failing with a bad request error. |
 
 ---
 

@@ -19,6 +19,7 @@ package com.ritense.audit.repository;
 import com.ritense.audit.domain.AuditRecord;
 import com.ritense.audit.domain.AuditRecordId;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -41,6 +42,14 @@ public interface AuditRecordRepository<T extends AuditRecord>
     Page<AuditRecord> findByEventAndDocumentId(
         List<String> eventTypes,
         UUID documentId,
+        Pageable pageable
+    );
+
+    Page<AuditRecord> findByEventAndDocumentIdIncludingRelatedDocuments(
+        List<String> eventTypes,
+        UUID documentId,
+        List<String> relatedEventTypes,
+        Collection<UUID> relatedDocumentIds,
         Pageable pageable
     );
 
