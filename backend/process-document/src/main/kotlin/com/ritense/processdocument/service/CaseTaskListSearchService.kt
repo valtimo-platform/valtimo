@@ -702,8 +702,7 @@ class CaseTaskListSearchService(
     }
 
     private fun toSortType(dataType: DataType): Class<*> = when (dataType) {
-        DataType.DATE -> LocalDate::class.java
-        DataType.DATETIME -> LocalDateTime::class.java
+        DataType.DATE, DataType.DATETIME -> LocalDateTime::class.java
         DataType.TIME -> LocalTime::class.java
         DataType.NUMBER -> BigDecimal::class.java
         else -> String::class.java
