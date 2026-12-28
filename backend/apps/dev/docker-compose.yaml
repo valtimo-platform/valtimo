@@ -203,9 +203,7 @@ services:
     epistola:
         image: ghcr.io/epistola-app/epistola-suite:2.1.0-demo
         container_name: gzac-docker-compose-epistola
-        # A fixed budget for the image's JVM memory calculator, which otherwise sizes from what the
-        # (crowded) Docker VM has left and refuses to start when that is too little.
-        mem_limit: 1200m
+        mem_limit: 3g
         ports:
             - "4000:4000"
         environment:

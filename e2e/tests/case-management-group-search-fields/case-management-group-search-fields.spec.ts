@@ -88,8 +88,8 @@ test.describe('Case group — Search fields', () => {
         await fieldsPage.modal.fillPath(bezwaar, DOC_PATHS[bezwaar]);
         await fieldsPage.modal.fillPath(verhuizing, DOC_PATHS[verhuizing]);
 
-        await fieldsPage.selectDataType('text');
-        await fieldsPage.selectFieldType('single');
+        await fieldsPage.selectDataType('Text');
+        await fieldsPage.selectFieldType('Single');
         await fieldsPage.selectMatchType('Contains');
         const sent = await fieldsPage.save();
 
@@ -105,9 +105,9 @@ test.describe('Case group — Search fields', () => {
             ]),
           }),
         ]);
-        await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.dataType)).toHaveText('text');
+        await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.dataType)).toHaveText('Text');
         await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.fieldType)).toHaveText(
-          'single'
+          'Single'
         );
         await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.matchType)).toHaveText('Contains');
       });
@@ -117,8 +117,8 @@ test.describe('Case group — Search fields', () => {
         await fieldsPage.modal.fillTitle('Created');
         await fieldsPage.modal.fillPath(bezwaar, 'case:createdOn');
         await fieldsPage.modal.fillPath(verhuizing, 'case:createdOn');
-        await fieldsPage.selectDataType('date');
-        await fieldsPage.selectFieldType('range');
+        await fieldsPage.selectDataType('Date');
+        await fieldsPage.selectFieldType('Range');
 
         await expect(fieldsPage.matchTypeDropdown).toBeHidden();
         const sent = await fieldsPage.save();
@@ -135,9 +135,9 @@ test.describe('Case group — Search fields', () => {
 
         await fieldsPage.modal.fillTitle('Incomplete');
         await expect(fieldsPage.modal.saveButton).toBeDisabled();
-        await fieldsPage.selectDataType('number');
+        await fieldsPage.selectDataType('Number');
         await expect(fieldsPage.modal.saveButton).toBeDisabled();
-        await fieldsPage.selectFieldType('range');
+        await fieldsPage.selectFieldType('Range');
         await expect(fieldsPage.modal.saveButton).toBeEnabled();
 
         await fieldsPage.modal.cancelButton.click();
@@ -145,8 +145,8 @@ test.describe('Case group — Search fields', () => {
 
       test('a key already in use shows an error and blocks saving', async () => {
         await fieldsPage.openAddModal();
-        await fieldsPage.selectDataType('text');
-        await fieldsPage.selectFieldType('single');
+        await fieldsPage.selectDataType('Text');
+        await fieldsPage.selectFieldType('Single');
         await fieldsPage.modal.typeKey('name');
 
         await expect(fieldsPage.modal.duplicateKeyError).toBeVisible();
@@ -190,48 +190,48 @@ test.describe('Case group — Search fields', () => {
 
     test('offers the expected data and field types', async () => {
       expect(await fieldsPage.modal.dropdownOptions(fieldsPage.dataTypeDropdown)).toEqual([
-        'text',
-        'number',
-        'date',
-        'datetime',
-        'boolean',
+        'Text',
+        'Number',
+        'Date',
+        'Date and time',
+        'Yes / no',
       ]);
       expect(await fieldsPage.modal.dropdownOptions(fieldsPage.fieldTypeDropdown)).toEqual([
-        'single',
-        'range',
-        'multi-select-dropdown',
-        'single-select-dropdown',
+        'Single',
+        'Range',
+        'Multi select dropdown',
+        'Single select dropdown',
       ]);
     });
 
     test('match type only shows for a single text field', async () => {
-      await fieldsPage.selectDataType('text');
-      await fieldsPage.selectFieldType('single');
+      await fieldsPage.selectDataType('Text');
+      await fieldsPage.selectFieldType('Single');
       await expect(fieldsPage.matchTypeDropdown).toBeVisible();
       expect(await fieldsPage.modal.dropdownOptions(fieldsPage.matchTypeDropdown)).toEqual([
         'Exact',
         'Contains',
       ]);
 
-      await fieldsPage.selectDataType('number');
+      await fieldsPage.selectDataType('Number');
       await expect(fieldsPage.matchTypeDropdown).toBeHidden();
     });
 
     test('match type is preselected as Contains for a new text field', async () => {
-      await fieldsPage.selectDataType('text');
-      await fieldsPage.selectFieldType('single');
+      await fieldsPage.selectDataType('Text');
+      await fieldsPage.selectFieldType('Single');
 
       await expect(fieldsPage.matchTypeDropdown).toContainText('Contains');
     });
 
     test('dropdown field types replace match type with a data provider', async () => {
-      await fieldsPage.selectDataType('text');
-      await fieldsPage.selectFieldType('single-select-dropdown');
+      await fieldsPage.selectDataType('Text');
+      await fieldsPage.selectFieldType('Single select dropdown');
 
       await expect(fieldsPage.dropdownDataProviderInput).toBeVisible();
       await expect(fieldsPage.matchTypeDropdown).toBeHidden();
 
-      await fieldsPage.selectFieldType('single');
+      await fieldsPage.selectFieldType('Single');
       await expect(fieldsPage.dropdownDataProviderInput).toBeHidden();
       await expect(fieldsPage.matchTypeDropdown).toBeVisible();
     });
