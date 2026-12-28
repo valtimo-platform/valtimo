@@ -38,6 +38,7 @@ import com.ritense.valueresolver.ValueResolverResult
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -46,6 +47,8 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.SimpleTransactionStatus
 import java.util.UUID
 import kotlin.test.assertEquals
 
@@ -80,6 +83,9 @@ class CaseInstanceServiceTest : BaseTest() {
             documentSearchService,
             isolatedValueResolver,
             authorizationService,
+            mock<PlatformTransactionManager> {
+                on { getTransaction(any()) } doReturn SimpleTransactionStatus()
+            },
         )
 
         whenever(DOCUMENT.id()).thenReturn(JsonSchemaDocumentId.newId(UUID.randomUUID()))

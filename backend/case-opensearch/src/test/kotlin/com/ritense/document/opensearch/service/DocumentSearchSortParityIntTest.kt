@@ -16,6 +16,8 @@
 
 package com.ritense.document.opensearch.service
 
+import org.mockito.kotlin.any
+import org.mockito.kotlin.whenever
 import tools.jackson.core.type.TypeReference
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.permission.ConditionContainer
@@ -45,6 +47,7 @@ import com.ritense.document.service.impl.JsonSchemaDocumentSearchService
 import com.ritense.search.domain.DisplayType
 import com.ritense.search.domain.EmptyDisplayTypeParameter
 import com.ritense.valtimo.contract.blueprint.BlueprintType
+import com.ritense.valueresolver.ValueResolverResult
 import com.ritense.valueresolver.ValueResolverService
 import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
@@ -109,6 +112,8 @@ class DocumentSearchSortParityIntTest : BaseOpenSearchIntegrationTest() {
 
     @BeforeEach
     fun seed() {
+        whenever(valueResolverService.resolveValuesOrNullWithFailures(any(), any()))
+            .thenReturn(ValueResolverResult(emptyMap(), emptySet()))
         val houseStatuses = listOf("started", null, "closed", "suspended", "started", "closed", null, "suspended")
         val personStatuses = listOf("closed", "started", null, "started", "closed", null)
         houseStatuses.forEachIndexed { index, status ->

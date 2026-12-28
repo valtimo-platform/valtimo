@@ -40,7 +40,10 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 
 @Transactional(readOnly = true)
 @Service
@@ -52,20 +55,29 @@ class CaseInstanceService(
     private val documentSearchService: DocumentSearchService,
     private val isolatedValueResolver: IsolatedValueResolverService,
     private val authorizationService: AuthorizationService,
+    transactionManager: PlatformTransactionManager,
 ) {
+    private val readOnlyTx = TransactionTemplate(transactionManager).apply { isReadOnly = true }
+
+    @Transactional(propagation = Propagation.SUPPORTS)
     fun search(
         caseDefinitionKey: String,
         searchRequest: SearchWithConfigRequest,
         pageable: Pageable
     ): Page<CaseListRowDto> {
         // No authorization on this level, as we have to fully rely on the documentSearchService for filtering results
-        val caseListColumns = caseDefinitionListColumnRepository.findByIdCaseDefinitionKeyOrderByOrderAsc(
-            caseDefinitionKey
-        )
-        val newPageable = mutatePageable(caseListColumns, pageable)
-
-        val searchResults = documentSearchService.search(caseDefinitionKey,
-            BlueprintType.CASE, searchRequest, newPageable)
+        val (caseListColumns, searchResults) = readOnlyTx.execute {
+            val caseListColumns = caseDefinitionListColumnRepository.findByIdCaseDefinitionKeyOrderByOrderAsc(
+                caseDefinitionKey
+            )
+            val newPageable = mutatePageable(caseListColumns, pageable)
+            caseListColumns to documentSearchService.search(
+                caseDefinitionKey,
+                BlueprintType.CASE,
+                searchRequest,
+                newPageable
+            )
+        }!!
         val lazySupplierMap = searchResults
             .map { it.definitionId().caseDefinitionId() }
             .toSet()

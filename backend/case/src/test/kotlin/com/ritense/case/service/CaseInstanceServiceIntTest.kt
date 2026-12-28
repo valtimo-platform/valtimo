@@ -59,6 +59,7 @@ class CaseInstanceServiceIntTest @Autowired constructor(
     private val caseDefinitionListColumnRepository: CaseDefinitionListColumnRepository,
     private val transactionManager: PlatformTransactionManager,
     private val poisoningValueResolverFactory: PoisoningValueResolverFactory,
+    private val connectionCountingValueResolverFactory: ConnectionCountingValueResolverFactory,
 ) : BaseIntegrationTest() {
 
     private lateinit var currentUser: ManageableUser
@@ -73,6 +74,19 @@ class CaseInstanceServiceIntTest @Autowired constructor(
 
         whenever(userManagementService.getCurrentUser()).thenReturn(currentUser)
         whenever(userManagementService.currentUser).thenReturn(currentUser)
+    }
+
+    @Test
+    @WithMockUser(username = USERNAME, authorities = [FULL_ACCESS_ROLE])
+    fun `should hold a single connection while resolving column values`() {
+        withOnlyListColumns(listColumn("connections", "connections:someField")) {
+            createDocument(definition(), """{"street": "Sesame Street"}""")
+            connectionCountingValueResolverFactory.startCounting()
+
+            caseInstanceService.search(CASE_DEFINITION_NAME, SearchWithConfigRequest(), Pageable.ofSize(10))
+
+            assertEquals(1, connectionCountingValueResolverFactory.maxConnectionsAddedDuringResolution)
+        }
     }
 
     @Test
@@ -113,6 +127,32 @@ class CaseInstanceServiceIntTest @Autowired constructor(
             caseDefinitionListColumnRepository.deleteByIdCaseDefinitionKey(CASE_DEFINITION_NAME)
         }
     }
+
+    private fun withOnlyListColumns(vararg columns: CaseListColumn, block: () -> Unit) {
+        val originalColumns = caseDefinitionListColumnRepository
+            .findByIdCaseDefinitionKeyOrderByOrderAsc(CASE_DEFINITION_NAME)
+        documentRepository.deleteAll()
+        deleteListColumnsInOwnTransaction()
+        caseDefinitionListColumnRepository.saveAll(columns.toList())
+        try {
+            block()
+        } finally {
+            documentRepository.deleteAll()
+            deleteListColumnsInOwnTransaction()
+            caseDefinitionListColumnRepository.saveAll(originalColumns)
+        }
+    }
+
+    private fun listColumn(key: String, path: String) = CaseListColumn(
+        id = CaseListColumnId(CASE_DEFINITION_NAME, key),
+        title = key,
+        path = path,
+        displayType = DisplayType("string", EmptyDisplayTypeParameter()),
+        sortable = false,
+        defaultSort = null,
+        order = 0,
+        exportable = false
+    )
 
     @Test
     @WithMockUser(username = USERNAME, authorities = [FULL_ACCESS_ROLE])
@@ -302,6 +342,21 @@ class CaseInstanceServiceIntTest @Autowired constructor(
         @Bean
         fun poisoningTransactionalOperation(): PoisoningTransactionalOperation {
             return PoisoningTransactionalOperation()
+        }
+
+        @Bean
+        fun connectionCountingValueResolverFactory(
+            threadConnectionCounter: ThreadConnectionCounter
+        ): ConnectionCountingValueResolverFactory {
+            return ConnectionCountingValueResolverFactory(threadConnectionCounter)
+        }
+
+        companion object {
+            @Bean
+            @JvmStatic
+            fun threadConnectionCounter(): ThreadConnectionCounter {
+                return ThreadConnectionCounter()
+            }
         }
 
         @Bean

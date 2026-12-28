@@ -150,6 +150,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
+import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.context.annotation.Lazy
 import org.springframework.core.Ordered.HIGHEST_PRECEDENCE
 import org.springframework.core.annotation.Order
@@ -333,7 +334,8 @@ class CaseAutoConfiguration {
         quickSearchRepository: QuickSearchRepository,
         documentSearchService: DocumentSearchService,
         isolatedValueResolverService: IsolatedValueResolverService,
-        authorizationService: AuthorizationService
+        authorizationService: AuthorizationService,
+        transactionManager: PlatformTransactionManager,
     ): CaseInstanceService {
         return CaseInstanceService(
             caseDefinitionService,
@@ -342,6 +344,7 @@ class CaseAutoConfiguration {
             documentSearchService,
             isolatedValueResolverService,
             authorizationService,
+            transactionManager,
         )
     }
 
@@ -726,7 +729,8 @@ class CaseAutoConfiguration {
         authorizationService: AuthorizationService,
         caseDefinitionService: CaseDefinitionService,
         internalCaseStatusService: InternalCaseStatusService,
-        hiddenListColumnRepository: GroupHiddenListColumnRepository
+        hiddenListColumnRepository: GroupHiddenListColumnRepository,
+        transactionManager: PlatformTransactionManager,
     ): GroupCaseInstanceService {
         return GroupCaseInstanceService(
             groupRepository,
@@ -741,7 +745,8 @@ class CaseAutoConfiguration {
             authorizationService,
             caseDefinitionService,
             internalCaseStatusService,
-            hiddenListColumnRepository
+            hiddenListColumnRepository,
+            transactionManager,
         )
     }
 

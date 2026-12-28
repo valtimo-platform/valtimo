@@ -64,7 +64,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Service
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 
 @Transactional(readOnly = true)
 @Service
@@ -82,8 +85,10 @@ class GroupCaseInstanceService(
     private val authorizationService: AuthorizationService,
     private val caseDefinitionService: CaseDefinitionService,
     private val internalCaseStatusService: InternalCaseStatusService,
-    private val hiddenListColumnRepository: GroupHiddenListColumnRepository
+    private val hiddenListColumnRepository: GroupHiddenListColumnRepository,
+    transactionManager: PlatformTransactionManager,
 ) {
+    private val readOnlyTx = TransactionTemplate(transactionManager).apply { isReadOnly = true }
 
     fun getAccessibleGroups(): List<CaseDefinitionGroup> {
         return getAccessibleGroupsWithMemberCount().map { it.group }
@@ -172,11 +177,42 @@ class GroupCaseInstanceService(
             .distinctBy { it.id.key }
     }
 
+    @Transactional(propagation = Propagation.SUPPORTS)
     fun search(
         groupKey: String,
         searchRequest: SearchWithConfigRequest,
         pageable: Pageable
     ): Page<GroupCaseListRowDto> {
+        val (columns, columnPathMappings, searchResults) =
+            readOnlyTx.execute { findPage(groupKey, searchRequest, pageable) }!!
+
+        val documentPaths = searchResults.associate { document ->
+            val caseDefinitionKey = document.definitionId().name()
+            document.id().id.toString() to columns.mapNotNull { column ->
+                columnPathMappings[column.id.columnKey]?.get(caseDefinitionKey)
+            }
+        }
+        val resolvedByDocument = runWithoutAuthorization {
+            isolatedValueResolver.resolveValuesOrNullIsolated(documentPaths)
+        }
+
+        return searchResults.map { document ->
+            val caseDefinitionKey = document.definitionId().name()
+            toGroupCaseListRowDto(
+                document,
+                caseDefinitionKey,
+                columns,
+                columnPathMappings,
+                resolvedByDocument.getValue(document.id().id.toString())
+            )
+        }
+    }
+
+    private fun findPage(
+        groupKey: String,
+        searchRequest: SearchWithConfigRequest,
+        pageable: Pageable
+    ): Triple<List<GroupListColumn>, Map<String, Map<String, String>>, Page<out Document>> {
         val accessibleMemberKeys = requireAccessibleMembers(groupKey).map { it.id.caseDefinitionKey }
 
         val searchFields = searchFieldRepository.findByGroupKeyOrderByOrderAsc(groupKey)
@@ -224,26 +260,7 @@ class GroupCaseInstanceService(
             translateSort(pageable, sortPathByColumnKey)
         )
 
-        val documentPaths = searchResults.associate { document ->
-            val caseDefinitionKey = document.definitionId().name()
-            document.id().id.toString() to columns.mapNotNull { column ->
-                columnPathMappings[column.id.columnKey]?.get(caseDefinitionKey)
-            }
-        }
-        val resolvedByDocument = runWithoutAuthorization {
-            isolatedValueResolver.resolveValuesOrNullIsolated(documentPaths)
-        }
-
-        return searchResults.map { document ->
-            val caseDefinitionKey = document.definitionId().name()
-            toGroupCaseListRowDto(
-                document,
-                caseDefinitionKey,
-                columns,
-                columnPathMappings,
-                resolvedByDocument.getValue(document.id().id.toString())
-            )
-        }
+        return Triple(columns, columnPathMappings, searchResults)
     }
 
     @Suppress("DEPRECATION")

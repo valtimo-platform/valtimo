@@ -48,6 +48,7 @@ class GroupCaseInstanceServiceIntTest @Autowired constructor(
     private val groupCaseInstanceService: GroupCaseInstanceService,
     private val groupService: CaseDefinitionGroupService,
     private val poisoningValueResolverFactory: PoisoningValueResolverFactory,
+    private val connectionCountingValueResolverFactory: ConnectionCountingValueResolverFactory,
 ) : BaseIntegrationTest() {
 
     private lateinit var currentUser: ManageableUser
@@ -132,6 +133,29 @@ class GroupCaseInstanceServiceIntTest @Autowired constructor(
         }
     }
 
+    @Test
+    @WithMockUser(username = USERNAME, authorities = [FULL_ACCESS_ROLE])
+    fun `should hold a single connection while resolving group column values`() {
+        val group = createGroupWithColumns(
+            "Group 983 connections",
+            columnDto("connections", "connections:someField")
+        )
+
+        try {
+            createDocument(definition(), """{"street": "Sesame Street"}""")
+            connectionCountingValueResolverFactory.startCounting()
+
+            runWithoutAuthorization {
+                groupCaseInstanceService.search(group.key, SearchWithConfigRequest(), Pageable.ofSize(10))
+            }
+
+            assertEquals(1, connectionCountingValueResolverFactory.maxConnectionsAddedDuringResolution)
+        } finally {
+            documentRepository.deleteAll()
+            deleteGroup(group.key)
+        }
+    }
+
     private fun createGroupWithColumns(title: String, vararg columns: GroupListColumnDto) =
         runWithoutAuthorization {
             val group = groupService.createGroup(title, null)
@@ -169,6 +193,21 @@ class GroupCaseInstanceServiceIntTest @Autowired constructor(
         @Bean
         fun poisoningTransactionalOperation(): PoisoningTransactionalOperation {
             return PoisoningTransactionalOperation()
+        }
+
+        @Bean
+        fun connectionCountingValueResolverFactory(
+            threadConnectionCounter: ThreadConnectionCounter
+        ): ConnectionCountingValueResolverFactory {
+            return ConnectionCountingValueResolverFactory(threadConnectionCounter)
+        }
+
+        companion object {
+            @Bean
+            @JvmStatic
+            fun threadConnectionCounter(): ThreadConnectionCounter {
+                return ThreadConnectionCounter()
+            }
         }
 
         @Bean
