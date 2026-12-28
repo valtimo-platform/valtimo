@@ -20,7 +20,8 @@ external-plugin counterpart of the embedded-plugin `*.pluginconfig.json` mechani
 
 Create one or more files under `config/global/external-plugin/` in your resources folder, named
 `*.externalplugin.json`. They are read by the same import system that handles every other global
-definition, so the file works both as startup autodeployment and inside an admin-supplied import:
+definition, so the file works both as startup autodeployment and inside an admin-supplied import
+(placeholders are only resolved for startup autodeployment; see below):
 
 ```json
 {
@@ -85,6 +86,13 @@ literally — the `${…}` text becomes the stored value — so treat an unresol
 the logs or UI as a missing environment variable. Note that an unresolved placeholder in `secret`
 is long enough to pass the length check above — it registers, and the host then rejects every
 push as an HMAC failure.
+
+Placeholders are only resolved for descriptors deployed from the application's resources. A
+descriptor uploaded in an import archive that contains a `${…}` placeholder fails the import, so an
+upload can never read the server's environment. Write the values out in an uploaded descriptor.
+
+A package `resource` must start with `classpath:`. Any other location, such as `file:` or `https:`,
+fails the import.
 
 ## What happens at startup
 
