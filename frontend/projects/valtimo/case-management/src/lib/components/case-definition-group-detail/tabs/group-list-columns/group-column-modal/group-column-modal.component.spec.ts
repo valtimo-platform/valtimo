@@ -406,4 +406,22 @@ describe('GroupColumnModalComponent', () => {
       });
     });
   });
+
+  describe('display type items', () => {
+    it('shows translated display types in the dropdown', () => {
+      const translations: Record<string, string> = {'listColumnDisplayType.date': 'Datum'};
+      (component as any).translateService.stream.and.callFake((keys: string | string[]) =>
+        of(
+          Array.isArray(keys)
+            ? Object.fromEntries(keys.map(key => [key, translations[key] ?? key]))
+            : keys
+        )
+      );
+
+      component.ngOnInit();
+
+      const date = component.displayTypeItems.find(item => item.value === 'date');
+      expect(date?.content).toBe('Datum');
+    });
+  });
 });
