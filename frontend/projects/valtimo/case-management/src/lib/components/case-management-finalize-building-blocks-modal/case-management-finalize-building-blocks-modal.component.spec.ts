@@ -69,6 +69,7 @@ describe('CaseManagementFinalizeBuildingBlocksModalComponent', () => {
     translateService.instant.and.callFake((key: string) => key);
     component = new CaseManagementFinalizeBuildingBlocksModalComponent(
       caseManagementService,
+      jasmine.createSpyObj('IconService', ['registerAll']),
       notificationService,
       translateService
     );

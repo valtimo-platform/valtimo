@@ -189,13 +189,15 @@ Review the building blocks that will be made final:
 
 <figure><img src="../../assets/configuration-guides/cases/15-finalize-building-blocks-modal.png" alt=""><figcaption>Draft building blocks that will be made final</figcaption></figure>
 
-- **Building block** — Name and key of the building block. Click the name to open the building
-  block
+- **Building block** — Name and key of the building block
 - **Version** — The building block version that will be made final
 - **Nested in** — The building block that uses it (click it to open that building block), or
   *Used directly by this case definition*
 - **Also used by** — Other case definitions and building blocks that use the same version, with
   their status (draft or final)
+
+Click the **Open in new tab** icon at the end of a row to view that building block without leaving
+the window.
 
 Building blocks that are already final are not listed and stay unchanged.
 {% endstep %}

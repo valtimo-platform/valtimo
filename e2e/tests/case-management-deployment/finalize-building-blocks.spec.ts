@@ -94,6 +94,10 @@ test.describe('Case management deployment - finalize building blocks', () => {
       'href',
       `/building-block-management/building-block/${ownBuildingBlock.key}/version/${ownBuildingBlock.versionTag}/general`
     );
+    await expect(deploymentPage.buildingBlockLink(ownBuildingBlock.key)).toHaveAttribute(
+      'target',
+      '_blank'
+    );
     await expect(deploymentPage.sharedWarning).toBeVisible();
     await expect(deploymentPage.blockerList).toBeHidden();
 

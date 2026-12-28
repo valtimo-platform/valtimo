@@ -53,6 +53,11 @@
     width: 20%;
   }
 
+  // Small icon button plus cell padding
+  th:nth-child(5) {
+    width: 64px;
+  }
+
   td {
     vertical-align: top;
   }

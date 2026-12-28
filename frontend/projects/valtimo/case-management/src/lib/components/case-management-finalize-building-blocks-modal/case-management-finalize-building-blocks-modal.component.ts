@@ -17,11 +17,14 @@ import {CommonModule} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
 import {RouterLink} from '@angular/router';
+import {Launch16} from '@carbon/icons';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {ValtimoCdsModalDirective} from '@valtimo/components';
 import {GlobalNotificationService} from '@valtimo/shared';
 import {
   ButtonModule,
+  IconModule,
+  IconService,
   LayerModule,
   LinkModule,
   LoadingModule,
@@ -58,6 +61,7 @@ import {CaseManagementService} from '../../services';
   imports: [
     ButtonModule,
     CommonModule,
+    IconModule,
     LayerModule,
     LinkModule,
     LoadingModule,
@@ -108,9 +112,12 @@ export class CaseManagementFinalizeBuildingBlocksModalComponent {
 
   constructor(
     private readonly caseManagementService: CaseManagementService,
+    private readonly iconService: IconService,
     private readonly notificationService: GlobalNotificationService,
     private readonly translateService: TranslateService
-  ) {}
+  ) {
+    this.iconService.registerAll([Launch16]);
+  }
 
   public onClose(finalized = false): void {
     this.selectionChanged$.next(false);

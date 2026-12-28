@@ -109,6 +109,8 @@
             <th>
               {{ 'caseManagement.deployment.finalizeBuildingBlocks.columns.usedBy' | translate }}
             </th>
+
+            <th [attr.aria-label]="'interface.openInNewTab' | translate"></th>
           </tr>
         </thead>
 
@@ -119,12 +121,7 @@
             [attr.data-building-block-key]="item.key"
           >
             <td>
-              <a
-                cdsLink
-                [attr.data-test-id]="TEST_IDS.buildingBlockLink"
-                [routerLink]="buildingBlockRoute(item)"
-                >{{ item.name || item.key }}</a
-              >
+              {{ item.name || item.key }}
 
               <div class="finalize-building-blocks__key">{{ item.key }}</div>
             </td>
@@ -166,6 +163,24 @@
               </cds-tag>
 
               <span *ngIf="!item.usedBy.length">-</span>
+            </td>
+
+            <td>
+              <a
+                cdsButton="ghost"
+                size="sm"
+                [attr.aria-label]="
+                  ('interface.openInNewTab' | translate) + ': ' + (item.name || item.key)
+                "
+                [attr.data-test-id]="TEST_IDS.buildingBlockLink"
+                [iconOnly]="true"
+                [routerLink]="buildingBlockRoute(item)"
+                [title]="'interface.openInNewTab' | translate"
+                rel="noopener"
+                target="_blank"
+              >
+                <svg cdsIcon="launch" size="16"></svg>
+              </a>
             </td>
           </tr>
         </tbody>
