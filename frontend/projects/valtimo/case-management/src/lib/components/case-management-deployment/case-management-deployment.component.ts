@@ -358,9 +358,10 @@ export class CaseManagementDeploymentComponent implements OnInit, AfterViewInit,
     this.showFinalizeBuildingBlocksModal$.next(true);
   }
 
-  public onCloseFinalizeBuildingBlocksModal(finalized: boolean): void {
+  public onCloseFinalizeBuildingBlocksModal(): void {
     this.showFinalizeBuildingBlocksModal$.next(false);
-    if (finalized) this._refreshFinalizationCheck$.next(null);
+    // Also on cancel: building blocks may be finalized elsewhere meanwhile
+    this._refreshFinalizationCheck$.next(null);
   }
 
   public openCreateDraftVersionConfirmationModal(): void {

@@ -236,7 +236,8 @@ export class CaseManagementService extends BaseApiService {
     return this.httpClient.get<BuildingBlockFinalizationPreview>(
       this.getApiUrl(
         `management/v1/case-definition/${caseDefinitionKey}/version/${caseDefinitionVersionTag}/building-block/finalization-preview`
-      )
+      ),
+      {headers: InterceptorSkipHeader}
     );
   }
 
@@ -249,7 +250,8 @@ export class CaseManagementService extends BaseApiService {
       this.getApiUrl(
         `management/v1/case-definition/${caseDefinitionKey}/version/${caseDefinitionVersionTag}/building-block/finalize`
       ),
-      {buildingBlocks}
+      {buildingBlocks},
+      {headers: InterceptorSkipHeader}
     );
   }
 

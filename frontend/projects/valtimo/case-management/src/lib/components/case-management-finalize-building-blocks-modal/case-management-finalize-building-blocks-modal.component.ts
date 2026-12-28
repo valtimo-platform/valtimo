@@ -85,7 +85,7 @@ export class CaseManagementFinalizeBuildingBlocksModalComponent {
     if (value) this.loadPreview();
   }
 
-  @Output() public readonly closeEvent = new EventEmitter<boolean>();
+  @Output() public readonly closeEvent = new EventEmitter<void>();
 
   public readonly TEST_IDS = CASE_MANAGEMENT_FINALIZE_BUILDING_BLOCKS_TEST_IDS;
 
@@ -119,9 +119,9 @@ export class CaseManagementFinalizeBuildingBlocksModalComponent {
     this.iconService.registerAll([Launch16]);
   }
 
-  public onClose(finalized = false): void {
+  public onClose(): void {
     this.selectionChanged$.next(false);
-    this.closeEvent.emit(finalized);
+    this.closeEvent.emit();
   }
 
   public onConfirm(): void {
@@ -150,14 +150,10 @@ export class CaseManagementFinalizeBuildingBlocksModalComponent {
               'caseManagement.deployment.finalizeBuildingBlocks.successMessage'
             ),
           });
-          this.onClose(true);
+          this.onClose();
         },
         error: (error: HttpErrorResponse) => this.handleFinalizeError(error),
       });
-  }
-
-  public isDraftUsage(item: BuildingBlockFinalizationItem): boolean {
-    return item.usedBy.some(usage => !usage.final);
   }
 
   public buildingBlockRoute(buildingBlock: BuildingBlockReference): string[] {

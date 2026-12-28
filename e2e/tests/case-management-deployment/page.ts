@@ -48,6 +48,10 @@ export class CaseManagementDeploymentPage {
     return this.page.getByTestId(CASE_MANAGEMENT_FINALIZE_BUILDING_BLOCKS_TEST_IDS.row);
   }
 
+  get selectionChangedMessage(): Locator {
+    return this.page.getByText('The building blocks were changed in the meantime');
+  }
+
   get sharedWarning(): Locator {
     return this.page.getByTestId(CASE_MANAGEMENT_FINALIZE_BUILDING_BLOCKS_TEST_IDS.sharedWarning);
   }

@@ -136,6 +136,19 @@ class BuildingBlockBulkFinalizationResourceIT @Autowired constructor(
         assertFalse(buildingBlockDefinitionRepository.findById(ownBlock).get().final)
     }
 
+    @Test
+    @WithMockUser
+    fun `finalize rejects a building block reference without a key`() {
+        mockMvc.post("$basePath/finalize") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"buildingBlocks":[{"key":"","versionTag":"1.0.0"}]}"""
+        }.andExpect {
+            status { isBadRequest() }
+        }
+
+        assertFalse(buildingBlockDefinitionRepository.findById(ownBlock).get().final)
+    }
+
     private fun isFinalizable(id: CaseDefinitionId) =
         runWithoutAuthorization { caseDefinitionService.isCaseDefinitionFinalizable(id).finalizable }
 

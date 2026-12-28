@@ -104,6 +104,39 @@ test.describe('Case management deployment - finalize building blocks', () => {
     await deploymentPage.cancel();
   });
 
+  test('opens a building block in a new tab and keeps the modal open', async () => {
+    await deploymentPage.openFinalizeBuildingBlocksModal();
+
+    const [newTab] = await Promise.all([
+      context.waitForEvent('page'),
+      deploymentPage.buildingBlockLink(ownBuildingBlock.key).click(),
+    ]);
+    await newTab.waitForURL(
+      `**/building-block-management/building-block/${ownBuildingBlock.key}/version/${ownBuildingBlock.versionTag}/general`,
+      {timeout: 30_000}
+    );
+    await newTab.close();
+
+    await expect(deploymentPage.confirmButton).toBeVisible();
+    await deploymentPage.cancel();
+  });
+
+  test('closing the modal picks up changes made elsewhere in the meantime', async () => {
+    await deploymentPage.openFinalizeBuildingBlocksModal();
+    try {
+      await deploymentPage.unlinkBuildingBlockViaApi(caseDefinition, sharedBuildingBlock);
+      await deploymentPage.unlinkBuildingBlockViaApi(caseDefinition, ownBuildingBlock);
+      await deploymentPage.cancel();
+
+      await expect(deploymentPage.finalizeBuildingBlocksButton).toBeHidden();
+      await expect(deploymentPage.finalizeDraftButton).toBeEnabled();
+    } finally {
+      await deploymentPage.linkBuildingBlockViaApi(caseDefinition, sharedBuildingBlock);
+      await deploymentPage.linkBuildingBlockViaApi(caseDefinition, ownBuildingBlock);
+      await deploymentPage.goToDeployment(caseDefinition);
+    }
+  });
+
   test.describe('Failure scenarios', () => {
     test('cancelling the confirmation finalizes nothing', async () => {
       await deploymentPage.openFinalizeBuildingBlocksModal();
@@ -125,6 +158,22 @@ test.describe('Case management deployment - finalize building blocks', () => {
       expect(isApiStatus(error, 409)).toBe(true);
       expect(await deploymentPage.isBuildingBlockFinalViaApi(sharedBuildingBlock)).toBe(false);
       expect(await deploymentPage.isBuildingBlockFinalViaApi(ownBuildingBlock)).toBe(false);
+    });
+
+    test('confirming an outdated list shows the updated list instead of an error', async () => {
+      await deploymentPage.openFinalizeBuildingBlocksModal();
+      try {
+        await deploymentPage.unlinkBuildingBlockViaApi(caseDefinition, ownBuildingBlock);
+        await deploymentPage.confirmButton.click();
+
+        await expect(deploymentPage.selectionChangedMessage).toBeVisible();
+        await expect(deploymentPage.rows).toHaveCount(1);
+        await expect(page.getByText('An unexpected error occurred')).toBeHidden();
+        expect(await deploymentPage.isBuildingBlockFinalViaApi(sharedBuildingBlock)).toBe(false);
+        await deploymentPage.cancel();
+      } finally {
+        await deploymentPage.linkBuildingBlockViaApi(caseDefinition, ownBuildingBlock);
+      }
     });
   });
 

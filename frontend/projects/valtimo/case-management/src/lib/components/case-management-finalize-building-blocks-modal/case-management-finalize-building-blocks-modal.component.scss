@@ -22,8 +22,23 @@
     max-inline-size: 100%;
   }
 
+  &__usages {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cds-spacing-02);
+  }
+
   cds-tag {
+    height: auto;
+    margin: 0;
     max-inline-size: 100%;
+  }
+
+  // Wrap long names: Carbon's ellipsis hides the version and status at the end
+  ::ng-deep .cds--tag__label {
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   &__blockers {

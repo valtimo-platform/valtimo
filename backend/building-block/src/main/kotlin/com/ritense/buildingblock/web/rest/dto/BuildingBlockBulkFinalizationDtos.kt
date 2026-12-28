@@ -17,6 +17,7 @@
 package com.ritense.buildingblock.web.rest.dto
 
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
+import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 
 data class BuildingBlockReferenceDto(
@@ -65,6 +66,7 @@ data class BuildingBlockFinalizationPreviewDto(
 )
 
 data class FinalizeBuildingBlocksRequestDto(
+    @field:Valid
     val buildingBlocks: List<BuildingBlockReferenceDto>,
 )
 

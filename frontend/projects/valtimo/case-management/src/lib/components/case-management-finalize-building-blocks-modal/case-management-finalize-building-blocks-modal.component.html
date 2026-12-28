@@ -39,7 +39,7 @@
     <cds-loading *ngIf="obs.loading" size="sm" [isActive]="true"></cds-loading>
 
     <ng-container *ngIf="!obs.loading && obs.preview as preview">
-      <p [attr.data-test-id]="TEST_IDS.summary">
+      <p *ngIf="preview.finalizable" [attr.data-test-id]="TEST_IDS.summary">
         {{ 'caseManagement.deployment.finalizeBuildingBlocks.summary' | translate }}
       </p>
 
@@ -143,26 +143,31 @@
             </td>
 
             <td>
-              <cds-tag
-                *ngFor="let usage of item.usedBy"
-                size="sm"
-                [type]="usage.final ? 'gray' : 'magenta'"
-                [title]="usage.name || usage.key"
+              <div
+                *ngIf="item.usedBy.length; else notShared"
+                class="finalize-building-blocks__usages"
               >
-                {{
-                  'caseManagement.deployment.finalizeBuildingBlocks.usageTypes.' + usage.type
-                    | translate
-                }}: {{ usage.name || usage.key }}
-                <ng-container *ngIf="usage.versionTag">{{ usage.versionTag }}</ng-container>
-                ({{
-                  (usage.final
-                    ? 'caseManagement.deployment.finalizeBuildingBlocks.final'
-                    : 'caseManagement.deployment.finalizeBuildingBlocks.draft'
-                  ) | translate
-                }})
-              </cds-tag>
+                <cds-tag
+                  *ngFor="let usage of item.usedBy"
+                  size="sm"
+                  [type]="usage.final ? 'gray' : 'magenta'"
+                  [title]="usage.name || usage.key"
+                >
+                  {{
+                    'caseManagement.deployment.finalizeBuildingBlocks.usageTypes.' + usage.type
+                      | translate
+                  }}: {{ usage.name || usage.key }}
+                  <ng-container *ngIf="usage.versionTag">{{ usage.versionTag }}</ng-container>
+                  ({{
+                    (usage.final
+                      ? 'caseManagement.deployment.finalizeBuildingBlocks.final'
+                      : 'caseManagement.deployment.finalizeBuildingBlocks.draft'
+                    ) | translate
+                  }})
+                </cds-tag>
+              </div>
 
-              <span *ngIf="!item.usedBy.length">-</span>
+              <ng-template #notShared>-</ng-template>
             </td>
 
             <td>

@@ -169,8 +169,8 @@
 | 6.36 | Select version    | Select version from dropdown |    ✅    | case-details-management.spec.ts                 |
 | 6.37 | View all versions | View all versions            |    ✅    | case-details-management.spec.ts                 |
 | 6.38 | Manage version    | Manage version               |    ✅    | case-details-management.spec.ts                 |
-| 6.38a | Preview finalizing building blocks | List draft building blocks (nested included) · Warn about versions shared with other case definitions · Cancel finalizes nothing |    ✅    | finalize-building-blocks.spec.ts |
-| 6.38b | Finalize building blocks in bulk   | Finalize all draft building blocks · Case definition becomes finalizable · Stale confirmation refused (409) without changes |    ✅    | finalize-building-blocks.spec.ts — blocked building blocks (draft process inside) are covered by backend tests only |
+| 6.38a | Preview finalizing building blocks | List draft building blocks (nested included) · Warn about versions shared with other case definitions · Open a building block in a new tab · Cancel finalizes nothing · Closing picks up changes made elsewhere |    ✅    | finalize-building-blocks.spec.ts |
+| 6.38b | Finalize building blocks in bulk   | Finalize all draft building blocks · Case definition becomes finalizable · Stale confirmation refused (409) without changes, UI shows the updated list |    ✅    | finalize-building-blocks.spec.ts — blocked building blocks (draft process inside) are covered by backend tests only |
 
 #### 6E · Decision Tables
 

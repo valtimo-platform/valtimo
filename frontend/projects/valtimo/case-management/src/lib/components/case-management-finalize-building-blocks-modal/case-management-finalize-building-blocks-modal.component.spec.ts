@@ -139,8 +139,8 @@ describe('CaseManagementFinalizeBuildingBlocksModalComponent', () => {
   });
 
   it('sends exactly the previewed building blocks and closes as finalized', () => {
-    const closed: boolean[] = [];
-    component.closeEvent.subscribe(value => closed.push(value));
+    const closed = jasmine.createSpy('closed');
+    component.closeEvent.subscribe(closed);
     caseManagementService.finalizeBuildingBlocks.and.returnValue(
       of({finalized: [{key: 'a', versionTag: '1.0.0'}]})
     );
@@ -152,12 +152,12 @@ describe('CaseManagementFinalizeBuildingBlocksModalComponent', () => {
       {key: 'a', versionTag: '1.0.0'},
       {key: 'b', versionTag: '1.0.0'},
     ]);
-    expect(closed).toEqual([true]);
+    expect(closed).toHaveBeenCalledTimes(1);
   });
 
   it('shows the refreshed list and stays open when the selection changed', () => {
-    const closed: boolean[] = [];
-    component.closeEvent.subscribe(value => closed.push(value));
+    const closed = jasmine.createSpy('closed');
+    component.closeEvent.subscribe(closed);
     const refreshed = preview([item('a'), item('b'), item('c')]);
     caseManagementService.finalizeBuildingBlocks.and.returnValue(
       throwError(
@@ -174,6 +174,58 @@ describe('CaseManagementFinalizeBuildingBlocksModalComponent', () => {
 
     expect(component.preview$.getValue()).toEqual(refreshed);
     expect(component.selectionChanged$.getValue()).toBeTrue();
-    expect(closed).toEqual([]);
+    expect(closed).not.toHaveBeenCalled();
+  });
+
+  it('shows the blockers and stays open when a building block became blocked', () => {
+    const closed = jasmine.createSpy('closed');
+    component.closeEvent.subscribe(closed);
+    const refreshed = preview([item('a', {blockers: ['PROCESS_DEFINITION_IN_DRAFT']})]);
+    caseManagementService.finalizeBuildingBlocks.and.returnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {code: 'BUILDING_BLOCKS_NOT_FINALIZABLE', preview: refreshed},
+          })
+      )
+    );
+    open(preview([item('a')]));
+
+    component.onConfirm();
+
+    expect(latest(component.blockedItems$).map(blocked => blocked.key)).toEqual(['a']);
+    expect(component.selectionChanged$.getValue()).toBeFalse();
+    expect(notificationService.showToast).not.toHaveBeenCalled();
+    expect(closed).not.toHaveBeenCalled();
+  });
+
+  it('shows one error toast and allows a retry on an unexpected error', () => {
+    caseManagementService.finalizeBuildingBlocks.and.returnValue(
+      throwError(() => new HttpErrorResponse({status: 500}))
+    );
+    open(preview([item('a')]));
+
+    component.onConfirm();
+
+    expect(notificationService.showToast).toHaveBeenCalledOnceWith(
+      jasmine.objectContaining({type: 'error'})
+    );
+    expect(component.submitting$.getValue()).toBeFalse();
+  });
+
+  it('stops loading and shows an error when the preview cannot be loaded', () => {
+    caseManagementService.getBuildingBlockFinalizationPreview.and.returnValue(
+      throwError(() => new HttpErrorResponse({status: 500}))
+    );
+    component.caseDefinitionKey = 'case';
+    component.caseDefinitionVersionTag = '1.0.0';
+    component.open = true;
+
+    expect(component.loading$.getValue()).toBeFalse();
+    expect(component.preview$.getValue()).toBeNull();
+    expect(notificationService.showToast).toHaveBeenCalledOnceWith(
+      jasmine.objectContaining({type: 'error'})
+    );
   });
 });

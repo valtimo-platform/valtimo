@@ -169,7 +169,7 @@ The new draft version opens in edit mode, ready for configuration changes.
 ### Finalizing building blocks
 
 {% hint style="info" %}
-Available since Valtimo 13.59.0
+Available since Valtimo 13.60.0
 {% endhint %}
 
 A draft version can only be finalized when every building block it uses is final. This includes
