@@ -47,12 +47,13 @@ import com.ritense.document.service.DocumentSearchService
 import com.ritense.document.service.InternalCaseStatusService
 import com.ritense.search.domain.DisplayType
 import com.ritense.search.domain.EmptyDisplayTypeParameter
-import com.ritense.valueresolver.ValueResolverService
+import com.ritense.valueresolver.IsolatedValueResolverService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.security.access.AccessDeniedException
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -64,6 +65,8 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.data.domain.Pageable
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.SimpleTransactionStatus
 import java.util.Optional
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -81,7 +84,7 @@ class GroupCaseInstanceServiceTest {
     lateinit var searchFieldPathMappingRepository: GroupSearchFieldPathMappingRepository
     lateinit var quickSearchRepository: GroupQuickSearchRepository
     lateinit var documentSearchService: DocumentSearchService
-    lateinit var valueResolverService: ValueResolverService
+    lateinit var isolatedValueResolver: IsolatedValueResolverService
     lateinit var authorizationService: AuthorizationService
     lateinit var caseDefinitionService: CaseDefinitionService
     lateinit var internalCaseStatusService: InternalCaseStatusService
@@ -98,7 +101,7 @@ class GroupCaseInstanceServiceTest {
         searchFieldPathMappingRepository = mock()
         quickSearchRepository = mock()
         documentSearchService = mock()
-        valueResolverService = mock()
+        isolatedValueResolver = mock()
         authorizationService = mock()
         caseDefinitionService = mock()
         internalCaseStatusService = mock()
@@ -114,11 +117,14 @@ class GroupCaseInstanceServiceTest {
             searchFieldPathMappingRepository,
             quickSearchRepository,
             documentSearchService,
-            valueResolverService,
+            isolatedValueResolver,
             authorizationService,
             caseDefinitionService,
             internalCaseStatusService,
-            hiddenListColumnRepository
+            hiddenListColumnRepository,
+            mock<PlatformTransactionManager> {
+                on { getTransaction(any()) } doReturn SimpleTransactionStatus()
+            },
         )
     }
 

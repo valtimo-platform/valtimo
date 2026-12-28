@@ -33,10 +33,12 @@ import com.ritense.document.service.DocumentSearchService
 import com.ritense.search.domain.DisplayType
 import com.ritense.search.domain.EmptyDisplayTypeParameter
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
-import com.ritense.valueresolver.ValueResolverService
+import com.ritense.valueresolver.IsolatedValueResolverService
+import com.ritense.valueresolver.ValueResolverResult
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -45,6 +47,8 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.SimpleTransactionStatus
 import java.util.UUID
 import kotlin.test.assertEquals
 
@@ -58,7 +62,7 @@ class CaseInstanceServiceTest : BaseTest() {
 
     private lateinit var documentSearchService: DocumentSearchService
 
-    private lateinit var valueResolverService: ValueResolverService
+    private lateinit var isolatedValueResolver: IsolatedValueResolverService
 
     private lateinit var quickSearchRepository: QuickSearchRepository
 
@@ -69,7 +73,7 @@ class CaseInstanceServiceTest : BaseTest() {
         caseDefinitionService = mock()
         caseDefinitionListColumnRepository = mock()
         documentSearchService = mock()
-        valueResolverService = mock()
+        isolatedValueResolver = mock()
         quickSearchRepository = mock()
         authorizationService = mock()
         service = CaseInstanceService(
@@ -77,15 +81,21 @@ class CaseInstanceServiceTest : BaseTest() {
             caseDefinitionListColumnRepository,
             quickSearchRepository,
             documentSearchService,
-            valueResolverService,
+            isolatedValueResolver,
             authorizationService,
+            mock<PlatformTransactionManager> {
+                on { getTransaction(any()) } doReturn SimpleTransactionStatus()
+            },
         )
 
         whenever(DOCUMENT.id()).thenReturn(JsonSchemaDocumentId.newId(UUID.randomUUID()))
         whenever(caseDefinitionListColumnRepository.findByIdCaseDefinitionKeyOrderByOrderAsc(CASE_DEFINITION_NAME))
             .thenReturn(listOf(FIRST_NAME_CASE_LIST_COLUMN))
-        whenever(valueResolverService.resolveValuesOrNull(DOCUMENT.id().id.toString(), listOf("doc:firstName")))
-            .thenReturn(mapOf("doc:firstName" to "John"))
+        val documentId = DOCUMENT.id().id.toString()
+        whenever(isolatedValueResolver.resolveValuesOrNullIsolated(any()))
+            .thenReturn(
+                mapOf(documentId to ValueResolverResult(mapOf("doc:firstName" to "John"), emptySet()))
+            )
         whenever(DOCUMENT.definitionId()).thenReturn(
             JsonSchemaDocumentDefinitionId.existingId(
                 CASE_DEFINITION_NAME,

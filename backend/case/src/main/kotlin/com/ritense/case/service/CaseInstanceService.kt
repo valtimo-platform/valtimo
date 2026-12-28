@@ -33,13 +33,17 @@ import com.ritense.valtimo.contract.blueprint.BlueprintType
 import com.ritense.document.domain.search.SearchWithConfigRequest
 import com.ritense.document.service.DocumentSearchService
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
-import com.ritense.valueresolver.ValueResolverService
+import com.ritense.valueresolver.IsolatedValueResolverService
+import com.ritense.valueresolver.ValueResolverResult
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 
 @Transactional(readOnly = true)
 @Service
@@ -49,33 +53,50 @@ class CaseInstanceService(
     private val caseDefinitionListColumnRepository: CaseDefinitionListColumnRepository,
     private val quickSearchRepository: QuickSearchRepository,
     private val documentSearchService: DocumentSearchService,
-    private val valueResolverService: ValueResolverService,
+    private val isolatedValueResolver: IsolatedValueResolverService,
     private val authorizationService: AuthorizationService,
+    transactionManager: PlatformTransactionManager,
 ) {
+    private val readOnlyTx = TransactionTemplate(transactionManager).apply { isReadOnly = true }
+
+    @Transactional(propagation = Propagation.SUPPORTS)
     fun search(
         caseDefinitionKey: String,
         searchRequest: SearchWithConfigRequest,
         pageable: Pageable
     ): Page<CaseListRowDto> {
         // No authorization on this level, as we have to fully rely on the documentSearchService for filtering results
-        val caseListColumns = caseDefinitionListColumnRepository.findByIdCaseDefinitionKeyOrderByOrderAsc(
-            caseDefinitionKey
-        )
-        val newPageable = mutatePageable(caseListColumns, pageable)
-
-        val searchResults = documentSearchService.search(caseDefinitionKey,
-            BlueprintType.CASE, searchRequest, newPageable)
+        val (caseListColumns, searchResults) = readOnlyTx.execute {
+            val caseListColumns = caseDefinitionListColumnRepository.findByIdCaseDefinitionKeyOrderByOrderAsc(
+                caseDefinitionKey
+            )
+            val newPageable = mutatePageable(caseListColumns, pageable)
+            caseListColumns to documentSearchService.search(
+                caseDefinitionKey,
+                BlueprintType.CASE,
+                searchRequest,
+                newPageable
+            )
+        }!!
         val lazySupplierMap = searchResults
             .map { it.definitionId().caseDefinitionId() }
             .toSet()
             .associate { it.toString() to lazySupplier { caseDefinitionService.getCaseDefinition(it) } }
 
 
+        val documentPaths = searchResults.associate { document ->
+            document.id().id.toString() to caseListColumns.map { it.path }
+        }
+        val resolvedByDocument = runWithoutAuthorization {
+            isolatedValueResolver.resolveValuesOrNullIsolated(documentPaths)
+        }
+
         return searchResults
             .map { document ->
                 toCaseListRowDto(
                     document,
                     caseListColumns,
+                    resolvedByDocument.getValue(document.id().id.toString()),
                     lazySupplierMap[document.definitionId().caseDefinitionId().toString()]!!
                 )
             }
@@ -186,15 +207,15 @@ class CaseInstanceService(
     private fun toCaseListRowDto(
         document: Document,
         caseListColumns: List<CaseListColumn>,
+        resolvedValues: ValueResolverResult,
         caseSupplier: () -> CaseDefinition
     ): CaseListRowDto {
-        val paths = caseListColumns.map { it.path }
-        val resolvedValuesMap = runWithoutAuthorization {
-            valueResolverService.resolveValuesOrNull(document.id().id.toString(), paths)
-        }
-
         val items = caseListColumns.map { caseListColumn ->
-            CaseListRowDto.CaseListItemDto(caseListColumn.id.key, resolvedValuesMap[caseListColumn.path])
+            CaseListRowDto.CaseListItemDto(
+                caseListColumn.id.key,
+                resolvedValues.values[caseListColumn.path],
+                caseListColumn.path in resolvedValues.failedKeys
+            )
         }.toMutableList()
 
         if (items.none { it.key == "assigneeFullName" } && caseSupplier().canHaveAssignee) {
