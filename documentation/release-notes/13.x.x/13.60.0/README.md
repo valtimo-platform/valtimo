@@ -24,3 +24,4 @@ Searching on `task:assignee` now also finds tasks by the assignee's full name, a
 
 | Area | Fix |
 |------|-----|
+| IKO | A required search field of type number no longer keeps the search button disabled after a value is entered. |
