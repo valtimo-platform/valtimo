@@ -24,4 +24,4 @@ New enhancement explanation.
 
 | Area | Fix |
 |------|-----|
-| Area name | New bugfix. |
+| Building blocks | When a building block starts, an input mapping with an empty value is now checked against the building block version the process link points to. Before, Valtimo used the newest version. When the newest version allowed an empty value and the linked version did not, the empty value was written anyway and the building block failed to start with `expected type: ..., found: Null`. |
