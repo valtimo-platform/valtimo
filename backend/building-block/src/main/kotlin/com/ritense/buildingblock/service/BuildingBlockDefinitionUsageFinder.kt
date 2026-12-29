@@ -19,7 +19,6 @@ package com.ritense.buildingblock.service
 import com.ritense.buildingblock.exception.BuildingBlockDefinitionReference
 import com.ritense.buildingblock.exception.BuildingBlockDefinitionReference.Owner
 import com.ritense.buildingblock.repository.AddBuildingBlockConfigurationRepository
-import com.ritense.buildingblock.repository.BuildingBlockInstanceRepository
 import com.ritense.buildingblock.repository.BuildingBlockProcessLinkRepository
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
 import com.ritense.buildingblock.repository.ProcessDefinitionBuildingBlockDefinitionRepository
@@ -32,16 +31,13 @@ import com.ritense.processdocument.repository.ProcessDefinitionCaseDefinitionRep
 import com.ritense.valtimo.contract.blueprint.BlueprintType
 import com.ritense.valtimo.contract.blueprint.migration.BlueprintMigrationId
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
-import com.ritense.valtimo.service.OperatonProcessService.DETACHED_PROCESS_DEFINITION_PREFIX
 import org.operaton.bpm.engine.RepositoryService
-import org.operaton.bpm.engine.RuntimeService
 import org.operaton.bpm.engine.repository.ProcessDefinition
 
 class BuildingBlockDefinitionUsageFinder(
     private val caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository,
     private val startableItemRepository: StartableItemRepository,
     private val buildingBlockProcessLinkRepository: BuildingBlockProcessLinkRepository,
-    private val buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
     private val processDefinitionCaseDefinitionRepository: ProcessDefinitionCaseDefinitionRepository,
     private val processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
     private val formDefinitionRepository: FormDefinitionRepository,
@@ -49,7 +45,6 @@ class BuildingBlockDefinitionUsageFinder(
     private val addBuildingBlockConfigurationRepository: AddBuildingBlockConfigurationRepository,
     private val removeBuildingBlockConfigurationRepository: RemoveBuildingBlockConfigurationRepository,
     private val repositoryService: RepositoryService,
-    private val runtimeService: RuntimeService,
     private val detachedProcessDefinitionFinder: DetachedBuildingBlockProcessDefinitionFinder,
 ) {
     fun findReferences(id: BuildingBlockDefinitionId): List<BuildingBlockDefinitionReference> {
@@ -75,7 +70,7 @@ class BuildingBlockDefinitionUsageFinder(
         val processLinks = findProcessLinkReferences(id)
         val formProcessLinks = findFormProcessLinkReferences(id)
         val migrationPlans = findMigrationPlanReferences(id)
-        val instanceCount = buildingBlockInstanceRepository.countByDefinitionId(id)
+        val instanceCount = countRunningInstances(id)
         val instances = if (instanceCount > 0) listOf(BuildingBlockDefinitionReference.Instances(instanceCount)) else emptyList()
 
         return caseLinks + startableItems + processLinks + formProcessLinks + migrationPlans + instances
@@ -87,7 +82,7 @@ class BuildingBlockDefinitionUsageFinder(
 
         val processDefinitions = findProcessDefinitions(processLinks.map { it.processDefinitionId })
         val blockingLinks = processLinks.filter { link ->
-            processDefinitions[link.processDefinitionId]?.let { canStillCall(it) } ?: false
+            !detachedProcessDefinitionFinder.canNeverRunAgain(processDefinitions[link.processDefinitionId])
         }
         if (blockingLinks.isEmpty()) return emptyList()
 
@@ -104,10 +99,14 @@ class BuildingBlockDefinitionUsageFinder(
         }
     }
 
-    private fun canStillCall(processDefinition: ProcessDefinition): Boolean {
-        if (processDefinition.versionTag?.startsWith(DETACHED_PROCESS_DEFINITION_PREFIX) != true) return true
-        // Not .active(): a suspended instance reaches the call activity once it is resumed
-        return runtimeService.createProcessInstanceQuery().processDefinitionId(processDefinition.id).count() > 0
+    private fun countRunningInstances(id: BuildingBlockDefinitionId): Long {
+        val ownProcessDefinitionIds = processDefinitionBuildingBlockDefinitionRepository
+            .findAllByIdBuildingBlockDefinitionId(id)
+            .map { it.id.processDefinitionId.id }
+        val detachedProcessDefinitionIds = detachedProcessDefinitionFinder.findAll(id).map { it.id }
+        return (ownProcessDefinitionIds + detachedProcessDefinitionIds)
+            .distinct()
+            .sumOf { detachedProcessDefinitionFinder.instanceCount(it) }
     }
 
     private fun findFormProcessLinkReferences(
@@ -129,6 +128,7 @@ class BuildingBlockDefinitionUsageFinder(
         return formProcessLinks
             .filter { it.processDefinitionId !in ownProcessDefinitionIds }
             .filter { processDefinitions[it.processDefinitionId]?.versionTag !in ownDetachedVersionTags }
+            .filterNot { detachedProcessDefinitionFinder.canNeverRunAgain(processDefinitions[it.processDefinitionId]) }
             .map {
                 val processDefinition = processDefinitions[it.processDefinitionId]
                 BuildingBlockDefinitionReference.FormProcessLink(

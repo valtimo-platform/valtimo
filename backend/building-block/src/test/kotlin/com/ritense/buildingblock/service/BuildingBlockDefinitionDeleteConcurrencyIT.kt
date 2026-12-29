@@ -20,7 +20,6 @@ import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthor
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinition
 import com.ritense.buildingblock.exception.BuildingBlockDefinitionInUseException
-import com.ritense.buildingblock.exception.UnknownBuildingBlockDefinitionException
 import com.ritense.buildingblock.processlink.domain.BuildingBlockProcessLink
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
 import com.ritense.buildingblock.web.rest.dto.CreateCaseDefinitionBuildingBlockLinkDto
@@ -128,7 +127,7 @@ class BuildingBlockDefinitionDeleteConcurrencyIT @Autowired constructor(
     }
 
     @Test
-    fun `should not copy a process link to a version that is gone when its process is redeployed`() {
+    fun `should leave a process link to a version that is gone out of the copy when its process is redeployed`() {
         val processKey = "copy-${UUID.randomUUID().toString().take(8)}"
         val goneId = BuildingBlockDefinitionId.of("gone-${UUID.randomUUID().toString().take(8)}", "1.0.0")
         val firstDeployment = transactionTemplate.execute {
@@ -163,7 +162,11 @@ class BuildingBlockDefinitionDeleteConcurrencyIT @Autowired constructor(
             }
         }.exceptionOrNull()
 
-        assertThat(failure).isInstanceOf(UnknownBuildingBlockDefinitionException::class.java)
+        assertThat(failure).isNull()
+        deploymentIds += repositoryService.createDeploymentQuery().list()
+            .filter { repositoryService.createProcessDefinitionQuery().deploymentId(it.id).processDefinitionKey(processKey).count() > 0 }
+            .map { it.id }
+            .filterNot { it in deploymentIds }
         assertThat(
             processLinkRepository.findAll()
                 .filterIsInstance<BuildingBlockProcessLink>()

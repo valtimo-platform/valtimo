@@ -69,11 +69,11 @@ class CopyProcessLinkOnProcessDeploymentListener(
                     logger.debug { "Copying process link from original process with id ${originalProcessDefinitionId} to newly deployed process with id ${event.processDefinitionId}. Activity: '${link.activityId}', type: '${link.processLinkType}'." }
                 }.map { link ->
                     link.copy(id = UUID.randomUUID(), processDefinitionId = event.processDefinitionId)
+                }.filter { link ->
+                    processLinkMappers.firstOrNull { it.supportsProcessLinkType(link.processLinkType) }
+                        ?.beforeCopy(link)
+                        ?: true
                 }
-
-            newLinks.forEach { link ->
-                processLinkMappers.firstOrNull { it.supportsProcessLinkType(link.processLinkType) }?.beforeSave(link)
-            }
             processLinkRepository.saveAll(newLinks)
 
             applicationEventPublisher.publishEvent(

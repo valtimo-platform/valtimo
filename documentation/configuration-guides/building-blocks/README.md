@@ -57,7 +57,9 @@ Available since Valtimo 13.60.0
 
 You can delete a building block version that was created for testing or by mistake. Both draft and final versions can
 be deleted. Deleting a version also deletes its processes, decision tables, forms, form flows and document definition.
-Older versions of its processes, which were replaced when a process was uploaded again, are deleted as well.
+Older versions of its processes, which were replaced when a process was uploaded again, are deleted as well. Finished
+runs of the version are deleted with their data. Process links in older process versions that can no longer run are
+deleted too.
 
 {% stepper %}
 {% step %}
@@ -80,14 +82,14 @@ After the version is deleted, you return to the building blocks list.
 A version that is still in use cannot be deleted. Valtimo then shows what uses it. Remove these references and try
 again.
 
-| Reference         | What to do                                                                                     |
-|-------------------|------------------------------------------------------------------------------------------------|
-| Case definition   | Unlink the building block version from the case definition                                     |
-| Case action       | Remove the case action that starts the building block version                                  |
-| Process link      | Remove the process link that calls the building block version                                  |
-| Form process link | Remove the process link in another process that uses a form of the building block version      |
-| Migration plan    | Remove the migration plan that adds or removes the building block version                      |
-| Instances         | [Migrate](migration.md) the instances to another version, or delete the cases they belong to   |
+| Reference         | What to do                                                                                       |
+|-------------------|--------------------------------------------------------------------------------------------------|
+| Case definition   | Unlink the building block version from the case definition                                       |
+| Case action       | Remove the case action that starts the building block version                                    |
+| Process link      | Remove the process link that calls the building block version                                    |
+| Form process link | Remove the process link in another process that uses a form of the building block version        |
+| Migration plan    | Remove the migration plan that adds or removes the building block version                        |
+| Running instances | Let the instances finish, [migrate](migration.md) them to another version, or delete their cases |
 
 <figure><img src="../../assets/configuration-guides/building-blocks/delete/02-delete-blocked.png" alt=""><figcaption>A building block version that is still in use</figcaption></figure>
 

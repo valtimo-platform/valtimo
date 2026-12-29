@@ -211,6 +211,30 @@ class BuildingBlockDefinitionDeletionIT @Autowired constructor(
 
     @Test
     @WithMockUser
+    fun `should delete the form links that an old case process without running cases holds to the version`() {
+        val id = createDefinitionWithContent()
+        val formId = formDefinitionRepository.findAllByBlueprintId(BlueprintType.BUILDING_BLOCK, id.key, id.versionTag)
+            .single().id!!
+        val oldCaseProcessDefinitionId = deployProcess(versionTag = "DETACHED:CD:bb-case:1.0.0")
+        val linkId = UUID.randomUUID()
+        processLinkRepository.saveAndFlush(
+            FormProcessLink(
+                id = linkId,
+                processDefinitionId = oldCaseProcessDefinitionId,
+                activityId = "userTask",
+                activityType = ActivityTypeWithEventName.USER_TASK_CREATE,
+                formDefinitionId = formId,
+            )
+        )
+
+        deleteAndAssertContentGone(id)
+
+        assertThat(processLinkRepository.existsById(linkId)).isFalse()
+        assertThat(repositoryService.getProcessDefinition(oldCaseProcessDefinitionId)).isNotNull()
+    }
+
+    @Test
+    @WithMockUser
     fun `should delete the migration plans that target the version`() {
         val id = createDefinitionWithContent()
         val migrationId = BlueprintMigrationId.from(id, "to-deleted-version")

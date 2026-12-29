@@ -21,6 +21,8 @@ import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthor
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
 import com.ritense.buildingblock.domain.ProcessDefinitionBuildingBlockDefinition
+import jakarta.persistence.EntityManager
+import com.ritense.document.domain.impl.JsonSchemaDocumentId
 import com.ritense.buildingblock.domain.ProcessDefinitionBuildingBlockDefinitionId
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinition
 import com.ritense.buildingblock.domain.definition.BuildingBlockDefinitionArtwork
@@ -110,6 +112,7 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
     private val addBuildingBlockConfigurationRepository: AddBuildingBlockConfigurationRepository,
     private val removeBuildingBlockConfigurationRepository: RemoveBuildingBlockConfigurationRepository,
     private val caseDefinitionRepository: CaseDefinitionRepository,
+    private val entityManager: EntityManager,
 ) : BaseIntegrationTest() {
 
     @MockitoSpyBean
@@ -737,7 +740,7 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
     @Test
     @WithMockUser
     @Transactional
-    fun `should refuse to delete a version whose form an old unprefixed process of a case with the same key uses`() {
+    fun `should refuse to delete a version whose form a running old unprefixed process of a case with the same key uses`() {
         val id = saveDefinition()
         caseDefinitionRepository.saveAndFlush(
             CaseDefinition(
@@ -747,7 +750,9 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
             )
         )
         val formId = createForm(id, "shared-form")
-        saveFormProcessLink(deployProcess(versionTag = "DETACHED:$id"), formId)
+        val oldCaseProcessDefinitionId = deployProcess(versionTag = "DETACHED:$id")
+        saveFormProcessLink(oldCaseProcessDefinitionId, formId)
+        runtimeService.startProcessInstanceById(oldCaseProcessDefinitionId)
 
         mockMvc.delete("$base/{k}/version/{v}", id.key, id.versionTag.toString())
             .andExpect {
@@ -825,14 +830,16 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
     @Test
     @WithMockUser
     @Transactional
-    fun `should refuse to delete a version that has instances`() {
+    fun `should refuse to delete a version with running instances`() {
         val id = saveDefinition()
-        val definition = buildingBlockDefinitionRepository.findById(id).orElseThrow()
-        repeat(2) {
-            buildingBlockInstanceRepository.saveAndFlush(
-                BuildingBlockInstance(documentId = createDocument(), definition = definition)
+        val processDefinitionId = deployProcess()
+        processDefinitionBuildingBlockDefinitionRepository.saveAndFlush(
+            ProcessDefinitionBuildingBlockDefinition(
+                ProcessDefinitionBuildingBlockDefinitionId(ProcessDefinitionId.of(processDefinitionId), id),
+                main = true
             )
-        }
+        )
+        repeat(2) { runtimeService.startProcessInstanceById(processDefinitionId) }
 
         mockMvc.delete("$base/{k}/version/{v}", id.key, id.versionTag.toString())
             .andExpect {
@@ -843,6 +850,61 @@ class BuildingBlockManagementResourceIT @Autowired constructor(
             }
 
         assertThat(buildingBlockDefinitionRepository.existsById(id)).isTrue()
+    }
+
+    @Test
+    @WithMockUser
+    @Transactional
+    fun `should refuse to delete a version while an old unprefixed process it claims still runs`() {
+        val id = saveDefinition()
+        val processDefinitionId = deployProcess(versionTag = "DETACHED:$id")
+        runtimeService.startProcessInstanceById(processDefinitionId)
+
+        mockMvc.delete("$base/{k}/version/{v}", id.key, id.versionTag.toString())
+            .andExpect {
+                status { isConflict() }
+                jsonPath("$.references.length()") { value(1) }
+                jsonPath("$.references[0].type") { value("INSTANCE") }
+                jsonPath("$.references[0].count") { value(1) }
+            }
+
+        assertThat(repositoryService.getProcessDefinition(processDefinitionId)).isNotNull()
+    }
+
+    @Test
+    @WithMockUser
+    @Transactional
+    fun `should delete the finished instances of a version with their documents and nested instances`() {
+        val id = saveDefinition()
+        val otherId = saveDefinition()
+        val definition = buildingBlockDefinitionRepository.findById(id).orElseThrow()
+        val otherDefinition = buildingBlockDefinitionRepository.findById(otherId).orElseThrow()
+        val parent = buildingBlockInstanceRepository.saveAndFlush(
+            BuildingBlockInstance(documentId = createDocument(), definition = definition)
+        )
+        val sibling = buildingBlockInstanceRepository.saveAndFlush(
+            BuildingBlockInstance(documentId = createDocument(), definition = definition)
+        )
+        val nested = buildingBlockInstanceRepository.saveAndFlush(
+            BuildingBlockInstance(
+                documentId = createDocument(),
+                definition = otherDefinition,
+                parentBuildingBlockInstanceId = parent.id
+            )
+        )
+        entityManager.clear()
+
+        mockMvc.delete("$base/{k}/version/{v}", id.key, id.versionTag.toString())
+            .andExpect { status { isOk() } }
+        entityManager.flush()
+        entityManager.clear()
+
+        assertThat(listOf(parent, sibling, nested)).allSatisfy { instance ->
+            assertThat(buildingBlockInstanceRepository.existsById(instance.id)).isFalse()
+            assertThat(runWithoutAuthorization { documentService.findBy(JsonSchemaDocumentId.existingId(instance.documentId)) })
+                .isEmpty()
+        }
+        assertThat(buildingBlockDefinitionRepository.existsById(otherId)).isTrue()
     }
 
     @Test

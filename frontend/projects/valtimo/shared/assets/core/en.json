@@ -4996,7 +4996,7 @@
         "FORM_PROCESS_LINK": "Form '{{formName}}' in process '{{processName}}', activity '{{activityId}}'",
         "MIGRATION_PLAN_CASE_DEFINITION": "Migration plan '{{migrationKey}}' of case definition '{{ownerKey}}' (version {{ownerVersionTag}})",
         "MIGRATION_PLAN_BUILDING_BLOCK": "Migration plan '{{migrationKey}}' of building block '{{ownerKey}}' (version {{ownerVersionTag}})",
-        "INSTANCE": "Instances: {{count}}"
+        "INSTANCE": "Running instances: {{count}}"
       }
     }
   },

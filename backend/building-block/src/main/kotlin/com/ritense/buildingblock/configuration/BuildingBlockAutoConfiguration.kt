@@ -22,6 +22,7 @@ import com.ritense.buildingblock.listener.BuildingBlockCaseAssigneeListener
 import com.ritense.buildingblock.listener.BuildingBlockContinuousSyncListener
 import com.ritense.buildingblock.listener.BuildingBlockDefinitionEventListener
 import com.ritense.buildingblock.listener.BuildingBlockDocumentPreDeleteListener
+import com.ritense.buildingblock.listener.BuildingBlockInstancePreDeleteListener
 import com.ritense.buildingblock.listener.BuildingBlockEndEventListener
 import com.ritense.buildingblock.listener.BuildingBlockProcessDefinitionDetachedListener
 import com.ritense.buildingblock.listener.BuildingBlockProcessDefinitionPreDeleteListener
@@ -389,7 +390,6 @@ class BuildingBlockAutoConfiguration {
         caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository,
         startableItemRepository: StartableItemRepository,
         buildingBlockProcessLinkRepository: BuildingBlockProcessLinkRepository,
-        buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
         processDefinitionCaseDefinitionRepository: ProcessDefinitionCaseDefinitionRepository,
         processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
         formDefinitionRepository: FormDefinitionRepository,
@@ -397,14 +397,12 @@ class BuildingBlockAutoConfiguration {
         addBuildingBlockConfigurationRepository: AddBuildingBlockConfigurationRepository,
         removeBuildingBlockConfigurationRepository: RemoveBuildingBlockConfigurationRepository,
         repositoryService: RepositoryService,
-        runtimeService: RuntimeService,
         detachedBuildingBlockProcessDefinitionFinder: DetachedBuildingBlockProcessDefinitionFinder,
     ): BuildingBlockDefinitionUsageFinder {
         return BuildingBlockDefinitionUsageFinder(
             caseDefinitionBuildingBlockLinkRepository,
             startableItemRepository,
             buildingBlockProcessLinkRepository,
-            buildingBlockInstanceRepository,
             processDefinitionCaseDefinitionRepository,
             processDefinitionBuildingBlockDefinitionRepository,
             formDefinitionRepository,
@@ -412,7 +410,6 @@ class BuildingBlockAutoConfiguration {
             addBuildingBlockConfigurationRepository,
             removeBuildingBlockConfigurationRepository,
             repositoryService,
-            runtimeService,
             detachedBuildingBlockProcessDefinitionFinder,
         )
     }
@@ -1009,6 +1006,8 @@ class BuildingBlockAutoConfiguration {
         operatonProcessService: OperatonProcessService,
         processLinkService: ProcessLinkService,
         repositoryService: RepositoryService,
+        formDefinitionRepository: FormDefinitionRepository,
+        formProcessLinkRepository: FormProcessLinkRepository,
     ) = BuildingBlockProcessDefinitionPreDeleteListener(
         buildingBlockDefinitionProcessDefinitionService,
         buildingBlockDecisionService,
@@ -1018,6 +1017,8 @@ class BuildingBlockAutoConfiguration {
         operatonProcessService,
         processLinkService,
         repositoryService,
+        formDefinitionRepository,
+        formProcessLinkRepository,
     )
 
     @Bean
@@ -1025,7 +1026,15 @@ class BuildingBlockAutoConfiguration {
     fun detachedBuildingBlockProcessDefinitionFinder(
         repositoryService: RepositoryService,
         caseDefinitionRepository: CaseDefinitionRepository,
-    ) = DetachedBuildingBlockProcessDefinitionFinder(repositoryService, caseDefinitionRepository)
+        runtimeService: RuntimeService,
+    ) = DetachedBuildingBlockProcessDefinitionFinder(repositoryService, caseDefinitionRepository, runtimeService)
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockInstancePreDeleteListener::class)
+    fun buildingBlockInstancePreDeleteListener(
+        buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
+        documentService: DocumentService,
+    ) = BuildingBlockInstancePreDeleteListener(buildingBlockInstanceRepository, documentService)
 
     @Bean
     @ConditionalOnMissingBean(BuildingBlockDocumentPreDeleteListener::class)

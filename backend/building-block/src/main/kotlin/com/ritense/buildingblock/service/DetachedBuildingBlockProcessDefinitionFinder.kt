@@ -21,11 +21,13 @@ import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.service.OperatonProcessService.DETACHED_PROCESS_DEFINITION_PREFIX
 import com.ritense.valtimo.service.OperatonProcessService.detachedVersionTag
 import org.operaton.bpm.engine.RepositoryService
+import org.operaton.bpm.engine.RuntimeService
 import org.operaton.bpm.engine.repository.ProcessDefinition
 
 class DetachedBuildingBlockProcessDefinitionFinder(
     private val repositoryService: RepositoryService,
     private val caseDefinitionRepository: CaseDefinitionRepository,
+    private val runtimeService: RuntimeService,
 ) {
     fun findAll(id: BuildingBlockDefinitionId): List<ProcessDefinition> =
         ownVersionTags(id).flatMap { repositoryService.createProcessDefinitionQuery().versionTag(it).list() }
@@ -38,4 +40,14 @@ class DetachedBuildingBlockProcessDefinitionFinder(
             setOf(detachedVersionTag(id), unprefixed)
         }
     }
+
+    /** A link in a process that no longer exists, or in a replaced process with no instances left, can never run again. */
+    fun canNeverRunAgain(processDefinition: ProcessDefinition?): Boolean =
+        processDefinition == null ||
+            processDefinition.versionTag?.startsWith(DETACHED_PROCESS_DEFINITION_PREFIX) == true &&
+            instanceCount(processDefinition.id) == 0L
+
+    // Not .active(): a suspended instance continues once it is resumed
+    fun instanceCount(processDefinitionId: String): Long =
+        runtimeService.createProcessInstanceQuery().processDefinitionId(processDefinitionId).count()
 }

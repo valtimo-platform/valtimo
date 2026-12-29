@@ -274,6 +274,7 @@ class CopyProcessLinkOnProcessDeploymentListenerTest {
     @Test
     fun `should let the mapper of each copied process link act before it is saved`() {
         val mapper = mapperForTestLinks()
+        whenever(mapper.beforeCopy(any())).thenReturn(true)
         val listenerWithMapper = CopyProcessLinkOnProcessDeploymentListener(
             processLinkRepository,
             operatonRepositoryService,
@@ -285,13 +286,30 @@ class CopyProcessLinkOnProcessDeploymentListenerTest {
         listenerWithMapper.copyProcessLinks(event)
 
         val copied = savedLinks().single()
-        verify(mapper).beforeSave(copied)
+        verify(mapper).beforeCopy(copied)
+    }
+
+    @Test
+    fun `should leave out a copied process link the mapper declines`() {
+        val mapper = mapperForTestLinks()
+        whenever(mapper.beforeCopy(any())).thenReturn(false)
+        val listenerWithMapper = CopyProcessLinkOnProcessDeploymentListener(
+            processLinkRepository,
+            operatonRepositoryService,
+            applicationEventPublisher,
+            listOf(mapper)
+        )
+        val event = deploymentEvent(versionTag = "CD:autodeploy:1.0.1", previousVersionTag = "CD:autodeploy:1.0.0")
+
+        listenerWithMapper.copyProcessLinks(event)
+
+        assertEquals(emptyList(), savedLinks())
     }
 
     @Test
     fun `should save no copies when the mapper refuses a copied process link`() {
         val mapper = mapperForTestLinks()
-        doThrow(IllegalStateException("referenced definition is gone")).whenever(mapper).beforeSave(any())
+        doThrow(IllegalStateException("lock wait timeout")).whenever(mapper).beforeCopy(any())
         val listenerWithMapper = CopyProcessLinkOnProcessDeploymentListener(
             processLinkRepository,
             operatonRepositoryService,

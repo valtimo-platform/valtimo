@@ -45,6 +45,14 @@ class BuildingBlockDefinitionPreDeleteListenerOrderTest {
         }
     }
 
+    @Test
+    fun `should remove the instances and their documents before the document definition`() {
+        val instances = orderOf(BuildingBlockInstancePreDeleteListener::class)
+        val documentDefinition = orderOf(DocumentDefinitionBuildingBlockEventListener::class)
+
+        assertThat(instances).isLessThan(documentDefinition)
+    }
+
     private fun orderOf(listener: KClass<*>): Int {
         val handler = listener.java.methods.single {
             val eventListener: EventListener? = AnnotationUtils.findAnnotation(it, EventListener::class.java)

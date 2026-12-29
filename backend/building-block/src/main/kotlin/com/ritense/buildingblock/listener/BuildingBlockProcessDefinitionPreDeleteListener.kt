@@ -22,8 +22,11 @@ import com.ritense.buildingblock.repository.ProcessDefinitionBuildingBlockDefini
 import com.ritense.buildingblock.service.BuildingBlockDecisionService
 import com.ritense.buildingblock.service.BuildingBlockDefinitionProcessDefinitionService
 import com.ritense.buildingblock.service.DetachedBuildingBlockProcessDefinitionFinder
+import com.ritense.form.repository.FormDefinitionRepository
+import com.ritense.form.repository.FormProcessLinkRepository
 import com.ritense.processlink.service.ProcessLinkService
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
+import com.ritense.valtimo.contract.blueprint.BlueprintType
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent
 import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent.Companion.PROCESS_DEFINITIONS_ORDER
@@ -46,6 +49,8 @@ class BuildingBlockProcessDefinitionPreDeleteListener(
     private val operatonProcessService: OperatonProcessService,
     private val processLinkService: ProcessLinkService,
     private val repositoryService: RepositoryService,
+    private val formDefinitionRepository: FormDefinitionRepository,
+    private val formProcessLinkRepository: FormProcessLinkRepository,
 ) {
 
     @Order(PROCESS_DEFINITIONS_ORDER)
@@ -63,6 +68,7 @@ class BuildingBlockProcessDefinitionPreDeleteListener(
         }
         buildingBlockProcessLinkRepository.findAllByBuildingBlockDefinitionId(id)
             .forEach { processLinkService.deleteProcessLink(it.id) }
+        deleteFormProcessLinksThatCanNeverRunAgain(id)
         deleteEmptyDeployments(deploymentIds)
         // Processes first: decision cleanup refuses a deployment that still holds process definitions
         decisionService.deleteAllFor(id)
@@ -78,6 +84,23 @@ class BuildingBlockProcessDefinitionPreDeleteListener(
             .list()
             .map { it.deploymentId }
             .toSet()
+    }
+
+    private fun deleteFormProcessLinksThatCanNeverRunAgain(id: BuildingBlockDefinitionId) {
+        val formDefinitionIds = formDefinitionRepository
+            .findAllByBlueprintId(BlueprintType.BUILDING_BLOCK, id.key, id.versionTag)
+            .mapNotNull { it.id }
+        if (formDefinitionIds.isEmpty()) return
+        val formProcessLinks = formProcessLinkRepository.findByFormDefinitionIdIn(formDefinitionIds)
+        if (formProcessLinks.isEmpty()) return
+
+        val processDefinitions = repositoryService.createProcessDefinitionQuery()
+            .processDefinitionIdIn(*formProcessLinks.map { it.processDefinitionId }.distinct().toTypedArray())
+            .list()
+            .associateBy { it.id }
+        formProcessLinks
+            .filter { detachedProcessDefinitionFinder.canNeverRunAgain(processDefinitions[it.processDefinitionId]) }
+            .forEach { processLinkService.deleteProcessLink(it.id) }
     }
 
     private fun deleteEmptyDeployments(deploymentIds: Set<String>) {

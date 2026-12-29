@@ -26,7 +26,7 @@ interface BuildingBlockInstanceRepository :
     fun findByDocumentId(documentId: UUID): BuildingBlockInstance?
     fun findByProcessInstanceId(processInstanceId: String): BuildingBlockInstance?
     fun findAllByCaseDocumentId(caseDocumentId: UUID): List<BuildingBlockInstance>
-    fun countByDefinitionId(definitionId: BuildingBlockDefinitionId): Long
+    fun findAllByDefinitionId(definitionId: BuildingBlockDefinitionId): List<BuildingBlockInstance>
 
     /** The blocks a case owns directly. Nested blocks carry the same `caseDocumentId`, so they are excluded by their parent link and reached from their own parent instead. */
     fun findAllByCaseDocumentIdAndParentBuildingBlockInstanceIdIsNull(

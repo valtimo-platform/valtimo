@@ -56,7 +56,6 @@ class BuildingBlockDefinitionUsageFinderTest {
         mock(),
         mock(),
         buildingBlockProcessLinkRepository,
-        mock(),
         processDefinitionCaseDefinitionRepository,
         processDefinitionBuildingBlockDefinitionRepository,
         mock(),
@@ -64,7 +63,6 @@ class BuildingBlockDefinitionUsageFinderTest {
         mock(),
         mock(),
         repositoryService,
-        mock(),
         mock(),
     )
 

@@ -4996,7 +4996,7 @@
         "FORM_PROCESS_LINK": "Formulier '{{formName}}' in proces '{{processName}}', activiteit '{{activityId}}'",
         "MIGRATION_PLAN_CASE_DEFINITION": "Migratieplan '{{migrationKey}}' van dossierdefinitie '{{ownerKey}}' (versie {{ownerVersionTag}})",
         "MIGRATION_PLAN_BUILDING_BLOCK": "Migratieplan '{{migrationKey}}' van bouwblok '{{ownerKey}}' (versie {{ownerVersionTag}})",
-        "INSTANCE": "Instanties: {{count}}"
+        "INSTANCE": "Lopende instanties: {{count}}"
       }
     }
   },

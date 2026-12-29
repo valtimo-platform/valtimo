@@ -126,8 +126,14 @@ interface ProcessLinkMapper {
      */
     fun applyPluginConfigurationMappings(node: ObjectNode, mappings: Map<UUID, UUID?>) { /* no-op default */ }
 
-    /** Called in the saving transaction before [processLink] is stored: on create, on update and when copied to a newly deployed process definition. */
+    /** Called in the saving transaction before [processLink] is stored on create and on update. */
     fun beforeSave(processLink: ProcessLink) { /* no-op default */ }
+
+    /** Called in the saving transaction before [processLink] is copied to a newly deployed process definition. Return `false` to leave it out of the copy. */
+    fun beforeCopy(processLink: ProcessLink): Boolean {
+        beforeSave(processLink)
+        return true
+    }
 }
 
 /**

@@ -22,6 +22,7 @@ data class BuildingBlockDefinitionPreDeleteEvent(
     val buildingBlockDefinitionId: BuildingBlockDefinitionId,
 ) {
     companion object {
+        const val INSTANCES_ORDER = 50
         const val PROCESS_DEFINITIONS_ORDER = 100
         const val CONTENT_ORDER = 200
         const val DOCUMENT_DEFINITION_ORDER = 900
