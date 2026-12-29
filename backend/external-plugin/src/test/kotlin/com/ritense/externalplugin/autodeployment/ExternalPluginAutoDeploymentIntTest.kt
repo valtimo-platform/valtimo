@@ -184,6 +184,7 @@ class ExternalPluginAutoDeploymentIntTest @Autowired constructor(
     private fun descriptorRequest() = ImportRequest(
         "/global/external-plugin/dev.externalplugin.json",
         ClassPathResource(DESCRIPTOR).inputStream.use { it.readBytes() },
+        fromConfiguration = true,
     )
 
     private fun removeDeployedRows() = TransactionTemplate(transactionManager).executeWithoutResult {
