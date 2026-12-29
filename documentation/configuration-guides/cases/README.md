@@ -193,7 +193,7 @@ Review the building blocks that will be made final:
 - **Version** — The building block version that will be made final
 - **Nested in** — The building block that uses it (click it to open that building block), or
   *Used directly by this case definition*
-- **Also used by** — Other case definitions and building blocks that use the same version, with
+- **Used by** — Other case definitions and building blocks that use the same version, with
   their status (draft or final)
 
 Click the **Open in new tab** icon at the end of a row to view that building block without leaving
@@ -212,7 +212,7 @@ Click **Finalize draft** to publish the draft version, as described in
 
 {% hint style="warning" %}
 A building block version is shared by everything that uses it. When a building block is listed
-under **Also used by**, finalizing it also makes it final for those case definitions and building
+under **Used by**, finalizing it also makes it final for those case definitions and building
 blocks. They can then no longer change it, and need a new draft version of the building block
 instead. Finalizing cannot be undone.
 {% endhint %}

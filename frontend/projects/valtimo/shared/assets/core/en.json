@@ -1326,7 +1326,7 @@
           "name": "Building block",
           "version": "Version",
           "nestedIn": "Nested in",
-          "usedBy": "Also used by"
+          "usedBy": "Used by"
         },
         "usageTypes": {
           "CASE_DEFINITION": "Case definition",
@@ -1335,7 +1335,7 @@
         },
         "shared": {
           "title": "Some building blocks are shared",
-          "message": "Some of these building block versions are also used by other case definitions or building blocks, listed under 'Also used by'. After finalization they can't be changed there either. To make changes, create a new draft version."
+          "message": "Some of these building block versions are also used by other case definitions or building blocks, listed under 'Used by'. After finalization they can't be changed there either. To make changes, create a new draft version."
         },
         "blocked": {
           "title": "These building blocks cannot be finalized",

@@ -1326,7 +1326,7 @@
           "name": "Bouwblok",
           "version": "Versie",
           "nestedIn": "Genest in",
-          "usedBy": "Ook gebruikt door"
+          "usedBy": "Gebruikt door"
         },
         "usageTypes": {
           "CASE_DEFINITION": "Dossierdefinitie",
@@ -1335,7 +1335,7 @@
         },
         "shared": {
           "title": "Sommige bouwblokken worden gedeeld",
-          "message": "Sommige van deze bouwblokversies worden ook gebruikt door andere dossierdefinities of bouwblokken, zie 'Ook gebruikt door'. Na het definitief maken kun je ze daar ook niet meer wijzigen. Maak een nieuwe conceptversie om wijzigingen aan te brengen."
+          "message": "Sommige van deze bouwblokversies worden ook gebruikt door andere dossierdefinities of bouwblokken, zie 'Gebruikt door'. Na het definitief maken kun je ze daar ook niet meer wijzigen. Maak een nieuwe conceptversie om wijzigingen aan te brengen."
         },
         "blocked": {
           "title": "Deze bouwblokken kunnen niet definitief worden gemaakt",
