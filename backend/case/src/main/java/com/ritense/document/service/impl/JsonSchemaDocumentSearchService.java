@@ -1290,8 +1290,7 @@ public class JsonSchemaDocumentSearchService implements DocumentSearchService {
 
     private static Class<?> toSortType(SearchFieldDataType dataType) {
         return switch (dataType) {
-            case DATE -> LocalDate.class;
-            case DATETIME -> LocalDateTime.class;
+            case DATE, DATETIME -> LocalDateTime.class;
             case TIME -> LocalTime.class;
             case NUMBER -> BigDecimal.class;
             case TEXT, BOOLEAN -> String.class;

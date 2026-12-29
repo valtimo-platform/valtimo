@@ -16,6 +16,7 @@
 
 package com.ritense.resource.autoconfigure
 
+import com.ritense.resource.security.TemporaryResourceJsonUploadSizeFilter
 import tools.jackson.databind.ObjectMapper
 import com.ritense.resource.security.config.TemporaryResourceStorageHttpSecurityConfigurer
 import com.ritense.resource.service.ResourceStorageDelegate
@@ -92,8 +93,12 @@ class TemporaryResourceStorageAutoConfiguration {
     @Order(490)
     @Bean
     @ConditionalOnMissingBean(TemporaryResourceStorageHttpSecurityConfigurer::class)
-    fun temporaryResourceStorageHttpSecurityConfigurer(): TemporaryResourceStorageHttpSecurityConfigurer {
-        return TemporaryResourceStorageHttpSecurityConfigurer()
+    fun temporaryResourceStorageHttpSecurityConfigurer(
+        @Value("\${valtimo.temporaryResourceStorage.maxJsonUploadSizeInBytes:10485760}") maxJsonUploadSizeInBytes: Long,
+    ): TemporaryResourceStorageHttpSecurityConfigurer {
+        return TemporaryResourceStorageHttpSecurityConfigurer(
+            TemporaryResourceJsonUploadSizeFilter(maxJsonUploadSizeInBytes)
+        )
     }
 
     @Bean
