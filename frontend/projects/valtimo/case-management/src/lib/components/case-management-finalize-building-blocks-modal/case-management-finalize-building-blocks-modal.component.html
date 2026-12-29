@@ -150,7 +150,7 @@
                 <cds-tag
                   *ngFor="let usage of item.usedBy"
                   size="sm"
-                  [type]="usage.final ? 'gray' : 'magenta'"
+                  [type]="usage.final ? 'green' : 'red'"
                   [title]="usage.name || usage.key"
                 >
                   {{
