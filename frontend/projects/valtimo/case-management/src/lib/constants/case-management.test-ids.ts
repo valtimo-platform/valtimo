@@ -263,3 +263,19 @@ export const CASE_DEFINITION_GROUP_SEARCH_FIELD_MODAL_TEST_IDS = {
   pathError: 'caseDefinitionGroupSearchFieldPathError',
   dropdownValues: 'caseDefinitionGroupSearchFieldDropdownValues',
 } as const;
+
+export const CASE_MANAGEMENT_DEPLOYMENT_TEST_IDS = {
+  finalizeDraftButton: 'case-management-deployment-finalize-draft-button',
+} as const;
+
+export const CASE_MANAGEMENT_FINALIZE_BUILDING_BLOCKS_TEST_IDS = {
+  openButton: 'case-management-finalize-building-blocks-button',
+  modal: 'case-management-finalize-building-blocks-modal',
+  summary: 'case-management-finalize-building-blocks-summary',
+  row: 'case-management-finalize-building-blocks-row',
+  buildingBlockLink: 'case-management-finalize-building-blocks-link',
+  sharedWarning: 'case-management-finalize-building-blocks-shared-warning',
+  blockerList: 'case-management-finalize-building-blocks-blockers',
+  cancelButton: 'case-management-finalize-building-blocks-cancel',
+  confirmButton: 'case-management-finalize-building-blocks-confirm',
+} as const;

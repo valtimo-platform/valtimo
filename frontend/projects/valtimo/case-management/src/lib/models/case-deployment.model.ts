@@ -117,3 +117,45 @@ export interface ConfigurationIssueUpdatedSseEvent {
   caseDefinitionKey: string;
   caseDefinitionVersionTag: string;
 }
+
+export interface BuildingBlockReference {
+  key: string;
+  versionTag: string;
+}
+
+export type BuildingBlockUsageType = 'CASE_DEFINITION' | 'BUILDING_BLOCK' | 'PROCESS_DEFINITION';
+
+export interface BuildingBlockUsage {
+  type: BuildingBlockUsageType;
+  key: string;
+  versionTag: string | null;
+  name: string | null;
+  final: boolean;
+}
+
+export type BuildingBlockFinalizationBlocker =
+  | 'BUILDING_BLOCK_NOT_FOUND'
+  | 'PROCESS_DEFINITION_IN_DRAFT'
+  | 'NESTED_BUILDING_BLOCK_BLOCKED';
+
+export interface BuildingBlockFinalizationItem extends BuildingBlockReference {
+  name: string | null;
+  nestedIn: BuildingBlockReference[];
+  usedBy: BuildingBlockUsage[];
+  blockers: BuildingBlockFinalizationBlocker[];
+}
+
+export interface BuildingBlockFinalizationPreview {
+  finalizable: boolean;
+  alreadyFinalCount: number;
+  buildingBlocks: BuildingBlockFinalizationItem[];
+}
+
+export interface BuildingBlockFinalizationError {
+  code: 'BUILDING_BLOCKS_NOT_FINALIZABLE' | 'BULK_FINALIZE_SELECTION_CHANGED';
+  preview: BuildingBlockFinalizationPreview;
+}
+
+export interface FinalizeBuildingBlocksResult {
+  finalized: BuildingBlockReference[];
+}

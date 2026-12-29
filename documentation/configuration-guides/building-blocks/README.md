@@ -47,6 +47,9 @@ document schema, processes, forms, form flows, and decision tables) can no longe
 
 To make changes, create a new draft version of the building block.
 
+To make all building blocks of a case definition final at once, see
+[Finalizing building blocks](../cases/README.md#finalizing-building-blocks).
+
 ---
 
 ## Import and export

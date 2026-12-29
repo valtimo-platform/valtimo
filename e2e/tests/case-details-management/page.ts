@@ -230,7 +230,10 @@ export class CaseDetailsManagementPage {
     console.log('Navigate to Case Details Management...');
     await this.page.goto('/case-management');
     await this.page.waitForSelector('valtimo-carbon-list');
-    await this.page.locator(`tr:has(td:has-text("${caseIdentifier}"))`).click();
+    await this.page
+      .getByRole('row')
+      .filter({has: this.page.getByRole('cell', {name: caseIdentifier, exact: true})})
+      .click();
     await this.page.waitForURL(/\/case-management\/case\//);
   }
 
