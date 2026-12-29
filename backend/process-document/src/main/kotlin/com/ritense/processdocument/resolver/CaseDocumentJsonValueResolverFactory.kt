@@ -268,7 +268,7 @@ class CaseDocumentJsonValueResolverFactory(
 
     override fun preProcessValuesForNewDocument(values: Map<String, Any?>, blueprintId: BlueprintId): ObjectNode {
         val emptyDocumentContent = objectMapper.createObjectNode()
-        // The newest version by name may have another schema than the version that is about to be created.
+        // Newest version by name may differ in schema
         val definition = AuthorizationContext.runWithoutAuthorization {
             documentDefinitionService.findByBlueprintId(blueprintId).orElse(null)
         }

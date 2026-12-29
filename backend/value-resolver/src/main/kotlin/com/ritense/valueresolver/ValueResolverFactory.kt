@@ -179,10 +179,7 @@ interface ValueResolverFactory {
         return preProcessValuesForNewCase(values)
     }
 
-    /**
-     * Like [preProcessValuesForNewDocument] by name, but for the document definition of exactly [blueprintId]
-     * (key and version), such as a specific building block version that is not the newest.
-     */
+    /** As [preProcessValuesForNewDocument] by name, but for exactly [blueprintId] (key and version). */
     fun preProcessValuesForNewDocument(values: Map<String, Any?>, blueprintId: BlueprintId): Any {
         return preProcessValuesForNewDocument(values, blueprintId.getIdKey())
     }

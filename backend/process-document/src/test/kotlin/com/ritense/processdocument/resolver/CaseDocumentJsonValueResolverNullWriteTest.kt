@@ -292,7 +292,7 @@ internal class CaseDocumentJsonValueResolverNullWriteTest {
         val oldVersion = BuildingBlockDefinitionId.of("test", "1.0.0")
         whenever(documentDefinitionService.findByBlueprintId(oldVersion))
             .thenReturn(Optional.of(buildDefinition(""""bijlagen": { "type": "array" }""", null)))
-        // The newest version allows null; it must not decide how a null is written into the old one.
+        // Newest version allows null; must not decide for the old one
         mockActiveDefinition(""""bijlagen": { "type": ["array", "null"] }""")
 
         val content = resolver.preProcessValuesForNewDocument(mapOf("doc:/bijlagen" to null), oldVersion)

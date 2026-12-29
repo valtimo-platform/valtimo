@@ -232,8 +232,7 @@ class BuildingBlockCallActivityListenerIT @Autowired constructor(
 
     @Test
     fun `should decide how to write null with the schema of the linked building block version`() {
-        // 1.0.0 does not allow null for 'bijlagen', the newer 1.1.0 does: a null mapping into 1.0.0
-        // must leave the property out instead of writing a null that 1.0.0 rejects.
+        // 1.0.0 rejects null for 'bijlagen', 1.1.0 allows it: property must be left out
         val buildingBlockDefinitionId = BuildingBlockDefinitionId.of(VERSIONED_BUILDING_BLOCK_KEY, "1.0.0")
 
         processLinkRepository.save(
