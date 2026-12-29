@@ -25,6 +25,8 @@ is linked to.
 | Process variable | `pv:beschikkingUrl` | A download URL, such as the `downloadUrl` variable that the Documenten API plugin sets after it stores a document |
 | Case field | `doc:bijlagen` or `doc:pad.naar.bestand` | The value of an upload field: one or more uploaded files. `doc:/pad/naar/bestand` works too |
 
+<figure><img src="../../../assets/configuration-guides/cases/forms/document-preview-component/03-rendered-preview.png" alt="A PDF shown by the Document preview component in a user task"><figcaption><p>A PDF shown by the Document preview component in a user task</p></figcaption></figure>
+
 The component only loads URLs on the Valtimo backend (`/api/...`). A URL on another host, such
 as a Documenten API URL, is not loaded, so the user's token is never sent elsewhere.
 
@@ -72,7 +74,29 @@ export class AppModule {
 After registration, the **Document preview** component appears in the Form.io form builder
 under the **Advanced** section.
 
+## Adding the component to a form
+
+{% stepper %}
+{% step %}
+Open a form in the form editor, for example from the case's [Forms](../forms.md) tab
+{% endstep %}
+{% step %}
+In the form builder, expand the **Advanced** group in the component palette and drag
+**Document preview** onto the form
+
+<figure><img src="../../../assets/configuration-guides/cases/forms/document-preview-component/01-form-builder.png" alt="The Document preview component in the form builder"><figcaption><p>The Document preview component in the form builder</p></figcaption></figure>
+{% endstep %}
+{% step %}
+Fill in **Bron** and, if needed, the other settings described under [Configuration](#configuration)
+{% endstep %}
+{% step %}
+Press **Save** in the component settings, then save the form
+{% endstep %}
+{% endstepper %}
+
 ## Configuration
+
+<figure><img src="../../../assets/configuration-guides/cases/forms/document-preview-component/02-component-settings.png" alt="The Document preview component settings"><figcaption><p>The Document preview component settings</p></figcaption></figure>
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -83,6 +107,11 @@ under the **Advanced** section.
 | Weergave | No | **Direct tonen** (default) loads the document when the form opens. **Na klik op knop** shows a button first. |
 | Tekst van de knop | No | Text of the button when **Na klik op knop** is chosen. Defaults to `Geef document weer`. |
 | Hoogte (px) | No | Height of the PDF viewer. Defaults to 680. |
+
+With **Na klik op knop**, the user task shows a button, and the document loads after the case
+worker clicks it.
+
+<figure><img src="../../../assets/configuration-guides/cases/forms/document-preview-component/04-load-button.png" alt="The Document preview component with a button to load the document"><figcaption><p>The Document preview component with a button to load the document</p></figcaption></figure>
 
 ### Form JSON example
 
@@ -139,6 +168,5 @@ The component shows a message instead of the document when:
 
 ## Related
 
-* [E-mail preview component](email-preview-component.md)
 * [Forms](../forms.md)
 * [What is a form?](../../../fundamentals/form.md)
