@@ -32,6 +32,7 @@ import com.ritense.processlink.web.rest.dto.ProcessDefinitionImportPreviewRespon
 import com.ritense.processlink.web.rest.dto.ReplacedElementDto
 import com.ritense.processlink.web.rest.dto.ReplacedElementType
 import com.ritense.valtimo.contract.importer.ImportPreviewContributor
+import com.ritense.valtimo.contract.process.DefinitionReference.isExpression
 import com.ritense.valtimo.operaton.repository.OperatonDecisionDefinitionSpecificationHelper
 import com.ritense.valtimo.operaton.service.OperatonRepositoryService
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -172,7 +173,7 @@ class ProcessDefinitionImportPreviewService(
             val missingSubProcesses = bpmnModel.getModelElementsByType(CallActivity::class.java)
                 .mapNotNull { callActivity ->
                     val calledElement = callActivity.calledElement ?: return@mapNotNull null
-                    if (calledElement in processDefinitionKeys) return@mapNotNull null
+                    if (calledElement in processDefinitionKeys || isExpression(calledElement)) return@mapNotNull null
                     if (repositoryService.findLatestProcessDefinition(calledElement) != null) return@mapNotNull null
                     MissingReferenceDto(
                         type = MissingReferenceType.SUB_PROCESS,
@@ -185,7 +186,7 @@ class ProcessDefinitionImportPreviewService(
             val missingDecisions = bpmnModel.getModelElementsByType(BusinessRuleTask::class.java)
                 .mapNotNull { businessRuleTask ->
                     val decisionRef = businessRuleTask.operatonDecisionRef ?: return@mapNotNull null
-                    if (decisionRef in decisionKeysInPackage) return@mapNotNull null
+                    if (decisionRef in decisionKeysInPackage || isExpression(decisionRef)) return@mapNotNull null
                     if (decisionDefinitionExists(decisionRef)) return@mapNotNull null
                     MissingReferenceDto(
                         type = MissingReferenceType.DECISION_DEFINITION,

@@ -190,6 +190,15 @@ class ProcessDefinitionImportPreviewServiceTest {
     }
 
     @Test
+    fun `should not report a sub-process or decision referenced by an expression key`() {
+        val preview = service.preview(
+            zipOf(BPMN_PATH to bpmn(callActivityCalling = "\${processKey}", decisionRef = "\${decisionKey}"))
+        )
+
+        assertThat(preview.missingReferences).isEmpty()
+    }
+
+    @Test
     fun `should report a missing reference of a process link and block the import`() {
         val mapper = mock<ProcessLinkMapper>()
         whenever(mapper.getMissingReference(any(), anyOrNull())).thenReturn(

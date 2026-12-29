@@ -16,6 +16,7 @@
 
 package com.ritense.valtimo.service;
 
+import static com.ritense.valtimo.contract.process.DefinitionReference.isExpression;
 import static com.ritense.valtimo.contract.process.ProcessConstants.OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX;
 import static com.ritense.valtimo.contract.process.ProcessConstants.OPERATON_CASE_DEFINITION_VERSION_TAG_PREFIX;
 import static com.ritense.valtimo.operaton.repository.OperatonHistoricProcessInstanceSpecificationHelper.byStartUserId;
@@ -909,12 +910,20 @@ public class OperatonProcessService {
             String calledElement = callActivity.getCalledElement();
             String existingVersionTag = callActivity.getOperatonCalledElementVersionTag();
 
+            if (isExpression(calledElement)) {
+                return;
+            }
+
             // If calling a process within this building block, set the version tag
             if (calledElement != null && processKeysInBuildingBlock.contains(calledElement)) {
                 callActivity.setOperatonCalledElementBinding("versionTag");
                 callActivity.setOperatonCalledElementVersionTag(currentBuildingBlockVersionTag);
                 return;
             }
+
+            assertNoGlobalVersionTagReference(
+                callActivity.getOperatonCalledElementBinding(), existingVersionTag, callActivity.getId(), calledElement
+            );
 
             // If already has a BB: version tag pointing to a different building block, preserve it
             // (this is a call to another building block and should not be modified)
@@ -933,6 +942,17 @@ public class OperatonProcessService {
         bpmnModel.getModelElementsByType(BusinessRuleTask.class).forEach(businessRuleTask -> {
             String existingVersionTag = businessRuleTask.getOperatonDecisionRefVersionTag();
 
+            if (isExpression(businessRuleTask.getOperatonDecisionRef())) {
+                return;
+            }
+
+            assertNoGlobalVersionTagReference(
+                businessRuleTask.getOperatonDecisionRefBinding(),
+                existingVersionTag,
+                businessRuleTask.getId(),
+                businessRuleTask.getOperatonDecisionRef()
+            );
+
             // If already has a BB: version tag pointing to a different building block key, preserve it
             BuildingBlockDefinitionId existingBuildingBlockId = BuildingBlockDefinitionId.fromProcessVersionTag(existingVersionTag);
             if (existingBuildingBlockId != null && !existingBuildingBlockId.getKey().equals(buildingBlockDefinitionId.getKey())) {
@@ -942,6 +962,22 @@ public class OperatonProcessService {
             businessRuleTask.setOperatonDecisionRefBinding("versionTag");
             businessRuleTask.setOperatonDecisionRefVersionTag(currentBuildingBlockVersionTag);
         });
+    }
+
+    private void assertNoGlobalVersionTagReference(String binding, String versionTag, String elementId, String reference) {
+        if (!"versionTag".equals(binding) || versionTag == null || versionTag.isBlank()
+            || versionTag.startsWith(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX)
+            || versionTag.startsWith(OPERATON_CASE_DEFINITION_VERSION_TAG_PREFIX)
+            || versionTag.startsWith(DETACHED_PROCESS_DEFINITION_PREFIX)) {
+            return;
+        }
+        throw new IllegalArgumentException(String.format(
+            "Element '%s' refers to '%s' with version tag '%s'. A building block cannot refer to a global process or "
+                + "decision table by version tag. Use an expression as the key instead.",
+            elementId,
+            reference,
+            versionTag
+        ));
     }
 
     void updateCaseDefinitionProcessesVersionTags(
@@ -972,6 +1008,10 @@ public class OperatonProcessService {
         );
 
         bpmnModel.getModelElementsByType(CallActivity.class).forEach(callActivity -> {
+            if (isExpression(callActivity.getCalledElement())) {
+                return;
+            }
+
             String binding = callActivity.getOperatonCalledElementBinding();
             String existingVersionTag = callActivity.getOperatonCalledElementVersionTag();
 
@@ -990,6 +1030,10 @@ public class OperatonProcessService {
         });
 
         bpmnModel.getModelElementsByType(BusinessRuleTask.class).forEach(businessRuleTask -> {
+            if (isExpression(businessRuleTask.getOperatonDecisionRef())) {
+                return;
+            }
+
             String binding = businessRuleTask.getOperatonDecisionRefBinding();
             String existingVersionTag = businessRuleTask.getOperatonDecisionRefVersionTag();
 

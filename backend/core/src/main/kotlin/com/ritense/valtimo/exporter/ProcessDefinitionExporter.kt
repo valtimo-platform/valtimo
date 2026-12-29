@@ -29,7 +29,9 @@ import com.ritense.valtimo.operaton.repository.OperatonProcessDefinitionSpecific
 import com.ritense.valtimo.operaton.repository.OperatonProcessDefinitionSpecificationHelper.Companion.byVersionTag
 import com.ritense.valtimo.operaton.service.OperatonRepositoryService
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
+import com.ritense.valtimo.contract.process.DefinitionReference.isExpression
 import com.ritense.valtimo.contract.process.ProcessConstants.OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX
+import com.ritense.valtimo.contract.process.ProcessConstants.OPERATON_CASE_DEFINITION_VERSION_TAG_PREFIX
 import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.model.bpmn.Bpmn
 import org.operaton.bpm.model.bpmn.BpmnModelInstance
@@ -74,7 +76,9 @@ class ProcessDefinitionExporter(
 
     private fun getCallActivityProcessDefinitionExportRequests(bpmnModelInstance: BpmnModelInstance, caseDefinitionId: CaseDefinitionId): Set<ProcessDefinitionExportRequest> {
         return bpmnModelInstance.getModelElementsByType(CallActivity::class.java).mapNotNull {
-            if (it.calledElement != null && !it.operatonCalledElementVersionTag.startsWith(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX)) {
+            if (isOutsideCaseDefinition(it.calledElement, it.operatonCalledElementBinding, it.operatonCalledElementVersionTag)) {
+                null
+            } else if (it.calledElement != null && !it.operatonCalledElementVersionTag.startsWith(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX)) {
                 val spec = byKey(it.calledElement)
                 val processDefinitionId = checkNotNull(
                     when (it.operatonCalledElementBinding) {
@@ -95,7 +99,9 @@ class ProcessDefinitionExporter(
 
     private fun getDecisionExportRequests(caseDefinitionId: CaseDefinitionId, bpmnModelInstance: BpmnModelInstance): Set<DecisionDefinitionExportRequest> {
         return bpmnModelInstance.getModelElementsByType(BusinessRuleTask::class.java).mapNotNull {
-            if (it.operatonDecisionRef != null) {
+            if (isOutsideCaseDefinition(it.operatonDecisionRef, it.operatonDecisionRefBinding, it.operatonDecisionRefVersionTag)) {
+                null
+            } else if (it.operatonDecisionRef != null) {
                 val spec = OperatonDecisionDefinitionSpecificationHelper.byKey(it.operatonDecisionRef)
                 val decisionDefinitionId = checkNotNull(
                     when (it.operatonDecisionRefBinding) {
@@ -113,6 +119,13 @@ class ProcessDefinitionExporter(
             }
         }.toSet()
     }
+
+    private fun isOutsideCaseDefinition(reference: String?, binding: String?, versionTag: String?): Boolean =
+        isExpression(reference) || (
+            binding == "versionTag" &&
+                versionTag?.startsWith(OPERATON_CASE_DEFINITION_VERSION_TAG_PREFIX) == false &&
+                !versionTag.startsWith(OPERATON_BUILDING_BLOCK_DEFINITION_VERSION_TAG_PREFIX)
+            )
 
     companion object {
         private const val PATH = "config/case/%s/%s/bpmn/%s.bpmn"
