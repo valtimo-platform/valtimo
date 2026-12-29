@@ -22,8 +22,10 @@ import com.ritense.buildingblock.listener.BuildingBlockCaseAssigneeListener
 import com.ritense.buildingblock.listener.BuildingBlockContinuousSyncListener
 import com.ritense.buildingblock.listener.BuildingBlockDefinitionEventListener
 import com.ritense.buildingblock.listener.BuildingBlockDocumentPreDeleteListener
+import com.ritense.buildingblock.listener.BuildingBlockInstancePreDeleteListener
 import com.ritense.buildingblock.listener.BuildingBlockEndEventListener
 import com.ritense.buildingblock.listener.BuildingBlockProcessDefinitionDetachedListener
+import com.ritense.buildingblock.listener.BuildingBlockProcessDefinitionPreDeleteListener
 import com.ritense.buildingblock.listener.BuildingBlockStartEventListener
 import com.ritense.buildingblock.listener.BuildingBlockTaskTeamAutoAssignListener
 import com.ritense.buildingblock.listener.CaseDefinitionBuildingBlockLinkCaseEventListener
@@ -70,6 +72,7 @@ import com.ritense.buildingblock.service.migration.AddBuildingBlockMigrationComp
 import com.ritense.buildingblock.service.migration.RemoveBuildingBlockMigrationComponentSuggester
 import com.ritense.buildingblock.web.rest.BuildingBlockMigrationManagementResource
 import com.ritense.case_.repository.CaseDefinitionMigrationRepository
+import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.case_.repository.CaseMigrationCaseRepository
 import com.ritense.case_.service.migration.CaseMigrationService
 import com.ritense.case_.service.migration.MigrationPlanApplier
@@ -116,6 +119,8 @@ import com.ritense.buildingblock.service.BuildingBlockFormFlowDefinitionService
 import com.ritense.buildingblock.service.BuildingBlockInstanceService
 import com.ritense.buildingblock.service.BuildingBlockJsonSchemaDocumentDefinitionExporter
 import com.ritense.buildingblock.service.BuildingBlockJsonSchemaDocumentDefinitionImporter
+import com.ritense.buildingblock.service.BuildingBlockDefinitionUsageFinder
+import com.ritense.buildingblock.service.DetachedBuildingBlockProcessDefinitionFinder
 import com.ritense.buildingblock.service.BuildingBlockManagementService
 import com.ritense.buildingblock.service.BuildingBlockPluginDefinitionService
 import com.ritense.buildingblock.service.BuildingBlockProcessDefinitionExporter
@@ -138,6 +143,7 @@ import com.ritense.buildingblock.web.rest.BuildingBlockInstanceResource
 import com.ritense.buildingblock.web.rest.BuildingBlockManagementResource
 import com.ritense.buildingblock.web.rest.BuildingBlockProcessResource
 import com.ritense.buildingblock.web.rest.BuildingBlockValueResolverResource
+import com.ritense.case.repository.StartableItemRepository
 import com.ritense.case.service.CaseDefinitionService
 import com.ritense.case.service.finalization.CaseDefinitionFinalizationChecker
 import com.ritense.document.autoconfiguration.DocumentAuthorizationAutoConfiguration
@@ -148,6 +154,7 @@ import com.ritense.document.service.impl.JsonSchemaDocumentDefinitionService
 import com.ritense.document.service.impl.JsonSchemaDocumentService
 import com.ritense.exporter.ExportService
 import com.ritense.form.repository.FormDefinitionRepository
+import com.ritense.form.repository.FormProcessLinkRepository
 import com.ritense.form.service.FormDefinitionUsageGuard
 import com.ritense.formflow.service.FormFlowService
 import com.ritense.importer.BuildingBlockDefinitionIdSupplier
@@ -363,7 +370,8 @@ class BuildingBlockAutoConfiguration {
         buildingBlockDefinitionProcessDefinitionService: BuildingBlockDefinitionProcessDefinitionService,
         buildingBlockDefinitionChecker: BuildingBlockDefinitionChecker,
         authorizationService: AuthorizationService,
-        applicationEventPublisher: ApplicationEventPublisher
+        applicationEventPublisher: ApplicationEventPublisher,
+        buildingBlockDefinitionUsageFinder: BuildingBlockDefinitionUsageFinder,
     ): BuildingBlockManagementService {
         return BuildingBlockManagementService(
             buildingBlockDefinitionRepository,
@@ -371,7 +379,38 @@ class BuildingBlockAutoConfiguration {
             buildingBlockDefinitionProcessDefinitionService,
             buildingBlockDefinitionChecker,
             authorizationService,
-            applicationEventPublisher
+            applicationEventPublisher,
+            buildingBlockDefinitionUsageFinder,
+        )
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockDefinitionUsageFinder::class)
+    fun buildingBlockDefinitionUsageFinder(
+        caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository,
+        startableItemRepository: StartableItemRepository,
+        buildingBlockProcessLinkRepository: BuildingBlockProcessLinkRepository,
+        processDefinitionCaseDefinitionRepository: ProcessDefinitionCaseDefinitionRepository,
+        processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
+        formDefinitionRepository: FormDefinitionRepository,
+        formProcessLinkRepository: FormProcessLinkRepository,
+        addBuildingBlockConfigurationRepository: AddBuildingBlockConfigurationRepository,
+        removeBuildingBlockConfigurationRepository: RemoveBuildingBlockConfigurationRepository,
+        repositoryService: RepositoryService,
+        detachedBuildingBlockProcessDefinitionFinder: DetachedBuildingBlockProcessDefinitionFinder,
+    ): BuildingBlockDefinitionUsageFinder {
+        return BuildingBlockDefinitionUsageFinder(
+            caseDefinitionBuildingBlockLinkRepository,
+            startableItemRepository,
+            buildingBlockProcessLinkRepository,
+            processDefinitionCaseDefinitionRepository,
+            processDefinitionBuildingBlockDefinitionRepository,
+            formDefinitionRepository,
+            formProcessLinkRepository,
+            addBuildingBlockConfigurationRepository,
+            removeBuildingBlockConfigurationRepository,
+            repositoryService,
+            detachedBuildingBlockProcessDefinitionFinder,
         )
     }
 
@@ -382,12 +421,14 @@ class BuildingBlockAutoConfiguration {
         buildingBlockManagementService: BuildingBlockManagementService,
         importService: ImportService,
         exportService: ExportService,
+        buildingBlockDefinitionChecker: BuildingBlockDefinitionChecker,
     ): BuildingBlockManagementResource {
         return BuildingBlockManagementResource(
             buildingBlockDefinitionRepository,
             buildingBlockManagementService,
             importService,
-            exportService
+            exportService,
+            buildingBlockDefinitionChecker,
         )
     }
 
@@ -537,10 +578,12 @@ class BuildingBlockAutoConfiguration {
         @Lazy processLinkService: ProcessLinkService,
         processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
         repositoryService: RepositoryService,
+        buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
     ) = BuildingBlockProcessLinkMapper(
         processLinkService,
         processDefinitionBuildingBlockDefinitionRepository,
         repositoryService,
+        buildingBlockDefinitionRepository,
     )
 
     @Bean
@@ -883,9 +926,14 @@ class BuildingBlockAutoConfiguration {
     @ConditionalOnMissingBean(CaseDefinitionBuildingBlockLinkImporter::class)
     fun caseDefinitionBuildingBlockLinkImporter(
         objectMapper: ObjectMapper,
-        caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository
+        caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository,
+        buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
     ): CaseDefinitionBuildingBlockLinkImporter {
-        return CaseDefinitionBuildingBlockLinkImporter(objectMapper, caseDefinitionBuildingBlockLinkRepository)
+        return CaseDefinitionBuildingBlockLinkImporter(
+            objectMapper,
+            caseDefinitionBuildingBlockLinkRepository,
+            buildingBlockDefinitionRepository,
+        )
     }
 
     @Bean
@@ -944,7 +992,49 @@ class BuildingBlockAutoConfiguration {
     @ConditionalOnMissingBean(CaseDefinitionBuildingBlockLinkCaseEventListener::class)
     fun caseDefinitionBuildingBlockLinkCaseEventListener(
         linkRepository: CaseDefinitionBuildingBlockLinkRepository,
-    ) = CaseDefinitionBuildingBlockLinkCaseEventListener(linkRepository)
+        buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
+    ) = CaseDefinitionBuildingBlockLinkCaseEventListener(linkRepository, buildingBlockDefinitionRepository)
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockProcessDefinitionPreDeleteListener::class)
+    fun buildingBlockProcessDefinitionPreDeleteListener(
+        buildingBlockDefinitionProcessDefinitionService: BuildingBlockDefinitionProcessDefinitionService,
+        buildingBlockDecisionService: BuildingBlockDecisionService,
+        detachedBuildingBlockProcessDefinitionFinder: DetachedBuildingBlockProcessDefinitionFinder,
+        processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
+        buildingBlockProcessLinkRepository: BuildingBlockProcessLinkRepository,
+        operatonProcessService: OperatonProcessService,
+        processLinkService: ProcessLinkService,
+        repositoryService: RepositoryService,
+        formDefinitionRepository: FormDefinitionRepository,
+        formProcessLinkRepository: FormProcessLinkRepository,
+    ) = BuildingBlockProcessDefinitionPreDeleteListener(
+        buildingBlockDefinitionProcessDefinitionService,
+        buildingBlockDecisionService,
+        detachedBuildingBlockProcessDefinitionFinder,
+        processDefinitionBuildingBlockDefinitionRepository,
+        buildingBlockProcessLinkRepository,
+        operatonProcessService,
+        processLinkService,
+        repositoryService,
+        formDefinitionRepository,
+        formProcessLinkRepository,
+    )
+
+    @Bean
+    @ConditionalOnMissingBean(DetachedBuildingBlockProcessDefinitionFinder::class)
+    fun detachedBuildingBlockProcessDefinitionFinder(
+        repositoryService: RepositoryService,
+        caseDefinitionRepository: CaseDefinitionRepository,
+        runtimeService: RuntimeService,
+    ) = DetachedBuildingBlockProcessDefinitionFinder(repositoryService, caseDefinitionRepository, runtimeService)
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockInstancePreDeleteListener::class)
+    fun buildingBlockInstancePreDeleteListener(
+        buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
+        documentService: DocumentService,
+    ) = BuildingBlockInstancePreDeleteListener(buildingBlockInstanceRepository, documentService)
 
     @Bean
     @ConditionalOnMissingBean(BuildingBlockDocumentPreDeleteListener::class)

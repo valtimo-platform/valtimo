@@ -19,7 +19,9 @@ package com.ritense.buildingblock.service
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
+import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
+import com.ritense.buildingblock.repository.lockForNewReference
 import com.ritense.buildingblock.web.rest.dto.CreateCaseDefinitionBuildingBlockLinkDto
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.Importer
@@ -37,7 +39,8 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional
 class CaseDefinitionBuildingBlockLinkImporter(
     private val objectMapper: ObjectMapper,
-    private val linkRepository: CaseDefinitionBuildingBlockLinkRepository
+    private val linkRepository: CaseDefinitionBuildingBlockLinkRepository,
+    private val buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
 ) : Importer {
 
     override fun type() = CASE_BUILDING_BLOCK_LINK
@@ -63,12 +66,14 @@ class CaseDefinitionBuildingBlockLinkImporter(
         linkRepository.flush()
 
         dtos.forEach { dto ->
+            val buildingBlockDefinitionId = BuildingBlockDefinitionId.of(
+                dto.buildingBlockDefinitionKey,
+                dto.buildingBlockDefinitionVersionTag
+            )
+            buildingBlockDefinitionRepository.lockForNewReference(buildingBlockDefinitionId)
             val link = CaseDefinitionBuildingBlockLink(
                 caseDefinitionId = caseDefinitionId,
-                buildingBlockDefinitionId = BuildingBlockDefinitionId.of(
-                    dto.buildingBlockDefinitionKey,
-                    dto.buildingBlockDefinitionVersionTag
-                ),
+                buildingBlockDefinitionId = buildingBlockDefinitionId,
                 inputMappings = dto.inputMappings,
                 outputMappings = dto.outputMappings,
                 pluginConfigurationMappings = dto.pluginConfigurationMappings,

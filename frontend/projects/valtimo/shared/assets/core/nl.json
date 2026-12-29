@@ -4979,6 +4979,25 @@
       "export": "\"{{value}}\" exporteren",
       "exportSuccessTitle": "Het downloaden begint zo",
       "preparingDownload": "Download wordt voorbereid"
+    },
+    "delete": {
+      "action": "Bouwblok verwijderen",
+      "confirmTitle": "Bouwblok verwijderen",
+      "confirmContent": "Weet je zeker dat je versie {{versionTag}} van dit bouwblok wilt verwijderen?",
+      "success": "Bouwblok verwijderd",
+      "blocked": {
+        "title": "Bouwblok is in gebruik",
+        "content": "Verwijder eerst deze verwijzingen:",
+        "CASE_LINK": "Dossierdefinitie '{{caseDefinitionKey}}' (versie {{versionTag}})",
+        "STARTABLE_ITEM": "Dossieractie in '{{caseDefinitionKey}}' (versie {{versionTag}})",
+        "PROCESS_LINK": "Proceskoppeling in proces '{{processName}}', activiteit '{{activityId}}'",
+        "PROCESS_LINK_CASE_DEFINITION": "Proceskoppeling in proces '{{processName}}' van dossierdefinitie '{{ownerKey}}' (versie {{ownerVersionTag}}), activiteit '{{activityId}}'",
+        "PROCESS_LINK_BUILDING_BLOCK": "Proceskoppeling in proces '{{processName}}' van bouwblok '{{ownerKey}}' (versie {{ownerVersionTag}}), activiteit '{{activityId}}'",
+        "FORM_PROCESS_LINK": "Formulier '{{formName}}' in proces '{{processName}}', activiteit '{{activityId}}'",
+        "MIGRATION_PLAN_CASE_DEFINITION": "Migratieplan '{{migrationKey}}' van dossierdefinitie '{{ownerKey}}' (versie {{ownerVersionTag}})",
+        "MIGRATION_PLAN_BUILDING_BLOCK": "Migratieplan '{{migrationKey}}' van bouwblok '{{ownerKey}}' (versie {{ownerVersionTag}})",
+        "INSTANCE": "Lopende instanties: {{count}}"
+      }
     }
   },
   "migrationEditor": {

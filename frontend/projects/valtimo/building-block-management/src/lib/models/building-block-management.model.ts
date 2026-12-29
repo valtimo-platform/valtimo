@@ -40,8 +40,47 @@ interface BuildingBlockDefinitionQuery {
   size: number;
 }
 
+type BuildingBlockReferenceOwnerType = 'CASE_DEFINITION' | 'BUILDING_BLOCK';
+
+type BuildingBlockDefinitionReference =
+  | {type: 'CASE_LINK'; caseDefinitionKey: string; versionTag: string}
+  | {type: 'STARTABLE_ITEM'; caseDefinitionKey: string; versionTag: string}
+  | {
+      type: 'PROCESS_LINK';
+      processDefinitionId: string;
+      activityId: string;
+      processDefinitionKey?: string;
+      processDefinitionName?: string;
+      ownerType?: BuildingBlockReferenceOwnerType;
+      ownerKey?: string;
+      ownerVersionTag?: string;
+    }
+  | {
+      type: 'FORM_PROCESS_LINK';
+      formName: string;
+      processDefinitionId: string;
+      activityId: string;
+      processDefinitionKey?: string;
+      processDefinitionName?: string;
+    }
+  | {
+      type: 'MIGRATION_PLAN';
+      ownerType: BuildingBlockReferenceOwnerType;
+      ownerKey: string;
+      ownerVersionTag: string;
+      migrationKey: string;
+    }
+  | {type: 'INSTANCE'; count: number};
+
+interface BuildingBlockDefinitionInUseError {
+  buildingBlockDefinitionId: string;
+  references: BuildingBlockDefinitionReference[];
+}
+
 export {
   BuildingBlockManagementTabKey,
+  BuildingBlockDefinitionInUseError,
+  BuildingBlockDefinitionReference,
   BuildingBlockProcessDefinitionItem,
   BuildingBlockFormDefinitionItem,
   BuildingBlockDefinitionQuery,

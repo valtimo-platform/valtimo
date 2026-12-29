@@ -64,6 +64,15 @@
       >
         {{ 'buildingBlockManagement.actions.createDraft' | translate }}
       </v-overflow-menu-option>
+
+      <v-overflow-menu-option
+        [disabled]="actionInProgress$ | async"
+        [testId]="testIds.deleteButton"
+        type="danger"
+        (selected)="openDeleteModal()"
+      >
+        {{ 'buildingBlockManagement.delete.action' | translate }}
+      </v-overflow-menu-option>
     </v-overflow-menu>
   </div>
 </div>
@@ -126,6 +135,48 @@
       (click)="createDraft()"
     >
       {{ 'buildingBlockManagement.actions.draft.confirm' | translate }}
+    </button>
+  </cds-modal-footer>
+</cds-modal>
+
+<valtimo-confirmation-modal
+  [content]="
+    'buildingBlockManagement.delete.confirmContent'
+      | translate: {versionTag: (definition$ | async)?.versionTag}
+  "
+  [showModalSubject$]="showDeleteModal$"
+  confirmButtonTextTranslationKey="interface.delete"
+  confirmButtonType="danger"
+  titleTranslationKey="buildingBlockManagement.delete.confirmTitle"
+  (confirmEvent)="onDeleteConfirm()"
+></valtimo-confirmation-modal>
+
+<cds-modal
+  [attr.data-test-id]="testIds.deleteBlockedModal"
+  [open]="!!$blockedReferences()"
+  showFooter="true"
+  valtimoCdsModal
+  (close)="closeBlockedModal()"
+>
+  <cds-modal-header showCloseButton="true" (closeSelect)="closeBlockedModal()">
+    <h3 cdsModalHeaderHeading>
+      {{ 'buildingBlockManagement.delete.blocked.title' | translate }}
+    </h3>
+  </cds-modal-header>
+
+  <section cdsModalContent>
+    <p>{{ 'buildingBlockManagement.delete.blocked.content' | translate }}</p>
+
+    <ul class="bb-management-actions__blocked-list">
+      <li *ngFor="let line of $blockedReferenceLines()">
+        {{ line.translationKey | translate: line.params }}
+      </li>
+    </ul>
+  </section>
+
+  <cds-modal-footer>
+    <button cdsButton="primary" (click)="closeBlockedModal()">
+      {{ 'interface.close' | translate }}
     </button>
   </cds-modal-footer>
 </cds-modal>

@@ -75,7 +75,7 @@ class BuildingBlockInstanceServiceTest(
             null,
             false
         )
-        whenever(buildingBlockDefinitionRepository.findById(definitionId)).thenReturn(Optional.of(definition))
+        whenever(buildingBlockDefinitionRepository.findByIdForShare(definitionId)).thenReturn(definition)
 
         val newDocumentRequest = NewDocumentRequest(
             "document-definition",
@@ -125,7 +125,7 @@ class BuildingBlockInstanceServiceTest(
             definitionId.versionTag.toString(),
             JsonNodeFactory.instance.objectNode()
         )
-        whenever(buildingBlockDefinitionRepository.findById(definitionId)).thenReturn(Optional.empty())
+        whenever(buildingBlockDefinitionRepository.findByIdForShare(definitionId)).thenReturn(null)
 
         assertThatThrownBy {
             service.create(newDocumentRequest, UUID.randomUUID(), "call-activity")

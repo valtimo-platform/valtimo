@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import com.ritense.authorization.AuthorizationContext;
 import com.ritense.valtimo.BaseIntegrationTest;
+import com.ritense.valtimo.contract.BlueprintId;
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId;
 import com.ritense.valtimo.contract.case_.CaseDefinitionId;
 import com.ritense.valtimo.exception.FileExtensionNotSupportedException;
@@ -100,6 +101,53 @@ class OperatonProcessServiceIntTest extends BaseIntegrationTest {
                 .orElseThrow();
             assertThat(serviceTask.getOperatonExpression()).isEqualTo("${null}");
         }
+    }
+
+    @Test
+    void shouldTagAReplacedCaseProcessWithTheBlueprintType() {
+        var caseDefinitionId = CaseDefinitionId.of("detach-case", "1.0.0");
+
+        var replaced = deployTwice(caseDefinitionId, "detach-case-process");
+
+        assertThat(repositoryService.createProcessDefinitionQuery().processDefinitionId(replaced).singleResult().getVersionTag())
+            .isEqualTo("DETACHED:CD:detach-case:1.0.0");
+    }
+
+    @Test
+    void shouldTagAReplacedBuildingBlockProcessWithTheBlueprintType() {
+        var buildingBlockDefinitionId = BuildingBlockDefinitionId.of("detach-block", "1.0.0");
+
+        var replaced = deployTwice(buildingBlockDefinitionId, "detach-block-process");
+
+        assertThat(repositoryService.createProcessDefinitionQuery().processDefinitionId(replaced).singleResult().getVersionTag())
+            .isEqualTo("DETACHED:BB:detach-block:1.0.0");
+    }
+
+    private String deployTwice(BlueprintId blueprintId, String processKey) {
+        var firstDeployment = AuthorizationContext.runWithoutAuthorization(() -> operatonProcessService.deploy(
+            blueprintId,
+            processKey + ".bpmn",
+            new ByteArrayInputStream(minimalProcess(processKey, "First").getBytes())
+        ));
+        AuthorizationContext.runWithoutAuthorization(() -> operatonProcessService.deploy(
+            blueprintId,
+            processKey + ".bpmn",
+            new ByteArrayInputStream(minimalProcess(processKey, "Second").getBytes())
+        ));
+        return firstDeployment.getDeployedProcessDefinitions().get(0).getId();
+    }
+
+    private String minimalProcess(String processKey, String name) {
+        return """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                         xmlns:operaton="http://operaton.org/schema/1.0/bpmn"
+                         targetNamespace="http://valtimo.nl/test">
+              <process id="%s" name="%s" isExecutable="true" operaton:historyTimeToLive="1">
+                <startEvent id="start" />
+              </process>
+            </definitions>
+            """.formatted(processKey, name);
     }
 
     @NotNull

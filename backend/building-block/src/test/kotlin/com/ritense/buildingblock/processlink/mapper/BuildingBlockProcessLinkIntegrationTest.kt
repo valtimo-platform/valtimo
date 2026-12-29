@@ -39,6 +39,7 @@ import com.ritense.processlink.domain.ActivityTypeWithEventName
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -47,6 +48,7 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.RepositoryService
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -104,6 +106,18 @@ class BuildingBlockProcessLinkIntegrationTest @Autowired constructor(
 
         assertEquals(mapOf("zaken" to mappingId), result.pluginConfigurationMappings)
         assertEquals("bb", result.buildingBlockDefinitionId.key)
+    }
+
+    @Test
+    @Transactional
+    fun `should copy a process link to an existing building block version`() {
+        assertTrue(mapper.beforeCopy(copiedLink(buildingBlock.id)))
+    }
+
+    @Test
+    @Transactional
+    fun `should leave a process link to a missing building block version out of a copy`() {
+        assertFalse(mapper.beforeCopy(copiedLink(BuildingBlockDefinitionId.of("missing-bb", "1.0.0"))))
     }
 
     @Test
@@ -402,6 +416,15 @@ class BuildingBlockProcessLinkIntegrationTest @Autowired constructor(
             mapper.toNewProcessLink(dto, CaseDefinitionId("case", "1.0.0"))
         }
     }
+
+    private fun copiedLink(buildingBlockDefinitionId: BuildingBlockDefinitionId) = BuildingBlockProcessLink(
+        id = UUID.randomUUID(),
+        processDefinitionId = caseProcessDefinitionId,
+        activityId = "callActivity",
+        activityType = ActivityTypeWithEventName.CALL_ACTIVITY_START,
+        buildingBlockDefinitionId = buildingBlockDefinitionId,
+        pluginConfigurationMappings = emptyMap(),
+    )
 
     companion object {
         private const val CASE_PROCESS_KEY = "building-block-call-activity-main"

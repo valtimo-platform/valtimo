@@ -18,6 +18,7 @@ package com.ritense.buildingblock.service
 
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
+import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.ValtimoImportTypes.Companion.BUILDING_BLOCK_DEFINITION
@@ -30,7 +31,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
+import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 
@@ -40,13 +44,16 @@ class CaseDefinitionBuildingBlockLinkImporterTest(
 ) {
 
     private val objectMapper = jacksonObjectMapper()
+    private val buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository = mock {
+        on { findByIdForShare(any()) } doReturn mock()
+    }
     private lateinit var importer: CaseDefinitionBuildingBlockLinkImporter
 
     private val caseDefinitionId = CaseDefinitionId("my-case", "1.0.0")
 
     @BeforeEach
     fun setUp() {
-        importer = CaseDefinitionBuildingBlockLinkImporter(objectMapper, linkRepository)
+        importer = CaseDefinitionBuildingBlockLinkImporter(objectMapper, linkRepository, buildingBlockDefinitionRepository)
     }
 
     @Test

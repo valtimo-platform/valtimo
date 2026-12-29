@@ -27,7 +27,9 @@ import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkDeployD
 import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkExportResponseDto
 import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkResponseDto
 import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkUpdateRequestDto
+import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.buildingblock.repository.ProcessDefinitionBuildingBlockDefinitionRepository
+import com.ritense.buildingblock.repository.lockForNewReference
 import com.ritense.logging.withLoggingContext
 import com.ritense.plugin.domain.PluginConfigurationReferenceType
 import com.ritense.plugin.domain.PluginProcessLink
@@ -44,6 +46,7 @@ import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import java.util.UUID
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.model.bpmn.instance.CallActivity
 import org.operaton.bpm.model.bpmn.instance.Process
@@ -56,6 +59,7 @@ class BuildingBlockProcessLinkMapper(
     private val processLinkService: ProcessLinkService,
     private val processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
     private val repositoryService: RepositoryService,
+    private val buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
 ) : ProcessLinkMapper {
 
     override fun supportsProcessLinkType(processLinkType: String): Boolean {
@@ -155,6 +159,23 @@ class BuildingBlockProcessLinkMapper(
             inputMappings = inputMappings,
             outputMappings = outputMappings
         )
+    }
+
+    override fun beforeSave(processLink: ProcessLink) {
+        processLink as BuildingBlockProcessLink
+        buildingBlockDefinitionRepository.lockForNewReference(processLink.buildingBlockDefinitionId)
+    }
+
+    override fun beforeCopy(processLink: ProcessLink): Boolean {
+        processLink as BuildingBlockProcessLink
+        if (buildingBlockDefinitionRepository.findByIdForShare(processLink.buildingBlockDefinitionId) != null) {
+            return true
+        }
+        logger.warn {
+            "Not copying process link for activity '${processLink.activityId}' to process definition " +
+                "'${processLink.processDefinitionId}': building block ${processLink.buildingBlockDefinitionId} does not exist"
+        }
+        return false
     }
 
     override fun toUpdatedProcessLink(
@@ -348,5 +369,6 @@ class BuildingBlockProcessLinkMapper(
         )
 
         private const val DOC_TARGET_PREFIX = "doc:"
+        private val logger = KotlinLogging.logger {}
     }
 }

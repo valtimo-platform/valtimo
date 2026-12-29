@@ -72,6 +72,9 @@ class BuildingBlockManagementServiceTest {
     @Mock
     private lateinit var applicationEventPublisher: ApplicationEventPublisher
 
+    @Mock
+    private lateinit var buildingBlockDefinitionUsageFinder: BuildingBlockDefinitionUsageFinder
+
     @InjectMocks
     private lateinit var buildingBlockManagementService: BuildingBlockManagementService
 

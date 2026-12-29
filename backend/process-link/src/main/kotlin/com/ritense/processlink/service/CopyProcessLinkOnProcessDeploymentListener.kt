@@ -18,6 +18,7 @@ package com.ritense.processlink.service
 
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.processlink.domain.ProcessLinksCopiedEvent
+import com.ritense.processlink.mapper.ProcessLinkMapper
 import com.ritense.processlink.repository.ProcessLinkRepository
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
@@ -31,12 +32,15 @@ import org.operaton.bpm.model.bpmn.instance.FlowNode
 import org.operaton.bpm.model.xml.instance.ModelElementInstance
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
+import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
+@Transactional
 class CopyProcessLinkOnProcessDeploymentListener(
     private val processLinkRepository: ProcessLinkRepository,
     private val operatonRepositoryService: OperatonRepositoryService,
-    private val applicationEventPublisher: ApplicationEventPublisher
+    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val processLinkMappers: List<ProcessLinkMapper> = emptyList(),
 ) {
 
     @EventListener(ProcessDefinitionDeployedEvent::class)
@@ -65,8 +69,11 @@ class CopyProcessLinkOnProcessDeploymentListener(
                     logger.debug { "Copying process link from original process with id ${originalProcessDefinitionId} to newly deployed process with id ${event.processDefinitionId}. Activity: '${link.activityId}', type: '${link.processLinkType}'." }
                 }.map { link ->
                     link.copy(id = UUID.randomUUID(), processDefinitionId = event.processDefinitionId)
+                }.filter { link ->
+                    processLinkMappers.firstOrNull { it.supportsProcessLinkType(link.processLinkType) }
+                        ?.beforeCopy(link)
+                        ?: true
                 }
-
             processLinkRepository.saveAll(newLinks)
 
             applicationEventPublisher.publishEvent(
