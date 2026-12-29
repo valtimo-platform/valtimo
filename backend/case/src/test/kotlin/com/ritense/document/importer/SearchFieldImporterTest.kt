@@ -17,6 +17,7 @@
 package com.ritense.document.importer
 
 import tools.jackson.databind.ObjectMapper
+import com.ritense.dataprovider.service.DataProviderService
 import com.ritense.document.service.SearchFieldService
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.ValtimoImportTypes.Companion.DOCUMENT_DEFINITION
@@ -38,12 +39,13 @@ class SearchFieldImporterTest(
     @Mock private val resourceLoader: ResourceLoader,
     @Mock private val searchFieldService: SearchFieldService,
     @Mock private val objectMapper: ObjectMapper,
+    @Mock private val dataProviderService: DataProviderService,
 ) {
     private lateinit var importer: SearchFieldImporter
 
     @BeforeEach
     fun before() {
-        importer = spy(SearchFieldImporter(resourceLoader, searchFieldService, objectMapper))
+        importer = spy(SearchFieldImporter(resourceLoader, searchFieldService, objectMapper, dataProviderService))
     }
 
     @Test
