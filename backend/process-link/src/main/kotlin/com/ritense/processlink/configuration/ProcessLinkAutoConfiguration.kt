@@ -236,12 +236,14 @@ class ProcessLinkAutoConfiguration {
     fun copyProcessLinkOnProcessDeploymentListener(
         processLinkRepository: ProcessLinkRepository,
         operatonRepositoryService: OperatonRepositoryService,
-        applicationEventPublisher: ApplicationEventPublisher
+        applicationEventPublisher: ApplicationEventPublisher,
+        processLinkMappers: List<ProcessLinkMapper>,
     ): CopyProcessLinkOnProcessDeploymentListener {
         return CopyProcessLinkOnProcessDeploymentListener(
             processLinkRepository,
             operatonRepositoryService,
-            applicationEventPublisher
+            applicationEventPublisher,
+            processLinkMappers,
         )
     }
 

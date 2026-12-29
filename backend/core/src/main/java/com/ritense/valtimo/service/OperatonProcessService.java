@@ -128,6 +128,10 @@ public class OperatonProcessService {
     private static final String UNDEFINED_BUSINESS_KEY = "UNDEFINED_BUSINESS_KEY";
     private static final Logger logger = LoggerFactory.getLogger(OperatonProcessService.class);
 
+    public static String detachedVersionTag(BlueprintId blueprintId) {
+        return DETACHED_PROCESS_DEFINITION_PREFIX + blueprintId.getTagPrefix() + blueprintId;
+    }
+
     private final RuntimeService runtimeService;
     private final OperatonRuntimeService operatonRuntimeService;
     private final RepositoryService repositoryService;
@@ -664,7 +668,7 @@ public class OperatonProcessService {
                         superseded.getId(),
                         blueprintId
                     ));
-                    operatonProcessDefinitionRepository.setVersionTag(superseded.getId(), DETACHED_PROCESS_DEFINITION_PREFIX + blueprintId);
+                    operatonProcessDefinitionRepository.setVersionTag(superseded.getId(), detachedVersionTag(blueprintId));
                 }
             }
 

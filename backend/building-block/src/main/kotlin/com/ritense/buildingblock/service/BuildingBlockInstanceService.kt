@@ -20,10 +20,10 @@ import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthor
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.buildingblock.domain.instance.BuildingBlockInstance
-import com.ritense.buildingblock.exception.UnknownBuildingBlockDefinitionException
 import com.ritense.buildingblock.exception.UnknownBuildingBlockInstanceException
 import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.buildingblock.repository.BuildingBlockInstanceRepository
+import com.ritense.buildingblock.repository.lockForNewReference
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
 import com.ritense.document.domain.impl.request.NewDocumentRequest
@@ -56,8 +56,7 @@ class BuildingBlockInstanceService(
             newDocumentRequest.buildingBlockDefinitionKey(),
             newDocumentRequest.buildingBlockDefinitionVersionTag()
         )
-        val definition = buildingBlockDefinitionRepository.findByIdOrNull(definitionId)
-            ?: throw UnknownBuildingBlockDefinitionException(definitionId)
+        val definition = buildingBlockDefinitionRepository.lockForNewReference(definitionId)
 
         val createDocumentResult = documentService.createDocument(newDocumentRequest)
 

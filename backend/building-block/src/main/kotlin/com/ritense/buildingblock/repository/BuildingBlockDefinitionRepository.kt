@@ -21,8 +21,12 @@ import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import com.ritense.buildingblock.exception.UnknownBuildingBlockDefinitionException
+import jakarta.persistence.LockModeType
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
+import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 
 interface BuildingBlockDefinitionRepository :
     JpaRepository<BuildingBlockDefinition, BuildingBlockDefinitionId>,
@@ -36,4 +40,15 @@ interface BuildingBlockDefinitionRepository :
      */
     @Query("select definition.id from BuildingBlockDefinition definition")
     fun findAllIds(): List<BuildingBlockDefinitionId>
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select definition from BuildingBlockDefinition definition where definition.id = :id")
+    fun findByIdForUpdate(@Param("id") id: BuildingBlockDefinitionId): BuildingBlockDefinition?
+
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select definition from BuildingBlockDefinition definition where definition.id = :id")
+    fun findByIdForShare(@Param("id") id: BuildingBlockDefinitionId): BuildingBlockDefinition?
 }
+
+fun BuildingBlockDefinitionRepository.lockForNewReference(id: BuildingBlockDefinitionId): BuildingBlockDefinition =
+    findByIdForShare(id) ?: throw UnknownBuildingBlockDefinitionException(id)

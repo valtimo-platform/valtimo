@@ -71,9 +71,8 @@ class CaseDefinitionBuildingBlockLinkService(
             dto.buildingBlockDefinitionVersionTag
         )
 
-        if (!buildingBlockDefinitionRepository.existsById(buildingBlockDefinitionId)) {
-            throw NoSuchElementException("Building block definition not found: $buildingBlockDefinitionId")
-        }
+        buildingBlockDefinitionRepository.findByIdForShare(buildingBlockDefinitionId)
+            ?: throw NoSuchElementException("Building block definition not found: $buildingBlockDefinitionId")
 
         val link = CaseDefinitionBuildingBlockLink(
             caseDefinitionId = caseDefinitionId,
@@ -123,9 +122,8 @@ class CaseDefinitionBuildingBlockLinkService(
         targetId: BuildingBlockDefinitionId,
         dto: UpdateCaseDefinitionBuildingBlockLinkDto
     ): CaseDefinitionBuildingBlockLinkDto {
-        if (!buildingBlockDefinitionRepository.existsById(targetId)) {
-            throw NoSuchElementException("Building block definition not found: $targetId")
-        }
+        buildingBlockDefinitionRepository.findByIdForShare(targetId)
+            ?: throw NoSuchElementException("Building block definition not found: $targetId")
         if (findLink(caseDefinitionId, targetId) != null) {
             throw IllegalStateException(
                 "Case definition '$caseDefinitionId' is already linked to building block '$targetId'"

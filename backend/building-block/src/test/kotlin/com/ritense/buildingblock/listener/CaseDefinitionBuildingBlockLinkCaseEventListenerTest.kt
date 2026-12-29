@@ -18,6 +18,7 @@ package com.ritense.buildingblock.listener
 
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
 import com.ritense.buildingblock.processlink.domain.BuildingBlockInputMapping
+import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
@@ -26,6 +27,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -34,7 +36,10 @@ import org.mockito.kotlin.whenever
 class CaseDefinitionBuildingBlockLinkCaseEventListenerTest {
 
     private val linkRepository: CaseDefinitionBuildingBlockLinkRepository = mock()
-    private val listener = CaseDefinitionBuildingBlockLinkCaseEventListener(linkRepository)
+    private val buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository = mock {
+        on { findByIdForShare(any()) } doReturn mock()
+    }
+    private val listener = CaseDefinitionBuildingBlockLinkCaseEventListener(linkRepository, buildingBlockDefinitionRepository)
 
     private val sourceId = CaseDefinitionId("my-case", "1.0.0")
     private val newId = CaseDefinitionId("my-case", "1.0.1")

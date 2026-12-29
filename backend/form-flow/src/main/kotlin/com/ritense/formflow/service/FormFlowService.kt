@@ -191,7 +191,7 @@ class FormFlowService(
     /**
      * Skips the draft check, so a final building block can be emptied when the building block itself is deleted.
      */
-    fun deleteAllByBuildingBlockDefinitionIdUnchecked(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
+    internal fun deleteAllByBuildingBlockDefinitionIdUnchecked(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
         val definitions = formFlowDefinitionRepository.findAllByBlueprintId(
             BlueprintType.BUILDING_BLOCK, buildingBlockDefinitionId.key, buildingBlockDefinitionId.versionTag
         )

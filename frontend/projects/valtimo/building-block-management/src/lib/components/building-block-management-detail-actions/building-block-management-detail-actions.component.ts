@@ -93,6 +93,8 @@ export class BuildingBlockManagementDetailActionsComponent {
     'CASE_LINK',
     'STARTABLE_ITEM',
     'PROCESS_LINK',
+    'FORM_PROCESS_LINK',
+    'MIGRATION_PLAN',
     'INSTANCE',
   ];
   public readonly definition$ = this.buildingBlockManagementDetailService.buildingBlockDefinition$;
@@ -310,22 +312,41 @@ export class BuildingBlockManagementDetailActionsComponent {
   } {
     const translationKey = `buildingBlockManagement.delete.blocked.${reference.type}`;
 
-    if (reference.type !== 'PROCESS_LINK') {
-      return {type: reference.type, translationKey, params: reference};
+    switch (reference.type) {
+      case 'PROCESS_LINK':
+        return {
+          type: reference.type,
+          translationKey: reference.ownerType
+            ? `${translationKey}_${reference.ownerType}`
+            : translationKey,
+          params: {...reference, processName: this.processNameOf(reference)},
+        };
+      case 'FORM_PROCESS_LINK':
+        return {
+          type: reference.type,
+          translationKey,
+          params: {...reference, processName: this.processNameOf(reference)},
+        };
+      case 'MIGRATION_PLAN':
+        return {
+          type: reference.type,
+          translationKey: `${translationKey}_${reference.ownerType}`,
+          params: reference,
+        };
+      default:
+        return {type: reference.type, translationKey, params: reference};
     }
+  }
 
-    return {
-      type: reference.type,
-      translationKey: reference.ownerType
-        ? `${translationKey}_${reference.ownerType}`
-        : translationKey,
-      params: {
-        ...reference,
-        processName:
-          reference.processDefinitionName ||
-          reference.processDefinitionKey ||
-          reference.processDefinitionId,
-      },
-    };
+  private processNameOf(reference: {
+    processDefinitionId: string;
+    processDefinitionKey?: string;
+    processDefinitionName?: string;
+  }): string {
+    return (
+      reference.processDefinitionName ||
+      reference.processDefinitionKey ||
+      reference.processDefinitionId
+    );
   }
 }

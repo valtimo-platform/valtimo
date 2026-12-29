@@ -28,6 +28,7 @@ interface ProcessDefinitionCaseDefinitionRepository:
     JpaRepository<ProcessDefinitionCaseDefinition, ProcessDefinitionCaseDefinitionId> {
     fun findByIdCaseDefinitionId(caseDefinitionId: CaseDefinitionId): List<ProcessDefinitionCaseDefinition>
     fun findByIdProcessDefinitionId(processDefinitionId: ProcessDefinitionId): ProcessDefinitionCaseDefinition?
+    fun findAllByIdProcessDefinitionIdIdIn(processDefinitionIds: Collection<String>): List<ProcessDefinitionCaseDefinition>
     fun findAllByIdCaseDefinitionIdAndIdProcessDefinitionIdId(
         caseDefinitionId: CaseDefinitionId,
         processDefinitionId: String

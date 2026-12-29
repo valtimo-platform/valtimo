@@ -85,6 +85,7 @@ import com.ritense.case.web.rest.error.InvalidGroupListColumnExceptionMapper
 import com.ritense.case.web.rest.error.InvalidGroupListColumnSortExceptionMapper
 import com.ritense.case.web.rest.error.InvalidGroupSearchFieldExceptionMapper
 import com.ritense.case_.authorization.CaseDefinitionSpecificationFactory
+import com.ritense.case_.listener.BuildingBlockMigrationPreDeleteListener
 import com.ritense.case_.listener.CaseMigrationCaseEventListener
 import com.ritense.case_.repository.CaseDefinitionMigrationExecutionRepository
 import com.ritense.case_.repository.CaseDefinitionMigrationRepository
@@ -905,6 +906,12 @@ class CaseAutoConfiguration {
     fun caseMigrationCaseEventListener(
         caseMigrationService: CaseMigrationService,
     ) = CaseMigrationCaseEventListener(caseMigrationService)
+
+    @Bean
+    @ConditionalOnMissingBean(BuildingBlockMigrationPreDeleteListener::class)
+    fun buildingBlockMigrationPreDeleteListener(
+        caseMigrationService: CaseMigrationService,
+    ) = BuildingBlockMigrationPreDeleteListener(caseMigrationService)
 
     /** The runner, with the pool its runs execute on. The executor is deliberately not a bean: Spring Boot's `applicationTaskExecutor` is conditional on no `Executor` bean existing, so publishing one would withdraw it platform-wide. Pool size is how many different plans may run at once. */
     @Bean

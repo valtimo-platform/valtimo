@@ -68,7 +68,7 @@ class CaseDefinitionBuildingBlockLinkServiceTest {
                 newBuildingBlockDefinitionId
             )
         ).thenReturn(null)
-        whenever(buildingBlockDefinitionRepository.existsById(newBuildingBlockDefinitionId)).thenReturn(true)
+        whenever(buildingBlockDefinitionRepository.findByIdForShare(newBuildingBlockDefinitionId)).thenReturn(mock())
 
         val inputMappings = listOf(BuildingBlockInputMapping("doc:/income", "doc:/bb-income"))
         val result = service.updateLink(
@@ -145,7 +145,7 @@ class CaseDefinitionBuildingBlockLinkServiceTest {
                 oldBuildingBlockDefinitionId
             )
         ).thenReturn(existingLink())
-        whenever(buildingBlockDefinitionRepository.existsById(newBuildingBlockDefinitionId)).thenReturn(false)
+        whenever(buildingBlockDefinitionRepository.findByIdForShare(newBuildingBlockDefinitionId)).thenReturn(null)
 
         assertThatThrownBy {
             service.updateLink(
@@ -181,7 +181,7 @@ class CaseDefinitionBuildingBlockLinkServiceTest {
                 buildingBlockDefinitionId = newBuildingBlockDefinitionId
             )
         )
-        whenever(buildingBlockDefinitionRepository.existsById(newBuildingBlockDefinitionId)).thenReturn(true)
+        whenever(buildingBlockDefinitionRepository.findByIdForShare(newBuildingBlockDefinitionId)).thenReturn(mock())
 
         assertThatThrownBy {
             service.updateLink(
@@ -248,7 +248,7 @@ class CaseDefinitionBuildingBlockLinkServiceTest {
                 newBuildingBlockDefinitionId
             )
         ).thenReturn(null)
-        whenever(buildingBlockDefinitionRepository.existsById(newBuildingBlockDefinitionId)).thenReturn(true)
+        whenever(buildingBlockDefinitionRepository.findByIdForShare(newBuildingBlockDefinitionId)).thenReturn(mock())
     }
 
     private fun existingLink() = CaseDefinitionBuildingBlockLink(

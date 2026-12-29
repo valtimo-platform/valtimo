@@ -17,17 +17,25 @@
 package com.ritense.buildingblock.service
 
 import com.ritense.buildingblock.exception.BuildingBlockDefinitionReference
-import com.ritense.buildingblock.exception.BuildingBlockDefinitionReference.ProcessOwner
+import com.ritense.buildingblock.exception.BuildingBlockDefinitionReference.Owner
+import com.ritense.buildingblock.repository.AddBuildingBlockConfigurationRepository
 import com.ritense.buildingblock.repository.BuildingBlockInstanceRepository
 import com.ritense.buildingblock.repository.BuildingBlockProcessLinkRepository
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
 import com.ritense.buildingblock.repository.ProcessDefinitionBuildingBlockDefinitionRepository
+import com.ritense.buildingblock.repository.RemoveBuildingBlockConfigurationRepository
 import com.ritense.case.repository.StartableItemRepository
 import com.ritense.case.web.rest.dto.StartableItemType
-import com.ritense.processdocument.domain.ProcessDefinitionId
+import com.ritense.form.repository.FormDefinitionRepository
+import com.ritense.form.repository.FormProcessLinkRepository
 import com.ritense.processdocument.repository.ProcessDefinitionCaseDefinitionRepository
+import com.ritense.valtimo.contract.blueprint.BlueprintType
+import com.ritense.valtimo.contract.blueprint.migration.BlueprintMigrationId
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
+import com.ritense.valtimo.service.OperatonProcessService.DETACHED_PROCESS_DEFINITION_PREFIX
 import org.operaton.bpm.engine.RepositoryService
+import org.operaton.bpm.engine.RuntimeService
+import org.operaton.bpm.engine.repository.ProcessDefinition
 
 class BuildingBlockDefinitionUsageFinder(
     private val caseDefinitionBuildingBlockLinkRepository: CaseDefinitionBuildingBlockLinkRepository,
@@ -36,7 +44,13 @@ class BuildingBlockDefinitionUsageFinder(
     private val buildingBlockInstanceRepository: BuildingBlockInstanceRepository,
     private val processDefinitionCaseDefinitionRepository: ProcessDefinitionCaseDefinitionRepository,
     private val processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
+    private val formDefinitionRepository: FormDefinitionRepository,
+    private val formProcessLinkRepository: FormProcessLinkRepository,
+    private val addBuildingBlockConfigurationRepository: AddBuildingBlockConfigurationRepository,
+    private val removeBuildingBlockConfigurationRepository: RemoveBuildingBlockConfigurationRepository,
     private val repositoryService: RepositoryService,
+    private val runtimeService: RuntimeService,
+    private val detachedProcessDefinitionFinder: DetachedBuildingBlockProcessDefinitionFinder,
 ) {
     fun findReferences(id: BuildingBlockDefinitionId): List<BuildingBlockDefinitionReference> {
         val caseLinks = caseDefinitionBuildingBlockLinkRepository.findAllByBuildingBlockDefinitionId(id)
@@ -59,49 +73,127 @@ class BuildingBlockDefinitionUsageFinder(
                 )
             }
         val processLinks = findProcessLinkReferences(id)
+        val formProcessLinks = findFormProcessLinkReferences(id)
+        val migrationPlans = findMigrationPlanReferences(id)
         val instanceCount = buildingBlockInstanceRepository.countByDefinitionId(id)
         val instances = if (instanceCount > 0) listOf(BuildingBlockDefinitionReference.Instances(instanceCount)) else emptyList()
 
-        return caseLinks + startableItems + processLinks + instances
+        return caseLinks + startableItems + processLinks + formProcessLinks + migrationPlans + instances
     }
 
     private fun findProcessLinkReferences(id: BuildingBlockDefinitionId): List<BuildingBlockDefinitionReference.ProcessLink> {
         val processLinks = buildingBlockProcessLinkRepository.findAllByBuildingBlockDefinitionId(id)
         if (processLinks.isEmpty()) return emptyList()
 
-        val processDefinitionIds = processLinks.map { it.processDefinitionId }.distinct()
-        val processDefinitions = repositoryService.createProcessDefinitionQuery()
-            .processDefinitionIdIn(*processDefinitionIds.toTypedArray())
-            .list()
-            .associateBy { it.id }
-        val owners = processDefinitionIds.associateWith { findProcessOwner(it) }
+        val processDefinitions = findProcessDefinitions(processLinks.map { it.processDefinitionId })
+        val blockingLinks = processLinks.filter { link ->
+            processDefinitions[link.processDefinitionId]?.let { canStillCall(it) } ?: false
+        }
+        if (blockingLinks.isEmpty()) return emptyList()
 
-        return processLinks.map {
-            val processDefinition = processDefinitions[it.processDefinitionId]
+        val owners = findProcessOwners(blockingLinks.map { it.processDefinitionId }.distinct())
+        return blockingLinks.map {
+            val processDefinition = processDefinitions.getValue(it.processDefinitionId)
             BuildingBlockDefinitionReference.ProcessLink(
                 processDefinitionId = it.processDefinitionId,
                 activityId = it.activityId,
-                processDefinitionKey = processDefinition?.key,
-                processDefinitionName = processDefinition?.name,
+                processDefinitionKey = processDefinition.key,
+                processDefinitionName = processDefinition.name,
                 owner = owners[it.processDefinitionId],
             )
         }
     }
 
-    private fun findProcessOwner(processDefinitionId: String): ProcessOwner? {
-        processDefinitionCaseDefinitionRepository.findByIdProcessDefinitionId(ProcessDefinitionId.of(processDefinitionId))
-            ?.let {
-                val caseDefinitionId = it.id.caseDefinitionId
-                return ProcessOwner(ProcessOwner.Type.CASE_DEFINITION, caseDefinitionId.key, caseDefinitionId.versionTag.toString())
+    private fun canStillCall(processDefinition: ProcessDefinition): Boolean {
+        if (processDefinition.versionTag?.startsWith(DETACHED_PROCESS_DEFINITION_PREFIX) != true) return true
+        // Not .active(): a suspended instance reaches the call activity once it is resumed
+        return runtimeService.createProcessInstanceQuery().processDefinitionId(processDefinition.id).count() > 0
+    }
+
+    private fun findFormProcessLinkReferences(
+        id: BuildingBlockDefinitionId
+    ): List<BuildingBlockDefinitionReference.FormProcessLink> {
+        val forms = formDefinitionRepository.findAllByBlueprintId(BlueprintType.BUILDING_BLOCK, id.key, id.versionTag)
+            .associateBy { requireNotNull(it.id) }
+        if (forms.isEmpty()) return emptyList()
+        val formProcessLinks = formProcessLinkRepository.findByFormDefinitionIdIn(forms.keys)
+        if (formProcessLinks.isEmpty()) return emptyList()
+
+        val ownProcessDefinitionIds = processDefinitionBuildingBlockDefinitionRepository
+            .findAllByIdBuildingBlockDefinitionId(id)
+            .map { it.id.processDefinitionId.id }
+            .toSet()
+        val ownDetachedVersionTags = detachedProcessDefinitionFinder.ownVersionTags(id)
+        val processDefinitions = findProcessDefinitions(formProcessLinks.map { it.processDefinitionId })
+
+        return formProcessLinks
+            .filter { it.processDefinitionId !in ownProcessDefinitionIds }
+            .filter { processDefinitions[it.processDefinitionId]?.versionTag !in ownDetachedVersionTags }
+            .map {
+                val processDefinition = processDefinitions[it.processDefinitionId]
+                BuildingBlockDefinitionReference.FormProcessLink(
+                    formName = forms.getValue(it.formDefinitionId).name,
+                    processDefinitionId = it.processDefinitionId,
+                    activityId = it.activityId,
+                    processDefinitionKey = processDefinition?.key,
+                    processDefinitionName = processDefinition?.name,
+                )
             }
-        return processDefinitionBuildingBlockDefinitionRepository.findFirstByIdProcessDefinitionIdId(processDefinitionId)
-            ?.let {
+    }
+
+    private fun findMigrationPlanReferences(
+        id: BuildingBlockDefinitionId
+    ): List<BuildingBlockDefinitionReference.MigrationPlan> {
+        val versionTag = id.versionTag.toString()
+        val adding = addBuildingBlockConfigurationRepository.findAll()
+            .filter { plan -> plan.instructions.any { it.buildingBlockKey == id.key && it.buildingBlockVersionTag == versionTag } }
+            .map { it.id }
+        val removing = removeBuildingBlockConfigurationRepository.findAll()
+            .filter { plan -> plan.instructions.any { it.buildingBlockKey == id.key && it.buildingBlockVersionTag == versionTag } }
+            .map { it.id }
+
+        return (adding + removing)
+            .distinct()
+            .filterNot { it.blueprintType == BlueprintType.BUILDING_BLOCK && it.key == id.key && it.versionTag == id.versionTag }
+            .map { BuildingBlockDefinitionReference.MigrationPlan(ownerOf(it), it.migrationKey) }
+    }
+
+    private fun ownerOf(migrationId: BlueprintMigrationId) = Owner(
+        when (migrationId.blueprintType) {
+            BlueprintType.CASE -> Owner.Type.CASE_DEFINITION
+            BlueprintType.BUILDING_BLOCK -> Owner.Type.BUILDING_BLOCK
+        },
+        migrationId.key,
+        migrationId.versionTag.toString(),
+    )
+
+    private fun findProcessDefinitions(processDefinitionIds: Collection<String>): Map<String, ProcessDefinition> =
+        repositoryService.createProcessDefinitionQuery()
+            .processDefinitionIdIn(*processDefinitionIds.distinct().toTypedArray())
+            .list()
+            .associateBy { it.id }
+
+    private fun findProcessOwners(processDefinitionIds: Collection<String>): Map<String, Owner> {
+        val buildingBlockOwners = processDefinitionBuildingBlockDefinitionRepository
+            .findAllByIdProcessDefinitionIdIdIn(processDefinitionIds)
+            .associate {
                 val buildingBlockDefinitionId = it.id.buildingBlockDefinitionId
-                ProcessOwner(
-                    ProcessOwner.Type.BUILDING_BLOCK,
+                it.id.processDefinitionId.id to Owner(
+                    Owner.Type.BUILDING_BLOCK,
                     buildingBlockDefinitionId.key,
                     buildingBlockDefinitionId.versionTag.toString()
                 )
             }
+        val caseOwners = processDefinitionCaseDefinitionRepository
+            .findAllByIdProcessDefinitionIdIdIn(processDefinitionIds)
+            .associate {
+                val caseDefinitionId = it.id.caseDefinitionId
+                it.id.processDefinitionId.id to Owner(
+                    Owner.Type.CASE_DEFINITION,
+                    caseDefinitionId.key,
+                    caseDefinitionId.versionTag.toString()
+                )
+            }
+        return buildingBlockOwners + caseOwners
     }
 }

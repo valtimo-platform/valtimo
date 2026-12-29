@@ -94,7 +94,7 @@ class BuildingBlockDecisionService(
         }
     }
 
-    fun deleteAllFor(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
+    internal fun deleteAllFor(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
         logger.info { "Deleting all decision definitions for building block $buildingBlockDefinitionId" }
 
         getDecisionDefinitions(buildingBlockDefinitionId).map { it.deploymentId }.distinct().forEach { deploymentId ->

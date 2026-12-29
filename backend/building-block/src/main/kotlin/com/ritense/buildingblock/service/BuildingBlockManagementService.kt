@@ -273,9 +273,7 @@ class BuildingBlockManagementService(
         buildingBlockDefinitionChecker.assertCanUpdateGlobalConfiguration()
 
         val id = BuildingBlockDefinitionId.of(key, versionTag)
-        if (!buildingBlockDefinitionRepository.existsById(id)) {
-            throw UnknownBuildingBlockDefinitionException(id)
-        }
+        buildingBlockDefinitionRepository.findByIdForUpdate(id) ?: throw UnknownBuildingBlockDefinitionException(id)
 
         val references = buildingBlockDefinitionUsageFinder.findReferences(id)
         if (references.isNotEmpty()) {

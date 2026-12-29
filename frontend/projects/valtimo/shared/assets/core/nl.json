@@ -4993,7 +4993,10 @@
         "PROCESS_LINK": "Proceskoppeling in proces '{{processName}}', activiteit '{{activityId}}'",
         "PROCESS_LINK_CASE_DEFINITION": "Proceskoppeling in proces '{{processName}}' van dossierdefinitie '{{ownerKey}}' (versie {{ownerVersionTag}}), activiteit '{{activityId}}'",
         "PROCESS_LINK_BUILDING_BLOCK": "Proceskoppeling in proces '{{processName}}' van bouwblok '{{ownerKey}}' (versie {{ownerVersionTag}}), activiteit '{{activityId}}'",
-        "INSTANCE": "Lopende instanties: {{count}}"
+        "FORM_PROCESS_LINK": "Formulier '{{formName}}' in proces '{{processName}}', activiteit '{{activityId}}'",
+        "MIGRATION_PLAN_CASE_DEFINITION": "Migratieplan '{{migrationKey}}' van dossierdefinitie '{{ownerKey}}' (versie {{ownerVersionTag}})",
+        "MIGRATION_PLAN_BUILDING_BLOCK": "Migratieplan '{{migrationKey}}' van bouwblok '{{ownerKey}}' (versie {{ownerVersionTag}})",
+        "INSTANCE": "Instanties: {{count}}"
       }
     }
   },

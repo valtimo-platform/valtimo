@@ -131,6 +131,7 @@ class ProcessLinkService(
                 )
             }
 
+            mapper.beforeSave(newProcessLink)
             processLinkRepository.save(newProcessLink).also {
                 applicationEventPublisher.publishEvent(
                     ProcessLinkCreatedEvent(createRequest.processLinkType, it.processDefinitionId, isDeferringRecheck())
@@ -157,6 +158,7 @@ class ProcessLinkService(
                 // Hibernate does not allow 2 different objects with the same identifier in the session, so do delete + insert instead
                 processLinkRepository.delete(processLinkToUpdate)
             }
+            mapper.beforeSave(processLinkUpdated)
             processLinkRepository.save(processLinkUpdated).also {
                 applicationEventPublisher.publishEvent(
                     ProcessLinkUpdatedEvent(updateRequest.processLinkType, it.processDefinitionId, isDeferringRecheck())

@@ -17,7 +17,9 @@
 package com.ritense.buildingblock.listener
 
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
+import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.buildingblock.repository.CaseDefinitionBuildingBlockLinkRepository
+import com.ritense.buildingblock.repository.lockForNewReference
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.event.CaseDefinitionCreatedEvent
 import com.ritense.valtimo.contract.event.CaseDefinitionPreDeleteEvent
@@ -29,13 +31,15 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 @SkipComponentScan
 class CaseDefinitionBuildingBlockLinkCaseEventListener(
-    private val linkRepository: CaseDefinitionBuildingBlockLinkRepository
+    private val linkRepository: CaseDefinitionBuildingBlockLinkRepository,
+    private val buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
 ) {
 
     @EventListener(CaseDefinitionCreatedEvent::class)
     fun handleCaseDefinitionCreatedEvent(event: CaseDefinitionCreatedEvent) {
         if (event.duplicate) {
             linkRepository.findAllByCaseDefinitionId(event.basedOnCaseDefinitionId!!).forEach { link ->
+                buildingBlockDefinitionRepository.lockForNewReference(link.buildingBlockDefinitionId)
                 linkRepository.save(
                     CaseDefinitionBuildingBlockLink(
                         caseDefinitionId = event.caseDefinitionId,

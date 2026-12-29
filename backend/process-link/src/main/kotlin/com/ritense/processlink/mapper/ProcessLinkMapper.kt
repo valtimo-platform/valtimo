@@ -125,6 +125,9 @@ interface ProcessLinkMapper {
      *   value means "leave dangling", e.g. because the admin chose not to map it during import)
      */
     fun applyPluginConfigurationMappings(node: ObjectNode, mappings: Map<UUID, UUID?>) { /* no-op default */ }
+
+    /** Called in the saving transaction before [processLink] is stored: on create, on update and when copied to a newly deployed process definition. */
+    fun beforeSave(processLink: ProcessLink) { /* no-op default */ }
 }
 
 /**

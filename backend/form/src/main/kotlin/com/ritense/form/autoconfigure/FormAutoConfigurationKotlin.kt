@@ -281,7 +281,8 @@ class FormAutoConfigurationKotlin {
     @ConditionalOnMissingBean(FormBuildingBlockEventListener::class)
     fun formBuildingBlockEventListener(
         formDefinitionRepository: FormDefinitionRepository,
-    ) = FormBuildingBlockEventListener(formDefinitionRepository)
+        formDefinitionUsageGuard: FormDefinitionUsageGuard,
+    ) = FormBuildingBlockEventListener(formDefinitionRepository, formDefinitionUsageGuard)
 
     @Bean
     @ConditionalOnMissingBean(FormIoWidgetDataProvider::class)

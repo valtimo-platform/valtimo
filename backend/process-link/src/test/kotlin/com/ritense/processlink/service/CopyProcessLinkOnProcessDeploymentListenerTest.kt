@@ -19,6 +19,7 @@ package com.ritense.processlink.service
 import com.ritense.processlink.domain.ActivityTypeWithEventName
 import com.ritense.processlink.domain.ProcessLink
 import com.ritense.processlink.domain.TestProcessLink
+import com.ritense.processlink.mapper.ProcessLinkMapper
 import com.ritense.processlink.repository.ProcessLinkRepository
 import com.ritense.valtimo.event.ProcessDefinitionDeployedEvent
 import com.ritense.valtimo.operaton.domain.OperatonDeploymentSource
@@ -27,8 +28,11 @@ import com.ritense.valtimo.operaton.service.OperatonRepositoryService
 import com.ritense.valtimo.service.OperatonProcessService.DETACHED_PROCESS_DEFINITION_PREFIX
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
@@ -92,6 +96,30 @@ class CopyProcessLinkOnProcessDeploymentListenerTest {
         listener.copyProcessLinks(event)
 
         assertEquals(1, savedLinks().size)
+    }
+
+    @Test
+    fun `should copy process links when the previous version was detached by the same building block definition`() {
+        val event = deploymentEvent(
+            versionTag = "BB:bijstand-uitvoeren:1.0.0",
+            previousVersionTag = DETACHED_PROCESS_DEFINITION_PREFIX + "BB:bijstand-uitvoeren:1.0.0"
+        )
+
+        listener.copyProcessLinks(event)
+
+        assertEquals(1, savedLinks().size)
+    }
+
+    @Test
+    fun `should NOT copy process links from a version detached before detached tags named the blueprint type`() {
+        val event = deploymentEvent(
+            versionTag = "BB:bijstand-uitvoeren:1.0.0",
+            previousVersionTag = DETACHED_PROCESS_DEFINITION_PREFIX + "bijstand-uitvoeren:1.0.0"
+        )
+
+        listener.copyProcessLinks(event)
+
+        assertNothingCopied()
     }
 
     @Test
@@ -241,6 +269,44 @@ class CopyProcessLinkOnProcessDeploymentListenerTest {
         listener.copyProcessLinks(event)
 
         assertNothingCopied()
+    }
+
+    @Test
+    fun `should let the mapper of each copied process link act before it is saved`() {
+        val mapper = mapperForTestLinks()
+        val listenerWithMapper = CopyProcessLinkOnProcessDeploymentListener(
+            processLinkRepository,
+            operatonRepositoryService,
+            applicationEventPublisher,
+            listOf(mapper)
+        )
+        val event = deploymentEvent(versionTag = "CD:autodeploy:1.0.1", previousVersionTag = "CD:autodeploy:1.0.0")
+
+        listenerWithMapper.copyProcessLinks(event)
+
+        val copied = savedLinks().single()
+        verify(mapper).beforeSave(copied)
+    }
+
+    @Test
+    fun `should save no copies when the mapper refuses a copied process link`() {
+        val mapper = mapperForTestLinks()
+        doThrow(IllegalStateException("referenced definition is gone")).whenever(mapper).beforeSave(any())
+        val listenerWithMapper = CopyProcessLinkOnProcessDeploymentListener(
+            processLinkRepository,
+            operatonRepositoryService,
+            applicationEventPublisher,
+            listOf(mapper)
+        )
+        val event = deploymentEvent(versionTag = "CD:autodeploy:1.0.1", previousVersionTag = "CD:autodeploy:1.0.0")
+
+        assertThrows<IllegalStateException> { listenerWithMapper.copyProcessLinks(event) }
+
+        assertNothingCopied()
+    }
+
+    private fun mapperForTestLinks(): ProcessLinkMapper = mock {
+        on { supportsProcessLinkType(TestProcessLink.PROCESS_LINK_TYPE_TEST) } doReturn true
     }
 
     private fun assertNothingCopied() {

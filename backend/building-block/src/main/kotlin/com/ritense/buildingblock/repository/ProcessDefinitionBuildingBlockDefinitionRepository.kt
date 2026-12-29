@@ -36,5 +36,5 @@ interface ProcessDefinitionBuildingBlockDefinitionRepository :
         main: Boolean
     ): ProcessDefinitionBuildingBlockDefinition?
     fun existsByIdProcessDefinitionIdId(processDefinitionIdId: String): Boolean
-    fun findFirstByIdProcessDefinitionIdId(processDefinitionIdId: String): ProcessDefinitionBuildingBlockDefinition?
+    fun findAllByIdProcessDefinitionIdIdIn(processDefinitionIds: Collection<String>): List<ProcessDefinitionBuildingBlockDefinition>
 }

@@ -114,6 +114,64 @@ describe('BuildingBlockManagementDetailActionsComponent', () => {
     expect(unowned.params).toEqual(jasmine.objectContaining({processName: 'caller:1:abc'}));
   });
 
+  it('describes form process links and migration plans of both owner types from a 409', () => {
+    const references = [
+      {type: 'INSTANCE', count: 1},
+      {
+        type: 'MIGRATION_PLAN',
+        ownerType: 'BUILDING_BLOCK',
+        ownerKey: 'outer-block',
+        ownerVersionTag: '2.0.0',
+        migrationKey: 'add-nested',
+      },
+      {
+        type: 'FORM_PROCESS_LINK',
+        formName: 'intake-form',
+        processDefinitionId: 'intake:1:abc',
+        processDefinitionKey: 'intake',
+        activityId: 'userTask',
+      },
+      {
+        type: 'MIGRATION_PLAN',
+        ownerType: 'CASE_DEFINITION',
+        ownerKey: 'bb-case',
+        ownerVersionTag: '1.0.0',
+        migrationKey: 'to-new-block',
+      },
+    ];
+    deleteDefinition.and.returnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: {buildingBlockDefinitionId: 'case-review:1.0.0', references},
+          })
+      )
+    );
+
+    component.onDeleteConfirm();
+
+    const [formProcessLink, buildingBlockPlan, casePlan, instances] =
+      component.$blockedReferenceLines();
+    expect(formProcessLink.translationKey).toBe(
+      'buildingBlockManagement.delete.blocked.FORM_PROCESS_LINK'
+    );
+    expect(formProcessLink.params).toEqual(
+      jasmine.objectContaining({formName: 'intake-form', processName: 'intake'})
+    );
+    expect(buildingBlockPlan.translationKey).toBe(
+      'buildingBlockManagement.delete.blocked.MIGRATION_PLAN_BUILDING_BLOCK'
+    );
+    expect(casePlan.translationKey).toBe(
+      'buildingBlockManagement.delete.blocked.MIGRATION_PLAN_CASE_DEFINITION'
+    );
+    expect(casePlan.params).toEqual(
+      jasmine.objectContaining({migrationKey: 'to-new-block', ownerKey: 'bb-case'})
+    );
+    expect(instances.translationKey).toBe('buildingBlockManagement.delete.blocked.INSTANCE');
+    expect(showNotification).not.toHaveBeenCalled();
+  });
+
   it('neither navigates nor shows references on other errors', () => {
     deleteDefinition.and.returnValue(throwError(() => new HttpErrorResponse({status: 500})));
 

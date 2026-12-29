@@ -27,7 +27,9 @@ import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkDeployD
 import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkExportResponseDto
 import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkResponseDto
 import com.ritense.buildingblock.processlink.dto.BuildingBlockProcessLinkUpdateRequestDto
+import com.ritense.buildingblock.repository.BuildingBlockDefinitionRepository
 import com.ritense.buildingblock.repository.ProcessDefinitionBuildingBlockDefinitionRepository
+import com.ritense.buildingblock.repository.lockForNewReference
 import com.ritense.logging.withLoggingContext
 import com.ritense.plugin.domain.PluginConfigurationReferenceType
 import com.ritense.plugin.domain.PluginProcessLink
@@ -56,6 +58,7 @@ class BuildingBlockProcessLinkMapper(
     private val processLinkService: ProcessLinkService,
     private val processDefinitionBuildingBlockDefinitionRepository: ProcessDefinitionBuildingBlockDefinitionRepository,
     private val repositoryService: RepositoryService,
+    private val buildingBlockDefinitionRepository: BuildingBlockDefinitionRepository,
 ) : ProcessLinkMapper {
 
     override fun supportsProcessLinkType(processLinkType: String): Boolean {
@@ -155,6 +158,11 @@ class BuildingBlockProcessLinkMapper(
             inputMappings = inputMappings,
             outputMappings = outputMappings
         )
+    }
+
+    override fun beforeSave(processLink: ProcessLink) {
+        processLink as BuildingBlockProcessLink
+        buildingBlockDefinitionRepository.lockForNewReference(processLink.buildingBlockDefinitionId)
     }
 
     override fun toUpdatedProcessLink(

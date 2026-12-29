@@ -525,7 +525,7 @@ class BuildingBlockDefinitionProcessDefinitionService(
     }
 
     @Transactional
-    fun deleteAllFor(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
+    internal fun deleteAllFor(buildingBlockDefinitionId: BuildingBlockDefinitionId) {
         deleteProcessDefinitionLinks(
             processDefinitionBuildingBlockDefinitionRepository.findAllByIdBuildingBlockDefinitionId(buildingBlockDefinitionId)
         )

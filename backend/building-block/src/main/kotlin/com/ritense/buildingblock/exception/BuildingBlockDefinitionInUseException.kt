@@ -48,6 +48,8 @@ sealed interface BuildingBlockDefinitionReference {
         CASE_LINK,
         STARTABLE_ITEM,
         PROCESS_LINK,
+        FORM_PROCESS_LINK,
+        MIGRATION_PLAN,
         INSTANCE,
     }
 
@@ -86,17 +88,13 @@ sealed interface BuildingBlockDefinitionReference {
         val activityId: String,
         val processDefinitionKey: String? = null,
         val processDefinitionName: String? = null,
-        val owner: ProcessOwner? = null,
+        val owner: Owner? = null,
     ) : BuildingBlockDefinitionReference {
         override val type = Type.PROCESS_LINK
 
         override fun describe(): String {
             val process = processDefinitionName ?: processDefinitionKey ?: processDefinitionId
-            val ownedBy = when (owner?.type) {
-                ProcessOwner.Type.CASE_DEFINITION -> " of case definition '${owner.key}' version ${owner.versionTag}"
-                ProcessOwner.Type.BUILDING_BLOCK -> " of building block '${owner.key}' version ${owner.versionTag}"
-                null -> ""
-            }
+            val ownedBy = owner?.let { " of ${it.describe()}" } ?: ""
             return "process link in process '$process'$ownedBy (activity '$activityId')"
         }
 
@@ -105,16 +103,12 @@ sealed interface BuildingBlockDefinitionReference {
             put("processDefinitionId", processDefinitionId)
             processDefinitionKey?.let { put("processDefinitionKey", it) }
             processDefinitionName?.let { put("processDefinitionName", it) }
-            owner?.let {
-                put("ownerType", it.type.name)
-                put("ownerKey", it.key)
-                put("ownerVersionTag", it.versionTag)
-            }
+            owner?.let { putAll(it.toMap()) }
             put("activityId", activityId)
         }
     }
 
-    data class ProcessOwner(
+    data class Owner(
         val type: Type,
         val key: String,
         val versionTag: String,
@@ -123,6 +117,52 @@ sealed interface BuildingBlockDefinitionReference {
             CASE_DEFINITION,
             BUILDING_BLOCK,
         }
+
+        fun describe() = when (type) {
+            Type.CASE_DEFINITION -> "case definition '$key' version $versionTag"
+            Type.BUILDING_BLOCK -> "building block '$key' version $versionTag"
+        }
+
+        fun toMap() = mapOf(
+            "ownerType" to type.name,
+            "ownerKey" to key,
+            "ownerVersionTag" to versionTag,
+        )
+    }
+
+    data class FormProcessLink(
+        val formName: String,
+        val processDefinitionId: String,
+        val activityId: String,
+        val processDefinitionKey: String? = null,
+        val processDefinitionName: String? = null,
+    ) : BuildingBlockDefinitionReference {
+        override val type = Type.FORM_PROCESS_LINK
+
+        override fun describe(): String {
+            val process = processDefinitionName ?: processDefinitionKey ?: processDefinitionId
+            return "form '$formName' in process '$process' (activity '$activityId')"
+        }
+
+        override fun toMap() = buildMap<String, Any> {
+            put("type", type.name)
+            put("formName", formName)
+            put("processDefinitionId", processDefinitionId)
+            processDefinitionKey?.let { put("processDefinitionKey", it) }
+            processDefinitionName?.let { put("processDefinitionName", it) }
+            put("activityId", activityId)
+        }
+    }
+
+    data class MigrationPlan(
+        val owner: Owner,
+        val migrationKey: String,
+    ) : BuildingBlockDefinitionReference {
+        override val type = Type.MIGRATION_PLAN
+
+        override fun describe() = "migration plan '$migrationKey' of ${owner.describe()}"
+
+        override fun toMap() = mapOf("type" to type.name) + owner.toMap() + mapOf("migrationKey" to migrationKey)
     }
 
     data class Instances(

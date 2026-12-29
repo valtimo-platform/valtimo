@@ -20,7 +20,9 @@ import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.formflow.service.FormFlowService
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent
+import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent.Companion.CONTENT_ORDER
 import org.springframework.context.event.EventListener
+import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -31,6 +33,7 @@ class FormFlowBuildingBlockEventListener(
     private val service: FormFlowService,
 ) {
 
+    @Order(CONTENT_ORDER)
     @RunWithoutAuthorization
     @EventListener(BuildingBlockDefinitionPreDeleteEvent::class)
     fun handleBuildingBlockDefinitionPreDeleteEvent(event: BuildingBlockDefinitionPreDeleteEvent) {

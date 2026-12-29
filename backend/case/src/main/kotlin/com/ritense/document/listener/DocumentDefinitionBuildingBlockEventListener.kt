@@ -21,8 +21,8 @@ import com.ritense.document.repository.impl.JsonSchemaDocumentDefinitionReposito
 import com.ritense.document.repository.impl.specification.JsonSchemaDocumentDefinitionSpecificationHelper.Companion.byIdBlueprintId
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent
+import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent.Companion.DOCUMENT_DEFINITION_ORDER
 import org.springframework.context.event.EventListener
-import org.springframework.core.Ordered.LOWEST_PRECEDENCE
 import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -34,7 +34,7 @@ class DocumentDefinitionBuildingBlockEventListener(
     private val repository: JsonSchemaDocumentDefinitionRepository,
 ) {
 
-    @Order(LOWEST_PRECEDENCE)
+    @Order(DOCUMENT_DEFINITION_ORDER)
     @RunWithoutAuthorization
     @EventListener(BuildingBlockDefinitionPreDeleteEvent::class)
     fun handleBuildingBlockDefinitionPreDeleteEvent(event: BuildingBlockDefinitionPreDeleteEvent) {

@@ -18,10 +18,13 @@ package com.ritense.form.listener
 
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.form.repository.FormDefinitionRepository
+import com.ritense.form.service.FormDefinitionUsageGuard
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.blueprint.BlueprintType
 import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent
+import com.ritense.valtimo.contract.event.BuildingBlockDefinitionPreDeleteEvent.Companion.CONTENT_ORDER
 import org.springframework.context.event.EventListener
+import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -30,12 +33,18 @@ import org.springframework.transaction.annotation.Transactional
 @SkipComponentScan
 class FormBuildingBlockEventListener(
     private val formDefinitionRepository: FormDefinitionRepository,
+    private val formDefinitionUsageGuard: FormDefinitionUsageGuard,
 ) {
 
+    @Order(CONTENT_ORDER)
     @RunWithoutAuthorization
     @EventListener(BuildingBlockDefinitionPreDeleteEvent::class)
     fun handleBuildingBlockDefinitionPreDeleteEvent(event: BuildingBlockDefinitionPreDeleteEvent) {
         val id = event.buildingBlockDefinitionId
+        formDefinitionRepository.findAllByBlueprintId(BlueprintType.BUILDING_BLOCK, id.key, id.versionTag)
+            .mapNotNull { it.id }
+            .sorted()
+            .forEach { formDefinitionUsageGuard.lockAndAssertNotInUse(it) }
         formDefinitionRepository.deleteAllByBlueprintId(BlueprintType.BUILDING_BLOCK, id.key, id.versionTag)
     }
 }
