@@ -1,0 +1,7 @@
+{
+    "key": "gbm-bouwsteen-a",
+    "name": "Bouwsteen A",
+    "description": "Proces A uit geneste-bouwsteen-migratie 1.0.0. Roept bouwsteen B aan.",
+    "versionTag": "1.0.0",
+    "final": false
+}
