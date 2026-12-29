@@ -93,6 +93,10 @@ interface ValtimoConfigFeatureToggles {
   enableSuppressDocumentError?: boolean;
   enableIkoType?: boolean;
   showAllCaseDefinitionsInMenu?: boolean;
+  /**
+   * @deprecated Each user now turns automatic task list refresh on or off in the task list. Only
+   * read to give users without their own setting a first value. Will be removed in Valtimo 14.
+   */
   enableManualTaskListRefresh?: boolean;
   menuCollapsedByDefault?: boolean;
   enableOpenSearch?: boolean;

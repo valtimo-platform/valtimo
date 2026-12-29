@@ -16,16 +16,17 @@
 
 package com.ritense.inbox
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import io.cloudevents.core.builder.CloudEventBuilder
 import io.cloudevents.core.provider.EventFormatProvider
-import io.cloudevents.jackson.JsonFormat
+import io.cloudevents.jackson3.JsonFormat
 import java.net.URI
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.text.Charsets.UTF_8
 
 class TestEventHandler(
-    val receivedEvents: MutableList<ValtimoEvent> = mutableListOf(),
+    val receivedEvents: MutableList<ValtimoEvent> = CopyOnWriteArrayList(),
     var sendEvent: String = "",
 ) : ValtimoEventHandler {
 

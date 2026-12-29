@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.event
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.formflow.domain.instance.FormFlowInstance
 import com.ritense.formflow.domain.instance.FormFlowStepInstance
 import com.ritense.formflow.service.FormFlowService

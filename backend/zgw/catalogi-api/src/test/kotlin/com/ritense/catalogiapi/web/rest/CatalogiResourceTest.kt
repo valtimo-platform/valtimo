@@ -17,6 +17,8 @@
 package com.ritense.catalogiapi.web.rest
 
 import com.ritense.case.service.CaseDefinitionService
+import tools.jackson.databind.cfg.DateTimeFeature
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.case_.domain.definition.CaseDefinition
 import com.ritense.case_.service.ActiveCaseDefinitionService
 import com.ritense.catalogiapi.BaseTest
@@ -38,10 +40,9 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.SerializationFeature
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
@@ -74,15 +75,14 @@ internal class CatalogiResourceTest : BaseTest() {
         catalogiResource =
             CatalogiResource(catalogiService, activeCaseDefinitionService, caseDefinitionService, documentService)
 
-        // Match the production Jackson configuration (Spring Boot disables WRITE_DATES_AS_TIMESTAMPS),
-        // so LocalDate is serialized as an ISO string instead of a timestamp array.
-        val objectMapper = ObjectMapper()
-            .registerModule(JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+        // ISO date strings, as in production
+        val objectMapper = JsonMapper.builder()
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .build()
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(catalogiResource)
-            .setMessageConverters(MappingJackson2HttpMessageConverter(objectMapper))
+            .setMessageConverters(JacksonHttp.converter(objectMapper))
             .build()
     }
 

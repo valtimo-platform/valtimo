@@ -16,7 +16,7 @@
 
 package com.ritense.zaakdetails.documentobjectenapisync
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.DocumentContent
 import com.ritense.document.domain.DocumentDefinition

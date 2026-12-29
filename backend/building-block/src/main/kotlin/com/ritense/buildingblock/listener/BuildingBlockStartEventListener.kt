@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.listener
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.buildingblock.domain.CaseDefinitionBuildingBlockLink
 import com.ritense.buildingblock.service.BuildingBlockInstanceService
 import com.ritense.buildingblock.service.CaseDefinitionBuildingBlockLinkService

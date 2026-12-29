@@ -16,7 +16,8 @@
 
 package com.ritense.document.opensearch.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import com.ritense.document.opensearch.OpenSearchProperties
 import com.ritense.document.opensearch.domain.OpenSearchReindexRun
 import com.ritense.document.opensearch.domain.ReindexRunStatus
@@ -43,7 +44,7 @@ import java.util.UUID
 class OpenSearchReindexRunServiceTest {
 
     private val repository: OpenSearchReindexRunRepository = mock()
-    private val objectMapper: ObjectMapper = ObjectMapper().findAndRegisterModules()
+    private val objectMapper: ObjectMapper = JsonMapper.builder().findAndAddModules().build()
     private val properties = OpenSearchProperties()
     private val entityManager: EntityManager = mock()
     private lateinit var service: OpenSearchReindexRunService
@@ -122,7 +123,7 @@ class OpenSearchReindexRunServiceTest {
         val run = OpenSearchReindexRun(id = runId, pageSize = 100)
         whenever(repository.findById(runId)).thenReturn(Optional.of(run))
 
-        service.complete(runId, 42L)
+        service.complete(runId, 42L, 0L)
         assertThat(run.status).isEqualTo(ReindexRunStatus.COMPLETED)
         assertThat(run.finishedOn).isNotNull()
         assertThat(run.totalCount).isEqualTo(42L)
@@ -133,6 +134,18 @@ class OpenSearchReindexRunServiceTest {
 
         service.stop(runId)
         assertThat(run.status).isEqualTo(ReindexRunStatus.STOPPED)
+    }
+
+    @Test
+    fun `complete with skipped documents sets COMPLETED_WITH_ERRORS`() {
+        val runId = UUID.randomUUID()
+        val run = OpenSearchReindexRun(id = runId, pageSize = 100)
+        whenever(repository.findById(runId)).thenReturn(Optional.of(run))
+
+        service.complete(runId, 42L, 3L)
+
+        assertThat(run.status).isEqualTo(ReindexRunStatus.COMPLETED_WITH_ERRORS)
+        assertThat(run.finishedOn).isNotNull()
     }
 
     @Test

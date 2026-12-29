@@ -18,7 +18,7 @@ package com.ritense.document.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.ritense.BaseTest;
 import com.ritense.document.domain.event.DocumentFieldChangedEvent;
 import com.ritense.document.domain.impl.JsonDocumentContent;

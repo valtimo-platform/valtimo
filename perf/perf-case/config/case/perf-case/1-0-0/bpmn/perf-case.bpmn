@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    id="Definitions_perf_case" targetNamespace="http://bpmn.io/schema/bpmn">
+    <bpmn:process id="perf-case" name="Perf case" isExecutable="true" camunda:versionTag="CD:perf-case:1.0.0">
+        <bpmn:startEvent id="start" name="Start">
+            <bpmn:outgoing>flow-start-status</bpmn:outgoing>
+        </bpmn:startEvent>
+        <bpmn:sequenceFlow id="flow-start-status" sourceRef="start" targetRef="set-status" />
+
+        <bpmn:serviceTask id="set-status" name="Set status" camunda:expression="${documentDelegateService.setInternalStatus(execution, documentDelegateService.findValueByJsonPointerOrDefault('/seed/status', execution, 'nieuw'))}">
+            <bpmn:incoming>flow-start-status</bpmn:incoming>
+            <bpmn:outgoing>flow-status-tag-gateway</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:sequenceFlow id="flow-status-tag-gateway" sourceRef="set-status" targetRef="has-tag" />
+
+        <bpmn:exclusiveGateway id="has-tag" default="flow-no-tag">
+            <bpmn:incoming>flow-status-tag-gateway</bpmn:incoming>
+            <bpmn:outgoing>flow-tag</bpmn:outgoing>
+            <bpmn:outgoing>flow-no-tag</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:sequenceFlow id="flow-tag" sourceRef="has-tag" targetRef="add-tag">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${documentDelegateService.findValueByJsonPointerOrDefault('/seed/tag', execution, '') != ''}</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow-no-tag" sourceRef="has-tag" targetRef="tag-join" />
+        <bpmn:serviceTask id="add-tag" name="Add tag" camunda:expression="${documentDelegateService.addCaseTag(execution, documentDelegateService.findValueByJsonPointer('/seed/tag', execution))}">
+            <bpmn:incoming>flow-tag</bpmn:incoming>
+            <bpmn:outgoing>flow-tag-join</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:sequenceFlow id="flow-tag-join" sourceRef="add-tag" targetRef="tag-join" />
+        <bpmn:exclusiveGateway id="tag-join">
+            <bpmn:incoming>flow-no-tag</bpmn:incoming>
+            <bpmn:incoming>flow-tag-join</bpmn:incoming>
+            <bpmn:outgoing>flow-tag-script</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:sequenceFlow id="flow-tag-script" sourceRef="tag-join" targetRef="score" />
+
+        <bpmn:scriptTask id="score" name="Score" scriptFormat="javascript" camunda:resultVariable="perfScore">
+            <bpmn:incoming>flow-tag-script</bpmn:incoming>
+            <bpmn:outgoing>flow-script-assignee-gateway</bpmn:outgoing>
+            <bpmn:script>var total = 0; for (var i = 0; i &lt; 100; i++) { total += i; } total;</bpmn:script>
+        </bpmn:scriptTask>
+        <bpmn:sequenceFlow id="flow-script-assignee-gateway" sourceRef="score" targetRef="has-assignee" />
+
+        <bpmn:exclusiveGateway id="has-assignee" default="flow-no-assignee">
+            <bpmn:incoming>flow-script-assignee-gateway</bpmn:incoming>
+            <bpmn:outgoing>flow-assignee</bpmn:outgoing>
+            <bpmn:outgoing>flow-no-assignee</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:sequenceFlow id="flow-assignee" sourceRef="has-assignee" targetRef="set-assignee">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${documentDelegateService.findValueByJsonPointerOrDefault('/seed/assignee', execution, '') != ''}</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow-no-assignee" sourceRef="has-assignee" targetRef="assignee-join" />
+        <bpmn:serviceTask id="set-assignee" name="Set assignee" camunda:expression="${documentDelegateService.setAssignee(execution, documentDelegateService.findValueByJsonPointer('/seed/assignee', execution))}">
+            <bpmn:incoming>flow-assignee</bpmn:incoming>
+            <bpmn:outgoing>flow-assignee-join</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:sequenceFlow id="flow-assignee-join" sourceRef="set-assignee" targetRef="assignee-join" />
+        <bpmn:exclusiveGateway id="assignee-join">
+            <bpmn:incoming>flow-no-assignee</bpmn:incoming>
+            <bpmn:incoming>flow-assignee-join</bpmn:incoming>
+            <bpmn:outgoing>flow-assignee-task-gateway</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:sequenceFlow id="flow-assignee-task-gateway" sourceRef="assignee-join" targetRef="has-task" />
+
+        <bpmn:exclusiveGateway id="has-task" default="flow-no-task">
+            <bpmn:incoming>flow-assignee-task-gateway</bpmn:incoming>
+            <bpmn:outgoing>flow-task</bpmn:outgoing>
+            <bpmn:outgoing>flow-no-task</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:sequenceFlow id="flow-task" sourceRef="has-task" targetRef="perf-review">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${documentDelegateService.findValueByJsonPointerOrDefault('/seed/withTask', execution, false) == true}</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow-no-task" sourceRef="has-task" targetRef="end" />
+        <bpmn:userTask id="perf-review" name="Beoordelen" camunda:candidateGroups="ROLE_USER">
+            <bpmn:incoming>flow-task</bpmn:incoming>
+            <bpmn:outgoing>flow-review-end</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:sequenceFlow id="flow-review-end" sourceRef="perf-review" targetRef="end" />
+
+        <bpmn:endEvent id="end">
+            <bpmn:incoming>flow-no-task</bpmn:incoming>
+            <bpmn:incoming>flow-review-end</bpmn:incoming>
+        </bpmn:endEvent>
+    </bpmn:process>
+</bpmn:definitions>

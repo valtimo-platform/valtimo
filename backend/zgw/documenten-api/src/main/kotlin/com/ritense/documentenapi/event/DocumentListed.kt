@@ -1,6 +1,6 @@
 package com.ritense.documentenapi.event
 
-import com.fasterxml.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ArrayNode
 import com.ritense.outbox.domain.BaseEvent
 
 class DocumentListed (informatieObjecten: ArrayNode) : BaseEvent(

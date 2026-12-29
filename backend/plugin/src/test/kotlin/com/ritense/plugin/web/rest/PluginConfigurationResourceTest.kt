@@ -16,7 +16,7 @@
 
 package com.ritense.plugin.web.rest
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.domain.PluginDefinition
@@ -24,6 +24,7 @@ import com.ritense.plugin.service.PluginService
 import com.ritense.plugin.web.rest.converter.StringToActivityTypeConverter
 import com.ritense.plugin.web.rest.request.CreatePluginConfigurationDto
 import com.ritense.plugin.web.rest.request.UpdatePluginConfigurationDto
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.hamcrest.Matchers.hasSize
 import org.junit.jupiter.api.BeforeEach
@@ -63,6 +64,7 @@ internal class PluginConfigurationResourceTest {
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(pluginConfigurationResource)
+            .setMessageConverters(*JacksonHttp.serverConverters())
             .setConversionService(formattingConversionService)
             .build()
     }

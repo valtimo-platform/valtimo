@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.web.sse
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.valtimo.web.sse.service.SseSubscriptionService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach

@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -57,7 +57,7 @@ class BuildingBlockFormFlowDefinitionExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(buildingBlockDefinitionId.key, formattedVersionTag, definition.id.key),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(FormFlowDefinition.fromEntity(definition))
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(FormFlowDefinition.fromEntity(definition))
             ),
             relatedFormRequests
         )

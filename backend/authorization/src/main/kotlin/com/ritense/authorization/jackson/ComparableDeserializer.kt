@@ -15,9 +15,9 @@
  */
 package com.ritense.authorization.jackson
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
 
 class ComparableDeserializer : StdDeserializer<Comparable<*>>(Comparable::class.java) {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Comparable<*> {

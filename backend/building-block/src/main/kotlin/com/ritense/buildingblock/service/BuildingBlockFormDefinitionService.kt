@@ -19,6 +19,7 @@ package com.ritense.buildingblock.service
 import com.ritense.form.domain.FormDefinitionBlueprintId
 import com.ritense.form.domain.FormIoFormDefinition
 import com.ritense.form.repository.FormDefinitionRepository
+import com.ritense.form.service.FormDefinitionUsageGuard
 import com.ritense.form.web.rest.dto.FormOption
 import com.ritense.logging.withLoggingContext
 import com.ritense.valtimo.contract.blueprint.BlueprintType
@@ -36,6 +37,7 @@ import java.util.UUID
 class BuildingBlockFormDefinitionService(
     private val formDefinitionRepository: FormDefinitionRepository,
     private val definitionChecker: BuildingBlockDefinitionChecker,
+    private val formDefinitionUsageGuard: FormDefinitionUsageGuard,
 ) {
 
     fun getFormOptions(
@@ -173,7 +175,8 @@ class BuildingBlockFormDefinitionService(
                     "$sourceBuildingBlockDefinitionId to $targetBuildingBlockDefinitionId"
             }
             formDefinitionRepository.save(newForm)
-            mapping[oldForm.id] = newForm.id
+            mapping[requireNotNull(oldForm.id) { "Form definition ${oldForm.name} has no id" }] =
+                requireNotNull(newForm.id) { "Copied form definition ${newForm.name} has no id" }
         }
         return mapping
     }
@@ -188,6 +191,8 @@ class BuildingBlockFormDefinitionService(
 
             val form = getFormDefinitionById(buildingBlockDefinitionId, formDefinitionId)
                 .orElseThrow { IllegalArgumentException("Form definition not found: $formDefinitionId") }
+
+            formDefinitionUsageGuard.lockAndAssertNotInUse(requireNotNull(form.id) { "Form definition ${form.name} has no id" })
 
             logger.info { "Deleting form definition '${form.name}' for building block $buildingBlockDefinitionId" }
             formDefinitionRepository.delete(form)

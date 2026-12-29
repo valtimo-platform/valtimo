@@ -18,11 +18,11 @@ package com.ritense.processdocument;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.node.IntNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.node.IntNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import com.ritense.valtimo.contract.json.JsonPointerHelper;
@@ -47,7 +47,7 @@ public class JsonTest {
     @Test
     public void shouldAddNodeWithValue() {
         ObjectNode rootNode = JsonNodeFactory.instance.objectNode();
-        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/request/customer/0/firstName"), new TextNode("John"));
+        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/request/customer/0/firstName"), new StringNode("John"));
 
         assertThat(rootNode.get("request").get("customer").get(0).get("firstName").textValue()).isEqualTo("John");
     }
@@ -55,12 +55,12 @@ public class JsonTest {
     @Test
     public void shouldAddNodeWithValues() {
         ObjectNode rootNode = JsonNodeFactory.instance.objectNode();
-        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/root/array/0/name"), new TextNode("John"));
+        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/root/array/0/name"), new StringNode("John"));
         JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/root/array/0/age"), new IntNode(17));
         JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/root/array/4"), new IntNode(12));
         JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/root/object/num"), new IntNode(81));
-        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/root/object/str"), new TextNode("text"));
-        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/descr"), new TextNode("description"));
+        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/root/object/str"), new StringNode("text"));
+        JsonPointerHelper.appendJsonPointerTo(rootNode, JsonPointer.compile("/descr"), new StringNode("description"));
 
         assertThat(rootNode.get("root").get("array").get(0).get("name").textValue()).isEqualTo("John");
         assertThat(rootNode.get("root").get("array").get(0).get("age").intValue()).isEqualTo(17);

@@ -16,7 +16,7 @@
 
 package com.ritense.document.opensearch.service
 
-import com.fasterxml.jackson.core.type.TypeReference
+import tools.jackson.core.type.TypeReference
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.permission.ConditionContainer
 import com.ritense.authorization.permission.Permission
@@ -315,7 +315,7 @@ class DocumentSearchSortParityIntTest : BaseOpenSearchIntegrationTest() {
         setDates(created.id().id, globalIndex)
         val jpaDoc = documentRepository.findById(created.id()).orElseThrow()
         val osContent = objectMapper.convertValue(jpaDoc.content().asJson(), object : TypeReference<Map<String, Any?>>() {})
-        openSearchRepository.save(converter.toOsDocument(jpaDoc).copy(content = osContent))
+        indexOsDocument(converter.toOsDocument(jpaDoc).copy(content = osContent))
     }
 
     private fun setDates(documentId: UUID, globalIndex: Int) {

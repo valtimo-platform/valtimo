@@ -16,7 +16,7 @@
 
 package com.ritense.form.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -47,7 +47,7 @@ class GlobalFormDefinitionExporter(
         return ExportResult(
             ExportFile(
                 PATH.format(formDefinition.name),
-                objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(formDefinition.formDefinition)
+                objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(formDefinition.formDefinition)
             )
         )
     }

@@ -16,7 +16,8 @@
 
 package com.ritense.formflow
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.jsontype.NamedType
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.formflow.domain.definition.FormFlowDefinition
 import com.ritense.formflow.domain.definition.FormFlowDefinitionId
 import com.ritense.formflow.domain.definition.configuration.step.FormStepTypeProperties
@@ -27,8 +28,9 @@ abstract class BaseTest {
     fun readFileAsString(fileName: String): String = this::class.java.getResource(fileName)!!.readText(Charsets.UTF_8)
 
     fun getFormFlowDefinition(formFlowKey: String, formFlowJson: String): FormFlowDefinition {
-        val mapper = MapperSingleton.get().copy()
-        mapper.registerSubtypes(NamedType(FormStepTypeProperties::class.java, "form"))
+        val mapper = MapperSingleton.get().rebuildWith {
+            registerSubtypes(NamedType(FormStepTypeProperties::class.java, "form"))
+        }
         val config = mapper.readValue(formFlowJson, com.ritense.formflow.domain.definition.configuration.FormFlowDefinition::class.java)
         return config.toDefinition(FormFlowDefinitionId.newId(formFlowKey, CaseDefinitionId("profile", "1.0.0")))
     }

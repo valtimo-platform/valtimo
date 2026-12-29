@@ -16,7 +16,8 @@
 
 package com.ritense.buildingblock.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.case_.service.migration.CaseMigrationService
 import com.ritense.case_.service.migration.MigrationExecutionStatusDto
@@ -148,7 +149,7 @@ class BuildingBlockMigrationManagementResource(
             val running = migrationSuggestionService.runningOwnerOf(owner, target, source)
             migrationSuggestionService.suggestBuildingBlockEntry(owner, nested, running)
         }
-        suggestion.set<JsonNode>("owner", migrationSuggestionService.describeEntryOwner(owner))
+        suggestion.set("owner", migrationSuggestionService.describeEntryOwner(owner))
         return ResponseEntity.ok(suggestion)
     }
 
@@ -217,7 +218,7 @@ class BuildingBlockMigrationManagementResource(
         @RequestBody plan: JsonNode,
     ): ResponseEntity<List<MigrationPlanManagementDto>> {
         val blueprintId = BuildingBlockDefinitionId(key, versionTag)
-        // As on the case save path: a malformed plan is refused with IllegalArgumentException by the validators and by the importer, and it is the caller's plan that is wrong.
+        // As on the case save path: the validators and the importer refuse a malformed plan, and it is the caller's plan that is wrong.
         val problems = asBadRequestOnInvalidPlan { migrationSuggestionService.findPlanProblems(blueprintId, plan) }
         if (problems.isNotEmpty()) {
             throw ResponseStatusException(
@@ -260,11 +261,13 @@ class BuildingBlockMigrationManagementResource(
         return ResponseEntity.ok(caseMigrationService.getStatus(migrationId))
     }
 
-    /** Run [block], answering 400 rather than 500 when it is the plan that is wrong — the validators and the importer both refuse a bad plan with `require`, which Spring would otherwise render as a server fault. */
+    /** Run [block], answering 400 rather than 500 when it is the plan that is wrong — the validators and the importer both refuse a bad plan with `require` or fail to read a malformed section with a [JacksonException], which Spring would otherwise render as a server fault. */
     private fun <T> asBadRequestOnInvalidPlan(block: () -> T): T =
         try {
             block()
         } catch (e: IllegalArgumentException) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, e.message, e)
+        } catch (e: JacksonException) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, e.message, e)
         }
 

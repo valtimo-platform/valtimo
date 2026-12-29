@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.annotation.JsonDeserialize
 import com.ritense.valtimo.jackson.ZonedLocalDateTimeDeserializer
 import java.time.LocalDateTime
 

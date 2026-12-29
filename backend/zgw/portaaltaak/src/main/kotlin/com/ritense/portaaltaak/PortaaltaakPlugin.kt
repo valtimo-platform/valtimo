@@ -16,9 +16,9 @@
 
 package com.ritense.portaaltaak
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.module.kotlin.convertValue
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.module.kotlin.convertValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.patch.JsonPatchService
 import com.ritense.logging.withLoggingContext
@@ -278,7 +278,7 @@ class PortaaltaakPlugin(
         documentId: String
     ): Map<String, Any> {
         val sendDataValuesResolvedMap = valueResolverService.resolveValues(
-            delegateTask.processInstanceId,
+            requireNotNull(delegateTask.processInstanceId) { "Task ${delegateTask.id} has no process instance id" },
             delegateTask,
             sendData.map { it.value }
         )

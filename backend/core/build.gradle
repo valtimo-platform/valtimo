@@ -51,16 +51,14 @@ dependencies {
     api "org.springframework.data:spring-data-commons"
 
     implementation "org.springframework.boot:spring-boot-starter"
-    implementation "org.springframework.boot:spring-boot-starter-web"
+    implementation "org.springframework.boot:spring-boot-starter-webmvc"
+    implementation "org.springframework.boot:spring-boot-security-oauth2-client"
     implementation "org.springframework.boot:spring-boot-starter-actuator"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springframework.boot:spring-boot-starter-validation"
 
-    implementation "com.fasterxml.jackson.module:jackson-module-blackbird"
-    implementation "com.fasterxml.jackson.module:jackson-module-parameter-names"
-    implementation "com.fasterxml.jackson.module:jackson-module-jaxb-annotations"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "tools.jackson.module:jackson-module-blackbird"
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
     implementation "org.jetbrains.kotlin:kotlin-reflect"
@@ -95,27 +93,22 @@ dependencies {
     implementation "org.springframework:spring-aspects"
 
     // Jackson
-    implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "tools.jackson.core:jackson-databind"
     implementation "com.fasterxml.jackson.core:jackson-annotations"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-json-org"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-hppc"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-hibernate6"
-    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-xml"
-    implementation "com.fasterxml.jackson.module:jackson-module-blackbird"
-    implementation "com.fasterxml.jackson.module:jackson-module-parameter-names"
+    implementation "tools.jackson.datatype:jackson-datatype-hibernate7"
+    implementation "tools.jackson.module:jackson-module-blackbird"
 
     // MyBatis (for operaton and our custom queries)
     implementation "org.mybatis.spring.boot:mybatis-spring-boot-starter:${mybatisSpringBootStarterVersion}"
 
-    implementation "org.apache.commons:commons-lang3:${commonsLangVersion}"
+    implementation "org.apache.commons:commons-lang3"
 
     // Removed since JDK 9, explicitly need it to go through XML
-    implementation "jakarta.xml.bind:jakarta.xml.bind-api:${jaxbApiVersion}"
+    implementation "jakarta.xml.bind:jakarta.xml.bind-api"
 
     // Hibernate
-    implementation "org.hibernate.orm:hibernate-core:${hibernateCoreVersion}"
-    implementation "org.hibernate.orm:hibernate-envers:${hibernateCoreVersion}"
+    implementation "org.hibernate.orm:hibernate-core"
+    implementation "org.hibernate.orm:hibernate-envers"
 
     // Shedlock
     api "net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}"
@@ -125,7 +118,7 @@ dependencies {
         exclude(module: 'tools')
     }
 
-    implementation "org.liquibase:liquibase-core:${liquibaseVersion}"
+    implementation "org.liquibase:liquibase-core"
 
     implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
     implementation "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
@@ -142,8 +135,8 @@ dependencies {
     testImplementation "org.apache.groovy:groovy-all:${groovyVersion}"
 
     // BouncyCastle for X.509 certificate generation in vulnerability tests
-    testImplementation "org.bouncycastle:bcprov-jdk18on:1.84"
-    testImplementation "org.bouncycastle:bcpkix-jdk18on:1.84"
+    testImplementation "org.bouncycastle:bcprov-jdk18on:${bouncycastleVersion}"
+    testImplementation "org.bouncycastle:bcpkix-jdk18on:${bouncycastleVersion}"
 
     configurations.all {
         exclude group: 'org.graalvm.truffle', module: 'truffle-enterprise'

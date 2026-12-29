@@ -16,7 +16,7 @@
 
 package com.ritense.document.other
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
 import com.ritense.document.service.impl.JsonSchemaDocumentService

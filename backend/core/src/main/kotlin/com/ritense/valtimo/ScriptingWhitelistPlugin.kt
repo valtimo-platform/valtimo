@@ -38,7 +38,15 @@ class ScriptingWhitelistPlugin(
         processEngineConfiguration.setEnableScriptEngineLoadExternalResources(false)
         val resolver = AllowedClassesScriptEngineResolver(ScriptEngineManager(), allowedScriptingClasses, polyglotEngine)
         processEngineConfiguration.setScriptEngineResolver(resolver)
-        ScriptSandboxSelfCheck.run(resolver.getScriptEngine("javascript", true))
+        SandboxedScriptingEngines.installBeforeInit(processEngineConfiguration)
+        ScriptSandboxSelfCheck.run(
+            requireNotNull(resolver.getScriptEngine("javascript", true)) { "No javascript script engine available" }
+        )
+    }
+
+    override fun postInit(processEngineConfiguration: ProcessEngineConfigurationImpl?) {
+        requireNotNull(processEngineConfiguration) { "No process engine configuration found. Failed to complete sandboxed script bindings." }
+        SandboxedScriptingEngines.completeAfterInit(processEngineConfiguration)
     }
 
     companion object {

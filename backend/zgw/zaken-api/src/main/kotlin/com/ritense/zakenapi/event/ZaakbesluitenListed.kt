@@ -16,7 +16,7 @@
 
 package com.ritense.zakenapi.event
 
-import com.fasterxml.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ArrayNode
 import com.ritense.outbox.domain.BaseEvent
 
 class ZaakbesluitenListed (zaakbesluiten: ArrayNode) : BaseEvent(

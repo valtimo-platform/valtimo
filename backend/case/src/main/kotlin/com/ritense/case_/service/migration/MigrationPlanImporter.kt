@@ -16,10 +16,10 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.exc.UnrecognizedPropertyException
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.case_.domain.migration.CaseDefinitionMigration
 import com.ritense.case_.repository.CaseDefinitionMigrationRepository
 import com.ritense.importer.ImportRequest
@@ -118,7 +118,7 @@ class MigrationPlanImporter(
         try {
             deployer.deploy(migrationId, component)
         } catch (e: Exception) {
-            // convertValue wraps it, so the unknown property is somewhere down the cause chain rather than thrown as itself.
+            // A deployer may wrap it, so look down the cause chain as well.
             val unknown = generateSequence<Throwable>(e) { it.cause }
                 .filterIsInstance<UnrecognizedPropertyException>()
                 .firstOrNull()
@@ -135,14 +135,14 @@ class MigrationPlanImporter(
     /** A misspelled component section is silently dropped rather than deployed, so `dataMigraton` loses every patch under it and the plan still saves. The plan DTO cannot catch this itself: it has to ignore unknown keys, because the component sections are exactly that to it. */
     private fun rejectUnknownPlanKeys(objectNode: ObjectNode) {
         val allowed = PLAN_LEVEL_KEYS + componentDeployers.map { it.componentKey() }
-        val unknown = objectNode.fieldNames().asSequence().filterNot { it in allowed }.toList()
+        val unknown = objectNode.propertyNames().asSequence().filterNot { it in allowed }.toList()
         require(unknown.isEmpty()) {
             "Migration plan has ${if (unknown.size == 1) "an unknown property" else "unknown properties"} " +
                 unknown.joinToString { "'$it'" } + ". Known properties are " +
                 allowed.sorted().joinToString { "'$it'" } + "."
         }
         val unknownSource = objectNode.get("source")?.takeIf { it.isObject }
-            ?.fieldNames()?.asSequence()?.filterNot { it in SOURCE_KEYS }?.toList().orEmpty()
+            ?.propertyNames()?.asSequence()?.filterNot { it in SOURCE_KEYS }?.toList().orEmpty()
         require(unknownSource.isEmpty()) {
             "Migration plan has ${if (unknownSource.size == 1) "an unknown property" else "unknown properties"} " +
                 unknownSource.joinToString { "'$it'" } + " in 'source'. Known properties there are " +

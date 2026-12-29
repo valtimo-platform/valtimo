@@ -16,8 +16,8 @@
 
 package com.ritense.processdocument.service
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.JsonDocumentContent
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinition
@@ -36,6 +36,7 @@ import com.ritense.search.service.SearchFieldV2Service
 import com.ritense.search.web.rest.dto.SearchFieldV2Dto
 import com.ritense.valtimo.contract.Constants
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants
+import com.ritense.valtimo.contract.authentication.model.ValtimoUserBuilder
 import com.ritense.valtimo.service.OperatonTaskService
 import com.ritense.valtimo.task.domain.TaskTeam
 import com.ritense.valtimo.task.repository.TaskTeamRepository
@@ -44,8 +45,13 @@ import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.whenever
+import org.operaton.bpm.engine.TaskService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.security.test.context.support.WithMockUser
@@ -76,6 +82,9 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     @Autowired
     lateinit var entityManager: EntityManager
 
+    @Autowired
+    lateinit var engineTaskService: TaskService
+
     private var definition: JsonSchemaDocumentDefinition? = null
 
     private var originalDocument: CreateDocumentResult? = null
@@ -89,8 +98,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             val result: CreateDocumentResult = documentService.createDocument(
                 NewDocumentRequest(
                     definition!!.id().name(),
-                    definition!!.id.caseDefinitionId().key,
-                    definition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content.asJson()
                 )
             )
@@ -103,8 +112,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             val result: CreateDocumentResult = documentService.createDocument(
                 NewDocumentRequest(
                     definition!!.id().name(),
-                    definition!!.id.caseDefinitionId().key,
-                    definition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content2.asJson()
                 )
             )
@@ -187,7 +196,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByStreet() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "street"
@@ -201,7 +210,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByStreet() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "street"
@@ -212,7 +221,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByCaseDefinitionName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "caseCreatedBy"
@@ -226,7 +235,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByCaseDefinitionName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "caseCreatedBy"
@@ -237,7 +246,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByTaskName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "taskName"
@@ -251,7 +260,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByTaskName() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "taskName"
@@ -262,7 +271,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldFindTaskByHouseNumberRange() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "number"
@@ -277,7 +286,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun shouldNotFindTaskByHouseNumberRange() {
         val filter = SearchWithConfigRequest.SearchWithConfigFilter()
         filter.key = "number"
@@ -289,7 +298,7 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     @WithMockUser(username = "user@ritense.com", authorities = [AuthoritiesConstants.USER, "ROLE_HOUSE_OWNER"])
     fun shouldNotFindInaccessibleTasks() {
         val museumDefinition = definition("museum")
@@ -299,8 +308,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             val result: CreateDocumentResult = documentService.createDocument(
                 NewDocumentRequest(
                     museumDefinition!!.id().name(),
-                    museumDefinition!!.id.caseDefinitionId().key,
-                    museumDefinition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(museumDefinition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(museumDefinition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content.asJson()
                 )
             )
@@ -525,6 +534,40 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
     }
 
     @Test
+    fun shouldSortTasksByDateFieldIncludingTimeWithinSameDay() {
+        searchFieldV2Service.create(
+            SearchFieldV2Dto(
+                id = UUID.randomUUID(),
+                ownerId = definition!!.id!!.name(),
+                ownerType = SEARCH_FIELD_OWNER_TYPE,
+                key = "inspectionDateTime",
+                title = "Inspection date time",
+                path = "doc:inspectionDateTime",
+                order = 6,
+                dataType = DataType.DATE,
+                fieldType = FieldType.SINGLE,
+                matchType = SearchFieldMatchType.EXACT,
+                dropdownDataProvider = null
+            )
+        )
+
+        val docId1 = createDocumentWithProcess("{\"street\": \"A\", \"inspectionDateTime\": \"2024-01-01T23:00:00\"}")
+        val docId2 = createDocumentWithProcess("{\"street\": \"B\", \"inspectionDateTime\": \"2024-01-01T08:30:00\"}")
+        val docId3 = createDocumentWithProcess("{\"street\": \"C\", \"inspectionDateTime\": \"2024-01-01T15:45:00\"}")
+
+        val result = runWithoutAuthorization {
+            caseTaskListSearchService.search(
+                "house",
+                AdvancedSearchRequest(),
+                PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "doc:inspectionDateTime"))
+            )
+        }
+
+        val docIds = result.content.map { it.documentInstanceId }
+        assertThat(docIds).containsSubsequence(docId2, docId3, docId1)
+    }
+
+    @Test
     fun shouldSortTasksByDateFieldChronologicallyDesc() {
         searchFieldV2Service.create(
             SearchFieldV2Dto(
@@ -667,8 +710,8 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
             documentService.createDocument(
                 NewDocumentRequest(
                     definition!!.id().name(),
-                    definition!!.id.caseDefinitionId().key,
-                    definition!!.id.caseDefinitionId().versionTag.version,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().key,
+                    requireNotNull(definition!!.id) { "id returned null" }.caseDefinitionId().versionTag.version,
                     content.asJson()
                 )
             )
@@ -716,6 +759,69 @@ class CaseTaskListSearchServiceIntTest : BaseIntegrationTest() {
                 )
             )
         }
+    }
+
+    @Test
+    fun `should find task by assignee full name`() {
+        assignTaskToJamesVance()
+        whenever(userManagementService.queryUsers(eq("James Vance"), any())).thenReturn(
+            PageImpl(listOf(ValtimoUserBuilder().username("jvance").firstName("James").lastName("Vance").build()))
+        )
+
+        val searchResult = searchTasks(assigneeFilter("James Vance"))
+
+        assertThat(searchResult).hasSize(1)
+        assertThat(searchResult!!.content[0].name).isEqualTo("Akkoord op lening?")
+    }
+
+    @Test
+    fun `should still find task by assignee username`() {
+        assignTaskToJamesVance()
+        whenever(userManagementService.queryUsers(any(), any())).thenReturn(PageImpl(emptyList()))
+
+        val searchResult = searchTasks(assigneeFilter("jvance"))
+
+        assertThat(searchResult).hasSize(1)
+        assertThat(searchResult!!.content[0].name).isEqualTo("Akkoord op lening?")
+    }
+
+    @Test
+    fun `should find task by assignee username when user lookup fails`() {
+        assignTaskToJamesVance()
+        whenever(userManagementService.queryUsers(any(), any())).thenThrow(IllegalStateException("Keycloak unavailable"))
+
+        val searchResult = searchTasks(assigneeFilter("jvance"))
+
+        assertThat(searchResult).hasSize(1)
+        assertThat(searchResult!!.content[0].name).isEqualTo("Akkoord op lening?")
+    }
+
+    private fun assignTaskToJamesVance() {
+        val task = engineTaskService.createTaskQuery()
+            .processInstanceBusinessKey(originalDocument!!.resultingDocument().orElseThrow().id().toString())
+            .singleResult()!!
+        engineTaskService.setAssignee(task.id, "jvance")
+
+        searchFieldV2Service.create(
+            SearchFieldV2Dto(
+                id = UUID.randomUUID(),
+                ownerId = definition!!.id!!.name(),
+                ownerType = SEARCH_FIELD_OWNER_TYPE,
+                key = "assignee",
+                title = "Assignee",
+                path = "task:assignee",
+                order = 1,
+                dataType = DataType.TEXT,
+                fieldType = FieldType.TEXT_CONTAINS,
+                matchType = SearchFieldMatchType.LIKE,
+                dropdownDataProvider = null
+            )
+        )
+    }
+
+    private fun assigneeFilter(value: String) = SearchWithConfigRequest.SearchWithConfigFilter().apply {
+        key = "assignee"
+        setValues(listOf(value))
     }
 
     private fun searchTasks(

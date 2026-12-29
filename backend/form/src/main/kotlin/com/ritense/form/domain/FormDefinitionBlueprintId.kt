@@ -17,7 +17,7 @@
 package com.ritense.form.domain
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import com.ritense.valtimo.contract.blueprint.BlueprintOwner
 import com.ritense.valtimo.contract.blueprint.BlueprintOwnerHelper
 import com.ritense.valtimo.contract.blueprint.BlueprintType

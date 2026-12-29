@@ -32,7 +32,7 @@ import static com.ritense.valtimo.operaton.repository.OperatonProcessDefinitionS
 import static com.ritense.valtimo.operaton.repository.OperatonProcessDefinitionSpecificationHelper.byNotLinkedToCaseDefinition;
 import static com.ritense.valtimo.operaton.repository.OperatonProcessDefinitionSpecificationHelper.byVersionTag;
 
-import com.fasterxml.jackson.core.JsonPointer;
+import tools.jackson.core.JsonPointer;
 import com.ritense.authorization.Action;
 import com.ritense.authorization.AuthorizationContext;
 import com.ritense.authorization.AuthorizationService;
@@ -274,6 +274,16 @@ public class OperatonProcessService {
         final BlueprintId blueprintId,
         Map<String, Object> variables
     ) {
+        return startProcessInstance(findProcessDefinitionToStart(processDefinitionKey, blueprintId), businessKey, variables);
+    }
+
+    /**
+     * Resolves the process definition that {@link #startProcess(String, String, BlueprintId, Map)} starts.
+     */
+    public OperatonProcessDefinition findProcessDefinitionToStart(
+        String processDefinitionKey,
+        @Nullable BlueprintId blueprintId
+    ) {
         final OperatonProcessDefinition processDefinition = AuthorizationContext
             .runWithoutAuthorization(() -> {
                 if (blueprintId != null) {
@@ -293,8 +303,7 @@ public class OperatonProcessService {
                     + "'" + deployedVersionTagsSuffixFor(processDefinitionKey)
             );
         }
-
-        return startProcessInstance(processDefinition, businessKey, variables);
+        return processDefinition;
     }
 
     /**

@@ -62,6 +62,11 @@ export class DatePickerComponent implements AfterViewInit, OnDestroy {
   @Input() public tooltip = '';
   @Input() public required = false;
   @Input() public set defaultDate(value: string) {
+    if (value && this._flatpickrInstance) {
+      this._flatpickrInstance.setDate(value, false);
+      this.dateValue$.next(this._flatpickrInstance.input.value);
+      return;
+    }
     this.dateValue$.next(value);
   }
   @Input() public defaultDateIsToday!: boolean;

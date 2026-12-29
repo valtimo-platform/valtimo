@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.contract.blueprint.migration
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 /** Lets any module own one section of a migration plan. The `case` module imports, exports and auto-deploys the file and dispatches each section to the deployer that claims it. */
 interface MigrationComponentDeployer {

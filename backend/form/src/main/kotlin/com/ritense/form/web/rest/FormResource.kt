@@ -16,7 +16,7 @@
 
 package com.ritense.form.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.service.DocumentService
 import com.ritense.form.service.FormDefinitionService
@@ -102,8 +102,8 @@ class FormResource(
         return ResponseEntity.ok(prefilledForm)
     }
 
-    fun <T : FormSubmissionResult?> applyResult(result: T): ResponseEntity<T> {
-        val httpStatus = if (result!!.errors().isEmpty()) HttpStatus.OK else HttpStatus.BAD_REQUEST
+    fun <T : FormSubmissionResult> applyResult(result: T): ResponseEntity<T> {
+        val httpStatus = if (result.errors().isEmpty()) HttpStatus.OK else HttpStatus.BAD_REQUEST
         return ResponseEntity.status(httpStatus).body(result)
     }
 }

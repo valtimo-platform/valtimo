@@ -22,7 +22,6 @@ import static com.ritense.document.service.SearchFieldActionProvider.VIEW_LIST;
 import com.ritense.authorization.Action;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.authorization.request.EntityAuthorizationRequest;
-import com.ritense.document.domain.DocumentDefinition;
 import com.ritense.document.domain.impl.searchfield.SearchField;
 import com.ritense.document.domain.impl.searchfield.SearchFieldDataType;
 import com.ritense.document.domain.impl.searchfield.SearchFieldDto;
@@ -42,7 +41,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.zalando.problem.Status;
+import org.springframework.http.HttpStatus;
 
 public class SearchFieldService {
 
@@ -138,12 +137,7 @@ public class SearchFieldService {
 
         searchFields.forEach(searchField -> {
             assert searchField.getId() != null;
-            Optional<? extends DocumentDefinition> optionalDocumentDefinition =
-                documentDefinitionService.findByBlueprintId(caseDefinitionId);
-            documentDefinitionService.validateJsonPath(
-                optionalDocumentDefinition.get().id().name(),
-                searchField.getPath()
-            );
+            documentDefinitionService.validateJsonPath(caseDefinitionId, searchField.getPath());
         });
         if (searchFields.stream()
             .filter((searchField ->
@@ -197,7 +191,7 @@ public class SearchFieldService {
             throw new InvalidSearchFieldException(
                 "Match type " + searchFieldDto.getMatchType().toString() +
                     " is invalid for data type " + searchFieldDto.getDataType(),
-                Status.BAD_REQUEST
+                HttpStatus.BAD_REQUEST
             );
         }
         if (searchFieldDto.getDataType().equals(SearchFieldDataType.BOOLEAN)
@@ -205,7 +199,7 @@ public class SearchFieldService {
             throw new InvalidSearchFieldException(
                 "Field type " + searchFieldDto.getFieldType().toString() +
                     " is invalid for data type " + searchFieldDto.getDataType(),
-                Status.BAD_REQUEST
+                HttpStatus.BAD_REQUEST
             );
         }
         if ((searchFieldDto.getFieldType().equals(SearchFieldFieldType.MULTI_SELECT_DROPDOWN)
@@ -214,7 +208,7 @@ public class SearchFieldService {
             throw new InvalidSearchFieldException(
                 "Field type " + searchFieldDto.getFieldType().toString() +
                     " must have a datasource for the dropdown list.",
-                Status.BAD_REQUEST
+                HttpStatus.BAD_REQUEST
             );
         }
     }

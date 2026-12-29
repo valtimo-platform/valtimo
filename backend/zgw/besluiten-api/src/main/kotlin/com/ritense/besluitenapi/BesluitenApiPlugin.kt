@@ -16,9 +16,10 @@
 
 package com.ritense.besluitenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.besluitenapi.client.Besluit
 import com.ritense.besluitenapi.client.BesluitNotFoundException
+import com.ritense.besluitenapi.client.BesluitUrlNotAllowedException
 import com.ritense.besluitenapi.client.BesluitenApiClient
 import com.ritense.besluitenapi.client.CreateBesluitInformatieObject
 import com.ritense.besluitenapi.client.CreateBesluitRequest
@@ -32,11 +33,13 @@ import com.ritense.plugin.annotation.PluginProperty
 import com.ritense.plugin.domain.PluginDependency
 import com.ritense.processdocument.helper.GetJsonSchemaDocumentHelper.getJsonSchemaDocumentId
 import com.ritense.processlink.domain.ActivityTypeWithEventName.SERVICE_TASK_START
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
 import com.ritense.valtimo.contract.validation.Url
 import com.ritense.zakenapi.ZaakUrlProvider
 import com.ritense.zgw.LoggingConstants.BESLUITEN_API
 import com.ritense.zgw.LoggingConstants.DOCUMENTEN_API
 import com.ritense.zgw.Rsin
+import com.ritense.zgw.ZgwUrlValidator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import java.net.URI
@@ -196,7 +199,8 @@ class BesluitenApiPlugin(
         }
 
         resultProcessVariable.let { name ->
-            execution.setVariable(name, objectMapper.valueToTree(besluit))
+            // Jackson 2 node, as Valtimo 13 stored it: existing variables share the type and a rollback to 13 can read it
+            execution.setVariable(name, LegacyJsonNodes.toJackson2(objectMapper.valueToTree(besluit)))
         }
 
         logger.info { "Besluit retrieved with besluitUrl '$besluitUrl' for document '$documentId'" }
@@ -216,6 +220,7 @@ class BesluitenApiPlugin(
         verzenddatum: LocalDate? = null,
         uiterlijkeReactieDatum: LocalDate? = null,
     ): Besluit {
+        requireBesluitUrlBelongsToBesluitenApi(besluitUrl)
         val request = PatchBesluitRequest(
             datum = beslisdatum,
             toelichting = toelichting,
@@ -267,6 +272,12 @@ class BesluitenApiPlugin(
                     uiterlijkeReactiedatum = uiterlijkeReactieDatum
                 )
             )
+        }
+    }
+
+    private fun requireBesluitUrlBelongsToBesluitenApi(besluitUrl: URI) {
+        if (!ZgwUrlValidator.isUrlUnderBaseUrl(url, besluitUrl)) {
+            throw BesluitUrlNotAllowedException("Besluit url '$besluitUrl' does not belong to Besluiten API with url '$url'")
         }
     }
 

@@ -16,7 +16,7 @@
 
 package com.ritense.objectenapi.service
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.form.domain.FormDefinition
 import com.ritense.form.service.FormDefinitionService
@@ -25,6 +25,7 @@ import com.ritense.objectenapi.ObjectenApiPlugin
 import com.ritense.objectenapi.client.ObjectRecord
 import com.ritense.objectenapi.client.ObjectRequest
 import com.ritense.objectenapi.client.ObjectWrapper
+import com.ritense.objectenapi.exception.ObjectUrlNotAllowedException
 import com.ritense.objectenapi.management.ObjectManagementInfo
 import com.ritense.objectenapi.management.ObjectManagementInfoProvider
 import com.ritense.objectenapi.web.rest.result.FormType
@@ -277,6 +278,12 @@ class ZaakObjectService(
         }
 
         val objectUri = objectUrl ?: objectenApiPlugin.getObjectUrl(objectId!!)
+
+        if (!objectenApiPlugin.belongsToObjectenApi(objectUri)) {
+            throw ObjectUrlNotAllowedException(
+                "Object url '$objectUri' does not belong to the Objecten API of objectManagementId $objectManagementId"
+            )
+        }
 
         return objectenApiPlugin.deleteObject(objectUri)
     }

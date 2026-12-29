@@ -16,7 +16,8 @@
 
 package com.ritense.processlink.url.mapper
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.processlink.autodeployment.ProcessLinkDeployDto
 import com.ritense.processlink.domain.ProcessLink
 import com.ritense.processlink.mapper.ProcessLinkMapper
@@ -33,19 +34,7 @@ import com.ritense.processlink.web.rest.dto.ProcessLinkUpdateRequestDto
 import com.ritense.valtimo.contract.BlueprintId
 import java.util.UUID
 
-class URLProcessLinkMapper(
-    objectMapper: ObjectMapper
-) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            URLProcessLinkCreateRequestDto::class.java,
-            URLProcessLinkResponseDto::class.java,
-            URLProcessLinkDeployDto::class.java,
-            URLProcessLinkExportResponseDto::class.java,
-            URLProcessLinkUpdateRequestDto::class.java
-        )
-    }
+class URLProcessLinkMapper : ProcessLinkMapper {
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE_URL
 
@@ -119,6 +108,16 @@ class URLProcessLinkMapper(
     }
 
     companion object {
+        /** DTO subtypes of this link type, as a module: Jackson 3 mappers can't change once built. */
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("URLProcessLinkMapper").registerSubtypes(
+            URLProcessLinkCreateRequestDto::class.java,
+            URLProcessLinkResponseDto::class.java,
+            URLProcessLinkDeployDto::class.java,
+            URLProcessLinkExportResponseDto::class.java,
+            URLProcessLinkUpdateRequestDto::class.java,
+        )
+
         const val PROCESS_LINK_TYPE_URL = "url"
     }
 }

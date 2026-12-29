@@ -23,7 +23,7 @@ import static com.ritense.valtimo.contract.database.ExpressionHelper.cast;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.Action;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.authorization.request.EntityAuthorizationRequest;
@@ -1290,8 +1290,7 @@ public class JsonSchemaDocumentSearchService implements DocumentSearchService {
 
     private static Class<?> toSortType(SearchFieldDataType dataType) {
         return switch (dataType) {
-            case DATE -> LocalDate.class;
-            case DATETIME -> LocalDateTime.class;
+            case DATE, DATETIME -> LocalDateTime.class;
             case TIME -> LocalTime.class;
             case NUMBER -> BigDecimal.class;
             case TEXT, BOOLEAN -> String.class;

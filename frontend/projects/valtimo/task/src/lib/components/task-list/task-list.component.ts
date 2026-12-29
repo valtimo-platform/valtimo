@@ -17,14 +17,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   HostListener,
   Inject,
   OnDestroy,
   OnInit,
+  signal,
   TemplateRef,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {Router} from '@angular/router';
 import {TaskService} from '../../services/task.service';
 import moment from 'moment';
@@ -47,6 +50,7 @@ import {
   Subscription,
   switchMap,
   tap,
+  timer,
 } from 'rxjs';
 import {
   ConfigService,
@@ -61,7 +65,14 @@ import {CaseTag, CaseTagsUtils, DocumentService} from '@valtimo/document';
 import {TaskListQuickSearchService} from '../../services/task-list-quick-search.service';
 import {TaskListQuickSearchParams} from '../../models/task-list-quick-search.model';
 import {SseService} from '@valtimo/sse';
-import {distinctUntilChanged, filter, map, take} from 'rxjs/operators';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  map,
+  take,
+  withLatestFrom,
+} from 'rxjs/operators';
 import {PermissionService} from '@valtimo/access-control';
 import {TeamsApiService} from '@valtimo/teams';
 import {
@@ -74,15 +85,16 @@ import {
   TaskListHiddenColumnsService,
   TaskListPaginationService,
   TaskListQueryParamService,
+  TaskListRefreshService,
   TaskListSearchService,
   TaskListService,
 } from '../../services';
 import {isEqual} from 'lodash';
-import {Renew16} from '@carbon/icons';
+import {OverflowMenuVertical16, Renew16} from '@carbon/icons';
 import {IconService, ListItem} from 'carbon-components-angular';
 import {TranslateService} from '@ngx-translate/core';
 import {TaskListSortService} from '../../services/task-list-sort.service';
-import {CarbonListNoResultsMessage, PageTitleService} from '@valtimo/components';
+import {CarbonListNoResultsMessage, PageHeaderService, PageTitleService} from '@valtimo/components';
 import {TASK_LIST_NO_SEARCH_RESULTS_MESSAGE, TASK_LIST_TEST_IDS} from '../../constants';
 
 moment.locale(localStorage.getItem('langKey') || '');
@@ -99,6 +111,7 @@ moment.locale(localStorage.getItem('langKey') || '');
     TaskListColumnService,
     TaskListHiddenColumnsService,
     TaskListPaginationService,
+    TaskListRefreshService,
     TaskListSortService,
     TaskListSearchService,
     TaskListQueryParamService,
@@ -120,6 +133,11 @@ export class TaskListComponent implements OnInit, OnDestroy {
   }
 
   public readonly ALL_CASES_ID = this.taskListService.ALL_CASES_ID;
+
+  private readonly TASK_UPDATE_DEBOUNCE_MS = 500;
+
+  // Keeps the refreshing state long enough to notice on fast responses
+  private readonly MIN_REFRESHING_MS = 600;
 
   public readonly selectedTaskType$ = this.taskListService.selectedTaskType$;
 
@@ -170,9 +188,26 @@ export class TaskListComponent implements OnInit, OnDestroy {
 
   public readonly overrideSortState$ = this.taskListSortService.overrideSortState$;
 
-  public readonly manualRefresh$ = this.configService.getFeatureToggleObservable(
-    'enableManualTaskListRefresh'
+  public readonly autoRefresh$ = this.taskListRefreshService.autoRefresh$;
+
+  public readonly $lastUpdated = signal<Date | null>(null);
+
+  // Ticks so the format still adds the date after midnight on an idle list
+  private readonly _$now = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
+
+  public readonly $lastUpdatedFormat = computed<string>(() =>
+    this.$lastUpdated()?.toDateString() === this._$now().toDateString() ? 'HH:mm' : 'd MMM HH:mm'
   );
+
+  public readonly $refreshing = signal<boolean>(false);
+
+  private _refreshStartedAt = 0;
+
+  private _refreshEndTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  public readonly compactMode$ = this.pageHeaderService.compactMode$;
 
   protected readonly testIds = TASK_LIST_TEST_IDS;
 
@@ -246,6 +281,8 @@ export class TaskListComponent implements OnInit, OnDestroy {
     tap(tasks => {
       this.cachedTasks$.next(tasks);
       this.loadingTasks$.next(false);
+      this.$lastUpdated.set(new Date());
+      this.endRefreshing();
       this.disableLoadingAnimation();
 
       this.taskListSearchService.otherFilters$.pipe(take(1)).subscribe(otherFilters => {
@@ -253,7 +290,8 @@ export class TaskListComponent implements OnInit, OnDestroy {
           otherFilters?.length > 0 ? TASK_LIST_NO_SEARCH_RESULTS_MESSAGE : null
         );
       });
-    })
+    }),
+    tap({error: () => this.endRefreshing()})
   );
 
   public readonly loadingCaseListItems$ = new BehaviorSubject<boolean>(true);
@@ -306,9 +344,11 @@ export class TaskListComponent implements OnInit, OnDestroy {
     private readonly translateService: TranslateService,
     private readonly taskListColumnService: TaskListColumnService,
     private readonly taskListPaginationService: TaskListPaginationService,
+    private readonly taskListRefreshService: TaskListRefreshService,
     private readonly taskListSortService: TaskListSortService,
     private readonly taskListSearchService: TaskListSearchService,
     private readonly taskListQueryParamService: TaskListQueryParamService,
+    private readonly pageHeaderService: PageHeaderService,
     private readonly pageTitleService: PageTitleService,
     private readonly quickSearchStateService: QuickSearchStateService,
     private readonly sseService: SseService,
@@ -317,7 +357,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
     @Inject(QUICK_SEARCH_SERVICE)
     private readonly quickSearchService: IQuickSearchService<TaskListQuickSearchParams>
   ) {
-    this.iconService.registerAll([Renew16]);
+    this.iconService.registerAll([OverflowMenuVertical16, Renew16]);
   }
 
   public ngOnInit(): void {
@@ -325,6 +365,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
     this.setVisibleTabs();
     this.pageTitleService.disableReset();
     this.setParamsFromQueryParams();
+    this.taskListRefreshService.loadPreference();
     this.openTaskUpdateSseEventSubscription();
   }
 
@@ -340,13 +381,13 @@ export class TaskListComponent implements OnInit, OnDestroy {
               !caseDefinitionKey ||
               caseDefinitionKey === this.ALL_CASES_ID ||
               event.caseDefinitionKey === caseDefinitionKey
-          )
+          ),
+          // One reload per burst; a single case start emits many events
+          debounceTime(this.TASK_UPDATE_DEBOUNCE_MS),
+          withLatestFrom(this.autoRefresh$)
         )
-        .subscribe(() => {
-          // Manual refresh: leave the list as-is until the user asks for it
-          if (this.configService.getFeatureToggle('enableManualTaskListRefresh')) return;
-
-          this.reload(true);
+        .subscribe(([, autoRefresh]) => {
+          if (autoRefresh) this.reload(true);
         })
     );
   }
@@ -354,6 +395,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
   public ngOnDestroy(): void {
     this.pageTitleService.enableReset();
     this._subscriptions.unsubscribe();
+    if (this._refreshEndTimeout) clearTimeout(this._refreshEndTimeout);
   }
 
   public paginationClicked(page: number, type: TaskListTab | string): void {
@@ -434,8 +476,34 @@ export class TaskListComponent implements OnInit, OnDestroy {
     this._reload$.next(!this._reload$.getValue());
   }
 
-  public onRefreshTasksClick(): void {
+  public onAutoRefreshChange(autoRefresh: boolean): void {
+    this.taskListRefreshService.setAutoRefresh(autoRefresh);
+
+    // Catch up on changes missed while off
+    if (autoRefresh) this.reload(true);
+  }
+
+  public onRefreshTasksClick(event: MouseEvent): void {
+    // Mouse click (detail > 0): drop focus; keyboard keeps it
+    if (event.detail > 0) (event.currentTarget as HTMLElement).blur();
+
+    if (this.$refreshing()) return;
+
+    this._refreshStartedAt = Date.now();
+    this.$refreshing.set(true);
     this.reload(true);
+  }
+
+  private endRefreshing(): void {
+    if (!this.$refreshing()) return;
+
+    const remaining = this.MIN_REFRESHING_MS - (Date.now() - this._refreshStartedAt);
+
+    if (this._refreshEndTimeout) clearTimeout(this._refreshEndTimeout);
+    this._refreshEndTimeout = setTimeout(() => {
+      this._refreshEndTimeout = null;
+      this.$refreshing.set(false);
+    }, Math.max(0, remaining));
   }
 
   public search(searchFieldValues: SearchFieldValues): void {

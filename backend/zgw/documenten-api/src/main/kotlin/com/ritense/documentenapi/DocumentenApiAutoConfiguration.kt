@@ -16,7 +16,7 @@
 
 package com.ritense.documentenapi
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.deployment.ResourceTypeRename
 import com.ritense.case_.service.ActiveCaseDefinitionService
@@ -42,6 +42,7 @@ import com.ritense.documentenapi.service.DocumentDeleteHandler
 import com.ritense.documentenapi.service.DocumentenApiColumnDeploymentService
 import com.ritense.documentenapi.service.DocumentenApiService
 import com.ritense.documentenapi.service.DocumentenApiVersionService
+import com.ritense.documentenapi.service.InformatieObjectCaseResolver
 import com.ritense.documentenapi.web.rest.DocumentenApiManagementResource
 import com.ritense.documentenapi.web.rest.DocumentenApiResource
 import com.ritense.outbox.OutboxService
@@ -57,7 +58,7 @@ import com.ritense.valueresolver.ValueResolverService
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
 import org.springframework.core.annotation.Order
@@ -161,6 +162,7 @@ class DocumentenApiAutoConfiguration {
         documentDefinitionService: JsonSchemaDocumentDefinitionService,
         documentenApiVersionService: DocumentenApiVersionService,
         valueResolverService: ValueResolverService,
+        informatieObjectCaseResolvers: List<InformatieObjectCaseResolver>,
     ): DocumentenApiService {
         return DocumentenApiService(
             pluginService,
@@ -171,7 +173,8 @@ class DocumentenApiAutoConfiguration {
             valtimoDocumentService,
             documentDefinitionService,
             documentenApiVersionService,
-            valueResolverService
+            valueResolverService,
+            informatieObjectCaseResolvers,
         )
     }
 

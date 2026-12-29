@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.service
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
+import tools.jackson.databind.jsontype.NamedType
 import com.ritense.formflow.AbstractFormFlowLinkTaskProvider
 import com.ritense.formflow.domain.definition.configuration.step.StepTypeProperties
 import com.ritense.formflow.expression.FormFlowBean

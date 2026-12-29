@@ -16,9 +16,10 @@
 
 package com.ritense.form.domain.submission.formfield
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.document.domain.Document
 import com.ritense.form.domain.FormIoFormDefinition
 import org.springframework.context.ApplicationEventPublisher
@@ -50,7 +51,7 @@ abstract class FormField(
             objectNode: ObjectNode,
             applicationEventPublisher: ApplicationEventPublisher
         ): FormField? {
-            val jsonPointer = getJsonPointer(objectNode[PROPERTY_KEY].asText())
+            val jsonPointer = getJsonPointer(objectNode[PROPERTY_KEY].asTextLenient())
             val value = formData.at(jsonPointer)
             if (value.isNull || value.isMissingNode) {
                 return null

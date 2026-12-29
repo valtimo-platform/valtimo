@@ -16,8 +16,9 @@
 
 package com.ritense.zaakdetails.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinitionId
@@ -64,7 +65,7 @@ class CaseZaakdetailsInspectionServiceTest {
     private lateinit var pluginService: PluginService
     private lateinit var zaakInstanceLinkService: ZaakInstanceLinkService
 
-    private val objectMapper: ObjectMapper = ObjectMapper().findAndRegisterModules()
+    private val objectMapper: ObjectMapper = JsonMapper.builder().findAndAddModules().build()
 
     private lateinit var service: CaseZaakdetailsInspectionService
     private lateinit var document: JsonSchemaDocument
@@ -165,7 +166,7 @@ class CaseZaakdetailsInspectionServiceTest {
         val objectUrl = URI("https://unknown.example.nl/api/v2/objects/${UUID.randomUUID()}")
         whenever(zaakdetailsObjectService.findByDocumentId(caseId))
             .thenReturn(Optional.of(ZaakdetailsObject(caseId, objectUrl)))
-        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(null)
 
         val dto = service.getZaakdetailsObjectContent(caseId)
@@ -182,7 +183,7 @@ class CaseZaakdetailsInspectionServiceTest {
         whenever(zaakdetailsObjectService.findByDocumentId(caseId))
             .thenReturn(Optional.of(ZaakdetailsObject(caseId, objectUrl)))
         val plugin = mock<ObjectenApiPlugin>()
-        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(plugin)
         whenever(plugin.getObject(objectUrl)).thenReturn(stubObjectWrapper(objectUrl))
 
@@ -200,7 +201,7 @@ class CaseZaakdetailsInspectionServiceTest {
     fun `resolveZaakobjectContent returns resolved=false when no Objecten API plugin matches host`() {
         val objectUrl = URI("https://unknown.example.nl/api/v2/objects/${UUID.randomUUID()}")
         stubZaakObjecten(objectUrl)
-        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(null)
 
         val dto = service.resolveZaakobjectContent(caseId, objectUrl)
@@ -215,7 +216,7 @@ class CaseZaakdetailsInspectionServiceTest {
         val objectUrl = URI("https://objecten.example.nl/api/v2/objects/${UUID.randomUUID()}")
         stubZaakObjecten(objectUrl)
         val plugin = mock<ObjectenApiPlugin>()
-        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(plugin)
         whenever(plugin.getObject(objectUrl)).thenReturn(stubObjectWrapper(objectUrl))
 
@@ -231,7 +232,7 @@ class CaseZaakdetailsInspectionServiceTest {
         val objectUrl = URI("https://objecten.example.nl/api/v2/objects/${UUID.randomUUID()}")
         stubZaakObjecten(objectUrl)
         val plugin = mock<ObjectenApiPlugin>()
-        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eq(ObjectenApiPlugin::class.java), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(plugin)
         whenever(plugin.getObject(objectUrl)).thenThrow(RuntimeException("404"))
 
@@ -271,7 +272,7 @@ class CaseZaakdetailsInspectionServiceTest {
         whenever(zaakInstanceLinkService.getByDocumentId(caseId)).thenReturn(link)
 
         val zakenApiPlugin = mock<ZakenApiPlugin>()
-        whenever(pluginService.createInstance(eq(ZakenApiPlugin::class.java), any<(com.fasterxml.jackson.databind.JsonNode) -> Boolean>()))
+        whenever(pluginService.createInstance(eq(ZakenApiPlugin::class.java), any<(tools.jackson.databind.JsonNode) -> Boolean>()))
             .thenReturn(zakenApiPlugin)
         whenever(zakenApiPlugin.getZaakObjecten(zaakInstanceUrl)).thenReturn(
             objectUrls.map { url ->

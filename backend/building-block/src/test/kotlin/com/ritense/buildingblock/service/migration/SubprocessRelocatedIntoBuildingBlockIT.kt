@@ -16,9 +16,9 @@
 
 package com.ritense.buildingblock.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.domain.ProcessDefinitionBuildingBlockDefinition
@@ -229,30 +229,30 @@ class SubprocessRelocatedIntoBuildingBlockIT @Autowired constructor(
 
     private fun pairsOf(component: JsonNode?): List<Pair<String, String?>> = component.orEmpty().map { row ->
         row.get("sourceProcessDefinitionKey").asText() to
-            row.get("targetProcessDefinitionKey")?.takeIf { it.isTextual }?.asText()
+            row.get("targetProcessDefinitionKey")?.takeIf { it.isString }?.asText()
     }
 
     private fun JsonNode?.orEmpty(): List<JsonNode> = this?.toList() ?: emptyList()
 
     /** The one deployment of [processDefinitionKey] carrying [versionTag] — the fixture deploys the key twice. */
     private fun processDefinitionId(processDefinitionKey: String, versionTag: String): String =
-        repositoryService.createProcessDefinitionQuery()
+        requireNotNull(repositoryService.createProcessDefinitionQuery()
             .processDefinitionKey(processDefinitionKey)
             .versionTag(versionTag)
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .id
 
     private fun processDefinitionIdOf(processInstanceId: String): String =
-        runtimeService.createProcessInstanceQuery()
+        requireNotNull(runtimeService.createProcessInstanceQuery()
             .processInstanceId(processInstanceId)
-            .singleResult()
+            .singleResult()) { "singleResult returned null" }
             .processDefinitionId
 
     /** The task definition key of the one task running under [businessKey], whoever owns the process by now. */
     private fun taskKeyOf(businessKey: UUID): String =
-        taskService.createTaskQuery().processInstanceBusinessKey(businessKey.toString()).list()
+        requireNotNull(taskService.createTaskQuery().processInstanceBusinessKey(businessKey.toString()).list()
             .single()
-            .taskDefinitionKey
+            .taskDefinitionKey) { "taskDefinitionKey returned null" }
 
     private companion object {
         const val CASE_KEY = "subproces-naar-bouwsteen"

@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.processlink
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
@@ -63,7 +63,7 @@ class ExternalPluginTaskFormProcessLinkMapperTest {
         configurationRepository = mock()
         definitionRepository = mock()
         processLinkRepository = mock()
-        mapper = ExternalPluginTaskFormProcessLinkMapper(ObjectMapper(), configurationRepository, definitionRepository, processLinkRepository)
+        mapper = ExternalPluginTaskFormProcessLinkMapper(configurationRepository, definitionRepository, processLinkRepository)
 
         val configuration = ExternalPluginConfiguration(
             id = configId,

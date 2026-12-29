@@ -24,7 +24,7 @@ import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 /**
  * Secures the case-definition process-definition management surface served by
@@ -36,12 +36,12 @@ class CaseProcessDefinitionManagementHttpSecurityConfigurer : HttpSecurityConfig
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, PROCESS_DEFINITION_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(POST, PROCESS_DEFINITION_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(PUT, PROCESS_DEFINITION_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "$PROCESS_DEFINITION_URL/key/{processDefinitionKey}"))
+                    .requestMatchers(pathPattern(GET, PROCESS_DEFINITION_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(POST, PROCESS_DEFINITION_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(PUT, PROCESS_DEFINITION_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "$PROCESS_DEFINITION_URL/key/{processDefinitionKey}"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(DELETE, "$PROCESS_DEFINITION_URL/key/{processDefinitionKey}"))
+                    .requestMatchers(pathPattern(DELETE, "$PROCESS_DEFINITION_URL/key/{processDefinitionKey}"))
                     .hasAuthority(ADMIN)
             }
         } catch (e: Exception) {

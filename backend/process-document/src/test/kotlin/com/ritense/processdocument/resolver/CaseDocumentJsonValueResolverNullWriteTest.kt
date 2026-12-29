@@ -16,10 +16,10 @@
 
 package com.ritense.processdocument.resolver
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.MissingNode
-import com.fasterxml.jackson.databind.node.NullNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.MissingNode
+import tools.jackson.databind.node.NullNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.document.config.DocumentProperties
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonDocumentContent
@@ -120,7 +120,7 @@ internal class CaseDocumentJsonValueResolverNullWriteTest {
 
         val stored = storedContent("""{"firstName":"John","lastName":"Doe"}""")
         assertThat(stored.at("/firstName")).isEqualTo(MissingNode.getInstance())
-        assertThat(stored.at("/lastName")).isEqualTo(TextNode.valueOf("Doe"))
+        assertThat(stored.at("/lastName")).isEqualTo(StringNode.valueOf("Doe"))
     }
 
     @Test
@@ -177,7 +177,7 @@ internal class CaseDocumentJsonValueResolverNullWriteTest {
 
         val content = storedContent("""{"firstName":"John","lastName":"Doe"}""")
         assertThat(content.at("/firstName")).isEqualTo(MissingNode.getInstance())
-        assertThat(content.at("/lastName")).isEqualTo(TextNode.valueOf("Lovelace"))
+        assertThat(content.at("/lastName")).isEqualTo(StringNode.valueOf("Lovelace"))
     }
 
     @Test
@@ -203,7 +203,7 @@ internal class CaseDocumentJsonValueResolverNullWriteTest {
 
         val content = capturedContent()
         assertThat(content.at("/items/0")).isEqualTo(NullNode.instance)
-        assertThat(content.at("/items/1")).isEqualTo(TextNode.valueOf("b"))
+        assertThat(content.at("/items/1")).isEqualTo(StringNode.valueOf("b"))
     }
 
     @Test
@@ -274,7 +274,7 @@ internal class CaseDocumentJsonValueResolverNullWriteTest {
 
         val content = resolver.preProcessValuesForNewDocument(mapOf("doc:/firstName" to "John"), "test")
 
-        assertThat(content.at("/firstName")).isEqualTo(TextNode.valueOf("John"))
+        assertThat(content.at("/firstName")).isEqualTo(StringNode.valueOf("John"))
     }
 
     @Test

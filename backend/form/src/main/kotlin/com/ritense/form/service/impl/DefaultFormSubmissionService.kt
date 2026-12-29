@@ -16,12 +16,12 @@
 
 package com.ritense.form.service.impl
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.AuthorizationResourceContext
@@ -45,12 +45,15 @@ import com.ritense.form.web.rest.dto.FormSubmissionResultSucceeded
 import com.ritense.logging.LoggableResource
 import com.ritense.logging.withLoggingContext
 import com.ritense.processdocument.domain.ProcessDefinitionId
+import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
+import com.ritense.processdocument.domain.impl.OperatonProcessJsonSchemaDocumentInstanceId
 import com.ritense.processdocument.domain.impl.request.ModifyDocumentAndCompleteTaskRequest
 import com.ritense.processdocument.domain.impl.request.ModifyDocumentAndStartProcessRequest
 import com.ritense.processdocument.domain.impl.request.NewDocumentAndStartProcessRequest
 import com.ritense.processdocument.domain.request.Request
 import com.ritense.processdocument.exception.ProcessDocumentDefinitionNotFoundException
 import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionService
+import com.ritense.processdocument.service.ProcessDocumentAssociationService
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.processlink.domain.ActivityTypeWithEventName.MESSAGE_START_EVENT_START
 import com.ritense.processlink.domain.ActivityTypeWithEventName.START_EVENT_START
@@ -99,6 +102,7 @@ class DefaultFormSubmissionService(
     private val authorizationService: AuthorizationService,
     private val valueResolverService: ValueResolverService,
     private val objectMapper: ObjectMapper,
+    private val processDocumentAssociationService: ProcessDocumentAssociationService,
 ) : FormSubmissionService {
 
     @Transactional
@@ -115,6 +119,10 @@ class DefaultFormSubmissionService(
                 ?.let { runWithoutAuthorization { documentService.get(documentId) } }
             val processLink = processLinkService.getProcessLink(processLinkId, FormProcessLink::class.java)
             requirePermission(taskInstanceId, document, processLink.processDefinitionId)
+            val associationErrors = taskDocumentAssociationErrors(taskInstanceId, document)
+            if (associationErrors.isNotEmpty()) {
+                return FormSubmissionResultFailed(associationErrors)
+            }
 
             val processDefinition = getProcessDefinition(processLink)
             val documentDefinitionNameToUse = document?.definitionId()?.name()
@@ -165,6 +173,25 @@ class DefaultFormSubmissionService(
                 OperationError.FromString("Unexpected error occurred, please contact support - referenceId: $referenceId")
             )
         }
+    }
+
+    private fun taskDocumentAssociationErrors(
+        taskInstanceId: String?,
+        document: JsonSchemaDocument?
+    ): List<OperationError> {
+        if (taskInstanceId == null || document == null) {
+            return emptyList()
+        }
+        val processInstanceId = operatonTaskService.findTaskById(taskInstanceId).getProcessInstanceId()
+        val result = runWithoutAuthorization {
+            processDocumentAssociationService.getProcessDocumentInstanceResult(
+                OperatonProcessJsonSchemaDocumentInstanceId.existingId(
+                    OperatonProcessInstanceId(processInstanceId),
+                    document.id()
+                )
+            )
+        }
+        return if (result.hasResult()) emptyList() else result.errors()
     }
 
     private fun requirePermission(taskInstanceId: String?, document: JsonSchemaDocument?, processDefinitionId: String) {
@@ -271,7 +298,7 @@ class DefaultFormSubmissionService(
     private fun getFormValue(field: ObjectNode, formData: JsonNode): Any? {
         return FormIoFormDefinition.getKey(field).getOrNull()?.let { inputKey ->
             val jsonPointer = JsonPointer.compile("/${inputKey.replace('.', '/')}")
-            if (field.at(FormIoFormDefinition.PROPERTIES_CONTAINER_POINTER).isTextual) {
+            if (field.at(FormIoFormDefinition.PROPERTIES_CONTAINER_POINTER).isString) {
                 consumeValue(formData, jsonPointer)
             } else {
                 convertNodeValue(formData.at(jsonPointer))
@@ -542,7 +569,7 @@ class DefaultFormSubmissionService(
                     withLoggingContext(JsonSchemaDocument::class, document.id()) {
                         formFields.forEach { it.postProcess(document) }
                         publishExternalDataSubmittedEvent(externalFormData, documentDefinitionName, document)
-                        valueResolverService.handleValues(document.id.id, remainingValueResolverValues)
+                        valueResolverService.handleValues(document.id().id, remainingValueResolverValues)
                     }
                 }
             )

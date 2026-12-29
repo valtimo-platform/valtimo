@@ -25,6 +25,93 @@
   width: 250px;
 }
 
+.valtimo-task-list__header {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--cds-spacing-05);
+}
+
+.valtimo-task-list__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+}
+
+// Last updated swaps to Refresh tasks on hover, as the case assignment does
+.valtimo-task-list__refresh-label {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition:
+      opacity var(--cds-duration-moderate-01, 150ms) ease-in-out,
+      visibility var(--cds-duration-moderate-01, 150ms) ease-in-out;
+  }
+}
+
+.valtimo-task-list__refresh-label-hover,
+.valtimo-task-list__refresh-label-refreshing {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.valtimo-task-list__refresh-button:not([aria-disabled='true']):hover,
+.valtimo-task-list__refresh-button:not([aria-disabled='true']):focus-visible {
+  .valtimo-task-list__refresh-label-resting {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .valtimo-task-list__refresh-label-hover {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.valtimo-task-list__refresh-button[aria-disabled='true'] {
+  &,
+  &:hover,
+  &:active {
+    background-color: transparent;
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .cds--btn__icon {
+    fill: var(--cds-icon-disabled);
+  }
+}
+
+.valtimo-task-list__refresh-label--refreshing {
+  .valtimo-task-list__refresh-label-resting {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .valtimo-task-list__refresh-label-refreshing {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.valtimo-task-list__refresh-icon--spinning {
+  transform-origin: center;
+  animation: valtimo-task-list-refresh-spin 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes valtimo-task-list-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .valtimo-task-list__toolbar-content {
   display: flex;
   align-items: center;

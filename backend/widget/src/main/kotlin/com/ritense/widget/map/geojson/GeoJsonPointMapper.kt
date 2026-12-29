@@ -16,8 +16,8 @@
 
 package com.ritense.widget.map.geojson
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.annotation.AllOpen
 
 @AllOpen
@@ -31,7 +31,7 @@ class GeoJsonPointMapper(
     override fun mapToFeatures(node: JsonNode): List<GeoJson.Feature> {
         val geometryNode = objectMapper.createObjectNode().apply {
             put("type", "Point")
-            set<JsonNode>("coordinates", node)
+            set("coordinates", node)
         }
         return geometryMapper.mapToFeatures(geometryNode)
     }

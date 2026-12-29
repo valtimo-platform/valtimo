@@ -16,7 +16,7 @@
 
 package com.ritense.processlink.uicomponent.mapper
 
-import com.fasterxml.jackson.databind.module.SimpleModule
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.processlink.uicomponent.dto.UIComponentProcessLinkCreateRequestDto
 import com.ritense.processlink.uicomponent.dto.UIComponentProcessLinkDeployDto
 import com.ritense.processlink.uicomponent.dto.UIComponentProcessLinkExportResponseDto

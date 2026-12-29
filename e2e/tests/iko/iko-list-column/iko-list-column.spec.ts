@@ -45,6 +45,8 @@ test.describe('Feature 15E — IKO List Columns', () => {
   let parentViewKey: string;
 
   test.beforeAll(async ({browser, baseURL}: {browser: Browser; baseURL?: string}) => {
+    // API seeding plus a cold page load exceed the default 30s on the shared env.
+    test.setTimeout(90_000);
     context = await browser.newContext({baseURL});
     page = await context.newPage();
     ikoServerPage = new IkoServerPage(page, context.request);
@@ -62,7 +64,6 @@ test.describe('Feature 15E — IKO List Columns', () => {
     const parentViewTitle = `E2E IKO View column-suite-parent`;
     parentViewKey = await ikoViewPage.createViewViaApi(parentServerKey, parentViewTitle);
 
-    await page.goto('/');
     await columnsPage.goToListTab(parentServerKey, parentViewKey);
   });
 
@@ -106,8 +107,7 @@ test.describe('Feature 15E — IKO List Columns', () => {
     test('15.45 — opens the Add column modal', async () => {
       await columnsPage.openAddModal();
       await expect(columnsPage.titleInput).toBeVisible();
-      await columnsPage.cancelButton.click();
-      await expect(columnsPage.addModalHeading).toBeHidden();
+      await columnsPage.cancelAddModal();
     });
 
     test('15.46-15.48, 15.51-15.52 — creates a column with title, auto-key, path and display type', async () => {
@@ -133,8 +133,7 @@ test.describe('Feature 15E — IKO List Columns', () => {
       await columnsPage.toggleSortable();
       await expect(columnsPage.sortableToggleInput).toBeChecked();
 
-      await columnsPage.cancelButton.click();
-      await expect(columnsPage.addModalHeading).toBeHidden();
+      await columnsPage.cancelAddModal();
     });
 
     test('15.50 — selecting a default sort enables sortable and disables the toggle', async () => {
@@ -146,8 +145,7 @@ test.describe('Feature 15E — IKO List Columns', () => {
       await expect(columnsPage.sortableToggleInput).toBeChecked();
       await expect(columnsPage.sortableToggleInput).toBeDisabled();
 
-      await columnsPage.cancelButton.click();
-      await expect(columnsPage.addModalHeading).toBeHidden();
+      await columnsPage.cancelAddModal();
     });
 
     test('15.51 — supports the "hidden" display type variant', async () => {
@@ -201,8 +199,7 @@ test.describe('Feature 15E — IKO List Columns', () => {
     test('cannot save with an empty title', async () => {
       await columnsPage.openAddModal();
       await expect(columnsPage.saveButton).toBeDisabled();
-      await columnsPage.cancelButton.click();
-      await expect(columnsPage.addModalHeading).toBeHidden();
+      await columnsPage.cancelAddModal();
     });
 
     test('cannot save without a path', async () => {
@@ -213,8 +210,7 @@ test.describe('Feature 15E — IKO List Columns', () => {
       // Path is required by the form — save must stay disabled.
       await expect(columnsPage.saveButton).toBeDisabled();
 
-      await columnsPage.cancelButton.click();
-      await expect(columnsPage.addModalHeading).toBeHidden();
+      await columnsPage.cancelAddModal();
     });
 
     test('cannot save without a display type', async () => {
@@ -224,8 +220,7 @@ test.describe('Feature 15E — IKO List Columns', () => {
 
       await expect(columnsPage.saveButton).toBeDisabled();
 
-      await columnsPage.cancelButton.click();
-      await expect(columnsPage.addModalHeading).toBeHidden();
+      await columnsPage.cancelAddModal();
     });
   });
 });

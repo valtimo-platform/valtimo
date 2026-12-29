@@ -17,6 +17,7 @@
 package com.ritense.portaaltaak
 
 import com.ritense.notificatiesapi.NotificatiesApiPlugin
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.plugin.domain.PluginConfiguration
 import com.ritense.plugin.domain.PluginConfigurationId
 import com.ritense.plugin.domain.PluginDefinition
@@ -54,7 +55,7 @@ internal class PortaaltaakPluginFactoryTest {
             "title",
             MapperSingleton.get()
                 .readTree(portaaltaakPluginProperties)
-                .deepCopy(),
+                .deepCopy() as ObjectNode,
             pluginDefinition
         )
         val plugin = factory.create(pluginConfiguration)

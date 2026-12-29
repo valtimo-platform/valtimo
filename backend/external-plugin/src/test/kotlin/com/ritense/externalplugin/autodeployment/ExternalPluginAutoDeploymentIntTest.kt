@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.autodeployment
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.externalplugin.BaseIntegrationTest
 import com.ritense.externalplugin.domain.ExternalPluginCapability
@@ -184,6 +184,7 @@ class ExternalPluginAutoDeploymentIntTest @Autowired constructor(
     private fun descriptorRequest() = ImportRequest(
         "/global/external-plugin/dev.externalplugin.json",
         ClassPathResource(DESCRIPTOR).inputStream.use { it.readBytes() },
+        fromConfiguration = true,
     )
 
     private fun removeDeployedRows() = TransactionTemplate(transactionManager).executeWithoutResult {

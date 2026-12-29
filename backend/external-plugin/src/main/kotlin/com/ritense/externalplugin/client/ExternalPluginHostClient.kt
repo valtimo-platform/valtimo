@@ -16,9 +16,10 @@
 
 package com.ritense.externalplugin.client
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.externalplugin.domain.EventQueueMode
 import com.ritense.externalplugin.security.ExternalPluginHmacSigner
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
@@ -43,6 +44,8 @@ import java.util.concurrent.ConcurrentHashMap
 class ExternalPluginHostClient(
     private val restTemplate: RestTemplate,
     private val objectMapper: ObjectMapper,
+    /** Contract deliveries and replies only: their read timeout must outlast the host's Wasm timeout. */
+    private val contractRestTemplate: RestTemplate = restTemplate,
 ) {
 
     fun health(baseUrl: String): Boolean = try {
@@ -105,14 +108,14 @@ class ExternalPluginHostClient(
         }
         return entries.map { entry ->
             val configurationId = entry.get("configurationId")
-                ?.takeIf { it.isTextual }?.asText()?.takeIf { it.isNotBlank() }
+                ?.takeIf { it.isString }?.asTextLenient()?.takeIf { it.isNotBlank() }
                 ?: throw IllegalStateException(
                     "Plugin host at $baseUrl returned a configuration listing entry without a configurationId"
                 )
             // Entries from a host that predates ownership (or rows pushed by an older GZAC) carry
             // no ownerId — they parse fine and are simply unowned, never reconciliation candidates.
             val ownerId = entry.get("ownerId")
-                ?.takeIf { it.isTextual }?.asText()?.takeIf { it.isNotBlank() }
+                ?.takeIf { it.isString }?.asTextLenient()?.takeIf { it.isNotBlank() }
             HostConfigurationSummary(configurationId, ownerId)
         }
     }
@@ -157,6 +160,8 @@ class ExternalPluginHostClient(
          * empty list means the configuration makes no outbound HTTP calls at all.
          */
         allowedEgress: List<String> = emptyList(),
+        /** Contracts bound for this configuration. The host refuses `plugin_contract` calls for any other. */
+        grantedContracts: List<String> = emptyList(),
         eventBrokerUrl: String?,
         eventBrokerExchange: String,
         eventBrokerExchangeType: String,
@@ -171,30 +176,33 @@ class ExternalPluginHostClient(
             put("pluginId", pluginId)
             put("pluginVersion", pluginVersion)
             put("title", title)
-            set<ObjectNode>("properties", properties)
+            set("properties", properties)
             put("serviceToken", serviceToken)
             put("gzacBaseUrl", gzacBaseUrl)
             put("ownerId", ownerId)
             if (!expectedContentHash.isNullOrBlank()) put("expectedContentHash", expectedContentHash)
             // Authoritative subscription list — replaces whatever the manifest declares.
-            set<ObjectNode>("eventSubscriptions", objectMapper.createArrayNode().apply {
+            set("eventSubscriptions", objectMapper.createArrayNode().apply {
                 eventSubscriptions.forEach { add(it) }
             })
-            set<ObjectNode>("grantedCapabilities", objectMapper.createArrayNode().apply {
+            set("grantedCapabilities", objectMapper.createArrayNode().apply {
                 grantedCapabilities.forEach { add(it) }
             })
-            set<ObjectNode>("grantedEndpoints", objectMapper.createArrayNode().apply {
+            set("grantedEndpoints", objectMapper.createArrayNode().apply {
                 grantedEndpoints.forEach { (method, pattern) ->
                     addObject().put("method", method).put("pattern", pattern)
                 }
             })
-            set<ObjectNode>("allowedEgress", objectMapper.createArrayNode().apply {
+            set("allowedEgress", objectMapper.createArrayNode().apply {
                 allowedEgress.forEach { add(it) }
+            })
+            set("grantedContracts", objectMapper.createArrayNode().apply {
+                grantedContracts.forEach { add(it) }
             })
             // The host learns this GZAC instance's broker from the push (it never configures one
             // itself). Omitted when no broker is configured — events are then disabled for the config.
             if (!eventBrokerUrl.isNullOrBlank()) {
-                set<ObjectNode>("eventBroker", objectMapper.createObjectNode().apply {
+                set("eventBroker", objectMapper.createObjectNode().apply {
                     put("amqpUrl", eventBrokerUrl)
                     put("exchange", eventBrokerExchange)
                     put("exchangeType", eventBrokerExchangeType)
@@ -236,7 +244,7 @@ class ExternalPluginHostClient(
         val uri = buildUri(baseUrl, path)
         val body = objectMapper.createObjectNode().apply {
             put("gzacBaseUrl", gzacBaseUrl)
-            set<ObjectNode>("frontendOrigins", objectMapper.createArrayNode().apply {
+            set("frontendOrigins", objectMapper.createArrayNode().apply {
                 frontendOrigins.forEach { add(it) }
             })
         }
@@ -332,13 +340,60 @@ class ExternalPluginHostClient(
     }
 
     /**
+     * Delivers a contract call or job to the provider's `handle_contract_call`. [body] is the full
+     * request (`configurationId`, `caller`, `payload`, `chain`, `deadline`, plus `jobId` for jobs). The
+     * contract segment goes raw: `@` and `.` are path-safe and the host signs the same string.
+     */
+    fun invokeContract(
+        baseUrl: String,
+        pluginId: String,
+        version: String,
+        contract: String,
+        operation: String,
+        body: ObjectNode,
+        hostSecret: String,
+        correlationId: String? = null,
+    ): ActionResponse = postSigned(
+        baseUrl, "/plugins/$pluginId/$version/contracts/$contract/$operation", body, hostSecret, correlationId,
+    )
+
+    /** Delivers a job's outcome to the requester's `handle_contract_reply`. */
+    fun invokeContractReply(
+        baseUrl: String,
+        pluginId: String,
+        version: String,
+        body: ObjectNode,
+        hostSecret: String,
+        correlationId: String? = null,
+    ): ActionResponse = postSigned(baseUrl, "/plugins/$pluginId/$version/contract-replies", body, hostSecret, correlationId)
+
+    private fun postSigned(
+        baseUrl: String,
+        path: String,
+        payload: ObjectNode,
+        hostSecret: String,
+        correlationId: String?,
+    ): ActionResponse {
+        val uri = buildUri(baseUrl, path)
+        val body = objectMapper.writeValueAsBytes(payload)
+        val headers = hmacHeaders(hostSecret, HttpMethod.POST.name(), path, body).apply {
+            contentType = MediaType.APPLICATION_JSON
+            if (correlationId != null) set(CORRELATION_ID_HEADER, correlationId)
+        }
+        return exchangeForActionResponse(RequestEntity(body, headers, HttpMethod.POST, uri), contractRestTemplate)
+    }
+
+    /**
      * Executes a plugin invocation and maps every failure mode onto an [ActionResponse] so the
      * callers' error paths (`actionFailed`, hook rejection) always engage:
      * - 4xx/5xx from the host → the host's status plus its parsed error body;
      * - connection failure / timeout → a synthetic 503 with a clear "host unreachable" error body.
      */
-    private fun exchangeForActionResponse(request: RequestEntity<*>): ActionResponse = try {
-        val response = restTemplate.exchange(request, JsonNode::class.java)
+    private fun exchangeForActionResponse(
+        request: RequestEntity<*>,
+        template: RestTemplate = restTemplate,
+    ): ActionResponse = try {
+        val response = template.exchange(request, JsonNode::class.java)
         ActionResponse(status = response.statusCode.value(), body = response.body)
     } catch (e: HttpClientErrorException) {
         ActionResponse(status = e.statusCode.value(), body = parseBody(e.responseBodyAsByteArray))
@@ -455,6 +510,9 @@ class ExternalPluginHostClient(
     companion object {
         /** Error code surfaced when the plugin host cannot be reached at all (no HTTP response). */
         const val HOST_UNREACHABLE_ERROR_CODE = "EXTERNAL_PLUGIN_HOST_UNREACHABLE"
+
+        /** Ties a contract delivery or reply to the log lines of every hop it passes. */
+        const val CORRELATION_ID_HEADER = "X-Valtimo-Correlation-Id"
 
         private val EMPTY_BODY = ByteArray(0)
         private val logger = KotlinLogging.logger {}

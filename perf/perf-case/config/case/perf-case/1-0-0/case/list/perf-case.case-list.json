@@ -1,0 +1,12 @@
+[
+    { "key": "createdOn", "path": "case:createdOn", "displayType": { "type": "date", "displayTypeParameters": { "dateFormat": null } }, "sortable": true, "defaultSort": "DESC", "order": 0 },
+    { "key": "referentie", "title": "Referentie", "path": "doc:referentie", "displayType": { "type": "text", "displayTypeParameters": {} }, "sortable": true, "order": 1 },
+    { "key": "categorie", "title": "Categorie", "path": "doc:categorie", "displayType": { "type": "enum", "displayTypeParameters": { "enum": { "A": "Categorie A", "B": "Categorie B", "C": "Categorie C", "D": "Categorie D", "E": "Categorie E" } } }, "sortable": true, "order": 2 },
+    { "key": "achternaam", "title": "Achternaam", "path": "doc:achternaam", "displayType": { "type": "text", "displayTypeParameters": {} }, "sortable": true, "order": 3 },
+    { "key": "plaats", "title": "Plaats", "path": "doc:plaats", "displayType": { "type": "text", "displayTypeParameters": {} }, "sortable": true, "order": 4 },
+    { "key": "bedrag", "title": "Bedrag", "path": "doc:bedrag", "displayType": { "type": "text", "displayTypeParameters": {} }, "sortable": true, "order": 5 },
+    { "key": "aanvraagDatum", "title": "Aanvraagdatum", "path": "doc:aanvraagDatum", "displayType": { "type": "date", "displayTypeParameters": { "dateFormat": null } }, "sortable": true, "order": 6 },
+    { "key": "goedgekeurd", "title": "Goedgekeurd", "path": "doc:goedgekeurd", "displayType": { "type": "boolean", "displayTypeParameters": { "enum": null } }, "sortable": true, "order": 7 },
+    { "key": "assigneeFullName", "path": "case:assigneeFullName", "displayType": { "type": "text", "displayTypeParameters": {} }, "sortable": true, "order": 8 },
+    { "key": "status", "path": "case:internalStatus", "displayType": { "type": "tags", "displayTypeParameters": {} }, "sortable": true, "order": 9 }
+]

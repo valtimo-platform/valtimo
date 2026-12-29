@@ -17,7 +17,7 @@
 
 package com.ritense.processlink.url.autoconfigure
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.document.service.impl.JsonSchemaDocumentService
 import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionService
@@ -33,7 +33,7 @@ import com.ritense.processlink.url.web.rest.URLProcessLinkResource
 import com.ritense.valtimo.operaton.service.OperatonRepositoryService
 import com.ritense.valtimo.service.OperatonTaskService
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
@@ -44,11 +44,10 @@ class ProcessLinkUrlAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(URLProcessLinkMapper::class)
-    fun urlProcessLinkMapper(
-        objectMapper: ObjectMapper
-    ) = URLProcessLinkMapper(
-        objectMapper
-    )
+    fun urlProcessLinkMapper() = URLProcessLinkMapper()
+
+    @Bean
+    fun urlProcessLinkJacksonModule() = URLProcessLinkMapper.jacksonModule()
 
     @Bean
     @Order(40)

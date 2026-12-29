@@ -22,7 +22,6 @@ import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
 import java.util.UUID
@@ -48,7 +47,9 @@ import java.util.concurrent.ConcurrentHashMap
  * registration), user-token minting, role/permission management and user-account mutations — from
  * plugin tokens **regardless of what was granted**. One narrow exception: a **user** token may
  * always `GET` the user-token introspection endpoint, which the plugin host needs to validate the
- * token before executing Wasm (see the carve-out in [doFilterInternal]).
+ * token before executing Wasm (see the carve-out in [doFilterInternal]). Service principals also always
+ * reach everything under `/api/v1/plugin-contract`, whose controller is the gate for contract calls and
+ * jobs; a user principal never does, since contract jobs run on the provider's authority, not the user's.
  *
  * Granted endpoints are compiled into request matchers and cached per configuration id for a short
  * TTL so the per-request cost is a map lookup instead of a DB query. An invalid stored pattern is
@@ -87,6 +88,14 @@ class ExternalPluginEndpointAllowlistFilter(
             return
         }
 
+        // Carve-out: the contract surface needs no endpoint grant for the service token — its controller
+        // authorizes against the calling configuration's own bindings and jobs. A user token acts for a
+        // person, so it stays bounded by the grants.
+        if (principal is ExternalPluginServicePrincipal && PLUGIN_CONTRACT_MATCHER.matches(request)) {
+            filterChain.doFilter(request, response)
+            return
+        }
+
         // Hard denylist: sensitive surfaces are unreachable for plugin tokens regardless of grants.
         if (DENYLIST_MATCHERS.any { it.matches(request) }) {
             response.sendError(
@@ -118,7 +127,7 @@ class ExternalPluginEndpointAllowlistFilter(
         filterChain.doFilter(request, response)
     }
 
-    private fun grantedMatchers(configurationId: UUID): List<AntPathRequestMatcher> {
+    private fun grantedMatchers(configurationId: UUID): List<ExternalPluginAntPathRequestMatcher> {
         val cached = matcherCache[configurationId]
         val now = System.currentTimeMillis()
         if (cached != null && cached.expiresAtMillis > now) {
@@ -127,7 +136,7 @@ class ExternalPluginEndpointAllowlistFilter(
         val matchers = grantedEndpointRepository.findAllByConfigurationId(configurationId)
             .mapNotNull { granted ->
                 try {
-                    AntPathRequestMatcher(granted.endpointPattern, granted.httpMethod)
+                    ExternalPluginAntPathRequestMatcher(granted.endpointPattern, granted.httpMethod)
                 } catch (e: Exception) {
                     // Patterns are validated at grant time, so this only fires for legacy/corrupt
                     // rows. Deny (skip) instead of failing the whole request with a 500.
@@ -144,7 +153,7 @@ class ExternalPluginEndpointAllowlistFilter(
 
     private class CachedMatchers(
         val expiresAtMillis: Long,
-        val matchers: List<AntPathRequestMatcher>,
+        val matchers: List<ExternalPluginAntPathRequestMatcher>,
     )
 
     companion object {
@@ -152,13 +161,15 @@ class ExternalPluginEndpointAllowlistFilter(
          * Surfaces plugin tokens must never reach, regardless of grants:
          * - external-plugin management (host registration, config/grant administration, uploads);
          * - user-token minting (a plugin must not mint tokens for arbitrary users);
-         * - role and permission management (privilege escalation).
+         * - role and permission management (privilege escalation);
+         * - the contract API for user tokens (service tokens pass the carve-out before this list).
          */
         val DENYLIST_PATTERNS: List<String> = listOf(
             "/api/management/v1/external-plugin/**",
             "/api/v1/external-plugin/**",
             "/api/management/v1/roles/**",
             "/api/management/v1/permissions/**",
+            "/api/v1/plugin-contract/**",
         )
 
         /**
@@ -170,12 +181,15 @@ class ExternalPluginEndpointAllowlistFilter(
             listOf("POST", "PUT", "PATCH", "DELETE").map { it to "/api/v1/users/**" }
 
         private val DENYLIST_MATCHERS =
-            DENYLIST_PATTERNS.map { AntPathRequestMatcher(it) } +
-                DENYLIST_METHOD_PATTERNS.map { (method, pattern) -> AntPathRequestMatcher(pattern, method) }
+            DENYLIST_PATTERNS.map { ExternalPluginAntPathRequestMatcher(it) } +
+                DENYLIST_METHOD_PATTERNS.map { (method, pattern) -> ExternalPluginAntPathRequestMatcher(pattern, method) }
 
         /** Exact-path, GET-only carve-out for user-token introspection (see [doFilterInternal]). */
         private val USER_TOKEN_INTROSPECT_MATCHER =
-            AntPathRequestMatcher("/api/v1/external-plugin/user-token/introspect", "GET")
+            ExternalPluginAntPathRequestMatcher("/api/v1/external-plugin/user-token/introspect", "GET")
+
+        /** Service-token contract calls and jobs (see the carve-out in [doFilterInternal]). */
+        private val PLUGIN_CONTRACT_MATCHER = ExternalPluginAntPathRequestMatcher("/api/v1/plugin-contract/**")
 
         private val kLogger = KotlinLogging.logger {}
     }

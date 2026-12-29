@@ -16,8 +16,10 @@
 
 package com.ritense.case.web.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
+import com.fasterxml.jackson.annotation.JsonInclude
+import com.ritense.valtimo.contract.json.rebuildWith
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
 import com.ritense.BaseTest
 import com.ritense.case.service.CaseDefinitionImportPreviewService
 import com.ritense.case.service.CaseDefinitionImportService
@@ -34,9 +36,11 @@ import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valtimo.contract.utils.TestUtil
 import org.hamcrest.Matchers.nullValue
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.isNull
 import org.mockito.kotlin.mock
@@ -45,7 +49,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -93,8 +97,7 @@ class CaseDefinitionResourceTest : BaseTest() {
         )
 
         mapper = MapperSingleton.get()
-        val converter = MappingJackson2HttpMessageConverter()
-        converter.objectMapper = mapper
+        val converter = JacksonHttp.converter(mapper)
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(resource)
@@ -197,7 +200,7 @@ class CaseDefinitionResourceTest : BaseTest() {
                     caseDefinition.id.versionTag
                 )
                     .contentType(MediaType.APPLICATION_JSON_VALUE)
-                    .content(TestUtil.convertObjectToJsonBytes(caseSettingsDto))
+                    .content(withoutNulls(caseSettingsDto))
             )
             .andDo(print())
             .andExpect(status().isOk)
@@ -210,6 +213,49 @@ class CaseDefinitionResourceTest : BaseTest() {
         verify(service).updateCaseSettings(caseDefinition.id, caseSettingsDto)
     }
 
+
+    @Test
+    fun `should pass a color clearing dto to the service when color is explicit null`() {
+        val caseDefinition = caseDefinition(color = "#FF5733")
+        whenever(service.updateCaseSettings(eq(caseDefinition.id), any())).thenReturn(caseDefinition)
+
+        patchSettings(caseDefinition.id, """{"color":null}""")
+
+        val captor = argumentCaptor<CaseSettingsDto>()
+        verify(service).updateCaseSettings(eq(caseDefinition.id), captor.capture())
+        assertThat(captor.firstValue.update(caseDefinition).color).isNull()
+    }
+
+    @Test
+    fun `should pass a color keeping dto to the service when color is absent`() {
+        val caseDefinition = caseDefinition(color = "#FF5733")
+        whenever(service.updateCaseSettings(eq(caseDefinition.id), any())).thenReturn(caseDefinition)
+
+        patchSettings(caseDefinition.id, """{"canHaveAssignee":true}""")
+
+        val captor = argumentCaptor<CaseSettingsDto>()
+        verify(service).updateCaseSettings(eq(caseDefinition.id), captor.capture())
+        assertThat(captor.firstValue.update(caseDefinition).color).isEqualTo("#FF5733")
+    }
+
+    private fun withoutNulls(dto: CaseSettingsDto): String =
+        mapper.rebuildWith {
+            changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
+        }.writeValueAsString(dto)
+
+    private fun patchSettings(id: CaseDefinitionId, body: String) {
+        mockMvc
+            .perform(
+                patch(
+                    "/api/management/v1/case-definition/{caseDefinitionKey}/version/{caseDefinitionVersionTag}/settings",
+                    id.key,
+                    id.versionTag
+                )
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                    .content(body)
+            )
+            .andExpect(status().isOk)
+    }
 
     @Test
     fun `should accept null case settings`() {
@@ -227,7 +273,7 @@ class CaseDefinitionResourceTest : BaseTest() {
                     caseDefinitionId.versionTag
                 )
                     .contentType(MediaType.APPLICATION_JSON_VALUE)
-                    .content(MapperSingleton.get().writeValueAsString(caseSettingsDto))
+                    .content(withoutNulls(caseSettingsDto))
             )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$").isNotEmpty)

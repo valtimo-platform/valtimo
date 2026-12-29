@@ -19,7 +19,7 @@ package com.ritense.outbox
 import com.ritense.outbox.domain.BaseEvent
 import com.ritense.outbox.repository.OutboxMessageRepository
 import io.cloudevents.core.provider.EventFormatProvider
-import io.cloudevents.jackson.JsonFormat
+import io.cloudevents.jackson3.JsonFormat
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.TransactionDefinition

@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2020 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@ import com.ritense.resource.domain.ResourceId
 import com.ritense.resource.service.S3Service
 import com.ritense.resource.web.ObjectUrlDTO
 import com.ritense.resource.web.ResourceDTO
+import com.ritense.testutilscommon.http.JacksonHttp
 import com.ritense.valtimo.contract.domain.ValtimoMediaType.APPLICATION_JSON_UTF8_VALUE
 import com.ritense.valtimo.contract.json.MapperSingleton
 import org.junit.jupiter.api.BeforeEach
@@ -54,9 +55,10 @@ class S3ResourceTest : BaseTest() {
     fun init() {
         s3Service = mock()
         whenever(s3Service.generatePreSignedPutObjectUrl(any())).thenReturn(URL("http://myfile"))
-        s3Resource = S3Resource(s3Service)
+        s3Resource = S3Resource(s3Service, mock())
         mockMvc = MockMvcBuilders
             .standaloneSetup(s3Resource)
+            .setMessageConverters(*JacksonHttp.serverConverters())
             .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
             .build()
     }

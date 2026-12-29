@@ -16,8 +16,8 @@
 
 package com.ritense.widget.interactivetable
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.valtimo.contract.json.MapperSingleton
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.IKO_VIEW_KEY
@@ -175,7 +175,7 @@ class InteractiveTableWidgetDataProviderTest(
         )
         val collection = listOf(
             mapOf(
-                "firstName" to TextNode.valueOf("John"),
+                "firstName" to StringNode.valueOf("John"),
             )
         )
         mockCollection(widget, collection)

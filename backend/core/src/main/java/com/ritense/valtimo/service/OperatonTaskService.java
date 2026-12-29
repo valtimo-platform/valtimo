@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ import static java.util.Comparator.nullsLast;
 import static java.util.stream.Collectors.toSet;
 import static org.springframework.data.domain.Sort.Direction.DESC;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.Action;
 import com.ritense.authorization.AuthorizationContext;
 import com.ritense.authorization.AuthorizationService;
@@ -375,8 +375,9 @@ public class OperatonTaskService {
     @Transactional
     public void completeTaskAndDeleteFiles(String taskId, TaskCompletionDTO taskCompletionDTO) {
         completeTaskWithFormData(taskId, taskCompletionDTO.getVariables());
-        optionalResourceService.ifPresent(
-            amazonS3Service -> taskCompletionDTO.getFilesToDelete().forEach(amazonS3Service::removeResource));
+        if (!taskCompletionDTO.getFilesToDelete().isEmpty()) {
+            logger.warn("Ignoring filesToDelete on completion of task {}: this property is deprecated", taskId);
+        }
     }
 
     @Transactional(readOnly = true)

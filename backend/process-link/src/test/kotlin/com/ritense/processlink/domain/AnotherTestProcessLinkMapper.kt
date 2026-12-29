@@ -16,7 +16,8 @@
 
 package com.ritense.processlink.domain
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JacksonModule
+import tools.jackson.databind.module.SimpleModule
 import com.ritense.exporter.request.ExportRequest
 import com.ritense.processlink.autodeployment.ProcessLinkDeployDto
 import com.ritense.processlink.domain.AnotherTestProcessLink.Companion.PROCESS_LINK_TYPE
@@ -30,19 +31,7 @@ import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import java.util.UUID
 
-class AnotherTestProcessLinkMapper(
-    objectMapper: ObjectMapper
-) : ProcessLinkMapper {
-
-    init {
-        objectMapper.registerSubtypes(
-            AnotherTestProcessLinkCreateRequestDto::class.java,
-            AnotherTestProcessLinkDeployDto::class.java,
-            AnotherTestProcessLinkExportResponseDto::class.java,
-            AnotherTestProcessLinkResponseDto::class.java,
-            AnotherTestProcessLinkUpdateRequestDto::class.java
-        )
-    }
+class AnotherTestProcessLinkMapper : ProcessLinkMapper {
 
     override fun supportsProcessLinkType(processLinkType: String) = processLinkType == PROCESS_LINK_TYPE
 
@@ -120,4 +109,15 @@ class AnotherTestProcessLinkMapper(
     }
 
     override fun getImporterType() = PROCESS_LINK_TYPE
+
+    companion object {
+        @JvmStatic
+        fun jacksonModule(): JacksonModule = SimpleModule("AnotherTestProcessLinkMapper").registerSubtypes(
+            AnotherTestProcessLinkCreateRequestDto::class.java,
+            AnotherTestProcessLinkDeployDto::class.java,
+            AnotherTestProcessLinkExportResponseDto::class.java,
+            AnotherTestProcessLinkResponseDto::class.java,
+            AnotherTestProcessLinkUpdateRequestDto::class.java,
+        )
+    }
 }

@@ -16,8 +16,8 @@
 
 package com.ritense.case_.widget.fieldsheader
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
 import com.ritense.case_.domain.header.CaseHeaderWidget
 import com.ritense.case_.widget.CaseWidgetDataProvider
 import com.ritense.case_.widget.fields.FieldsWidgetProperties

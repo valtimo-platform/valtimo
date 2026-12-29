@@ -16,8 +16,8 @@
 
 package com.ritense.processdocument.service
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
@@ -80,7 +80,7 @@ class CorrelationServiceIntTest: BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun `should correlate start event`() {
         val variables = HashMap<String, Any>()
         variables["variable"] = "start-event-test"
@@ -134,7 +134,7 @@ class CorrelationServiceIntTest: BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun `should correlate only the process that matches provided business key`() {
         val variables = HashMap<String, Any>()
         variables["variable"] = "multiple-intermediate-catch-event-test-with-business-key"
@@ -228,7 +228,7 @@ class CorrelationServiceIntTest: BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun `should correlate event to a process definition key`() {
         val variables = HashMap<String, Any>()
         variables["variable"] = "process-definition-start-event-test"
@@ -282,7 +282,7 @@ class CorrelationServiceIntTest: BaseIntegrationTest() {
     }
 
     @Test
-    @Throws(JsonProcessingException::class)
+    @Throws(JacksonException::class)
     fun `should correlate a process for message ref with business key`() {
         val variables = HashMap<String, Any>()
         variables["variable"] = "intermediate-catch-event-test-with-business-key"

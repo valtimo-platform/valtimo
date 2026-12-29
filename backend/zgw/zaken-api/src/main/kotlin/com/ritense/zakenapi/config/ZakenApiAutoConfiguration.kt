@@ -16,7 +16,7 @@
 
 package com.ritense.zakenapi.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.case_.listener.ZaakTypeLinkCaseEventListener
 import com.ritense.catalogiapi.service.CatalogiService
@@ -71,6 +71,7 @@ import com.ritense.zakenapi.security.ZakenApiHttpSecurityConfigurer
 import com.ritense.zakenapi.service.DefaultZaakTypeLinkService
 import com.ritense.zakenapi.service.UploadProcessDelegate
 import com.ritense.zakenapi.service.ZaakDocumentService
+import com.ritense.zakenapi.service.ZaakInformatieObjectCaseResolver
 import com.ritense.zakenapi.service.ZaakNotitieService
 import com.ritense.zakenapi.service.ZaakService
 import com.ritense.zakenapi.service.ZaakTypeLinkService
@@ -89,7 +90,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary
@@ -168,26 +169,32 @@ class ZakenApiAutoConfiguration {
         documentenApiService: DocumentenApiService,
         documentenApiVersionService: DocumentenApiVersionService,
         authorizationService: AuthorizationService,
+        documentService: DocumentService,
     ) = ZaakDocumentService(
         zaakUrlProvider,
         pluginService,
         catalogiService,
         documentenApiService,
         documentenApiVersionService,
-        authorizationService
+        authorizationService,
+        documentService
+    )
+
+    @Bean
+    @ConditionalOnMissingBean(ZaakInformatieObjectCaseResolver::class)
+    fun zaakInformatieObjectCaseResolver(
+        pluginService: PluginService,
+        zaakInstanceLinkRepository: ZaakInstanceLinkRepository,
+    ) = ZaakInformatieObjectCaseResolver(
+        pluginService,
+        zaakInstanceLinkRepository,
     )
 
     @Bean
     @ConditionalOnMissingBean(ZaakDocumentResource::class)
     fun zaakDocumentResource(
         zaakDocumentService: ZaakDocumentService,
-        documentService: DocumentService,
-        authorizationService: AuthorizationService
-    ) = ZaakDocumentResource(
-        zaakDocumentService,
-        documentService,
-        authorizationService
-    )
+    ) = ZaakDocumentResource(zaakDocumentService)
 
     @Bean
     @ConditionalOnMissingBean(CaseZgwInspectionResource::class)

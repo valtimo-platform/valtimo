@@ -17,6 +17,7 @@
 package com.ritense.processlink.importer
 
 import com.ritense.importer.ImportRequest
+import com.ritense.valtimo.contract.json.rebuildWith
 import com.ritense.importer.ValtimoImportTypes.Companion.GLOBAL_FORM
 import com.ritense.importer.ValtimoImportTypes.Companion.GLOBAL_PROCESS_DEFINITION
 import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionService
@@ -62,8 +63,8 @@ class GlobalProcessLinkImporterTest {
 
     private lateinit var importer: GlobalProcessLinkImporter
 
-    private val objectMapper = MapperSingleton.get().also {
-        it.registerSubtypes(TestProcessLinkDeployDto::class.java)
+    private val objectMapper = MapperSingleton.get().rebuildWith {
+        registerSubtypes(TestProcessLinkDeployDto::class.java)
     }
 
     @BeforeEach

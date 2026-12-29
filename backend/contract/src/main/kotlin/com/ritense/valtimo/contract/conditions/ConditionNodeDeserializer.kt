@@ -16,14 +16,13 @@
 
 package com.ritense.valtimo.contract.conditions
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.exc.MismatchedInputException
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.exc.MismatchedInputException
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
 
 /**
  * Deserializes a [ConditionNode] by sniffing the JSON shape:
@@ -38,12 +37,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode
 class ConditionNodeDeserializer : StdDeserializer<ConditionNode>(ConditionNode::class.java) {
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): ConditionNode {
-        val codec = p.codec
-        val node = codec.readTree<JsonNode>(p)
-        return toConditionNode(node, codec, ctxt)
+        return toConditionNode(ctxt.readTree(p), ctxt)
     }
 
-    private fun toConditionNode(node: JsonNode, codec: ObjectCodec, ctxt: DeserializationContext): ConditionNode {
+    private fun toConditionNode(node: JsonNode, ctxt: DeserializationContext): ConditionNode {
         if (node !is ObjectNode) {
             throw MismatchedInputException.from(ctxt.parser, ConditionNode::class.java, "Expected a condition object")
         }
@@ -53,16 +50,15 @@ class ConditionNodeDeserializer : StdDeserializer<ConditionNode>(ConditionNode::
             hasAnd && hasOr -> throw MismatchedInputException.from(
                 ctxt.parser, ConditionNode::class.java, "A condition group cannot contain both 'and' and 'or'"
             )
-            hasAnd -> AndConditionGroup(childNodes(node, AND, codec, ctxt))
-            hasOr -> OrConditionGroup(childNodes(node, OR, codec, ctxt))
-            else -> codec.treeToValue(node, Condition::class.java)
+            hasAnd -> AndConditionGroup(childNodes(node, AND, ctxt))
+            hasOr -> OrConditionGroup(childNodes(node, OR, ctxt))
+            else -> ctxt.readTreeAsValue(node, Condition::class.java)
         }
     }
 
     private fun childNodes(
         node: ObjectNode,
         field: String,
-        codec: ObjectCodec,
         ctxt: DeserializationContext
     ): List<ConditionNode> {
         val children = node.get(field)
@@ -71,7 +67,7 @@ class ConditionNodeDeserializer : StdDeserializer<ConditionNode>(ConditionNode::
                 ctxt.parser, ConditionNode::class.java, "Condition group '$field' must be a non-empty array"
             )
         }
-        return children.map { toConditionNode(it, codec, ctxt) }
+        return children.values().map { toConditionNode(it, ctxt) }
     }
 
     companion object {

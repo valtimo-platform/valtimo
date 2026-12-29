@@ -16,12 +16,14 @@
 
 package com.ritense.form.service
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.core.JsonPointer
+import com.ritense.valtimo.contract.json.textOrNull
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationService
 import com.ritense.document.domain.Document
@@ -116,7 +118,7 @@ class PrefillFormService(
         val extendedDocumentContent = document.content().asJson() as ObjectNode
 
         val documentMetadata = buildMetaDataObject(document)
-        extendedDocumentContent.set<JsonNode>("metadata", documentMetadata)
+        extendedDocumentContent.set("metadata", documentMetadata)
 
         prefillDataResolverFields(formDefinition, document, extendedDocumentContent)
 
@@ -217,7 +219,7 @@ class PrefillFormService(
                             if (contentItem.separator == FormIoFormDefinition.EXTERNAL_FORM_FIELD_TYPE_SEPARATOR) {
                                 val fieldName =
                                     externalFormFieldType + FormIoFormDefinition.EXTERNAL_FORM_FIELD_TYPE_SEPARATOR + contentItem.name
-                                dataNode.set<JsonNode>(
+                                dataNode.set(
                                     fieldName,
                                     objectMapper.valueToTree(externalDataMap[contentItem.name])
                                 )
@@ -255,19 +257,19 @@ class PrefillFormService(
     internal fun prePreFillTransform(formDefinition: FormIoFormDefinition, placeholders: JsonNode, source: JsonNode) {
         val dataToPreFill = JsonNodeFactory.instance.objectNode()
         formDefinition.inputFields.forEach { field ->
-            val container = field.at("/$CUSTOM_PROPERTIES/$CONTAINER_KEY").asText()
+            val container = field.at("/$CUSTOM_PROPERTIES/$CONTAINER_KEY").asTextLenient()
             if (container != null) {
-                val propertyName = field[FormIoFormDefinition.PROPERTY_KEY].textValue()
+                val propertyName = field[FormIoFormDefinition.PROPERTY_KEY].textOrNull()
                 if (container.contains("/{indexOf")) {
                     val indexValueJsonPointer = getIndexValueJsonPointer(container)
-                    val id = placeholders.at(indexValueJsonPointer).textValue()
+                    val id = placeholders.at(indexValueJsonPointer).textOrNull()
                     val arrayPointer = JsonPointer.compile(container.substringBefore("/{"))
                     if (source.at(arrayPointer) is ArrayNode) {
                         val list = source.at(arrayPointer) as ArrayNode //get sources array
                         val calculatedArrayItemIndex = lookupIndexForIdValue(list, id)
                         val arrayItemForSourceJsonPointer =
                             JsonPointer.compile("$arrayPointer/$calculatedArrayItemIndex/$propertyName")
-                        dataToPreFill.set<JsonNode>(propertyName, source.at(arrayItemForSourceJsonPointer))
+                        dataToPreFill.set(propertyName, source.at(arrayItemForSourceJsonPointer))
                     }
                     val customPropertiesObject = field[CUSTOM_PROPERTIES] as ObjectNode
                     customPropertiesObject.remove(CONTAINER_KEY)
@@ -372,17 +374,17 @@ class PrefillFormService(
         val sourceJsonPatchBuilder = JsonPatchBuilder()
         val submissionJsonPatchBuilder = JsonPatchBuilder()
         formDefinition.inputFields.forEach { field ->
-            val container = field.at("/$CUSTOM_PROPERTIES/$CONTAINER_KEY").asText()
+            val container = field.at("/$CUSTOM_PROPERTIES/$CONTAINER_KEY").asTextLenient()
             if (container != null
-                && submission.has(field[FormIoFormDefinition.PROPERTY_KEY].textValue())
+                && submission.has(field[FormIoFormDefinition.PROPERTY_KEY].textOrNull())
             ) {
-                val propertyName = field[FormIoFormDefinition.PROPERTY_KEY].textValue()
+                val propertyName = field[FormIoFormDefinition.PROPERTY_KEY].textOrNull()
                 val propertyValue = submission.at("/$propertyName")
                 val submissionProperty =
                     JsonPointer.valueOf("/$propertyName")
                 if (container.contains("/{indexOf")) {
                     val indexValueJsonPointer = getIndexValueJsonPointer(container)
-                    val id = placeholders.at(indexValueJsonPointer).textValue()
+                    val id = placeholders.at(indexValueJsonPointer).textOrNull()
                     val arrayPointer = JsonPointer.compile(container.substringBefore("/{"))
                     if (source.at(arrayPointer) is ArrayNode) {
                         val list = source.at(arrayPointer) as ArrayNode //get sources array
@@ -419,8 +421,8 @@ class PrefillFormService(
 
     private fun getIndexValueJsonPointer(container: String) = container.substringAfter("(").substringBefore(")")
 
-    private fun lookupIndexForIdValue(list: ArrayNode, id: String) =
-        list.indexOfFirst { item -> item[ID_KEY].textValue().equals(id, ignoreCase = true) }.toString()
+    private fun lookupIndexForIdValue(list: ArrayNode, id: String?) =
+        list.indexOfFirst { item -> item[ID_KEY].textOrNull().equals(id, ignoreCase = true) }.toString()
 
     private fun buildMetaDataObject(document: Document): ObjectNode {
         val metaDataNode = JsonNodeFactory.instance.objectNode()

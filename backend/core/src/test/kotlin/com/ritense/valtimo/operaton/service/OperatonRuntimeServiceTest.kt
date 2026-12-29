@@ -16,7 +16,7 @@
 
 package com.ritense.valtimo.operaton.service
 
-import com.fasterxml.jackson.core.JsonPointer
+import tools.jackson.core.JsonPointer
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.authorization.AuthorizationService
 import com.ritense.valtimo.operaton.domain.OperatonVariableInstance

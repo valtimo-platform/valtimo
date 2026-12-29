@@ -17,8 +17,9 @@
 package com.ritense.document.domain.impl.request;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.valtimo.contract.json.MapperSingleton;
 import java.io.IOException;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,7 +40,7 @@ public class ModifyJsonSchemaDocumentRequestJsonSerializingTestImpl {
     @BeforeEach
     public void setUp() {
         objectMapper = MapperSingleton.INSTANCE.get();
-        JacksonTester.initFields(this, objectMapper);
+        JacksonTester.initFields(this, (JsonMapper) objectMapper);
         jsonString = """
             {
             \t"documentId": "4bd8f762-0f83-42a6-8640-741b3f848752",

@@ -16,7 +16,7 @@
 
 package com.ritense.formviewmodel.processlink
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.form.domain.FormDisplayType
 import com.ritense.form.domain.FormSizes
 import java.util.UUID

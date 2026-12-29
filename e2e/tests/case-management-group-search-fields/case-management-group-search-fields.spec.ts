@@ -21,8 +21,10 @@ import {
   createGroupWithMembersViaApi,
   deleteGroupViaApi,
   GROUP_MANAGEMENT_ENDPOINT,
+  putSearchFieldsViaApi,
   uniqueGroupTitle,
 } from '../../utils/case-group.utils';
+import {pinLanguage} from '../../utils/settings';
 import {GroupSearchFieldsPage, SEARCH_FIELD_CELL} from './page';
 import {DOC_PATHS, MEMBER_KEYS} from './search-fields-config';
 
@@ -86,9 +88,9 @@ test.describe('Case group — Search fields', () => {
         await fieldsPage.modal.fillPath(bezwaar, DOC_PATHS[bezwaar]);
         await fieldsPage.modal.fillPath(verhuizing, DOC_PATHS[verhuizing]);
 
-        await fieldsPage.selectDataType('text');
-        await fieldsPage.selectFieldType('single');
-        await fieldsPage.selectMatchType('like');
+        await fieldsPage.selectDataType('Text');
+        await fieldsPage.selectFieldType('Single');
+        await fieldsPage.selectMatchType('Contains');
         const sent = await fieldsPage.save();
 
         expect(sent).toEqual([
@@ -103,11 +105,11 @@ test.describe('Case group — Search fields', () => {
             ]),
           }),
         ]);
-        await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.dataType)).toHaveText('text');
+        await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.dataType)).toHaveText('Text');
         await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.fieldType)).toHaveText(
-          'single'
+          'Single'
         );
-        await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.matchType)).toHaveText('like');
+        await expect(fieldsPage.list.cell('name', SEARCH_FIELD_CELL.matchType)).toHaveText('Contains');
       });
 
       test('adds a date range field on a shared case field', async () => {
@@ -115,8 +117,8 @@ test.describe('Case group — Search fields', () => {
         await fieldsPage.modal.fillTitle('Created');
         await fieldsPage.modal.fillPath(bezwaar, 'case:createdOn');
         await fieldsPage.modal.fillPath(verhuizing, 'case:createdOn');
-        await fieldsPage.selectDataType('date');
-        await fieldsPage.selectFieldType('range');
+        await fieldsPage.selectDataType('Date');
+        await fieldsPage.selectFieldType('Range');
 
         await expect(fieldsPage.matchTypeDropdown).toBeHidden();
         const sent = await fieldsPage.save();
@@ -133,9 +135,9 @@ test.describe('Case group — Search fields', () => {
 
         await fieldsPage.modal.fillTitle('Incomplete');
         await expect(fieldsPage.modal.saveButton).toBeDisabled();
-        await fieldsPage.selectDataType('number');
+        await fieldsPage.selectDataType('Number');
         await expect(fieldsPage.modal.saveButton).toBeDisabled();
-        await fieldsPage.selectFieldType('range');
+        await fieldsPage.selectFieldType('Range');
         await expect(fieldsPage.modal.saveButton).toBeEnabled();
 
         await fieldsPage.modal.cancelButton.click();
@@ -143,8 +145,8 @@ test.describe('Case group — Search fields', () => {
 
       test('a key already in use shows an error and blocks saving', async () => {
         await fieldsPage.openAddModal();
-        await fieldsPage.selectDataType('text');
-        await fieldsPage.selectFieldType('single');
+        await fieldsPage.selectDataType('Text');
+        await fieldsPage.selectFieldType('Single');
         await fieldsPage.modal.typeKey('name');
 
         await expect(fieldsPage.modal.duplicateKeyError).toBeVisible();
@@ -188,41 +190,48 @@ test.describe('Case group — Search fields', () => {
 
     test('offers the expected data and field types', async () => {
       expect(await fieldsPage.modal.dropdownOptions(fieldsPage.dataTypeDropdown)).toEqual([
-        'text',
-        'number',
-        'date',
-        'datetime',
-        'boolean',
+        'Text',
+        'Number',
+        'Date',
+        'Date and time',
+        'Yes / no',
       ]);
       expect(await fieldsPage.modal.dropdownOptions(fieldsPage.fieldTypeDropdown)).toEqual([
-        'single',
-        'range',
-        'multi-select-dropdown',
-        'single-select-dropdown',
+        'Single',
+        'Range',
+        'Multi select dropdown',
+        'Single select dropdown',
       ]);
     });
 
     test('match type only shows for a single text field', async () => {
-      await fieldsPage.selectDataType('text');
-      await fieldsPage.selectFieldType('single');
+      await fieldsPage.selectDataType('Text');
+      await fieldsPage.selectFieldType('Single');
       await expect(fieldsPage.matchTypeDropdown).toBeVisible();
       expect(await fieldsPage.modal.dropdownOptions(fieldsPage.matchTypeDropdown)).toEqual([
-        'exact',
-        'like',
+        'Exact',
+        'Contains',
       ]);
 
-      await fieldsPage.selectDataType('number');
+      await fieldsPage.selectDataType('Number');
       await expect(fieldsPage.matchTypeDropdown).toBeHidden();
     });
 
+    test('match type is preselected as Contains for a new text field', async () => {
+      await fieldsPage.selectDataType('Text');
+      await fieldsPage.selectFieldType('Single');
+
+      await expect(fieldsPage.matchTypeDropdown).toContainText('Contains');
+    });
+
     test('dropdown field types replace match type with a data provider', async () => {
-      await fieldsPage.selectDataType('text');
-      await fieldsPage.selectFieldType('single-select-dropdown');
+      await fieldsPage.selectDataType('Text');
+      await fieldsPage.selectFieldType('Single select dropdown');
 
       await expect(fieldsPage.dropdownDataProviderInput).toBeVisible();
       await expect(fieldsPage.matchTypeDropdown).toBeHidden();
 
-      await fieldsPage.selectFieldType('single');
+      await fieldsPage.selectFieldType('Single');
       await expect(fieldsPage.dropdownDataProviderInput).toBeHidden();
       await expect(fieldsPage.matchTypeDropdown).toBeVisible();
     });
@@ -296,6 +305,47 @@ test.describe('Case group — Search fields', () => {
       expect((sent as SavedSearchField[]).map(field => field.key)).toEqual(['created']);
       await expect(fieldsPage.list.row('name')).toHaveCount(0);
       expect((await savedFields()).map(field => field.key)).toEqual(['created']);
+    });
+  });
+
+  // ─── 6.133 Dutch labels ─────────────────────────────────────────
+
+  test.describe('6.133 — Dutch "Sleutel" labels', () => {
+    test('the add modal labels the key "Sleutel" with a Dutch placeholder', async () => {
+      await pinLanguage(page, 'nl');
+      try {
+        await fieldsPage.goTo();
+        await fieldsPage.openAddModal();
+
+        await expect(fieldsPage.modal.modal.getByText('Sleutel', {exact: true})).toBeVisible();
+        await fieldsPage.modal.keyEditButton.click();
+        await expect(fieldsPage.modal.keyInput).toHaveAttribute(
+          'placeholder',
+          'Voer een unieke sleutel in'
+        );
+
+        await fieldsPage.modal.cancelButton.click();
+        await expect(fieldsPage.modal.modal).toBeHidden();
+      } finally {
+        await pinLanguage(page, 'en');
+      }
+    });
+
+    test('a text field saved without a match type shows Exact', async () => {
+      await putSearchFieldsViaApi(group.key, [
+        {
+          key: 'legacy',
+          title: 'Legacy',
+          dataType: 'text',
+          fieldType: 'single',
+          pathMappings: [{caseDefinitionKey: bezwaar, path: DOC_PATHS[bezwaar]}],
+        },
+      ]);
+
+      await fieldsPage.goTo();
+      await page.reload();
+
+      await expect(fieldsPage.list.cell('legacy', SEARCH_FIELD_CELL.matchType)).toHaveText('Exact');
     });
   });
 });

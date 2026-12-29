@@ -16,8 +16,9 @@
 
 package com.ritense.case.service
 
-import com.fasterxml.jackson.databind.jsontype.NamedType
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.jsontype.NamedType
+import com.ritense.valtimo.contract.json.rebuildWith
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case.web.rest.dto.CaseListColumnDto
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.ValtimoImportTypes.Companion.CASE_LIST
@@ -70,7 +71,7 @@ class CaseListImporterTest(
         whenever(resourcePatternResolver.getResource(any()))
             .thenReturn(ByteArrayResource(schemaJson.toByteArray()))
 
-        val objectMapper = jacksonObjectMapper().apply {
+        val objectMapper = jacksonObjectMapper().rebuildWith {
             registerSubtypes(
                 NamedType(EmptyDisplayTypeParameter::class.java, "text"),
                 NamedType(DateFormatDisplayTypeParameter::class.java, "date"),
@@ -127,7 +128,7 @@ class CaseListImporterTest(
         val nameCaptor = argumentCaptor<String>()
         val columnsCaptor = argumentCaptor<List<CaseListColumnDto>>()
 
-        verify(caseDefinitionService).updateListColumns(nameCaptor.capture(), columnsCaptor.capture())
+        verify(caseDefinitionService).updateListColumns(nameCaptor.capture(), columnsCaptor.capture(), eq(caseDefinitionId))
 
         assertThat(nameCaptor.firstValue).isEqualTo("overridden-key")
         assertThat(columnsCaptor.firstValue).hasSize(1)
@@ -205,6 +206,6 @@ class CaseListImporterTest(
             )
         )
 
-        verify(caseDefinitionService).updateListColumns(eq("my-case"), any())
+        verify(caseDefinitionService).updateListColumns(eq("my-case"), any(), eq(caseDefinitionId))
     }
 }

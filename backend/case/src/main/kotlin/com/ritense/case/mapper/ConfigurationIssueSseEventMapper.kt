@@ -17,6 +17,7 @@
 package com.ritense.case.mapper
 
 import com.ritense.case.event.ConfigurationIssueUpdated
+import com.ritense.valtimo.contract.json.asTextLenient
 import com.ritense.case.event.ConfigurationIssueUpdatedSseEvent
 import com.ritense.inbox.ValtimoEvent
 import com.ritense.valtimo.web.sse.domain.SseEventMapper
@@ -27,11 +28,11 @@ class ConfigurationIssueSseEventMapper : SseEventMapper {
     override fun map(event: ValtimoEvent): BaseSseEvent? {
         return when (event.type) {
             ConfigurationIssueUpdated.TYPE -> {
-                val result = event.result as? com.fasterxml.jackson.databind.node.ObjectNode
-                val caseDefinitionKey = result?.get("caseDefinitionKey")?.asText()
+                val result = event.result as? tools.jackson.databind.node.ObjectNode
+                val caseDefinitionKey = result?.get("caseDefinitionKey")?.asTextLenient()
                     ?: event.resultId
                     ?: return null
-                val caseDefinitionVersionTag = result?.get("caseDefinitionVersionTag")?.asText()
+                val caseDefinitionVersionTag = result?.get("caseDefinitionVersionTag")?.asTextLenient()
                     ?: return null
                 ConfigurationIssueUpdatedSseEvent(
                     caseDefinitionKey = caseDefinitionKey,

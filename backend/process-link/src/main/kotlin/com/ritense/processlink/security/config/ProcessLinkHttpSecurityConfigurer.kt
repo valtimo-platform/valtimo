@@ -24,7 +24,7 @@ import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 /**
  * Secures the base process-link CRUD surface (`/api/v1/process-link`) served by [ProcessLinkResource].
@@ -37,12 +37,12 @@ class ProcessLinkHttpSecurityConfigurer : HttpSecurityConfigurer {
     override fun configure(http: HttpSecurity) {
         try {
             http.authorizeHttpRequests { requests ->
-                requests.requestMatchers(antMatcher(GET, PROCESS_LINK_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "$PROCESS_LINK_URL/types")).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(POST, PROCESS_LINK_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(PUT, PROCESS_LINK_URL)).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(GET, "$PROCESS_LINK_URL/export")).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(DELETE, "$PROCESS_LINK_URL/{processLinkId}")).hasAuthority(ADMIN)
+                requests.requestMatchers(pathPattern(GET, PROCESS_LINK_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "$PROCESS_LINK_URL/types")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(POST, PROCESS_LINK_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(PUT, PROCESS_LINK_URL)).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(GET, "$PROCESS_LINK_URL/export")).hasAuthority(ADMIN)
+                    .requestMatchers(pathPattern(DELETE, "$PROCESS_LINK_URL/{processLinkId}")).hasAuthority(ADMIN)
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)

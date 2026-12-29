@@ -16,7 +16,7 @@
 
 package com.ritense.formflow.handler
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext
 import com.ritense.document.service.DocumentService
 import com.ritense.form.domain.FormDefinition

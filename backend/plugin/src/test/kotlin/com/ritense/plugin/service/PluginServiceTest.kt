@@ -16,8 +16,8 @@
 
 package com.ritense.plugin.service
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.exc.InvalidFormatException
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.plugin.PluginFactory
 import com.ritense.plugin.annotation.PluginAction
 import com.ritense.plugin.annotation.PluginActionProperty
@@ -571,7 +571,7 @@ internal class PluginServiceTest {
 
         pluginService.invoke(execution, processLink)
 
-        val resultCaptor = argumentCaptor<com.fasterxml.jackson.databind.JsonNode>()
+        val resultCaptor = argumentCaptor<tools.jackson.databind.JsonNode>()
         verify(pluginActionResultHandler).handle(
             org.mockito.kotlin.eq(execution),
             resultCaptor.capture(),

@@ -16,7 +16,7 @@
 
 package com.ritense.zaakdetails.documentobjectenapisync
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.importer.ImportRequest
 import com.ritense.objectmanagement.repository.ObjectManagementRepository
 import com.ritense.valtimo.contract.case_.CaseDefinitionId

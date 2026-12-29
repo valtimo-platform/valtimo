@@ -16,11 +16,11 @@
 
 package com.ritense.processdocument.resolver
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.BooleanNode
-import com.fasterxml.jackson.databind.node.IntNode
-import com.fasterxml.jackson.databind.node.MissingNode
-import com.fasterxml.jackson.databind.node.TextNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.BooleanNode
+import tools.jackson.databind.node.IntNode
+import tools.jackson.databind.node.MissingNode
+import tools.jackson.databind.node.StringNode
 import com.ritense.document.config.DocumentProperties
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonDocumentContent
@@ -370,7 +370,7 @@ internal class DocumentJsonValueResolverTest {
 
         val captor = argumentCaptor<JsonNode>()
         verify(documentService).modifyDocument(eq(document), captor.capture())
-        assertThat(captor.firstValue).contains(TextNode.valueOf("John"))
+        assertThat(captor.firstValue).contains(StringNode.valueOf("John"))
     }
 
     @Test
@@ -385,7 +385,7 @@ internal class DocumentJsonValueResolverTest {
 
         val captor = argumentCaptor<JsonNode>()
         verify(documentService).modifyDocument(eq(document), captor.capture())
-        assertThat(captor.firstValue).contains(TextNode.valueOf("John"))
+        assertThat(captor.firstValue).contains(StringNode.valueOf("John"))
     }
 
     @Test
@@ -430,7 +430,7 @@ internal class DocumentJsonValueResolverTest {
 
         val captor = argumentCaptor<JsonNode>()
         verify(documentService).modifyDocument(eq(document), captor.capture())
-        assertThat(captor.firstValue.at("/a/0/b/0/c/0/firstname")).isEqualTo(TextNode.valueOf("John"))
+        assertThat(captor.firstValue.at("/a/0/b/0/c/0/firstname")).isEqualTo(StringNode.valueOf("John"))
     }
 
     @Test
@@ -445,7 +445,7 @@ internal class DocumentJsonValueResolverTest {
 
         val captor = argumentCaptor<JsonNode>()
         verify(documentService).modifyDocument(eq(document), captor.capture())
-        assertThat(captor.firstValue.at("/myList/0")).isEqualTo(TextNode.valueOf("John"))
+        assertThat(captor.firstValue.at("/myList/0")).isEqualTo(StringNode.valueOf("John"))
         assertThat(captor.firstValue.at("/myList/1")).isEqualTo(MissingNode.getInstance())
     }
 
@@ -461,8 +461,8 @@ internal class DocumentJsonValueResolverTest {
 
         val captor = argumentCaptor<JsonNode>()
         verify(documentService).modifyDocument(eq(document), captor.capture())
-        assertThat(captor.firstValue.at("/myList/0")).isEqualTo(TextNode.valueOf("Peter"))
-        assertThat(captor.firstValue.at("/myList/1")).isEqualTo(TextNode.valueOf("John"))
+        assertThat(captor.firstValue.at("/myList/0")).isEqualTo(StringNode.valueOf("Peter"))
+        assertThat(captor.firstValue.at("/myList/1")).isEqualTo(StringNode.valueOf("John"))
     }
 
     @Test
@@ -493,7 +493,7 @@ internal class DocumentJsonValueResolverTest {
 
         val captor = argumentCaptor<JsonNode>()
         verify(documentService).modifyDocument(eq(document), captor.capture())
-        assertThat(captor.firstValue).contains(TextNode.valueOf("Peter"))
+        assertThat(captor.firstValue).contains(StringNode.valueOf("Peter"))
     }
 
     @Test

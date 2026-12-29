@@ -16,8 +16,8 @@
 
 package com.ritense.processdocument.config;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.annotation.RunWithoutAuthorization;
 import com.ritense.document.service.DocumentService;
 import org.operaton.bpm.engine.delegate.DelegateExecution;
@@ -38,7 +38,7 @@ public class DeadlockService {
 
     @Transactional
     @RunWithoutAuthorization
-    public void updateDocument(DelegateExecution execution) throws JsonProcessingException {
+    public void updateDocument(DelegateExecution execution) throws JacksonException {
         var threadId = Thread.currentThread().getId();
         var document = documentService.get(execution.getBusinessKey());
 

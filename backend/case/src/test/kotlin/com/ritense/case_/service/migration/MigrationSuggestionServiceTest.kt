@@ -16,8 +16,8 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.BlueprintId
 import com.ritense.valtimo.contract.blueprint.BlueprintType
 import com.ritense.valtimo.contract.blueprint.migration.BlueprintVersionLineage
@@ -94,7 +94,7 @@ class MigrationSuggestionServiceTest {
             source = CaseDefinitionId("verhuizing", "1.0.10"),
         )
 
-        assertThat(plan.get("processMigration").map { it.get("sourceProcessDefinitionKey").asText() })
+        assertThat(plan.get("processMigration").values().map { it.get("sourceProcessDefinitionKey").asText() })
             .containsExactly("verhuizing")
     }
 
@@ -517,7 +517,7 @@ class MigrationSuggestionServiceTest {
 
         val linked = service.describeLinkedBuildingBlocks(target)
 
-        assertThat(linked.map { it.get("key").asText() to it.get("versionTag").asText() })
+        assertThat(linked.values().map { it.get("key").asText() to it.get("versionTag").asText() })
             .containsExactly("inspectie-dossier" to "1.0.0", "inspectie-fotos" to "1.0.0")
     }
 
@@ -535,7 +535,7 @@ class MigrationSuggestionServiceTest {
 
         val carried = service.describeCarriedBuildingBlocks(target)
 
-        assertThat(carried.map { it.get("key").asText() })
+        assertThat(carried.values().map { it.get("key").asText() })
             .containsExactly("inspectie-dossier", "inspectie-fotos")
     }
 

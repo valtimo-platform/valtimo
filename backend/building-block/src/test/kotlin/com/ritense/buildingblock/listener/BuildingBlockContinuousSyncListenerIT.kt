@@ -16,8 +16,8 @@
 
 package com.ritense.buildingblock.listener
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.buildingblock.BaseIntegrationTest
 import com.ritense.buildingblock.processlink.domain.BuildingBlockOutputMapping
@@ -87,7 +87,7 @@ class BuildingBlockContinuousSyncListenerIT @Autowired constructor(
         // Modify the building block document mid-flight, before the building block completes.
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
         }
@@ -142,7 +142,7 @@ class BuildingBlockContinuousSyncListenerIT @Autowired constructor(
 
         runWithoutAuthorization {
             val buildingBlockDocument = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updatedContent = buildingBlockDocument.content().asJson().deepCopy<ObjectNode>()
+            val updatedContent = buildingBlockDocument.content().asJson().deepCopy() as ObjectNode
             updatedContent.put("beslissingBezwaar", "approved")
             updatedContent.put("besluit", "granted")
             documentService.modifyDocument(buildingBlockDocument, updatedContent)
@@ -196,7 +196,7 @@ class BuildingBlockContinuousSyncListenerIT @Autowired constructor(
         // The sync must skip it (not write null, which would fail schema validation and abort this write).
         runWithoutAuthorization {
             val bb = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updated = bb.content().asJson().deepCopy<ObjectNode>()
+            val updated = bb.content().asJson().deepCopy() as ObjectNode
             updated.put("besluit", "irrelevant")
             documentService.modifyDocument(bb, updated)
         }
@@ -209,7 +209,7 @@ class BuildingBlockContinuousSyncListenerIT @Autowired constructor(
         // Now set the source; the next modification should sync the real value.
         runWithoutAuthorization {
             val bb = documentService.get(instance.documentId.toString()) as JsonSchemaDocument
-            val updated = bb.content().asJson().deepCopy<ObjectNode>()
+            val updated = bb.content().asJson().deepCopy() as ObjectNode
             updated.put("beslissingBezwaar", "approved")
             documentService.modifyDocument(bb, updated)
         }

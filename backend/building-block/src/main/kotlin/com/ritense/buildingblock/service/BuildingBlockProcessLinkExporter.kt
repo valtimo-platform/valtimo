@@ -16,7 +16,7 @@
 
 package com.ritense.buildingblock.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -60,7 +60,7 @@ class BuildingBlockProcessLinkExporter(
 
         val buildingBlocks = buildingBlockProcessLinkToBuildingBlockMapper.toBuildingBlockExportRequests(exportDtos)
 
-        val bytes = objectMapper.writer(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
+        val bytes = objectMapper.writer().with(ExportPrettyPrinter()).writeValueAsBytes(exportDtos)
 
         val formattedVersion = request.buildingBlockDefinitionId.versionTag.let {
             "${it.major}-${it.minor}-${it.patch}"

@@ -16,7 +16,7 @@
 
 package com.ritense.case_.service.migration
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.case_.domain.migration.DataMigrationPatch
 import com.ritense.valueresolver.ValueResolverService
 import org.assertj.core.api.Assertions.assertThat

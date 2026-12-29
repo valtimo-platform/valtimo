@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.autodeployment
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.externalplugin.domain.ExternalPluginConfiguration
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
@@ -58,7 +58,13 @@ class ExternalPluginImporter(
     override fun partOfCaseDefinition() = false
 
     override fun import(request: ImportRequest) {
-        val content = resolveProperties(request.content.toString(Charsets.UTF_8))
+        val raw = request.content.toString(Charsets.UTF_8)
+        val content = if (request.fromConfiguration) {
+            resolveProperties(raw)
+        } else {
+            requireNoPlaceholders(request.fileName, raw)
+            raw
+        }
         val descriptor = objectMapper.readValue(content, ExternalPluginDeploymentDto::class.java)
 
         val summary = DeploymentSummary()
@@ -175,6 +181,13 @@ class ExternalPluginImporter(
                 "declares ${integration.packages.size} package(s). Apps serve their own plugin and " +
                 "accept no uploads — remove the 'packages' entry from the descriptor."
         }
+        integration.packages.forEach { pkg ->
+            require(pkg.resource.startsWith(CLASSPATH_PREFIX)) {
+                "External plugin integration '${integration.name}' (${integration.id}) declares package " +
+                    "'${pkg.resource}'. A package must be a resource of the application, starting with " +
+                    "'$CLASSPATH_PREFIX'."
+            }
+        }
         packageDeployer.register(host.id, integration.packages)
         summary.packagesPending += integration.packages.size
     }
@@ -203,6 +216,7 @@ class ExternalPluginImporter(
             grantedEgress = configuration.grantedEgress,
             id = configuration.id,
             allowPlaceholder = true,
+            contractBindings = configuration.contractBindings.orEmpty(),
         )
         logger.info {
             "Activated external plugin configuration '${configuration.title}' (${configuration.id}) " +
@@ -212,8 +226,9 @@ class ExternalPluginImporter(
     }
 
     /**
-     * Title and properties only. Grants are left alone: the exact-match rule leaves exactly one
-     * valid set per manifest, so re-granting could only rewrite them to what is already stored.
+     * Title, properties and (when declared) contract bindings. Grants are left alone: the exact-match
+     * rule leaves exactly one valid set per manifest, so re-granting could only rewrite them to what
+     * is already stored. Bindings are an admin choice with several valid values, so the descriptor's wins.
      */
     private fun updateConfiguration(
         existing: ExternalPluginConfiguration,
@@ -222,11 +237,24 @@ class ExternalPluginImporter(
     ) {
         val egressBefore = configurationService.getDerivedEgress(existing)
 
+        val declaredBindings = declared.contractBindings?.takeIf { bindings ->
+            val stored = configurationService.getContractBindings(declared.id)
+                .map { it.contract to it.targetConfigurationId }.toSet()
+            bindings.map { it.contract to it.targetConfigurationId }.toSet() != stored
+        }
         configurationService.update(
             id = declared.id,
             title = declared.title,
             properties = declared.properties,
+            contractBindings = declaredBindings,
+            fromDescriptor = true,
         )
+        if (declaredBindings != null) {
+            logger.info {
+                "Configuration ${declared.id} ('${declared.title}') contract bindings set from the descriptor: " +
+                    declaredBindings.joinToString { "${it.contract} -> ${it.targetConfigurationId}" }
+            }
+        }
         summary.configurationsUpdated++
 
         // The one configuration change with a security dimension: an `x-egress-target` property
@@ -278,6 +306,16 @@ class ExternalPluginImporter(
         return placeholder
     }
 
+    // Uploads must not read the server environment; values are written out, as in the admin UI.
+    private fun requireNoPlaceholders(fileName: String, content: String) {
+        val placeholders = PLACEHOLDER.findAll(content).map { it.value }.distinct().toList()
+        require(placeholders.isEmpty()) {
+            "External plugin descriptor '$fileName' contains ${placeholders.joinToString(", ")}. " +
+                "Placeholders are only resolved for descriptors deployed from the application's " +
+                "resources. Write the values in the uploaded file instead."
+        }
+    }
+
     private fun resolveProperties(content: String): String {
         var resolved = content
         PLACEHOLDER.findAll(content)
@@ -319,5 +357,8 @@ class ExternalPluginImporter(
         private val FILENAME_REGEX = """/global/external-plugin/(?:.*/)?(.+)\.externalplugin\.json""".toRegex()
 
         private val PLACEHOLDER = Regex("\\$\\{([^}]+)}")
+
+        // Exact prefix only: DefaultResourceLoader treats anything else as a URL or a file path.
+        private const val CLASSPATH_PREFIX = "classpath:"
     }
 }

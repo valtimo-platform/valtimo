@@ -16,12 +16,12 @@
 
 package com.ritense.processlink.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
+import tools.jackson.module.kotlin.treeToValue
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.importer.exception.ImportServiceException
 import com.ritense.processlink.autodeployment.ProcessLinkDeployDto
@@ -65,7 +65,9 @@ class ProcessDefinitionImportPreviewService(
             BPMN_REGEX.matchEntire(fileName)!!.groupValues[1]
         }
 
-        val pluginConfigurations = importPreviewContributors.flatMap { it.contributePreview(zipEntries) }
+        // Contributors are shared with the case import; only global entries belong to this process
+        val globalEntries = zipEntries.filterKeys { it.matches(GLOBAL_ENTRY_REGEX) }
+        val pluginConfigurations = importPreviewContributors.flatMap { it.contributePreview(globalEntries) }
             .map {
                 ProcessLinkPluginConfigurationPreviewDto(
                     pluginConfigurationId = it.pluginConfigurationId,
@@ -251,7 +253,7 @@ class ProcessDefinitionImportPreviewService(
         }
         // The process definition is only known once the process is deployed, so a placeholder is used
         if (!node.has(PROCESS_DEFINITION_ID)) {
-            node.set<ObjectNode>(PROCESS_DEFINITION_ID, TextNode.valueOf(PROCESS_DEFINITION_ID_PLACEHOLDER))
+            node.set(PROCESS_DEFINITION_ID, StringNode.valueOf(PROCESS_DEFINITION_ID_PLACEHOLDER))
         }
         return try {
             objectMapper.treeToValue<ProcessLinkDeployDto>(node)
@@ -289,9 +291,11 @@ class ProcessDefinitionImportPreviewService(
         private val logger = KotlinLogging.logger {}
         private const val PROCESS_DEFINITION_ID = "processDefinitionId"
         private const val PROCESS_DEFINITION_ID_PLACEHOLDER = "-"
-        private val BPMN_REGEX = """.*/?global/bpmn/(?:.*/)?(.+)\.bpmn""".toRegex()
-        private val DMN_REGEX = """.*/?global/dmn/(?:.*/)?(.+)\.dmn""".toRegex()
-        private val FORM_REGEX = """.*/?global/form/(?:.*/)?(.+)\.form\.json""".toRegex()
-        private val PROCESS_LINK_REGEX = """.*/?global/process-link/(?:.*/)?(.+)\.process-link\.json""".toRegex()
+        private val GLOBAL_ENTRY_REGEX = """/?config/global/.+""".toRegex()
+        private val BPMN_REGEX = """/?config/global/bpmn/(?:.*/)?(.+)\.bpmn""".toRegex()
+        private val DMN_REGEX = """/?config/global/dmn/(?:.*/)?(.+)\.dmn""".toRegex()
+        private val FORM_REGEX = """/?config/global/form/(?:.*/)?(.+)\.form\.json""".toRegex()
+        private val PROCESS_LINK_REGEX =
+            """/?config/global/process-link/(?:.*/)?(.+)\.process-link\.json""".toRegex()
     }
 }

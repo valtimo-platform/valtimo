@@ -16,7 +16,7 @@
 
 package com.ritense.form.event
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import com.ritense.outbox.domain.BaseEvent
 import com.ritense.valtimo.contract.domain.DomainEvent
 import com.ritense.valtimo.contract.json.MapperSingleton

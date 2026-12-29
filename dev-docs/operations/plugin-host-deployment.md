@@ -122,7 +122,7 @@ TLS_KEY_PATH=/tls/tls.key
 ### Docker
 
 The host ships as the `ritense/valtimo-plugin-host` image on Docker Hub (port 8090), released on
-its own cadence with the version as the tag — `ritense/valtimo-plugin-host:1.0.0`. **No `latest`
+its own cadence with the version as the tag — `ritense/valtimo-plugin-host:1.1.0`. **No `latest`
 tag is ever published**: pin the version from the
 [compatibility table](../external-plugins/README.md#version-compatibility). A minimal deployment
 is the image plus its own PostgreSQL:
@@ -130,7 +130,7 @@ is the image plus its own PostgreSQL:
 ```yaml
 services:
   plugin-host:
-    image: ritense/valtimo-plugin-host:1.0.0
+    image: ritense/valtimo-plugin-host:1.1.0
     environment:
       ADMIN_TOKEN: ${ADMIN_TOKEN:?set a strong shared secret}
       DB_HOST: db
@@ -175,9 +175,10 @@ image ships no plugins — `/data/preinstalled` starts empty (see
 database, the `/data/plugins` volume, and `HOST_ID`.
 
 The container runs as the unprivileged `node` user (uid 1000), so a Kubernetes deployment can set
-`runAsNonRoot`. `/data` is the only path the host writes to and is owned by that uid in the image;
-a mounted `/data/plugins` volume or read-only `/data/preinstalled` directory must be
-readable — and for `/data/plugins`, writable — by uid 1000.
+`runAsNonRoot`. The host writes only to `/data`, owned by that uid in the image, and to `/tmp`,
+where uploads and pre-installed packages are extracted. With a read-only root filesystem, mount a
+writable volume such as an `emptyDir` at `/tmp`. A mounted `/data/plugins` volume or read-only
+`/data/preinstalled` directory must be readable — and for `/data/plugins`, writable — by uid 1000.
 
 Building from a checkout instead: `docker build -f app/Dockerfile -t valtimo-plugin-host .` from
 `plugin-host/` — not `plugin-host/app/`; the context must contain `plugin-sdk/` — or
@@ -198,7 +199,7 @@ volumes:
 or baked into a derived image:
 
 ```dockerfile
-FROM ritense/valtimo-plugin-host:1.0.0
+FROM ritense/valtimo-plugin-host:1.1.0
 COPY --chown=node:node my-plugin-1.0.0.zip /data/preinstalled/
 ```
 
@@ -289,17 +290,107 @@ the broker until its own `x-expires` fires — up to 30 days — holding whateve
 broker where that matters, watch for `valtimo-external-plugins.*` queues with no consumers and
 delete them once the events in them are known to be stale.
 
+## Contract calls and jobs
+
+Plugins and apps that use contracts reach each other only through GZAC, so a host needs no extra
+network routes or environment variables for them. GZAC needs none either: every setting has an
+inline default.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `valtimo.external-plugin.contract.max-depth` | `4` | Longest chain of nested contract calls |
+| `valtimo.external-plugin.contract.max-payload-bytes` | `262144` | Size cap for a request payload and any result; request bodies above it plus 64 KiB are refused with `413` before authentication |
+| `valtimo.external-plugin.contract.read-timeout` | `PT40S` | Read timeout for contract deliveries and job replies, and the upper bound of a synchronous call's budget. Keep it above the host's `WASM_TIMEOUT_MS` (30 s by default), or GZAC gives up on answers the host still produces |
+| `valtimo.external-plugin.contract.max-concurrent-calls` | `8` | Synchronous calls one configuration may have in flight per GZAC replica; more are refused with `TOO_MANY_CONCURRENT_CALLS` |
+| `valtimo.external-plugin.schema-validation-budget` | `200ms` | Longest time one JSON Schema validation may run before it is cut off. Applies to contract `input`/`output` schemas and to configuration schemas |
+| `valtimo.external-plugin.max-schema-bytes` | `65536` | Largest contract or configuration schema GZAC accepts, in UTF-8 bytes of its JSON |
+| `valtimo.external-plugin.contract-job.dispatcher-enabled` | `true` | Runs the job dispatcher (one replica at a time, via ShedLock) |
+| `valtimo.external-plugin.contract-job.dispatch-interval` | `PT5S` | How often the dispatcher delivers, expires and replies |
+| `valtimo.external-plugin.contract-job.default-timeout` | `PT1H` | Deadline when the provider's operation declares no `timeout` |
+| `valtimo.external-plugin.contract-job.max-deadline` | `P1D` | Upper bound for any job deadline |
+| `valtimo.external-plugin.contract-job.retry-base` / `retry-max` | `PT5S` / `PT10M` | Exponential delivery backoff |
+| `valtimo.external-plugin.contract-job.max-reply-attempts` | `20` | Reply attempts before a job becomes `UNDELIVERABLE` |
+| `valtimo.external-plugin.contract-job.reply-handle-ttl` | `P1D` | How long the reply handle in an action invocation stays usable for requesting a job with a BPMN reply |
+| `valtimo.external-plugin.contract-job.retention` | `P30D` | How long delivered and undeliverable jobs stay visible |
+| `valtimo.external-plugin.contract-job.batch-size` | `50` | Jobs handled per dispatcher tick |
+
+How the dispatcher behaves when something is down:
+
+- **A host that fails at transport level** (unreachable, 502/503/504) is skipped for the rest of
+  that dispatcher run; its other due jobs move to the next run without spending a delivery attempt,
+  so one hanging host cannot stall every other plugin's jobs.
+- **A provider that is not loaded or has no configuration on its host yet** (`PLUGIN_NOT_LOADED`,
+  `CONFIGURATION_NOT_FOUND`) is retried until the job's deadline — the next discovery cycle usually
+  heals it.
+- **A requester that awaits re-acceptance or is unavailable** does not use up reply attempts: the
+  reply waits (rechecked every `retry-max`) until an administrator re-accepts the plugin or cancels
+  the job.
+- Administrators can **cancel** an open job and **redeliver** an undeliverable reply from the
+  contract jobs page; open jobs block deleting either configuration until they are delivered,
+  undeliverable or cancelled. Viewing a job's decrypted payloads is recorded in the audit log.
+
+Job payloads are encrypted at rest with the same key as plugin secrets. A provider should store
+large results (documents) where the platform keeps documents and return a reference.
+
+Contract time budgets travel between GZAC and hosts as relative timeouts (`X-Valtimo-Contract-Timeout-Ms`),
+never as instants, so clock skew between machines cannot shrink them. Job deadlines and reply-handle
+expiry are evaluated on GZAC's clock only.
+
 ## Security Considerations
 
 - **TLS required for non-loopback deployments.** GZAC refuses to register or repoint to a plain-HTTP
   remote address — the configuration push carries a service token, decrypted secret properties, and
   any broker credentials. Set `TLS_CERT_PATH` and `TLS_KEY_PATH`.
-- **GZAC-side switches.** Two Spring properties govern which hosts may be connected:
-  - `valtimo.external-plugin.allowed-host-origins` — comma-separated `scheme://host[:port]` entries;
-    `*.example.com` matches subdomains but not the bare apex; empty = unrestricted. Set it explicitly
-    to confine registration to known addresses.
+- **GZAC-side switches.** These Spring properties govern which hosts may be connected:
+  - `valtimo.external-plugin.allowed-host-origins` — the platform's allowed `scheme://host[:port]`
+    entries. `https://*.example.com` matches subdomains but not the bare apex.
+  - `valtimo.external-plugin.additional-allowed-host-origins` — the customer's extra entries, same
+    format. **Merged with** `allowed-host-origins`, never replaces it, so a customer can allow one
+    more host without knowing or repeating the platform's value.
+  - `valtimo.external-plugin.allow-any-host-origin` — `true` accepts any address (allowlist
+    ignored, startup warning); `false` enforces the allowlist even when it is empty, so every
+    address is refused. Unset: see below.
   - `valtimo.external-plugin.allow-plaintext-host-transport=true` — re-allows plain-HTTP remote hosts
     on a fully trusted network (defaults to strict).
+- **How the host allowlist behaves.** The check runs when a host is registered (admin screen or
+  deployment descriptor) and when its base URL changes. Calls to already registered hosts are never
+  blocked; GZAC logs a startup warning for each registered host outside the list.
+
+  | Configuration | Result |
+  |---|---|
+  | Nothing set | Any address accepted, with a startup warning. **A future major version will refuse every address here.** |
+  | One or both lists set | Only listed origins accepted |
+  | `allow-any-host-origin=true` | Any address accepted, with a startup warning |
+  | `allow-any-host-origin=false`, lists empty | Every address refused |
+
+  A refused deployment descriptor host (`*.externalplugin.json`) **stops GZAC from starting** — the
+  descriptor import runs at startup and fails on it. Add the descriptor's base URL origin to the list.
+  Set the list now; `allow-any-host-origin=false` already gives the future default.
+
+  All standard Spring forms bind:
+
+  ```yaml
+  valtimo:
+      external-plugin:
+          allowed-host-origins: https://plugin-host.platform.example   # comma-separated also works
+          additional-allowed-host-origins:
+              - https://plugin-host.customer.example
+              - https://*.apps.customer.example
+  ```
+
+  ```bash
+  VALTIMO_EXTERNALPLUGIN_ALLOWEDHOSTORIGINS=https://a.example,https://b.example
+  VALTIMO_EXTERNALPLUGIN_ADDITIONALALLOWEDHOSTORIGINS_0=https://c.example
+  # VALTIMO_EXTERNAL_PLUGIN_ADDITIONAL_ALLOWED_HOST_ORIGINS_0 binds too
+  ```
+
+  **Platform and customer both setting env vars.** All env vars of a container are one property
+  source, even when they are configured in two places, so indexed entries combine: platform
+  `VALTIMO_EXTERNALPLUGIN_ALLOWEDHOSTORIGINS_0` plus customer `…_1` allows both. It is fragile: a
+  customer `_0` silently replaces the platform host, a gap (`_0`, `_2`) stops GZAC from starting,
+  and next to a comma-separated platform value a customer `_1` is silently ignored. A list in
+  another source (YAML file, profile, `-D`) replaces the whole list. Customers should therefore use
+  `additional-allowed-host-origins`, which never touches the platform's value.
 - **Secret rotation is two-sided.** The host reads `ADMIN_TOKEN` once at boot. Order that minimises
   the outage: restart the host with the new token first (GZAC's pushes fail as warnings, the host
   may show Unreachable), then update the secret on the GZAC side via **Edit connection** — the next

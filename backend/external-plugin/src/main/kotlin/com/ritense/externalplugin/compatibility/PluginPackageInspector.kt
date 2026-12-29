@@ -16,8 +16,9 @@
 
 package com.ritense.externalplugin.compatibility
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import com.ritense.valtimo.contract.json.asTextLenient
+import tools.jackson.databind.ObjectMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.ByteArrayInputStream
 import java.util.zip.ZipInputStream
@@ -66,8 +67,8 @@ class PluginPackageInspector(
             val manifest = objectMapper.readTree(manifestBytes)
             val compatibility = manifest.path("compatibility")
             if (!compatibility.isObject) return null
-            val min = compatibility.get("minGzacVersion")?.asText()?.takeIf { it.isNotBlank() }
-            val max = compatibility.get("maxGzacVersion")?.asText()?.takeIf { it.isNotBlank() }
+            val min = compatibility.get("minGzacVersion")?.asTextLenient()?.takeIf { it.isNotBlank() }
+            val max = compatibility.get("maxGzacVersion")?.asTextLenient()?.takeIf { it.isNotBlank() }
             if (min == null && max == null) null else PluginCompatibilityRange(min, max)
         } catch (e: Exception) {
             logger.warn(e) { "Failed to parse manifest.json from uploaded plugin package" }

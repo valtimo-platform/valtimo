@@ -1,0 +1,11 @@
+{
+    "display": "form",
+    "components": [
+        { "label": "Referentie", "key": "referentie", "type": "textfield", "input": true, "disabled": true },
+        { "label": "Achternaam", "key": "achternaam", "type": "textfield", "input": true },
+        { "label": "Bedrag", "key": "bedrag", "type": "number", "input": true },
+        { "label": "Opmerking", "key": "opmerking", "type": "textarea", "input": true },
+        { "label": "Goedgekeurd", "key": "goedgekeurd", "type": "checkbox", "input": true },
+        { "label": "Submit", "key": "submit", "type": "button", "input": true, "action": "submit" }
+    ]
+}

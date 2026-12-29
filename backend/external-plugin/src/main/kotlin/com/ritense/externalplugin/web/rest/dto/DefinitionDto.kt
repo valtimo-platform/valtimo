@@ -16,7 +16,7 @@
 
 package com.ritense.externalplugin.web.rest.dto
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import com.ritense.externalplugin.compatibility.CompatibilityResult
 import com.ritense.externalplugin.domain.ExternalPluginDefinition
 import com.ritense.externalplugin.domain.ExternalPluginDefinitionStatus
@@ -74,10 +74,18 @@ data class DefinitionResponse(
     /** The pending package's declared permissions, for diffing against the accepted ones. */
     val pendingManifest: JsonNode?,
     val awaitingDiscovery: Boolean,
+    /** Provided operations whose `input`/`output` schema GZAC cannot use, for the accepted and the pending manifest. */
+    val contractSchemaErrors: List<String> = emptyList(),
+    val pendingContractSchemaErrors: List<String> = emptyList(),
 ) {
     companion object {
-        fun from(definition: ExternalPluginDefinition, compatibility: CompatibilityResult): DefinitionResponse {
-            val hasLogo = definition.manifestJson?.get("logo")?.isTextual == true
+        fun from(
+            definition: ExternalPluginDefinition,
+            compatibility: CompatibilityResult,
+            contractSchemaErrors: List<String> = emptyList(),
+            pendingContractSchemaErrors: List<String> = emptyList(),
+        ): DefinitionResponse {
+            val hasLogo = definition.manifestJson?.get("logo")?.isString == true
             return DefinitionResponse(
                 id = definition.id,
                 pluginId = definition.pluginId,
@@ -101,6 +109,8 @@ data class DefinitionResponse(
                 pendingPermissionsChanged = definition.pendingPermissionsChanged,
                 pendingManifest = definition.pendingManifestJson,
                 awaitingDiscovery = definition.isPlaceholder,
+                contractSchemaErrors = contractSchemaErrors,
+                pendingContractSchemaErrors = pendingContractSchemaErrors,
             )
         }
     }

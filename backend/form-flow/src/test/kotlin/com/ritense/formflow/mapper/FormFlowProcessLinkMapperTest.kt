@@ -54,7 +54,6 @@ internal class FormFlowProcessLinkMapperTest {
     fun beforeEach() {
         MockitoAnnotations.openMocks(this)
         formFlowProcessLinkMapper = FormFlowProcessLinkMapper(
-            MapperSingleton.get(),
             formFlowService,
         )
     }

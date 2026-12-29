@@ -17,6 +17,7 @@
 package com.ritense.document.service.impl;
 
 import static com.ritense.authorization.AuthorizationContext.runWithoutAuthorization;
+import com.ritense.valtimo.contract.json.JsonNodes;
 import static com.ritense.document.repository.impl.specification.JsonSchemaDocumentDefinitionSpecificationHelper.byCaseDefinitionActive;
 import static com.ritense.document.repository.impl.specification.JsonSchemaDocumentDefinitionSpecificationHelper.byIdBlueprintId;
 import static com.ritense.document.repository.impl.specification.JsonSchemaDocumentDefinitionSpecificationHelper.byIdName;
@@ -29,7 +30,7 @@ import static com.ritense.document.service.JsonSchemaDocumentDefinitionActionPro
 import static com.ritense.logging.LoggingContextKt.withLoggingContext;
 import static com.ritense.valtimo.contract.utils.AssertionConcern.assertArgumentNotNull;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.jayway.jsonpath.InvalidPathException;
 import com.jayway.jsonpath.internal.path.ArrayPathToken;
 import com.jayway.jsonpath.internal.path.CompiledPath;
@@ -404,6 +405,18 @@ public class JsonSchemaDocumentDefinitionService implements DocumentDefinitionSe
     ) {
         var definition = findActiveByName(documentDefinitionName)
             .orElseThrow(() -> new UnknownDocumentDefinitionException(documentDefinitionName));
+        validateJsonPath(definition, jsonPathExpression);
+    }
+
+    @Override
+    public void validateJsonPath(CaseDefinitionId caseDefinitionId, String jsonPathExpression) {
+        var definition = findByBlueprintId(caseDefinitionId)
+            .orElseThrow(() -> new UnknownDocumentDefinitionException(caseDefinitionId.getKey()));
+        validateJsonPath(definition, jsonPathExpression);
+    }
+
+    private void validateJsonPath(JsonSchemaDocumentDefinition definition, String jsonPathExpression) {
+        var documentDefinitionName = definition.id().name();
         if (jsonPathExpression.startsWith("doc:")) {
             jsonPathExpression = "$." + jsonPathExpression.substring("doc:".length());
         } else if (jsonPathExpression.startsWith("case:")) {
@@ -448,9 +461,20 @@ public class JsonSchemaDocumentDefinitionService implements DocumentDefinitionSe
     ) {
         var definition = findActiveByName(documentDefinitionName)
             .orElseThrow(() -> new UnknownDocumentDefinitionException(documentDefinitionName));
+        validateJsonPointer(definition, jsonPointer);
+    }
+
+    @Override
+    public void validateJsonPointer(CaseDefinitionId caseDefinitionId, String jsonPointer) {
+        var definition = findByBlueprintId(caseDefinitionId)
+            .orElseThrow(() -> new UnknownDocumentDefinitionException(caseDefinitionId.getKey()));
+        validateJsonPointer(definition, jsonPointer);
+    }
+
+    private void validateJsonPointer(JsonSchemaDocumentDefinition definition, String jsonPointer) {
         if (!isValidJsonPointer(definition, jsonPointer)) {
             throw new ValidationException(
-                "JsonPointer '" + jsonPointer + "' doesn't point to any property inside document definition '" + documentDefinitionName + "'");
+                "JsonPointer '" + jsonPointer + "' doesn't point to any property inside document definition '" + definition.id().name() + "'");
         }
     }
 
@@ -512,7 +536,7 @@ public class JsonSchemaDocumentDefinitionService implements DocumentDefinitionSe
     private JsonSchema applyKeyOverride(JsonSchema jsonSchema, String key) {
         var json = jsonSchema.asJson();
         var idNode = json.get("$id");
-        var currentName = idNode == null ? null : idNode.asText().replace(".schema", "");
+        var currentName = idNode == null ? null : JsonNodes.asTextLenient(idNode).replace(".schema", "");
         if (key.equals(currentName)) {
             return jsonSchema;
         } else {

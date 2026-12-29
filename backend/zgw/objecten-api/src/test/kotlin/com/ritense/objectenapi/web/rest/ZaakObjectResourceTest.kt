@@ -16,7 +16,8 @@
 
 package com.ritense.objectenapi.web.rest
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.document.domain.impl.JsonSchemaDocument
@@ -26,6 +27,7 @@ import com.ritense.form.domain.FormDefinitionBlueprintId
 import com.ritense.form.domain.FormIoFormDefinition
 import com.ritense.objectenapi.client.ObjectRecord
 import com.ritense.objectenapi.client.ObjectWrapper
+import com.ritense.objectenapi.exception.ObjectUrlNotAllowedException
 import com.ritense.objectenapi.service.ZaakObjectService
 import com.ritense.objecttypenapi.client.Objecttype
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
@@ -42,7 +44,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import com.ritense.testutilscommon.http.JacksonHttp
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -377,9 +379,37 @@ internal class ZaakObjectResourceTest {
             .andExpect(status().isNotFound)
     }
 
-    private fun jacksonMessageConverter(): MappingJackson2HttpMessageConverter {
-        val converter = MappingJackson2HttpMessageConverter()
-        converter.objectMapper = MapperSingleton.get()
+    @Test
+    fun `should return 400 when object url does not belong to objecten api on update`() {
+        val objectManagementId = UUID.randomUUID()
+        val objectUrl = URI("http://attacker.tld/object/123")
+        whenever(zaakObjectService.updateObject(any(), any(), any()))
+            .thenThrow(ObjectUrlNotAllowedException("Object url does not belong to Objecten API"))
+
+        mockMvc.perform(
+            put("/api/v1/object?objectManagementId=$objectManagementId&objectUrl=$objectUrl")
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .content("""{"key": 1}""")
+        )
+            .andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `should return 400 when object url does not belong to objecten api on delete`() {
+        val objectManagementId = UUID.randomUUID()
+        val objectUrl = URI("http://attacker.tld/object/123")
+        whenever(zaakObjectService.deleteObject(objectManagementId, null, objectUrl))
+            .thenThrow(ObjectUrlNotAllowedException("Object url does not belong to Objecten API"))
+
+        mockMvc.perform(
+            delete("/api/v1/object?objectManagementId=$objectManagementId&objectUrl=$objectUrl")
+        )
+            .andExpect(status().isBadRequest)
+    }
+
+    private fun jacksonMessageConverter(): JacksonJsonHttpMessageConverter {
+        val converter = JacksonHttp.converter(MapperSingleton.get())
         return converter
     }
 

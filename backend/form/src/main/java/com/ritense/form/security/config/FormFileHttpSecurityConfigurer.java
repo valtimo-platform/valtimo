@@ -1,5 +1,5 @@
 /*
- * Copyright 2015-2024 Ritense BV, the Netherlands.
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
  *
  * Licensed under EUPL, Version 1.2 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ package com.ritense.form.security.config;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
-import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException;
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer;
@@ -35,9 +35,9 @@ public class FormFileHttpSecurityConfigurer implements HttpSecurityConfigurer {
     public void configure(HttpSecurity http) {
         try {
             http.authorizeHttpRequests(requests ->
-                requests.requestMatchers(antMatcher(GET, "/api/v1/form-file")).permitAll()
-                .requestMatchers(antMatcher(POST, "/api/v1/form-file/upload")).authenticated()
-                .requestMatchers(antMatcher(DELETE, "/api/v1/form-file")).authenticated());
+                requests.requestMatchers(pathPattern(GET, "/api/v1/form-file")).authenticated()
+                .requestMatchers(pathPattern(POST, "/api/v1/form-file/upload")).authenticated()
+                .requestMatchers(pathPattern(DELETE, "/api/v1/form-file")).denyAll());
         } catch (Exception e) {
             throw new HttpConfigurerConfigurationException(e);
         }
