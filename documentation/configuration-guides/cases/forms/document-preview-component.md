@@ -6,8 +6,8 @@ Show a document, such as a generated PDF or an uploaded file, inside a form.
 
 The Document preview component is a custom Form.io component that shows a document in a user
 task. A case worker can check a generated decision letter or an uploaded attachment without
-leaving the form. PDF files and images are shown in the form. Other file types can be opened
-in a new tab.
+leaving the form. PDF files and images are shown in the form. Other file types can be
+downloaded.
 
 The component only displays. It does not collect input, and the backend ignores its value when
 a form is submitted. A submission never overwrites the process variable or case field it reads,
@@ -15,7 +15,7 @@ also when the component is placed inside a datagrid, editgrid or container.
 
 ## How it works
 
-You configure one **Bron** (source). When the form opens, Valtimo fills the component with the
+You configure one **Source key**. When the form opens, Valtimo fills the component with the
 value at that source, and the component loads the document from the Valtimo backend with the
 user's own access token. The backend checks that the user may view the case that the document
 is linked to.
@@ -87,7 +87,7 @@ In the form builder, expand the **Advanced** group in the component palette and 
 <figure><img src="../../../assets/configuration-guides/cases/forms/document-preview-component/01-form-builder.png" alt="The Document preview component in the form builder"><figcaption><p>The Document preview component in the form builder</p></figcaption></figure>
 {% endstep %}
 {% step %}
-Fill in **Bron** and, if needed, the other settings described under [Configuration](#configuration)
+Fill in **Source key** and, if needed, the other settings described under [Configuration](#configuration)
 {% endstep %}
 {% step %}
 Press **Save** in the component settings, then save the form
@@ -101,14 +101,14 @@ Press **Save** in the component settings, then save the form
 | Field | Required | Description |
 |-------|----------|-------------|
 | Label | No | Label above the preview. Defaults to `Document preview`. |
-| Label verbergen | No | Hides the label. |
-| Sleutel | Yes | Unique key of the component in the form. Its value is never stored. |
-| Bron | Yes | Where the document comes from: `pv:<name>` or `doc:<path>`. |
-| Weergave | No | **Direct tonen** (default) loads the document when the form opens. **Na klik op knop** shows a button first. |
-| Tekst van de knop | No | Text of the button when **Na klik op knop** is chosen. Defaults to `Geef document weer`. |
-| Hoogte (px) | No | Height of the PDF viewer. Defaults to 680. |
+| Hide Label | No | Hides the label. |
+| Property Name | Yes | Unique key of the component in the form. Its value is never stored. |
+| Source key | Yes | Where the document comes from: `pv:<name>` or `doc:<path>`. |
+| Display | No | **Show immediately** (default) loads the document when the form opens. **After clicking a button** shows a button first. |
+| Button text | No | Text of the button when **After clicking a button** is chosen. Defaults to `Show document`. |
+| Height (px) | No | Height of the PDF viewer. Defaults to 680. |
 
-With **Na klik op knop**, the user task shows a button, and the document loads after the case
+With **After clicking a button**, the user task shows a button, and the document loads after the case
 worker clicks it.
 
 <figure><img src="../../../assets/configuration-guides/cases/forms/document-preview-component/04-load-button.png" alt="The Document preview component with a button to load the document"><figcaption><p>The Document preview component with a button to load the document</p></figcaption></figure>
@@ -129,7 +129,7 @@ A generated decision letter that the case worker loads with a button:
   "customOptions": {
     "sourceKey": "pv:beschikkingUrl",
     "loadMode": "button",
-    "buttonLabel": "Geef beschikking weer",
+    "buttonLabel": "Beschikking weergeven",
     "height": 680
   }
 }

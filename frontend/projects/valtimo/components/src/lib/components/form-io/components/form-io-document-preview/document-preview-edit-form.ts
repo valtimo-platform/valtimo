@@ -30,15 +30,14 @@ export const documentPreviewEditForm = () => ({
       key: 'hideLabel',
       type: 'checkbox',
       input: true,
-      label: 'Label verbergen',
+      label: 'Hide Label',
     },
     {
       key: 'key',
       type: 'textfield',
       input: true,
-      label: 'Sleutel',
-      tooltip:
-        'Unieke sleutel van dit component in het formulier. De waarde wordt nooit opgeslagen.',
+      label: 'Property Name',
+      tooltip: 'Unique key of this component in the form. Its value is never stored.',
       validate: {
         required: true,
       },
@@ -47,16 +46,16 @@ export const documentPreviewEditForm = () => ({
       key: 'properties.sourceKey',
       type: 'textfield',
       input: true,
-      label: 'Bron',
-      placeholder: 'pv:beschikkingUrl of doc:pad.naar.bestand',
+      label: 'Source key',
+      placeholder: 'pv:decisionUrl or doc:path.to.file',
       tooltip:
-        'Waar het document vandaan komt. pv:naam leest een procesvariabele met een download-URL, ' +
-        'zoals de downloadUrl van de Documenten API-plugin. doc:pad.naar.bestand leest een ' +
-        'uploadveld uit het dossier.',
+        'Where the document comes from. pv:name reads a process variable with a download URL, ' +
+        'such as the downloadUrl of the Documenten API plugin. doc:path.to.file reads an ' +
+        'upload field of the case.',
       validate: {
         required: true,
         pattern: '^(pv|doc):.+$',
-        customMessage: 'Begin de bron met pv: of doc:',
+        customMessage: 'Start the source key with pv: or doc:',
       },
     },
     {
@@ -68,13 +67,13 @@ export const documentPreviewEditForm = () => ({
       key: 'customOptions.loadMode',
       type: 'select',
       input: true,
-      label: 'Weergave',
+      label: 'Display',
       dataSrc: 'values',
       defaultValue: 'auto',
       data: {
         values: [
-          {label: 'Direct tonen', value: 'auto'},
-          {label: 'Na klik op knop', value: 'button'},
+          {label: 'Show immediately', value: 'auto'},
+          {label: 'After clicking a button', value: 'button'},
         ],
       },
     },
@@ -82,8 +81,8 @@ export const documentPreviewEditForm = () => ({
       key: 'customOptions.buttonLabel',
       type: 'textfield',
       input: true,
-      label: 'Tekst van de knop',
-      placeholder: 'Geef document weer',
+      label: 'Button text',
+      placeholder: 'Show document',
       conditional: {
         json: {'===': [{var: 'data.customOptions.loadMode'}, 'button']},
       },
@@ -92,7 +91,7 @@ export const documentPreviewEditForm = () => ({
       key: 'customOptions.height',
       type: 'number',
       input: true,
-      label: 'Hoogte (px)',
+      label: 'Height (px)',
       defaultValue: 680,
       validate: {
         min: 200,

@@ -5325,10 +5325,9 @@
   "documentPreview": {
     "placeholder": "The document is shown here.",
     "load": "Show document",
-    "loading": "Loading document…",
     "openInNewTab": "Open in new tab",
     "noSupport": "This browser cannot show the document. Open it in a new tab.",
-    "notPreviewable": "This file type cannot be shown. Open it in a new tab.",
+    "notPreviewable": "This file type cannot be shown here. Download it to view it.",
     "error": {
       "noAccess": "You do not have access to this document.",
       "notFound": "The document was not found.",

@@ -5323,17 +5323,16 @@
     }
   },
   "documentPreview": {
-    "placeholder": "Hier wordt het document getoond.",
-    "load": "Geef document weer",
-    "loading": "Document laden…",
+    "placeholder": "Hier wordt het document weergegeven.",
+    "load": "Document weergeven",
     "openInNewTab": "Openen in nieuw tabblad",
-    "noSupport": "Deze browser kan het document niet tonen. Open het in een nieuw tabblad.",
-    "notPreviewable": "Dit bestandstype kan niet worden getoond. Open het in een nieuw tabblad.",
+    "noSupport": "Deze browser kan het document niet weergeven. Open het in een nieuw tabblad.",
+    "notPreviewable": "Dit bestandstype kan hier niet worden weergegeven. Download het bestand om het te bekijken.",
     "error": {
       "noAccess": "Je hebt geen toegang tot dit document.",
       "notFound": "Het document is niet gevonden.",
       "notAvailable": "Het document is nog niet beschikbaar. Mogelijk wordt het nog verwerkt.",
-      "unsupportedUrl": "Dit document kan hier niet worden getoond, omdat het niet via Valtimo wordt opgehaald.",
+      "unsupportedUrl": "Dit document kan hier niet worden weergegeven, omdat het niet via Valtimo wordt opgehaald.",
       "generic": "Het document kon niet worden geladen."
     }
   }
