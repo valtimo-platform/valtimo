@@ -6,6 +6,12 @@ Release date: 30-12-2026
 
 ## New Features
 
+### Show documents in a form
+
+The new **Document preview** form component shows a document, such as a generated PDF or an uploaded file, in a user task. As the source, choose a process variable with a download URL (`pv:`) or an upload field in the case (`doc:`). PDF files and images are shown in the form; other file types can be opened in a new tab.
+
+More information: [Document preview component](https://ritense-1.gitbook.io/valtimo-dev-docs/configuration-guides/cases/forms/document-preview-component).
+
 ### Interactive table on the case detail page
 
 The interactive table is now available as a widget on case detail tabs. It shows IKO data on a case with

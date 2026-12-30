@@ -576,6 +576,62 @@ class DefaultFormSubmissionServiceTest {
         assertThat(submitted.toString()).doesNotContain("rowPreview", "onerror", "preview=", "ontvangstbevestiging")
     }
 
+    @Test
+    fun `should not submit values of document preview components`() {
+        FormSpringContextHelper.setContext(mock<ApplicationContext>())
+        val formDefinition = FormIoFormDefinition(
+            UUID.randomUUID(),
+            "form-example",
+            """
+                {
+                  "display": "form",
+                  "components": [
+                    { "key": "voornaam", "type": "textfield", "input": true },
+                    { "key": "pv.other", "type": "textfield", "input": true },
+                    { "key": "beschikking", "type": "valtimo-document-preview", "input": true,
+                      "properties": { "sourceKey": "pv:beschikkingUrl" } },
+                    { "key": "bijlage", "type": "valtimo-document-preview", "input": true,
+                      "properties": { "sourceKey": "doc:bijlagen" } }
+                  ]
+                }
+            """,
+            FormDefinitionBlueprintId.forCase(caseDefinitionId),
+            false
+        )
+        whenever(formDefinitionService.getFormDefinitionById(formProcessLink.formDefinitionId))
+            .thenReturn(Optional.of(formDefinition))
+        val formData = MapperSingleton.get().readTree(
+            """
+                {
+                  "voornaam": "jan",
+                  "pv": { "other": "value" },
+                  "beschikking": "/api/v1/documenten-api/plugin/files/doc/download",
+                  "bijlage": [ { "originalName": "aanvraag.pdf", "data": { "resourceId": "temp-1" } } ]
+                }
+            """
+        ) as ObjectNode
+        val document = createDocument(JsonDocumentContent.build(formData), caseDefinitionId)
+        whenever(processDocumentService.dispatch(any()))
+            .thenReturn(ModifyDocumentAndCompleteTaskResultSucceeded(document))
+
+        val formSubmissionResult = defaultFormSubmissionService.handleSubmission(
+            processLinkId = formProcessLink(START_EVENT_START).id,
+            formData = formData,
+            documentId = null,
+            taskInstanceId = null,
+            documentDefinitionName = "aName"
+        )
+
+        assertThat(formSubmissionResult).isInstanceOf(FormSubmissionResultSucceeded::class.java)
+        val captor = argumentCaptor<Map<String, Any?>>()
+        verify(valueResolverService, times(2)).preProcessValuesForNewDocument(captor.capture(), any())
+        val submittedKeys = captor.allValues.flatMap { it.keys }
+        assertThat(submittedKeys).contains("doc:/voornaam", "pv:other")
+        assertThat(submittedKeys).doesNotContain("pv:beschikkingUrl", "doc:bijlagen", "doc:/beschikking", "doc:/bijlage")
+        val submitted = captor.allValues.fold(emptyMap<String, Any?>()) { acc, map -> acc + map }
+        assertThat(submitted.toString()).doesNotContain("documenten-api", "temp-1")
+    }
+
     private fun formProcessLink(activityType: ActivityTypeWithEventName = USER_TASK_CREATE): FormProcessLink {
         val formProcessLink = FormProcessLink(
             id = UUID.randomUUID(),
