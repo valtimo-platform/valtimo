@@ -151,6 +151,12 @@ interface ValueResolverService {
         documentDefinitionName: String
     ): Map<String, Any?> = preProcessValuesForNewCase(values)
 
+    /** As [preProcessValuesForNewDocument] by name, but for exactly [blueprintId] (key and version). */
+    fun preProcessValuesForNewDocument(
+        values: Map<String, Any?>,
+        blueprintId: BlueprintId
+    ): Map<String, Any?> = preProcessValuesForNewDocument(values, blueprintId.getIdKey())
+
     fun supportsValue(value: String): Boolean
 
     fun getValueResolvers(): List<String>

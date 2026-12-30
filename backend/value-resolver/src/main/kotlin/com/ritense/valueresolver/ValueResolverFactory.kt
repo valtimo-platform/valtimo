@@ -179,6 +179,11 @@ interface ValueResolverFactory {
         return preProcessValuesForNewCase(values)
     }
 
+    /** As [preProcessValuesForNewDocument] by name, but for exactly [blueprintId] (key and version). */
+    fun preProcessValuesForNewDocument(values: Map<String, Any?>, blueprintId: BlueprintId): Any {
+        return preProcessValuesForNewDocument(values, blueprintId.getIdKey())
+    }
+
     fun getResolvableKeyOptions(caseDefinitionId: CaseDefinitionId): List<ValueResolverOption> {
         return emptyList()
     }
