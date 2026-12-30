@@ -39,7 +39,10 @@ import com.ritense.zakenapi.domain.CreateZaakNotitieRequest
 import com.ritense.zakenapi.domain.CreateZaakRequest
 import com.ritense.zakenapi.domain.CreateZaakResultaatRequest
 import com.ritense.zakenapi.domain.CreateZaakStatusRequest
+import com.ritense.zakenapi.domain.CreateZaakSubstatusRequest
+import com.ritense.zakenapi.domain.CreateZaakSubstatusResponse
 import com.ritense.zakenapi.domain.CreateZaakeigenschapRequest
+import com.ritense.zakenapi.domain.Doelgroep
 import com.ritense.zakenapi.domain.Geometry
 import com.ritense.zakenapi.domain.GeometryType
 import com.ritense.zakenapi.domain.GerelateerdeZaak
@@ -62,6 +65,7 @@ import com.ritense.zakenapi.domain.ZaakNotitie
 import com.ritense.zakenapi.domain.ZaakObject
 import com.ritense.zakenapi.domain.ZaakResponse
 import com.ritense.zakenapi.domain.ZaakResultaat
+import com.ritense.zakenapi.domain.ZaakStatus
 import com.ritense.zakenapi.domain.ZaakbesluitResponse
 import com.ritense.zakenapi.domain.ZaakeigenschapResponse
 import com.ritense.zakenapi.domain.ZaakopschortingRequest
@@ -85,6 +89,9 @@ import com.ritense.zgw.domain.Vertrouwelijkheid
 import java.net.URI
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -1187,6 +1194,596 @@ internal class ZakenApiPluginTest {
         assertEquals(statustypeUrl, request.statustype)
         assertNotNull(request.datumStatusGezet)
         assertEquals("Status description", request.statustoelichting)
+    }
+
+    @Test
+    fun `should create zaak substatus using current status when statusUrl not provided`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = statustypeUri(),
+                datumStatusGezet = LocalDateTime.now().minusDays(1),
+            )
+        )
+        whenever(zakenApiClient.createZaakSubstatus(any(), any(), any())).thenReturn(
+            CreateZaakSubstatusResponse(
+                url = URI("${zakenApiUrl()}/substatussen/${UUID.randomUUID()}"),
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                omschrijving = "Wacht op aanvullende informatie",
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        plugin.setZaakSubstatus(executionMock, "Wacht op aanvullende informatie")
+
+        val captor = argumentCaptor<CreateZaakSubstatusRequest>()
+        verify(zakenApiClient).createZaakSubstatus(any(), any(), captor.capture())
+        verify(zakenApiClient, never()).getZaakStatussen(any(), any(), any(), any())
+
+        val request = captor.firstValue
+        assertEquals(zaakUrl, request.zaak)
+        assertEquals(currentStatusUrl, request.status)
+        assertEquals("Wacht op aanvullende informatie", request.omschrijving)
+        assertEquals(Doelgroep.BETROKKENEN, request.doelgroep)
+        assertNotNull(request.tijdstip)
+        assertTrue(request.tijdstip.isBefore(LocalDateTime.now()))
+    }
+
+    @Test
+    fun `should throw exception when creating zaak substatus without current status and without statusUrl`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = null,
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        assertEquals(
+            "Zaak '$zaakUrl' has no status and no 'statusUrl' was provided",
+            assertThrows<IllegalArgumentException> {
+                plugin.setZaakSubstatus(executionMock, "Wacht op aanvullende informatie")
+            }.message
+        )
+
+        verify(zakenApiClient, never()).createZaakSubstatus(any(), any(), any())
+    }
+
+    @Test
+    fun `should reuse current status url when statusUrl matches the current statustype`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val statustypeUrl = statustypeUri()
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = statustypeUrl,
+                datumStatusGezet = LocalDateTime.now().minusDays(1),
+            )
+        )
+        whenever(zakenApiClient.createZaakSubstatus(any(), any(), any())).thenReturn(
+            CreateZaakSubstatusResponse(
+                url = URI("${zakenApiUrl()}/substatussen/${UUID.randomUUID()}"),
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                omschrijving = "Wacht op aanvullende informatie",
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        plugin.setZaakSubstatus(
+            execution = executionMock,
+            omschrijving = "Wacht op aanvullende informatie",
+            statusUrl = statustypeUrl.toString(),
+        )
+
+        val captor = argumentCaptor<CreateZaakSubstatusRequest>()
+        verify(zakenApiClient).createZaakSubstatus(any(), any(), captor.capture())
+        verify(zakenApiClient, never()).getZaakStatussen(any(), any(), any(), any())
+
+        assertEquals(currentStatusUrl, captor.firstValue.status)
+    }
+
+    @Test
+    fun `should use most recent historical status matching statusUrl when current statustype differs`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val currentStatustypeUrl = statustypeUri("94cbae11-df23-41f0-9e6a-d122dd9a7a50")
+        val desiredStatustypeUrl = statustypeUri("11111111-df23-41f0-9e6a-d122dd9a7a50")
+        val oldMatchUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val recentMatchUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = currentStatustypeUrl,
+                datumStatusGezet = LocalDateTime.now(),
+            )
+        )
+        whenever(zakenApiClient.getZaakStatussen(any(), any(), any(), any())).thenReturn(
+            Page(
+                count = 3,
+                next = null,
+                results = listOf(
+                    ZaakStatus(
+                        url = oldMatchUrl,
+                        uuid = UUID.randomUUID(),
+                        zaak = zaakUrl,
+                        statustype = desiredStatustypeUrl,
+                        datumStatusGezet = LocalDateTime.now().minusDays(10),
+                    ),
+                    ZaakStatus(
+                        url = recentMatchUrl,
+                        uuid = UUID.randomUUID(),
+                        zaak = zaakUrl,
+                        statustype = desiredStatustypeUrl,
+                        datumStatusGezet = LocalDateTime.now().minusDays(2),
+                    ),
+                    ZaakStatus(
+                        url = currentStatusUrl,
+                        uuid = UUID.randomUUID(),
+                        zaak = zaakUrl,
+                        statustype = currentStatustypeUrl,
+                        datumStatusGezet = LocalDateTime.now(),
+                    ),
+                )
+            )
+        )
+        whenever(zakenApiClient.createZaakSubstatus(any(), any(), any())).thenReturn(
+            CreateZaakSubstatusResponse(
+                url = URI("${zakenApiUrl()}/substatussen/${UUID.randomUUID()}"),
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                omschrijving = "Wacht op aanvullende informatie",
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        plugin.setZaakSubstatus(
+            execution = executionMock,
+            omschrijving = "Wacht op aanvullende informatie",
+            statusUrl = desiredStatustypeUrl.toString(),
+        )
+
+        val captor = argumentCaptor<CreateZaakSubstatusRequest>()
+        verify(zakenApiClient).createZaakSubstatus(any(), any(), captor.capture())
+
+        assertEquals(recentMatchUrl, captor.firstValue.status)
+    }
+
+    @Test
+    fun `should throw exception when statusUrl does not match any existing status`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val currentStatustypeUrl = statustypeUri("94cbae11-df23-41f0-9e6a-d122dd9a7a50")
+        val desiredStatustypeUrl = statustypeUri("11111111-df23-41f0-9e6a-d122dd9a7a50")
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = currentStatustypeUrl,
+                datumStatusGezet = LocalDateTime.now(),
+            )
+        )
+        whenever(zakenApiClient.getZaakStatussen(any(), any(), any(), any())).thenReturn(
+            Page(
+                count = 1,
+                next = null,
+                results = listOf(
+                    ZaakStatus(
+                        url = currentStatusUrl,
+                        uuid = UUID.randomUUID(),
+                        zaak = zaakUrl,
+                        statustype = currentStatustypeUrl,
+                        datumStatusGezet = LocalDateTime.now(),
+                    )
+                )
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        assertEquals(
+            "Zaak '$zaakUrl' has no existing status for statustype '$desiredStatustypeUrl'",
+            assertThrows<IllegalArgumentException> {
+                plugin.setZaakSubstatus(
+                    execution = executionMock,
+                    omschrijving = "Wacht op aanvullende informatie",
+                    statusUrl = desiredStatustypeUrl.toString(),
+                )
+            }.message
+        )
+
+        verify(zakenApiClient, never()).createZaakSubstatus(any(), any(), any())
+    }
+
+    @Test
+    fun `should throw exception when tijdstip is in the future`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val futureTijdstip = ZonedDateTime.now().plusDays(1).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        val expectedConvertedTijdstip =
+            ZonedDateTime.parse(futureTijdstip).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = statustypeUri(),
+                datumStatusGezet = LocalDateTime.now().minusDays(1),
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        assertEquals(
+            "Tijdstip '$expectedConvertedTijdstip' must be in the past or present",
+            assertThrows<IllegalArgumentException> {
+                plugin.setZaakSubstatus(
+                    execution = executionMock,
+                    omschrijving = "Wacht op aanvullende informatie",
+                    tijdstip = futureTijdstip,
+                )
+            }.message
+        )
+
+        verify(zakenApiClient, never()).createZaakSubstatus(any(), any(), any())
+    }
+
+    @Test
+    fun `should normalize tijdstip to the server zone instead of dropping the offset`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val pastTijdstip = "2020-01-01T00:00:00Z"
+        val expectedConvertedTijdstip =
+            ZonedDateTime.parse(pastTijdstip).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = statustypeUri(),
+                datumStatusGezet = LocalDateTime.now().minusDays(1),
+            )
+        )
+        whenever(zakenApiClient.createZaakSubstatus(any(), any(), any())).thenReturn(
+            CreateZaakSubstatusResponse(
+                url = URI("${zakenApiUrl()}/substatussen/${UUID.randomUUID()}"),
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                omschrijving = "Wacht op aanvullende informatie",
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        plugin.setZaakSubstatus(
+            execution = executionMock,
+            omschrijving = "Wacht op aanvullende informatie",
+            tijdstip = pastTijdstip,
+        )
+
+        val captor = argumentCaptor<CreateZaakSubstatusRequest>()
+        verify(zakenApiClient).createZaakSubstatus(any(), any(), captor.capture())
+
+        assertEquals(expectedConvertedTijdstip, captor.firstValue.tijdstip)
+    }
+
+    @Test
+    fun `should pass explicit doelgroep and truncate omschrijving to 80 characters`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val longOmschrijving = "a".repeat(100)
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = statustypeUri(),
+                datumStatusGezet = LocalDateTime.now().minusDays(1),
+            )
+        )
+        whenever(zakenApiClient.createZaakSubstatus(any(), any(), any())).thenReturn(
+            CreateZaakSubstatusResponse(
+                url = URI("${zakenApiUrl()}/substatussen/${UUID.randomUUID()}"),
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                omschrijving = longOmschrijving.take(80),
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        plugin.setZaakSubstatus(
+            execution = executionMock,
+            omschrijving = longOmschrijving,
+            doelgroep = "intern",
+        )
+
+        val captor = argumentCaptor<CreateZaakSubstatusRequest>()
+        verify(zakenApiClient).createZaakSubstatus(any(), any(), captor.capture())
+
+        val request = captor.firstValue
+        assertEquals(Doelgroep.INTERN, request.doelgroep)
+        assertEquals(80, request.omschrijving.length)
+        assertEquals("a".repeat(80), request.omschrijving)
+    }
+
+    @Test
+    fun `should set resultProcessVariable with created substatus url`() {
+        val zakenApiClient: ZakenApiClient = mock()
+        val zaakUrlProvider: ZaakUrlProvider = mock()
+        val executionMock = mock<DelegateExecution>()
+        val authenticationMock = mock<ZakenApiAuthentication>()
+
+        val documentId = UUID.randomUUID()
+        val zaakUrl = zaakUri()
+        val rsin = Rsin("051845623")
+        val currentStatusUrl = URI("${zakenApiUrl()}/statussen/${UUID.randomUUID()}")
+        val substatusUrl = URI("${zakenApiUrl()}/substatussen/${UUID.randomUUID()}")
+        val resultProcessVariable = "substatusUrl"
+
+        whenever(executionMock.processInstanceId).thenReturn(UUID.randomUUID().toString())
+        whenever(executionMock.businessKey).thenReturn(documentId.toString())
+        whenever(zaakUrlProvider.getZaakUrl(documentId)).thenReturn(zaakUrl)
+        whenever(zakenApiClient.getZaak(authenticationMock, zaakUrl)).thenReturn(
+            ZaakResponse(
+                url = zaakUrl,
+                uuid = UUID.randomUUID(),
+                zaaktype = zaaktypeUri(),
+                bronorganisatie = rsin,
+                startdatum = LocalDate.now(),
+                verantwoordelijkeOrganisatie = rsin,
+                status = currentStatusUrl,
+            )
+        )
+        whenever(zakenApiClient.getZaakStatus(authenticationMock, currentStatusUrl)).thenReturn(
+            ZaakStatus(
+                url = currentStatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                statustype = statustypeUri(),
+                datumStatusGezet = LocalDateTime.now().minusDays(1),
+            )
+        )
+        whenever(zakenApiClient.createZaakSubstatus(any(), any(), any())).thenReturn(
+            CreateZaakSubstatusResponse(
+                url = substatusUrl,
+                uuid = UUID.randomUUID(),
+                zaak = zaakUrl,
+                omschrijving = "Wacht op aanvullende informatie",
+            )
+        )
+
+        val plugin = zakenApiPlugin(
+            zaakUrlProvider = zaakUrlProvider,
+            zakenApiClient = zakenApiClient,
+            authenticationMock = authenticationMock
+        )
+
+        plugin.setZaakSubstatus(
+            execution = executionMock,
+            omschrijving = "Wacht op aanvullende informatie",
+            resultProcessVariable = resultProcessVariable,
+        )
+
+        verify(executionMock).setVariable(resultProcessVariable, substatusUrl.toString())
     }
 
     @Test

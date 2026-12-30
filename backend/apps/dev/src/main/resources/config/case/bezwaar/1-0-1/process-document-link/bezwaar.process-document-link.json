@@ -58,5 +58,10 @@
         "processDefinitionKey": "bezwaar-ad-hoc-uicomponent",
         "canInitializeDocument": false,
         "startableByUser": true
+    },
+    {
+        "processDefinitionKey": "handle-zaakstatus",
+        "canInitializeDocument": false,
+        "startableByUser": true
     }
 ]

@@ -237,6 +237,15 @@ interface PatchZaakNotitieConfig {
   status?: string;
 }
 
+interface SetZaakSubstatusConfig {
+  omschrijving: string;
+  doelgroep?: string;
+  tijdstip?: string;
+  tijdstipInputType?: 'text' | 'datetime';
+  statusUrl?: string;
+  resultProcessVariable?: string;
+}
+
 export interface PropertyFormField {
   type?: string;
   name: string;
@@ -268,4 +277,5 @@ export {
   GetZaakbesluitenConfig,
   CreateZaakNotitieConfig,
   PatchZaakNotitieConfig,
+  SetZaakSubstatusConfig,
 };

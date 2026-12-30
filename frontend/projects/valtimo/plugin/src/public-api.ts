@@ -114,6 +114,7 @@ export * from './lib/plugins/zaken-api/components/delete-zaak-rol/delete-zaak-ro
 export * from './lib/plugins/zaken-api/components/get-zaakbesluiten/get-zaakbesluiten-configuration.component';
 export * from './lib/plugins/zaken-api/components/create-zaaknotitie/create-zaaknotitie-configuration.component';
 export * from './lib/plugins/zaken-api/components/patch-zaaknotitie/patch-zaaknotitie-configuration.component';
+export * from './lib/plugins/zaken-api/components/set-zaak-substatus/set-zaak-substatus-configuration.component';
 /* objecten api plugin */
 export * from './lib/plugins/objecten-api/objecten-api-plugin-module';
 export * from './lib/plugins/objecten-api/objecten-api-plugin.specification';
