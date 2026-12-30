@@ -1,0 +1,99 @@
+/*!
+ * Copyright 2015-2026 Ritense BV, the Netherlands.
+ *
+ * Licensed under EUPL, Version 1.2 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+:host {
+  display: block;
+}
+
+.document-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+// The configured source is a reminder for the form builder only.
+.document-preview__source {
+  color: var(--cds-text-placeholder, #a8a8a8);
+  display: none;
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+:host-context(.builder-component) .document-preview__source {
+  display: block;
+}
+
+.document-preview__placeholder {
+  align-items: center;
+  border: 1px dashed var(--cds-border-subtle-01, #c6c6c6);
+  color: var(--cds-text-secondary, #525252);
+  display: flex;
+  justify-content: center;
+  min-height: 6rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.document-preview__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.document-preview__item-header {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+
+.document-preview__name {
+  color: var(--cds-text-primary, #161616);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-preview__status {
+  align-items: center;
+  color: var(--cds-text-secondary, #525252);
+  display: flex;
+  gap: 0.5rem;
+}
+
+.document-preview__frame {
+  border: 1px solid var(--cds-border-subtle-01, #c6c6c6);
+  display: block;
+  width: 100%;
+}
+
+.document-preview__image {
+  border: 1px solid var(--cds-border-subtle-01, #c6c6c6);
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.document-preview__message,
+.document-preview__error {
+  margin: 0;
+}
+
+.document-preview__error {
+  color: var(--cds-text-error, #da1e28);
+}

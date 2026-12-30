@@ -6,9 +6,11 @@ Release date: 30-12-2026
 
 ## New Features
 
-### New feature title
+### Show documents in a form
 
-New feature explanation.
+The new **Document preview** form component shows a document, such as a generated PDF or an uploaded file, in a user task. As the source, choose a process variable with a download URL (`pv:`) or an upload field in the case (`doc:`). PDF files and images are shown in the form; other file types can be opened in a new tab.
+
+More information: [Document preview component](https://ritense-1.gitbook.io/valtimo-dev-docs/configuration-guides/cases/forms/document-preview-component).
 
 ---
 
