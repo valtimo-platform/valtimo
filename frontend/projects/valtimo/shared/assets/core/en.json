@@ -4808,19 +4808,19 @@
       "final": "Finalized",
       "none": "None",
       "reasons": {
-        "CYCLE": "The chain contains a cycle of building blocks referencing each other.",
+        "CYCLE": "This reference passes through a cycle of building blocks that reference each other.",
         "SELF_REFERENCE": "Building block {{container}} would call building block {{targetKey}}, which is itself.",
         "TARGET_USES_CONTAINER": "Building block {{target}} uses {{container}}, so pointing that at {{target}} creates a cycle.",
         "ALREADY_LINKS_TARGET": "{{container}} already links building block {{targetKey}}.",
         "DRAFTS_NOT_ALLOWED": "This environment does not allow drafts, so no draft can be created or changed.",
-        "DRAFT_MISSING_REFERENCE": "Open draft {{draft}} no longer contains the reference {{location}} to building block {{buildingBlockKey}}; change that draft yourself.",
+        "DRAFT_MISSING_REFERENCE": "Existing draft {{draft}} no longer contains the reference {{location}} to building block {{buildingBlockKey}}; change that draft yourself.",
         "CONFLICT_SECOND_DRAFT": "Conflicts with another selected reference: both would create a new draft of {{key}}. Update one version at a time.",
         "CONFLICT_CHILD": "Conflicts with another selected reference: {{location}} in {{container}} would point to both {{first}} and {{second}}.",
         "CONFLICT_INPUT": "Conflicts with another selected reference: input {{input}} of {{location}} in {{container}} gets two different sources.",
         "CONFLICT_PLUGIN": "Conflicts with another selected reference: plugin {{plugin}} of {{location}} in {{container}} gets two different configurations."
       },
       "containerType": {
-        "CASE": "Case",
+        "CASE": "Case definition",
         "BUILDING_BLOCK": "Building block"
       },
       "steps": {
@@ -4833,23 +4833,23 @@
       "source": {
         "description": "Select the building block and the version whose references you want to update. Only versions that are referenced somewhere are listed.",
         "keyLabel": "Building block",
-        "keyPlaceholder": "Search for a building block",
+        "keyPlaceholder": "Select a building block",
         "versionLabel": "Source version",
-        "versionPlaceholder": "Search for a version",
+        "versionPlaceholder": "Select a version",
         "emptyTitle": "Nothing to update",
-        "emptyMessage": "No building block version is referenced by a case or another building block."
+        "emptyMessage": "No building block version is referenced by a case definition or another building block."
       },
       "target": {
         "description": "Select the building block and version that should replace {{key}} {{versionTag}}. This can be an older or a newer version, or another building block.",
         "keyLabel": "Target building block",
-        "keyPlaceholder": "Search for a building block",
+        "keyPlaceholder": "Select a building block",
         "label": "Target version",
-        "placeholder": "Search for a version",
+        "placeholder": "Select a version",
         "emptyTitle": "No version",
         "emptyMessage": "This building block has no other version to switch to."
       },
       "chains": {
-        "description": "Select which references of {{key}} {{sourceVersionTag}} should be updated to {{targetKey}} {{targetVersionTag}}. References through a finalized version create new drafts and are not selected by default.",
+        "description": "Select which references to {{key}} {{sourceVersionTag}} should move to {{targetKey}} {{targetVersionTag}}. References through a finalized version create new drafts and are not selected by default.",
         "via": "via",
         "refersTo": "references",
         "inActivity": "(activity {{activityId}})",
@@ -4883,13 +4883,13 @@
         "pluginLink": "Saved on the link in {{container}}"
       },
       "review": {
-        "description": "Review all changes for updating the references of {{key}} {{sourceVersionTag}} to {{targetKey}} {{targetVersionTag}}. Nothing is finalized and no running case is changed.",
+        "description": "Review all changes for moving the references to {{key}} {{sourceVersionTag}} onto {{targetKey}} {{targetVersionTag}}. Nothing is finalized and no running case is changed.",
         "draftsToCreate": "Drafts to create",
         "draftsToModify": "Drafts to modify",
         "draftVersion": "version {{versionTag}}, based on {{basedOn}}",
         "draftVersionNoBase": "version {{versionTag}}",
         "linksToRepoint": "References to re-point",
-        "containerReference": "Container reference",
+        "containerReference": "Points to updated version",
         "skipped": "References skipped",
         "covered": "Also updated through a shared reference",
         "confirm": "I have reviewed these changes and want to apply them",
@@ -5104,7 +5104,7 @@
       "versionTag": "Version",
       "status": "Status",
       "location": "Location",
-      "caseLink": "Case action (Actions tab of the case)",
+      "caseLink": "Case action (Actions tab of the case definition)",
       "processLink": "Process {{processDefinitionKey}}, activity {{activityId}}",
       "goTo": "Go to",
       "processDefinitionLink": "Process",
@@ -5115,7 +5115,7 @@
       },
       "noResults": {
         "title": "No references",
-        "description": "No case or building block references this version."
+        "description": "No case definition or building block references this version."
       }
     }
   },

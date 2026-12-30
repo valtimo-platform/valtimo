@@ -619,6 +619,54 @@ describe('BuildingBlockManagementReferenceUpdateModalComponent', () => {
       );
     });
 
+    it('adds a control for a field that a refreshed preview newly reports as missing', () => {
+      goToChains();
+      wizard.next();
+      wizard.next();
+      wizard.$confirmed.set(true);
+      referenceUpdateApi.execute.and.returnValue(throwError(() => new Error('stale preview')));
+      chainOverrides['draft-chain'] = {
+        differences: {
+          ...chain('draft-chain', {}).differences,
+          missingRequiredInputs: ['/subject'],
+          missingPluginDefinitionKeys: ['smtp'],
+        },
+      };
+
+      wizard.execute();
+      wizard.back();
+      fixture.detectChanges();
+
+      expect(wizard.$step()).toBe(REFERENCE_UPDATE_STEP.DIFFERENCES);
+      expect(wizard.resolutionForm.get(['draft-chain', 'inputs', '/subject'])).not.toBeNull();
+      expect(wizard.resolutionForm.get(['draft-chain', 'plugins', 'smtp'])).not.toBeNull();
+      expect(wizard.$pluginConfigurations()['smtp']).toEqual([
+        jasmine.objectContaining({id: 'smtp-config-id'}),
+      ]);
+    });
+
+    it('drops a control for a field that a refreshed preview no longer reports as missing', () => {
+      chainOverrides['draft-chain'] = {
+        differences: {
+          ...chain('draft-chain', {}).differences,
+          missingRequiredInputs: ['/recipient'],
+          missingPluginDefinitionKeys: ['smtp'],
+        },
+      };
+      goToChains();
+      wizard.next();
+      wizard.resolutionForm.get(['draft-chain', 'inputs', '/recipient'])!.setValue('subject');
+      wizard.resolutionForm.get(['draft-chain', 'plugins', 'smtp'])!.setValue('smtp-config-id');
+      wizard.next();
+      chainOverrides['draft-chain'] = {};
+
+      wizard.requestPreview();
+
+      expect(wizard.resolutionForm.get(['draft-chain', 'inputs', '/recipient'])).toBeNull();
+      expect(wizard.resolutionForm.get(['draft-chain', 'plugins', 'smtp'])).toBeNull();
+      expect(wizard.$invalidInputs()['draft-chain']).toEqual([]);
+    });
+
     it('does not execute without an explicit confirmation', () => {
       goToChains();
       wizard.next();

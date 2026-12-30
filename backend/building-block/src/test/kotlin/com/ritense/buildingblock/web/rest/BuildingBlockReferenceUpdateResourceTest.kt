@@ -37,6 +37,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.ProcessEngineException
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.dao.DuplicateKeyException
 import org.springframework.orm.jpa.JpaSystemException
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActions
@@ -68,11 +69,11 @@ class BuildingBlockReferenceUpdateResourceTest {
 
     @Test
     fun `a refused update is a bad request with its message`() {
-        whenever(service.execute(any())).thenThrow(BuildingBlockReferenceUpdateException("Unknown chains selected: x."))
+        whenever(service.execute(any())).thenThrow(BuildingBlockReferenceUpdateException("Some selected references no longer exist."))
 
         execute()
             .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.title").value("Unknown chains selected: x."))
+            .andExpect(jsonPath("$.title").value("Some selected references no longer exist."))
     }
 
     @Test
@@ -98,8 +99,35 @@ class BuildingBlockReferenceUpdateResourceTest {
     }
 
     @Test
-    fun `a write that violates a constraint is a conflict without database details`() {
-        assertConflict(DataIntegrityViolationException("duplicate key value violates unique constraint \"pk\""))
+    fun `a duplicate key is a conflict without database details`() {
+        assertConflict(DuplicateKeyException("duplicate key value violates unique constraint \"pk\""))
+    }
+
+    @Test
+    fun `a unique violation wrapped by JPA is a conflict without database details`() {
+        assertConflict(
+            DataIntegrityViolationException(
+                "could not execute statement",
+                SQLException("ERROR: duplicate key value violates unique constraint \"pk\"", "23505"),
+            )
+        )
+    }
+
+    @Test
+    fun `a MySQL duplicate entry is a conflict without database details`() {
+        assertConflict(DataIntegrityViolationException("could not execute statement", SQLException("Duplicate entry", "23000", 1062)))
+    }
+
+    @Test
+    fun `a not-null violation is not a conflict`() {
+        whenever(service.execute(any())).thenThrow(
+            DataIntegrityViolationException(
+                "could not execute statement",
+                SQLException("ERROR: null value in column \"key\" violates not-null constraint", "23502"),
+            )
+        )
+
+        execute().andExpect(status().isInternalServerError)
     }
 
     @Test

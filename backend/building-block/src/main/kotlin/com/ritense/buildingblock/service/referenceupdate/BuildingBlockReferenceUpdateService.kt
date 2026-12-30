@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.ritense.buildingblock.service.referenceupdate
 
 import com.ritense.authorization.Action
@@ -147,12 +146,12 @@ class BuildingBlockReferenceUpdateService(
 
         val selected = request.selectedChainIds.toSet()
         if (selected.isEmpty()) {
-            throw BuildingBlockReferenceUpdateException("No chains selected. Select at least one reference to update.")
+            throw BuildingBlockReferenceUpdateException("No references selected. Select at least one reference to update.")
         }
         val unknown = selected - context.analyses.map { it.chain.id }.toSet()
         if (unknown.isNotEmpty()) {
             throw BuildingBlockReferenceUpdateException(
-                "Unknown chains selected: ${unknown.joinToString()}. Refresh the preview and try again."
+                "Some selected references no longer exist. Refresh the preview and try again."
             )
         }
 
@@ -238,37 +237,39 @@ class BuildingBlockReferenceUpdateService(
         resolutions.forEach { (chainId, resolution) ->
             val analysis = analyses[chainId]
                 ?: throw BuildingBlockReferenceUpdateException(
-                    "Resolution given for unknown chain $chainId. Refresh the preview and try again."
+                    "A configuration was given for a reference that no longer exists. Refresh the preview and try again."
                 )
             resolution.inputMappings.forEach { mapping ->
                 if (!isValidSource(mapping.source)) {
                     throw BuildingBlockReferenceUpdateException(
-                        "Chain $chainId maps '${mapping.source}', which is not a path starting with " +
+                        "Reference ${analysis.chain.describe()} maps '${mapping.source}', which is not a path starting with " +
                             "${INPUT_SOURCE_PREFIXES.joinToString(" or ")}."
                     )
                 }
                 if (!context.targetFields.has(mapping.target)) {
                     throw BuildingBlockReferenceUpdateException(
-                        "Chain $chainId maps '${mapping.source}' to '${mapping.target}', which is not a field of ${context.target}."
+                        "Reference ${analysis.chain.describe()} maps '${mapping.source}' to '${mapping.target}', which is not a field of ${context.target}."
                     )
                 }
             }
             resolution.pluginConfigurations.forEach { (pluginDefinitionKey, configurationId) ->
                 if (pluginDefinitionKey !in analysis.differences.missingPluginDefinitionKeys) {
                     throw BuildingBlockReferenceUpdateException(
-                        "Chain $chainId selects a configuration for plugin '$pluginDefinitionKey', which is not missing."
+                        "Reference ${analysis.chain.describe()} selects a configuration for plugin '$pluginDefinitionKey', which is not missing."
                     )
                 }
                 val configuration = pluginService.findPluginConfiguration(PluginConfigurationId.existingId(configurationId))
                 if (configuration == null || configuration.pluginDefinition.key != pluginDefinitionKey) {
                     throw BuildingBlockReferenceUpdateException(
-                        "Chain $chainId selects plugin configuration $configurationId for '$pluginDefinitionKey', " +
+                        "Reference ${analysis.chain.describe()} selects plugin configuration $configurationId for '$pluginDefinitionKey', " +
                             "but no configuration of that plugin exists with that id."
                     )
                 }
             }
         }
     }
+
+    private fun ReferenceChain.describe() = containers.reversed().joinToString(" → ")
 
     private fun isValidSource(source: String) =
         INPUT_SOURCE_PREFIXES.any { prefix -> source.startsWith(prefix) && source.removePrefix(prefix).trim('/').isNotBlank() }
@@ -280,12 +281,12 @@ class BuildingBlockReferenceUpdateService(
             val conflict = plan.conflicts[chainId]
             when {
                 !analysis.updatable ->
-                    "Chain $chainId cannot be updated: ${analysis.notUpdatableReasons.joinToString(" ") { it.message }}"
-                conflict != null -> "Chain $chainId cannot be updated: ${conflict.message}"
+                    "Reference ${analysis.chain.describe()} cannot be updated: ${analysis.notUpdatableReasons.joinToString(" ") { it.message }}"
+                conflict != null -> "Reference ${analysis.chain.describe()} cannot be updated: ${conflict.message}"
                 !analysis.configured(resolution, context.targetFields) -> {
                     val inputs = analysis.unresolvedRequiredInputs(resolution, context.targetFields)
                     val plugins = analysis.unresolvedPluginDefinitionKeys(resolution)
-                    "Chain $chainId is not fully configured." +
+                    "Reference ${analysis.chain.describe()} is not fully configured." +
                         (if (inputs.isNotEmpty()) " Required inputs without a source: ${inputs.joinToString()}." else "") +
                         (if (plugins.isNotEmpty()) " Plugins without a configuration: ${plugins.joinToString()}." else "")
                 }

@@ -91,8 +91,14 @@ test.describe('Building block details — references tab', () => {
 
   test.afterAll(async () => {
     // No-op until a building block DELETE endpoint exists
-    for (const key of [outer, notify, draftContainer, sendEmail]) {
-      for (const versionTag of new Set([sourceVersionTag, targetVersionTag])) {
+    const versionsByKey: Record<string, string[]> = {
+      [outer]: [containerVersionTag, newDraftVersionTag],
+      [notify]: [containerVersionTag, newDraftVersionTag],
+      [draftContainer]: [containerVersionTag],
+      [sendEmail]: [sourceVersionTag, targetVersionTag],
+    };
+    for (const [key, versionTags] of Object.entries(versionsByKey)) {
+      for (const versionTag of new Set(versionTags)) {
         await buildingBlockPage.deleteBuildingBlockViaApi(key, versionTag);
       }
     }

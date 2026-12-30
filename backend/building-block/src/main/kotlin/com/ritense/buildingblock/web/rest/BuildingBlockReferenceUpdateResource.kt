@@ -33,11 +33,10 @@ import jakarta.persistence.LockTimeoutException
 import jakarta.persistence.OptimisticLockException
 import jakarta.persistence.PessimisticLockException
 import jakarta.validation.Valid
-import org.hibernate.exception.ConstraintViolationException
 import org.hibernate.exception.LockAcquisitionException
 import org.operaton.bpm.engine.OptimisticLockingException
 import org.springframework.dao.ConcurrencyFailureException
-import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -116,7 +115,7 @@ class BuildingBlockReferenceUpdateResource(
         }
     }
 
-    /** Lock, constraint or aborted-transaction failures, also when wrapped by JPA, the transaction manager or Operaton. */
+    /** Lock, unique-key or aborted-transaction failures, also when wrapped by JPA, the transaction manager or Operaton. */
     private fun isConcurrentWriteFailure(e: Throwable): Boolean =
         generateSequence(e) { it.cause.takeIf { cause -> cause !== it } }
             .take(MAX_CAUSE_DEPTH)
@@ -124,25 +123,28 @@ class BuildingBlockReferenceUpdateResource(
 
     private fun Throwable.isConcurrencyType() =
         this is ConcurrencyFailureException ||
-            this is DataIntegrityViolationException ||
+            this is DuplicateKeyException ||
             this is PessimisticLockException ||
             this is LockTimeoutException ||
             this is OptimisticLockException ||
-            this is ConstraintViolationException ||
             this is LockAcquisitionException ||
             this is OptimisticLockingException
 
     private fun SQLException.isConcurrencyState() =
-        sqlState?.take(2)?.let { it in CONCURRENCY_SQL_STATE_CLASSES } == true || errorCode in MYSQL_LOCK_ERROR_CODES
+        sqlState == UNIQUE_VIOLATION_SQL_STATE ||
+            sqlState?.take(2)?.let { it in CONCURRENCY_SQL_STATE_CLASSES } == true ||
+            errorCode in MYSQL_CONCURRENCY_ERROR_CODES
 
     private companion object {
         val logger = KotlinLogging.logger {}
         const val MAX_CAUSE_DEPTH = 20
 
-        // 23 integrity violation, 25 invalid transaction state (Postgres 25P02 aborted), 40 rollback/deadlock, 55 lock not available
-        val CONCURRENCY_SQL_STATE_CLASSES = setOf("23", "25", "40", "55")
+        const val UNIQUE_VIOLATION_SQL_STATE = "23505"
 
-        // Lock wait timeout, deadlock
-        val MYSQL_LOCK_ERROR_CODES = setOf(1205, 1213)
+        // 25 invalid transaction state (Postgres 25P02 aborted), 40 rollback/deadlock, 55 lock not available
+        val CONCURRENCY_SQL_STATE_CLASSES = setOf("25", "40", "55")
+
+        // Duplicate key, lock wait timeout, deadlock. MySQL reports all integrity violations as 23000.
+        val MYSQL_CONCURRENCY_ERROR_CODES = setOf(1062, 1205, 1213)
     }
 }

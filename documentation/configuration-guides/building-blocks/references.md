@@ -1,7 +1,7 @@
 # References
 
 {% hint style="success" %}
-Available since Valtimo `13.50.0`
+Available since Valtimo `13.60.0`
 {% endhint %}
 
 A case or building block links to one exact version of a building block. The **References** tab of a
@@ -36,14 +36,14 @@ Click the **References** tab
 The list shows direct references only. A case that uses this version through another building block is
 listed under that building block's references instead.
 
-| Column   | Description                                                                                      |
-|----------|--------------------------------------------------------------------------------------------------|
-| Type     | **Case** or **Building block**: the configuration that holds the reference                       |
-| Key      | The key of that case or building block                                                           |
-| Version  | The version of that case or building block                                                       |
-| Status   | **Draft** or **Finalized**                                                                       |
-| Location | A case action (**Actions** tab of the case), or the process and call activity that holds the link |
-| Go to    | Opens the **Actions** tab of the case, or the process where the link is configured               |
+| Column   | Description                                                                                                  |
+|----------|--------------------------------------------------------------------------------------------------------------|
+| Type     | **Case definition** or **Building block**: the configuration that holds the reference                        |
+| Key      | The key of that case definition or building block                                                            |
+| Version  | The version of that case definition or building block                                                        |
+| Status   | **Draft** or **Finalized**                                                                                   |
+| Location | A case action (**Actions** tab of the case definition), or the process and call activity that holds the link |
+| Go to    | Opens the **Actions** tab of the case definition, or the process where the link is configured                |
 
 ---
 
@@ -121,8 +121,9 @@ The review lists the complete change set:
 
 - **Drafts to create**: new drafts of finalized versions, with the version they are based on
 - **Drafts to modify**: existing drafts that will be changed
-- **References to re-point**: every link that moves, including the links between new drafts (marked **Container reference**)
+- **References to re-point**: every link that moves, including links higher up a chain that now point to the updated draft below them (marked **Points to updated version**)
 - **References skipped**: references you deselected
+- **Also updated through a shared reference**: deselected references that are updated anyway, because every change they need is already part of a selected reference
 
 <figure><img src="../../assets/configuration-guides/building-blocks/references/07-review-step.png" alt=""><figcaption>Reviewing the changes</figcaption></figure>
 

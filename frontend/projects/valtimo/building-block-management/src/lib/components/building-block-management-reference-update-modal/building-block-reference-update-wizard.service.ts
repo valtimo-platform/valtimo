@@ -360,6 +360,13 @@ export class BuildingBlockReferenceUpdateWizardService implements OnDestroy {
     this.$preview.set(preview);
     if (this._selectionInitialized) {
       this.dropVanishedChains(preview);
+      if (
+        this.$step() === REFERENCE_UPDATE_STEP.DIFFERENCES ||
+        this.$step() === REFERENCE_UPDATE_STEP.REVIEW
+      ) {
+        this.syncResolutionForm();
+        this.loadPluginConfigurations();
+      }
       return;
     }
 
@@ -446,21 +453,36 @@ export class BuildingBlockReferenceUpdateWizardService implements OnDestroy {
       .forEach(chainId => this.resolutionForm.removeControl(chainId, {emitEvent: false}));
 
     selectedChains.forEach(chain => {
-      if (this.resolutionForm.contains(chain.id)) return;
+      if (!this.resolutionForm.contains(chain.id)) {
+        this.resolutionForm.addControl(
+          chain.id,
+          this.fb.group({inputs: this.fb.group({}), plugins: this.fb.group({})}),
+          {emitEvent: false}
+        );
+      }
+      const chainGroup = this.resolutionForm.get(chain.id) as FormGroup;
+      const inputs = chainGroup.get('inputs') as FormGroup;
+      const plugins = chainGroup.get('plugins') as FormGroup;
 
-      const inputs = this.fb.group({});
-      chain.differences.missingRequiredInputs.forEach(field =>
-        inputs.addControl(field, this.fb.control('', referenceUpdateInputSourceValidator), {
-          emitEvent: false,
-        })
-      );
-      const plugins = this.fb.group({});
-      chain.differences.missingPluginDefinitionKeys.forEach(pluginDefinitionKey =>
-        plugins.addControl(pluginDefinitionKey, this.fb.control(''), {emitEvent: false})
-      );
-      this.resolutionForm.addControl(chain.id, this.fb.group({inputs, plugins}), {
-        emitEvent: false,
-      });
+      // Refreshed preview may add or drop fields
+      Object.keys(inputs.controls)
+        .filter(field => !chain.differences.missingRequiredInputs.includes(field))
+        .forEach(field => inputs.removeControl(field, {emitEvent: false}));
+      Object.keys(plugins.controls)
+        .filter(key => !chain.differences.missingPluginDefinitionKeys.includes(key))
+        .forEach(key => plugins.removeControl(key, {emitEvent: false}));
+      chain.differences.missingRequiredInputs
+        .filter(field => !inputs.contains(field))
+        .forEach(field =>
+          inputs.addControl(field, this.fb.control('', referenceUpdateInputSourceValidator), {
+            emitEvent: false,
+          })
+        );
+      chain.differences.missingPluginDefinitionKeys
+        .filter(pluginDefinitionKey => !plugins.contains(pluginDefinitionKey))
+        .forEach(pluginDefinitionKey =>
+          plugins.addControl(pluginDefinitionKey, this.fb.control(''), {emitEvent: false})
+        );
     });
     this.updateInvalidInputs();
   }

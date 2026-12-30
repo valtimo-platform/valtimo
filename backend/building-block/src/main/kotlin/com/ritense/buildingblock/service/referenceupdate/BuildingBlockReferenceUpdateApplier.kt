@@ -60,10 +60,10 @@ import org.operaton.bpm.model.bpmn.BpmnModelInstance
 import org.operaton.bpm.model.bpmn.instance.CallActivity
 import org.operaton.bpm.model.xml.instance.ModelElementInstance
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.http.HttpStatus
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.UUID
-import org.springframework.http.HttpStatus
 
 /** Writes a [ReferenceUpdatePlan]; callers run it in one transaction. */
 class BuildingBlockReferenceUpdateApplier(

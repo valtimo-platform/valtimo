@@ -204,7 +204,7 @@ class BuildingBlockReferenceUpdateServiceTest {
 
         assertThatThrownBy { service.execute(execute(listOf(preview.chains.single().id, "unknown"), preview.fingerprint)) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Unknown chains selected: unknown. Refresh the preview and try again.")
+            .hasMessage("Some selected references no longer exist. Refresh the preview and try again.")
         assertNothingWritten()
     }
 
@@ -215,7 +215,7 @@ class BuildingBlockReferenceUpdateServiceTest {
 
         assertThatThrownBy { service.execute(execute(emptyList(), preview.fingerprint)) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("No chains selected. Select at least one reference to update.")
+            .hasMessage("No references selected. Select at least one reference to update.")
         assertNothingWritten()
     }
 
@@ -241,7 +241,7 @@ class BuildingBlockReferenceUpdateServiceTest {
             service.execute(execute(listOf(preview.chains.single().id), preview.fingerprint, resolution("unknown", "doc:/name")))
         }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Resolution given for unknown chain unknown. Refresh the preview and try again.")
+            .hasMessage("A configuration was given for a reference that no longer exists. Refresh the preview and try again.")
         assertNothingWritten()
     }
 
@@ -253,7 +253,7 @@ class BuildingBlockReferenceUpdateServiceTest {
 
         assertThatThrownBy { service.execute(execute(listOf(chainId), fingerprint, resolution(chainId, "/name"))) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Chain $chainId maps '/name', which is not a path starting with doc: or case:.")
+            .hasMessage("Reference $case maps '/name', which is not a path starting with doc: or case:.")
         assertNothingWritten()
     }
 
@@ -265,7 +265,7 @@ class BuildingBlockReferenceUpdateServiceTest {
 
         assertThatThrownBy { service.execute(execute(listOf(chainId), fingerprint, resolution(chainId, "doc:/"))) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Chain $chainId maps 'doc:/', which is not a path starting with doc: or case:.")
+            .hasMessage("Reference $case maps 'doc:/', which is not a path starting with doc: or case:.")
         assertNothingWritten()
     }
 
@@ -279,7 +279,7 @@ class BuildingBlockReferenceUpdateServiceTest {
             service.execute(execute(listOf(chainId), fingerprint, resolution(chainId, "doc:/name", target = "/unknown")))
         }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Chain $chainId maps 'doc:/name' to '/unknown', which is not a field of send-email:1.0.1.")
+            .hasMessage("Reference $case maps 'doc:/name' to '/unknown', which is not a field of send-email:1.0.1.")
         assertNothingWritten()
     }
 
@@ -293,7 +293,7 @@ class BuildingBlockReferenceUpdateServiceTest {
             service.execute(execute(listOf(chainId), preview.fingerprint, pluginResolution(chainId, "smtp")))
         }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Chain $chainId selects a configuration for plugin 'smtp', which is not missing.")
+            .hasMessage("Reference $case selects a configuration for plugin 'smtp', which is not missing.")
         assertNothingWritten()
     }
 
@@ -307,7 +307,7 @@ class BuildingBlockReferenceUpdateServiceTest {
         assertThatThrownBy { service.execute(execute(listOf(chainId), fingerprint, pluginResolution(chainId, "smtp"))) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
             .hasMessage(
-                "Chain $chainId selects plugin configuration $configurationId for 'smtp', " +
+                "Reference $case selects plugin configuration $configurationId for 'smtp', " +
                     "but no configuration of that plugin exists with that id."
             )
         assertNothingWritten()
@@ -323,7 +323,7 @@ class BuildingBlockReferenceUpdateServiceTest {
         assertThatThrownBy { service.execute(execute(listOf(chainId), fingerprint, pluginResolution(chainId, "smtp"))) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
             .hasMessage(
-                "Chain $chainId selects plugin configuration $configurationId for 'smtp', " +
+                "Reference $case selects plugin configuration $configurationId for 'smtp', " +
                     "but no configuration of that plugin exists with that id."
             )
         assertNothingWritten()
@@ -337,7 +337,7 @@ class BuildingBlockReferenceUpdateServiceTest {
 
         assertThatThrownBy { service.execute(execute(listOf(chainId), preview.fingerprint)) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Chain $chainId is not fully configured. Required inputs without a source: /name.")
+            .hasMessage("Reference $case is not fully configured. Required inputs without a source: /name.")
         assertNothingWritten()
     }
 
@@ -348,7 +348,7 @@ class BuildingBlockReferenceUpdateServiceTest {
 
         assertThatThrownBy { service.preview(request().copy(resolutions = listOf(resolution(chainId, "/name")))) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
-            .hasMessage("Chain $chainId maps '/name', which is not a path starting with doc: or case:.")
+            .hasMessage("Reference $case maps '/name', which is not a path starting with doc: or case:.")
     }
 
     @Test
@@ -359,7 +359,7 @@ class BuildingBlockReferenceUpdateServiceTest {
         assertThatThrownBy { service.preview(request().copy(resolutions = listOf(pluginResolution(chainId, "smtp")))) }
             .isInstanceOf(BuildingBlockReferenceUpdateException::class.java)
             .hasMessage(
-                "Chain $chainId selects plugin configuration $configurationId for 'smtp', " +
+                "Reference $case selects plugin configuration $configurationId for 'smtp', " +
                     "but no configuration of that plugin exists with that id."
             )
     }

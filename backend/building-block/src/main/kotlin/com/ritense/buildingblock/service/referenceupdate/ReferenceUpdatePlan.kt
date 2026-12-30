@@ -44,7 +44,6 @@ class ReferenceUpdatePlan(
     val skipped: List<String>,
     val resolutions: Map<String, ChainResolution>,
 ) {
-    /** The container version a change is written to. */
     fun containerOf(writable: WritableVersion): ReferenceContainer = when (writable) {
         is InPlaceDraft -> writable.original
         is ExistingDraft -> writable.draft.container
@@ -53,7 +52,6 @@ class ReferenceUpdatePlan(
         )
     }
 
-    /** Containers that exist already and get written to. */
     val existingWrittenContainers: List<ReferenceContainer>
         get() = changes.map { it.writable }.filter { it !is NewDraft }.map { containerOf(it) }.distinct()
 }

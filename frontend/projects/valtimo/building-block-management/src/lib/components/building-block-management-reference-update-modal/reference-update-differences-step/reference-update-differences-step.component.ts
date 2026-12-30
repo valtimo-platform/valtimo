@@ -70,7 +70,6 @@ export class BuildingBlockReferenceUpdateDifferencesStepComponent {
       )
   );
 
-  // Inputs read from the document of the container that holds the link.
   public readonly $hasDropped = computed(
     (): Record<string, {inputs: boolean; outputs: boolean}> =>
       Object.fromEntries(
@@ -84,6 +83,7 @@ export class BuildingBlockReferenceUpdateDifferencesStepComponent {
       )
   );
 
+  // Inputs read from the document of the container that holds the link.
   public readonly $sourceContexts = computed(
     (): Record<string, ValuePathContext> =>
       Object.fromEntries(

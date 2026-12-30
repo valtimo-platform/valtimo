@@ -117,7 +117,6 @@ class BuildingBlockReferenceIndex(
     fun versionsOf(type: BuildingBlockReferenceUpdateContainerType, key: String): List<ReferenceContainerInfo> =
         containersByKey[type to key].orEmpty()
 
-    /** Highest non-final version of the key. */
     fun newestOpenDraft(container: ReferenceContainer): ReferenceContainerInfo? =
         versionsOf(container.type, container.key)
             .filter { !it.final }
