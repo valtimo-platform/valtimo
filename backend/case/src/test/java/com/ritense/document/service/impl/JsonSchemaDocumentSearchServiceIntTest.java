@@ -1036,6 +1036,35 @@ class JsonSchemaDocumentSearchServiceIntTest extends BaseIntegrationTest {
 
     @Test
     @WithMockUser(username = USERNAME, authorities = FULL_ACCESS_ROLE)
+    void shouldSortByDateFieldIncludingTimeWithinSameDay() {
+        documentRepository.deleteAllInBatch();
+        searchFieldRepository.deleteAllByIdCaseDefinitionKey(definition.id().name());
+
+        var searchField = new SearchField(
+            "buildDate", "doc:buildDate", SearchFieldDataType.DATE,
+            SearchFieldFieldType.SINGLE, SearchFieldMatchType.EXACT, null, 0, null
+        );
+        searchField.setId(SearchFieldId.newId(definition.id().name()).newIdentity());
+        searchFieldRepository.save(searchField);
+
+        createDocument("{\"buildDate\": \"2024-01-01T23:00:00\"}").resultingDocument().orElseThrow();
+        createDocument("{\"buildDate\": \"2024-01-01T08:30:00\"}").resultingDocument().orElseThrow();
+        createDocument("{\"buildDate\": \"2024-01-01T15:45:00\"}").resultingDocument().orElseThrow();
+
+        var result = documentSearchService.search(
+            definition.id().name(),
+            BlueprintType.CASE,
+            new AdvancedSearchRequest(),
+            PageRequest.of(0, 10, Sort.by(Direction.ASC, "doc:buildDate"))
+        );
+
+        assertThat(result.getContent())
+            .extracting(doc -> doc.content().getValueBy(JsonPointer.valueOf("/buildDate")).get().asText())
+            .containsExactly("2024-01-01T08:30:00", "2024-01-01T15:45:00", "2024-01-01T23:00:00");
+    }
+
+    @Test
+    @WithMockUser(username = USERNAME, authorities = FULL_ACCESS_ROLE)
     void shouldSortByDateTimeFieldChronologicallyDesc() {
         documentRepository.deleteAllInBatch();
         searchFieldRepository.deleteAllByIdCaseDefinitionKey(definition.id().name());

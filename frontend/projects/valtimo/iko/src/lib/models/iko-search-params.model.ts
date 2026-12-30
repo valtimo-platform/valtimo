@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-type SearchFormValue = string | boolean | string[] | null | undefined;
+type SearchFormValue = string | number | boolean | string[] | null | undefined;
 
 interface IkoSearchParams {
   paramKey: string;

@@ -33,6 +33,7 @@
         * [Running a plan](configuration-guides/cases/migration/running-a-plan.md)
     * [Forms](configuration-guides/cases/forms.md)
         * [E-mail preview component](configuration-guides/cases/forms/email-preview-component.md)
+        * [Document preview component](configuration-guides/cases/forms/document-preview-component.md)
     * [Form flows](configuration-guides/cases/form-flows.md)
     * [Tasks](configuration-guides/cases/tasks/README.md)
         * [Columns](configuration-guides/cases/tasks/columns.md)
@@ -88,6 +89,7 @@
 
 ## Release notes
 * [13.x.x](release-notes/13.x.x/)
+  * [13.60.0](release-notes/13.x.x/13.60.0/README.md)
   * [13.59.0](release-notes/13.x.x/13.59.0/README.md)
   * [13.58.0](release-notes/13.x.x/13.58.0/README.md)
   * [13.57.0](release-notes/13.x.x/13.57.0/README.md)
