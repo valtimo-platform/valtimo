@@ -98,14 +98,20 @@
           }}
         </p>
       } @else {
-        <ul class="valtimo-building-block-reference-update__bullets">
+        <ul cdsList>
           @for (reference of result.remainingReferences; track $index) {
-            <li>
+            <li cdsListItem>
               {{ reference.container.key }} {{ reference.container.versionTag }}
               @if (reference.activityId) {
                 ({{ reference.activityId }})
               }
-              › {{ reference.buildingBlockKey }} {{ reference.buildingBlockVersionTag }}
+              <svg
+                aria-hidden="true"
+                cdsIcon="arrow--right"
+                class="valtimo-building-block-reference-update__inline-icon"
+                size="16"
+              ></svg>
+              {{ reference.buildingBlockKey }} {{ reference.buildingBlockVersionTag }}
             </li>
           }
         </ul>
@@ -130,9 +136,9 @@
       {{ 'buildingBlockManagement.referenceUpdate.none' | translate }}
     </p>
   } @else {
-    <ul class="valtimo-building-block-reference-update__bullets">
+    <ul cdsList>
       @for (draft of drafts; track $index) {
-        <li>
+        <li cdsListItem>
           {{ 'buildingBlockManagement.referenceUpdate.containerType.' + draft.type | translate }}
           <a
             [attr.data-test-id]="testIds.draftLink"

@@ -17,7 +17,15 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TranslateModule} from '@ngx-translate/core';
-import {CheckboxModule, LoadingModule, TagModule} from 'carbon-components-angular';
+import {ArrowRight16} from '@carbon/icons';
+import {
+  CheckboxModule,
+  IconModule,
+  IconService,
+  ListModule,
+  LoadingModule,
+  TagModule,
+} from 'carbon-components-angular';
 import {BUILDING_BLOCK_MANAGEMENT_REFERENCE_UPDATE_TEST_IDS} from '../../../constants';
 import {BuildingBlockReferenceUpdateWizardService} from '../building-block-reference-update-wizard.service';
 import {BuildingBlockReferenceUpdateChainListComponent} from '../reference-update-chain-list/reference-update-chain-list.component';
@@ -33,6 +41,8 @@ import {BuildingBlockReferenceUpdatePreviewStatusComponent} from '../reference-u
     CommonModule,
     TranslateModule,
     CheckboxModule,
+    IconModule,
+    ListModule,
     LoadingModule,
     TagModule,
     BuildingBlockReferenceUpdateChainListComponent,
@@ -46,7 +56,12 @@ export class BuildingBlockReferenceUpdateReviewStepComponent {
   public readonly $executing = this.wizardService.$executing;
   public readonly $preview = this.wizardService.$preview;
 
-  constructor(private readonly wizardService: BuildingBlockReferenceUpdateWizardService) {}
+  constructor(
+    private readonly iconService: IconService,
+    private readonly wizardService: BuildingBlockReferenceUpdateWizardService
+  ) {
+    this.iconService.registerAll([ArrowRight16]);
+  }
 
   public onConfirmedChange(confirmed: boolean): void {
     this.wizardService.setConfirmed(confirmed);

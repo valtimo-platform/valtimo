@@ -16,7 +16,7 @@
 
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
-import {CheckboxModule, LoadingModule, TagModule} from 'carbon-components-angular';
+import {LoadingModule, TagModule, TilesModule, TileSelection} from 'carbon-components-angular';
 import {BUILDING_BLOCK_MANAGEMENT_REFERENCE_UPDATE_TEST_IDS} from '../../../constants';
 import {BuildingBlockReferenceUpdateWizardService} from '../building-block-reference-update-wizard.service';
 import {BuildingBlockReferenceUpdateChainPathComponent} from '../reference-update-chain-path/reference-update-chain-path.component';
@@ -30,9 +30,9 @@ import {BuildingBlockReferenceUpdatePreviewStatusComponent} from '../reference-u
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslateModule,
-    CheckboxModule,
     LoadingModule,
     TagModule,
+    TilesModule,
     BuildingBlockReferenceUpdateChainPathComponent,
     BuildingBlockReferenceUpdatePreviewStatusComponent,
   ],
@@ -49,7 +49,7 @@ export class BuildingBlockReferenceUpdateChainsStepComponent {
 
   constructor(private readonly wizardService: BuildingBlockReferenceUpdateWizardService) {}
 
-  public onChainCheckedChange(chainId: string, checked: boolean): void {
-    this.wizardService.setChainSelected(chainId, checked);
+  public onChainSelected(selection: TileSelection): void {
+    this.wizardService.setChainSelected(selection.value, selection.selected);
   }
 }

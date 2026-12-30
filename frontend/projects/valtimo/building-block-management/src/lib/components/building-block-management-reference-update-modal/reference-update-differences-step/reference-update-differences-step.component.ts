@@ -24,7 +24,17 @@ import {
   BuildingBlockOutputMappingDto,
   BuildingBlockReferenceUpdateDifferencesDto,
 } from '@valtimo/shared';
-import {InputModule, SelectModule, TagModule} from 'carbon-components-angular';
+import {ArrowRight16} from '@carbon/icons';
+import {
+  IconModule,
+  IconService,
+  InputModule,
+  LayerModule,
+  SelectModule,
+  StructuredListModule,
+  TagModule,
+  TilesModule,
+} from 'carbon-components-angular';
 import {BUILDING_BLOCK_MANAGEMENT_REFERENCE_UPDATE_TEST_IDS} from '../../../constants';
 import {ReferenceUpdateChainMappings, ValuePathContext} from '../../../models';
 import {BuildingBlockReferenceUpdateWizardService} from '../building-block-reference-update-wizard.service';
@@ -41,9 +51,13 @@ import {BuildingBlockReferenceUpdatePreviewStatusComponent} from '../reference-u
     NgTemplateOutlet,
     ReactiveFormsModule,
     TranslateModule,
+    IconModule,
     InputModule,
+    LayerModule,
     SelectModule,
+    StructuredListModule,
     TagModule,
+    TilesModule,
     ValuePathSelectorComponent,
     BuildingBlockReferenceUpdateChainPathComponent,
     BuildingBlockReferenceUpdatePreviewStatusComponent,
@@ -99,7 +113,12 @@ export class BuildingBlockReferenceUpdateDifferencesStepComponent {
       )
   );
 
-  constructor(private readonly wizardService: BuildingBlockReferenceUpdateWizardService) {}
+  constructor(
+    private readonly iconService: IconService,
+    private readonly wizardService: BuildingBlockReferenceUpdateWizardService
+  ) {
+    this.iconService.registerAll([ArrowRight16]);
+  }
 
   private toMappings(
     differences: BuildingBlockReferenceUpdateDifferencesDto

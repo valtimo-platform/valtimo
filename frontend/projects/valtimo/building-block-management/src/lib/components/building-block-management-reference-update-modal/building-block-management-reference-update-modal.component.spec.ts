@@ -506,15 +506,15 @@ describe('BuildingBlockManagementReferenceUpdateModalComponent', () => {
       expect(rows(`[data-test-id="${ids.inputMappingRow}"], [data-test-id="${ids.inputMapping}"]`))
         .withContext('input rows')
         .toEqual([
-          jasmine.stringMatching(/^kept:doc:\/email→\/recipient/),
-          jasmine.stringMatching(/^dropped:doc:\/old→\/legacy/),
-          jasmine.stringMatching(/^added:.*→\/subject\*/),
+          jasmine.stringMatching(/^kept:doc:\/email\/recipient/),
+          jasmine.stringMatching(/^dropped:doc:\/old\/legacy/),
+          jasmine.stringMatching(/^added:.*\/subject/),
         ]);
       expect(rows(`[data-test-id="${ids.outputMappingRow}"]`))
         .withContext('sync rows')
         .toEqual([
-          jasmine.stringMatching(/^kept:\/sent→doc:\/sent/),
-          jasmine.stringMatching(/^dropped:\/legacy→doc:\/legacy/),
+          jasmine.stringMatching(/^kept:\/sentdoc:\/sent/),
+          jasmine.stringMatching(/^dropped:\/legacydoc:\/legacy/),
         ]);
     });
 

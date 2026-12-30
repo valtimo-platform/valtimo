@@ -16,6 +16,7 @@
 
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
+import {ListModule} from 'carbon-components-angular';
 import {BuildingBlockReferenceUpdateWizardService} from '../building-block-reference-update-wizard.service';
 
 @Component({
@@ -24,7 +25,7 @@ import {BuildingBlockReferenceUpdateWizardService} from '../building-block-refer
   templateUrl: './reference-update-chain-list.component.html',
   styleUrls: ['../styles/reference-update-step.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule],
+  imports: [TranslateModule, ListModule],
 })
 export class BuildingBlockReferenceUpdateChainListComponent {
   @Input({required: true}) public set chainIds(chainIds: string[]) {

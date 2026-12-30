@@ -25,7 +25,12 @@ import {
 import {CommonModule} from '@angular/common';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {ValtimoCdsModalDirective} from '@valtimo/components';
-import {ButtonModule, ModalModule, ProgressIndicatorModule} from 'carbon-components-angular';
+import {
+  ButtonModule,
+  LayerModule,
+  ModalModule,
+  ProgressIndicatorModule,
+} from 'carbon-components-angular';
 import {filter, Subscription} from 'rxjs';
 import {
   BUILDING_BLOCK_MANAGEMENT_REFERENCE_UPDATE_TEST_IDS,
@@ -52,6 +57,7 @@ import {BuildingBlockReferenceUpdateTargetStepComponent} from './reference-updat
     CommonModule,
     TranslateModule,
     ButtonModule,
+    LayerModule,
     ModalModule,
     ProgressIndicatorModule,
     ValtimoCdsModalDirective,

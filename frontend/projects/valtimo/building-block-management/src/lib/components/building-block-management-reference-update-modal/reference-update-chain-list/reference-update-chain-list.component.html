@@ -19,9 +19,9 @@
     {{ 'buildingBlockManagement.referenceUpdate.none' | translate }}
   </p>
 } @else {
-  <ul class="valtimo-building-block-reference-update__bullets">
+  <ul cdsList>
     @for (label of labels; track $index) {
-      <li>{{ label }}</li>
+      <li cdsListItem>{{ label }}</li>
     }
   </ul>
 }

@@ -36,7 +36,7 @@
     ></cds-progress-indicator>
   </cds-modal-header>
 
-  <section cdsModalContent class="valtimo-building-block-reference-update__content">
+  <section cdsModalContent [cdsLayer]="1" class="valtimo-building-block-reference-update__content">
     @if ($result()) {
       <valtimo-building-block-reference-update-result></valtimo-building-block-reference-update-result>
     } @else {

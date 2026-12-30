@@ -76,9 +76,9 @@
           {{ 'buildingBlockManagement.referenceUpdate.none' | translate }}
         </p>
       } @else {
-        <ul class="valtimo-building-block-reference-update__bullets">
+        <ul cdsList>
           @for (link of preview.changeset.linksToRepoint; track $index) {
-            <li>
+            <li cdsListItem>
               {{ link.container.key }} {{ link.container.versionTag }}
               @if (link.activityId) {
                 <span class="valtimo-building-block-reference-update__secondary">
@@ -86,7 +86,13 @@
                 </span>
               }
               :
-              <strong>{{ link.buildingBlockKey }}</strong> {{ link.fromVersionTag }} →
+              <strong>{{ link.buildingBlockKey }}</strong> {{ link.fromVersionTag }}
+              <svg
+                aria-hidden="true"
+                cdsIcon="arrow--right"
+                class="valtimo-building-block-reference-update__inline-icon"
+                size="16"
+              ></svg>
               @if (link.toBuildingBlockKey !== link.buildingBlockKey) {
                 <strong>{{ link.toBuildingBlockKey }}</strong>
               }
@@ -148,9 +154,9 @@
       {{ 'buildingBlockManagement.referenceUpdate.none' | translate }}
     </p>
   } @else {
-    <ul class="valtimo-building-block-reference-update__bullets">
+    <ul cdsList>
       @for (draft of drafts; track $index) {
-        <li>
+        <li cdsListItem>
           {{ 'buildingBlockManagement.referenceUpdate.containerType.' + draft.type | translate }}
           <strong>{{ draft.key }}</strong>
           {{

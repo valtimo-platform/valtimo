@@ -257,12 +257,9 @@ export class BuildingBlockReferencesPage {
     return this.referenceUpdateChain(containerKey).locator('input[type="checkbox"]');
   }
 
-  // Click the label — host click doesn't emit `checkedChange`
+  // The selection tile's label toggles its hidden checkbox
   async selectReferenceUpdateChain(containerKey: string) {
-    await this.referenceUpdateChain(containerKey)
-      .getByTestId(BUILDING_BLOCK_MANAGEMENT_REFERENCE_UPDATE_TEST_IDS.chainCheckbox)
-      .locator('label')
-      .click();
+    await this.referenceUpdateChain(containerKey).locator('label').first().click();
     await expect(this.referenceUpdateChainCheckbox(containerKey)).toBeChecked();
   }
 

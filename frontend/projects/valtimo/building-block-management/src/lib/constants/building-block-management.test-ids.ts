@@ -51,7 +51,6 @@ export const BUILDING_BLOCK_MANAGEMENT_REFERENCE_UPDATE_TEST_IDS = {
   previewFailed: 'buildingBlockReferenceUpdatePreviewFailed',
   retryPreviewButton: 'buildingBlockReferenceUpdateRetryPreviewButton',
   chain: 'buildingBlockReferenceUpdateChain',
-  chainCheckbox: 'buildingBlockReferenceUpdateChainCheckbox',
   chainModifiesExistingDraft: 'buildingBlockReferenceUpdateChainModifiesExistingDraft',
   chainNotUpdatable: 'buildingBlockReferenceUpdateChainNotUpdatable',
   differences: 'buildingBlockReferenceUpdateDifferences',

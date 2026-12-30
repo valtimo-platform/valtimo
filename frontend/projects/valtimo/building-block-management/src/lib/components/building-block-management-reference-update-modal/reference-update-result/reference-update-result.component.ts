@@ -19,7 +19,8 @@ import {CommonModule} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {BuildingBlockReferenceUpdateDraftDto} from '@valtimo/shared';
-import {NotificationModule} from 'carbon-components-angular';
+import {ArrowRight16} from '@carbon/icons';
+import {IconModule, IconService, ListModule, NotificationModule} from 'carbon-components-angular';
 import {
   BUILDING_BLOCK_MANAGEMENT_TABS,
   BUILDING_BLOCK_MANAGEMENT_REFERENCE_UPDATE_TEST_IDS,
@@ -37,6 +38,8 @@ import {BuildingBlockReferenceUpdateChainListComponent} from '../reference-updat
     CommonModule,
     RouterLink,
     TranslateModule,
+    IconModule,
+    ListModule,
     NotificationModule,
     BuildingBlockReferenceUpdateChainListComponent,
   ],
@@ -46,7 +49,12 @@ export class BuildingBlockReferenceUpdateResultComponent {
 
   public readonly $result = this.wizardService.$result;
 
-  constructor(private readonly wizardService: BuildingBlockReferenceUpdateWizardService) {}
+  constructor(
+    private readonly iconService: IconService,
+    private readonly wizardService: BuildingBlockReferenceUpdateWizardService
+  ) {
+    this.iconService.registerAll([ArrowRight16]);
+  }
 
   public onDraftLinkClick(): void {
     this.wizardService.close();

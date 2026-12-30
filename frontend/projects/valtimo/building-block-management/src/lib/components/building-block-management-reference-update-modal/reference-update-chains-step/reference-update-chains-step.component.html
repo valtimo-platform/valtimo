@@ -36,75 +36,73 @@
     </p>
   }
 
-  <ul class="valtimo-building-block-reference-update__list">
+  <cds-tile-group [multiple]="true" (selected)="onChainSelected($event)">
     @for (chain of preview.chains; track chain.id) {
-      <li
+      <cds-selection-tile
         [attr.data-test-id]="testIds.chain"
         [attr.data-top-container]="chain.containers[0].key"
-        class="valtimo-building-block-reference-update__chain"
+        [disabled]="!chain.updatable && !$selectedChainIds().includes(chain.id)"
+        [selected]="$selectedChainIds().includes(chain.id)"
+        [value]="chain.id"
+        class="valtimo-building-block-reference-update__tile"
       >
-        <cds-checkbox
-          [attr.data-test-id]="testIds.chainCheckbox"
-          [checked]="$selectedChainIds().includes(chain.id)"
-          [disabled]="!chain.updatable && !$selectedChainIds().includes(chain.id)"
-          (checkedChange)="onChainCheckedChange(chain.id, $event)"
-        >
+        <div class="valtimo-building-block-reference-update__tile-content">
           <valtimo-building-block-reference-update-chain-path
             [chain]="chain"
           ></valtimo-building-block-reference-update-chain-path>
-        </cds-checkbox>
 
-        <div class="valtimo-building-block-reference-update__chain-details">
-          @if (chain.requiresDrafts) {
-            <cds-tag class="cds-tag--no-margin" size="sm" type="purple">
-              {{ 'buildingBlockManagement.referenceUpdate.chains.requiresDrafts' | translate }}
-            </cds-tag>
-          }
-
-          @if (chain.modifiesExistingDraft) {
-            @for (existingDraft of chain.existingDrafts; track $index) {
-              <cds-tag
-                [attr.data-test-id]="testIds.chainModifiesExistingDraft"
-                class="cds-tag--no-margin"
-                size="sm"
-                type="blue"
-              >
-                {{
-                  (existingDraft.draftBasedOnVersionTag
-                    ? 'buildingBlockManagement.referenceUpdate.chains.modifiesExistingDraft'
-                    : 'buildingBlockManagement.referenceUpdate.chains.modifiesExistingDraftNoBase'
-                  )
-                    | translate
-                      : {
-                          key: existingDraft.container.key,
-                          versionTag: existingDraft.draftVersionTag,
-                          basedOn: existingDraft.draftBasedOnVersionTag,
-                        }
-                }}
+          <div class="valtimo-building-block-reference-update__chain-details">
+            @if (chain.requiresDrafts) {
+              <cds-tag class="cds-tag--no-margin" size="sm" type="purple">
+                {{ 'buildingBlockManagement.referenceUpdate.chains.requiresDrafts' | translate }}
               </cds-tag>
             }
-          }
 
-          @if (!chain.updatable) {
-            <span
-              [attr.data-test-id]="testIds.chainNotUpdatable"
-              class="valtimo-building-block-reference-update__error"
-            >
-              {{ 'buildingBlockManagement.referenceUpdate.chains.notUpdatable' | translate }}
-              @for (reason of chain.notUpdatableReasons; track $index) {
-                <span [attr.data-reason-code]="reason.code">
+            @if (chain.modifiesExistingDraft) {
+              @for (existingDraft of chain.existingDrafts; track $index) {
+                <cds-tag
+                  [attr.data-test-id]="testIds.chainModifiesExistingDraft"
+                  class="cds-tag--no-margin"
+                  size="sm"
+                  type="blue"
+                >
                   {{
-                    'buildingBlockManagement.referenceUpdate.reasons.' + reason.code
-                      | translate: reason.parameters
+                    (existingDraft.draftBasedOnVersionTag
+                      ? 'buildingBlockManagement.referenceUpdate.chains.modifiesExistingDraft'
+                      : 'buildingBlockManagement.referenceUpdate.chains.modifiesExistingDraftNoBase'
+                    )
+                      | translate
+                        : {
+                            key: existingDraft.container.key,
+                            versionTag: existingDraft.draftVersionTag,
+                            basedOn: existingDraft.draftBasedOnVersionTag,
+                          }
                   }}
-                </span>
+                </cds-tag>
               }
-            </span>
-          }
+            }
+
+            @if (!chain.updatable) {
+              <span
+                [attr.data-test-id]="testIds.chainNotUpdatable"
+                class="valtimo-building-block-reference-update__error"
+              >
+                {{ 'buildingBlockManagement.referenceUpdate.chains.notUpdatable' | translate }}
+                @for (reason of chain.notUpdatableReasons; track $index) {
+                  <span [attr.data-reason-code]="reason.code">
+                    {{
+                      'buildingBlockManagement.referenceUpdate.reasons.' + reason.code
+                        | translate: reason.parameters
+                    }}
+                  </span>
+                }
+              </span>
+            }
+          </div>
         </div>
-      </li>
+      </cds-selection-tile>
     }
-  </ul>
+  </cds-tile-group>
 
   @if ($selectedChainIds().length === 0 && preview.chains.length > 0) {
     <p class="valtimo-building-block-reference-update__secondary">
