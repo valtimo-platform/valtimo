@@ -24,4 +24,5 @@ export {
   WIDGET_WIZARD_APPEARANCE_TEST_IDS,
   WIDGET_DIVIDER_MODAL_TEST_IDS,
   WIDGET_CONTENT_FIELDS_TEST_IDS,
+  WIDGET_CONTENT_TABLE_TEST_IDS,
 } from '../../frontend/projects/valtimo/layout/src/lib/constants/layout.test-ids';

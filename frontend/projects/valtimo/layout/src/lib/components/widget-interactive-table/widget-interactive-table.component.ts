@@ -296,6 +296,9 @@ export class WidgetInteractiveTableComponent {
   }
 
   public rowClick(event: any): void {
+    // Filler row on a short page
+    if (event?.hidden) return;
+
     this.rowClickEvent.emit(event);
   }
 

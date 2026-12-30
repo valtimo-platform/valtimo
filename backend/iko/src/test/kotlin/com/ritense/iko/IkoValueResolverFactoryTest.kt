@@ -16,7 +16,6 @@
 
 package com.ritense.iko
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
 import com.ritense.case_.service.CaseWidgetService
 import com.ritense.case_.widget.collection.CollectionCaseWidgetDto
 import com.ritense.case_.widget.interactivetable.InteractiveTableCaseWidgetDto
@@ -31,6 +30,7 @@ import com.ritense.search.domain.DataType
 import com.ritense.search.domain.FieldType
 import com.ritense.search.domain.SearchFieldMatchType
 import com.ritense.valtimo.contract.json.MapperSingleton
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.CASE_WIDGET_CONTEXT
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.IKO_ADP
@@ -54,6 +54,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.data.domain.PageRequest
+import tools.jackson.databind.node.JsonNodeFactory
 
 class IkoValueResolverFactoryTest {
 
@@ -80,6 +81,7 @@ class IkoValueResolverFactoryTest {
 
         factory.createResolver(
             mapOf(
+                CASE_WIDGET_CONTEXT to true,
                 DOCUMENT_ID to documentId.toString(),
                 TAB_KEY to "tab",
                 WIDGET_KEY to "widget",
@@ -107,6 +109,7 @@ class IkoValueResolverFactoryTest {
 
         factory.createResolver(
             mapOf(
+                CASE_WIDGET_CONTEXT to true,
                 DOCUMENT_ID to documentId.toString(),
                 TAB_KEY to "tab",
                 WIDGET_KEY to "widget",
@@ -129,6 +132,7 @@ class IkoValueResolverFactoryTest {
 
         factory.createResolver(
             mapOf(
+                CASE_WIDGET_CONTEXT to true,
                 DOCUMENT_ID to documentId.toString(),
                 TAB_KEY to "tab",
                 WIDGET_KEY to "widget",
@@ -259,6 +263,9 @@ class IkoValueResolverFactoryTest {
                 WIDGET_KEY to "widget",
                 ID to "1",
                 "name" to "john",
+                // Request parameters, not a case widget context
+                DOCUMENT_ID to documentId.toString(),
+                CASE_WIDGET_CONTEXT to "true",
             )
         ).apply("/anything")
 
@@ -270,7 +277,18 @@ class IkoValueResolverFactoryTest {
         )
     }
 
+    @Test
+    fun `should leave the case tab out of the cache key`() {
+        mockWidget()
+        val properties = caseProperties() - IKO_ADP + (IKO_VIEW_KEY to "demo")
+
+        val key = factory.resolverCacheKey(properties) as List<*>
+
+        assertEquals(listOf("iko-view", "demo", null, "1"), key.take(4))
+    }
+
     private fun caseProperties(): Map<String, Any> = mapOf(
+        CASE_WIDGET_CONTEXT to true,
         DOCUMENT_ID to documentId.toString(),
         TAB_KEY to "tab",
         WIDGET_KEY to "widget",

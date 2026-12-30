@@ -46,11 +46,11 @@ import com.ritense.document.service.requireDocumentPermission
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.case_.CaseDefinitionChecker
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
-import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.TAB_KEY
-import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.WIDGET_KEY
 import com.ritense.valtimo.contract.plugin.PluginConfigurationMappingResolver
 import com.ritense.valueresolver.ValueResolverCache
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.TAB_KEY
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.WIDGET_KEY
 import com.ritense.valueresolver.ValueResolverService
 import com.ritense.widget.service.WidgetDataDependencies
 import com.ritense.widget.service.dataGroupIds
@@ -185,7 +185,6 @@ class CaseWidgetService(
         if (!widgetHiddenCheck(widget, document)) {
             return null
         }
-
 
         return callCaseWidgetDataProvider(
             widget,

@@ -32,6 +32,7 @@ import com.ritense.iko.repository.IkoRepositoryConfigSpecificationHelper.Compani
 import com.ritense.iko.service.IkoTabService
 import com.ritense.iko.service.IkoWidgetService
 import com.ritense.valueresolver.ValueResolverFactory
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.CASE_WIDGET_CONTEXT
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.IKO_ADP
@@ -69,7 +70,7 @@ class IkoValueResolverFactory(
             return listOf(
                 "iko-view",
                 ikoViewKey,
-                properties[TAB_KEY]?.toString(),
+                ikoTabKey(properties),
                 properties[ID]?.toString(),
                 getContainerParams(properties),
             )
@@ -100,7 +101,7 @@ class IkoValueResolverFactory(
 
     private fun getIkoViewDataById(properties: Map<String, Any>): Function<String, Any?>? {
         val ikoViewKey = properties[IKO_VIEW_KEY]?.toString() ?: return null
-        val tabKey = if (isCaseWidgetContext(properties)) null else properties[TAB_KEY]?.toString()
+        val tabKey = ikoTabKey(properties)
         val id = properties[ID]?.toString() ?: return null
         val config = ikoTabService.getIkoTabConfig(ikoViewKey, tabKey)
         val data = ikoServerRepository.findById(
@@ -136,7 +137,12 @@ class IkoValueResolverFactory(
     }
 
     private fun isCaseWidgetContext(properties: Map<String, Any>): Boolean {
-        return properties[DOCUMENT_ID] != null && properties[TAB_KEY] != null && properties[WIDGET_KEY] != null
+        return properties[CASE_WIDGET_CONTEXT] == true
+    }
+
+    // In a case widget TAB_KEY is the case tab, not an IKO tab
+    private fun ikoTabKey(properties: Map<String, Any>): String? {
+        return if (isCaseWidgetContext(properties)) null else properties[TAB_KEY]?.toString()
     }
 
     private fun getIkoTableContainerParam(properties: Map<String, Any>): ContainerParam? {

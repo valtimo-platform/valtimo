@@ -29,6 +29,7 @@
     <input
       formControlName="title"
       cdsText
+      [attr.data-test-id]="testIds.widgetTitleInput"
       [placeholder]="'widgetTabManagement.content.widgetTitlePlaceholder' | translate"
       type="text"
     />
@@ -49,6 +50,7 @@
     <input
       formControlName="defaultPageSize"
       cdsText
+      [attr.data-test-id]="testIds.defaultPageSizeInput"
       [placeholder]="'widgetTabManagement.content.table.defaultPageSizePlaceholder' | translate"
       type="text"
     />
@@ -68,6 +70,7 @@
       <valtimo-value-path-selector
         formControlName="collection"
         [attr.data-carbon-theme]="obs.theme"
+        [attr.data-test-id]="testIds.collectionSelector"
         [caseDefinitionKey]="obs.params?.caseDefinitionKey"
         [caseDefinitionVersionTag]="obs.params?.caseDefinitionVersionTag"
         [excludePrefixes]="[ValuePathSelectorPrefix.TASK]"

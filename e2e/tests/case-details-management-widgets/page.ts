@@ -27,10 +27,11 @@ import {
   WIDGET_WIZARD_DENSITY_TEST_IDS,
   WIDGET_WIZARD_APPEARANCE_TEST_IDS,
   WIDGET_CONTENT_FIELDS_TEST_IDS,
+  WIDGET_CONTENT_TABLE_TEST_IDS,
   WIDGET_DIVIDER_MODAL_TEST_IDS,
   VALUE_PATH_SELECTOR_DROPDOWN_VALUE_TEST_IDS,
 } from '../../constants';
-import {fillValuePathManually} from '../../utils/value-path-selector.utils';
+import {ensureManualPathMode, fillValuePathManually} from '../../utils/value-path-selector.utils';
 
 /** A single display condition as stored on a widget. */
 export interface WidgetDisplayCondition {
@@ -59,7 +60,10 @@ export class CaseDetailsManagementWidgetsPage {
   async goToCaseManagement(caseIdentifier: string) {
     await this.page.goto('/case-management');
     await this.page.waitForSelector('valtimo-carbon-list');
-    await this.page.locator(`tr:has(td:has-text("${caseIdentifier}"))`).click();
+    await this.page
+      .getByRole('row')
+      .filter({has: this.page.getByRole('cell', {name: caseIdentifier, exact: true})})
+      .click();
   }
 
   async ensureDraftVersionSelected(): Promise<string> {
@@ -195,6 +199,91 @@ export class CaseDetailsManagementWidgetsPage {
 
     // Wait for the wizard modal to close and the list to refresh
     await this.waitForWizardClosed();
+  }
+
+  // ─── 6.89 Interactive table ────────────────────────────────────────
+
+  get tableTitleInput() {
+    return this.visibleWizard.getByTestId(WIDGET_CONTENT_TABLE_TEST_IDS.widgetTitleInput);
+  }
+
+  get tablePageSizeInput() {
+    return this.visibleWizard.getByTestId(WIDGET_CONTENT_TABLE_TEST_IDS.defaultPageSizeInput);
+  }
+
+  get tableCollectionSelector() {
+    return this.visibleWizard.getByTestId(WIDGET_CONTENT_TABLE_TEST_IDS.collectionSelector);
+  }
+
+  get tableRowLinkInput() {
+    return this.visibleWizard.getByTestId(WIDGET_CONTENT_TABLE_TEST_IDS.rowClickActionInput);
+  }
+
+  get columnTitleInput() {
+    return this.visibleWizard.getByTestId(WIDGET_CONTENT_FIELDS_TEST_IDS.fieldTitleInput);
+  }
+
+  /** Opens the wizard for a new interactive table and stops at the content step. */
+  async startInteractiveTableWidget() {
+    await this.waitForWizardClosed();
+    await this.addWidgetButton.click();
+    await this.selectWidgetType('tileInteractiveTable');
+    await expect(this.wizardNextButton).toBeEnabled();
+    await this.wizardNextButton.click();
+
+    // An interactive table has no density and appearance steps
+    await this.selectWidgetWidth('tileXtraLarge');
+    await expect(this.wizardNextButton).toBeEnabled();
+    await this.wizardNextButton.click();
+    await expect(this.tableTitleInput).toBeVisible();
+  }
+
+  /** Creates an interactive table: Type → Width → Content → Filters → Display conditions. */
+  async addInteractiveTableWidget(opts: {
+    widgetTitle: string;
+    collection: string;
+    defaultPageSize: string;
+    columnTitle: string;
+    columnPath: string;
+    rowLink: string;
+  }) {
+    await this.startInteractiveTableWidget();
+
+    // Row link first: it used to get lost when no other content was set yet
+    await this.tableRowLinkInput.fill(opts.rowLink);
+    await this.tableTitleInput.fill(opts.widgetTitle);
+    await this.tablePageSizeInput.fill(opts.defaultPageSize);
+    await fillValuePathManually(this.tableCollectionSelector, opts.collection);
+    await this.columnTitleInput.fill(opts.columnTitle);
+    await this.selectDisplayType('Text');
+    await fillValuePathManually(
+      this.visibleWizard.getByTestId(WIDGET_CONTENT_FIELDS_TEST_IDS.valuePathSelector),
+      opts.columnPath
+    );
+    await expect(this.wizardNextButton).toBeEnabled();
+    await this.wizardNextButton.click();
+
+    // Filters and display conditions are optional
+    await expect(this.wizardNextButton).toBeEnabled();
+    await this.wizardNextButton.click();
+    await expect(this.wizardSaveButton).toBeEnabled();
+    await this.wizardSaveButton.click();
+    await this.waitForWizardClosed();
+  }
+
+  /** Jumps to the content step of an opened edit wizard. */
+  async goToContentStep() {
+    const step = this.visibleWizard.getByRole('button', {name: /content/i});
+
+    await expect(async () => {
+      await step.click();
+      await expect(this.tableTitleInput).toBeVisible({timeout: 3_000});
+    }).toPass({timeout: 30_000});
+  }
+
+  /** The collection path shown in the content step. */
+  async collectionPathInput() {
+    return ensureManualPathMode(this.tableCollectionSelector);
   }
 
   // ─── 6.94 Display Conditions ───────────────────────────────────────

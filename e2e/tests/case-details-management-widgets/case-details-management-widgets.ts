@@ -65,6 +65,19 @@ export function createConditionWidgetTestData() {
   };
 }
 
+/** Interactive table widget showing IKO data; saving it does not need a reachable IKO server. */
+export function createInteractiveTableTestData() {
+  const id = generateId();
+  return {
+    widgetTitle: `E2e Interactive Table ${id}`,
+    collection: 'iko:/lopende_zaken?adp=demo&id=doc:/bsn',
+    defaultPageSize: '10',
+    columnTitle: 'Type',
+    columnPath: '$.type',
+    rowLink: '/iko/demo/bsn/details/${$.id}',
+  };
+}
+
 export function createReorderTestData() {
   const idA = generateId();
   const idB = generateId();

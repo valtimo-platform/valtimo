@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 import {Injectable} from '@angular/core';
 import {Router} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
@@ -53,19 +54,24 @@ export class WidgetActionService {
   }
 
   private navigateTo(navigateTo: string, openInNewTab: boolean): void {
-    if (openInNewTab) {
+    if (!this.isNavigable(navigateTo)) {
+      this.showErrorToast(
+        this.translateService.instant('widgets.action.navigationError', {navigateTo})
+      );
+    } else if (openInNewTab) {
       window.open(navigateTo, '_blank', 'noopener,noreferrer');
     } else if (navigateTo.startsWith(window.location.origin)) {
       this.router.navigateByUrl(navigateTo.substring(window.location.origin.length));
     } else if (navigateTo.startsWith('/')) {
       this.router.navigateByUrl(navigateTo);
-    } else if (navigateTo.startsWith('http')) {
-      window.open(navigateTo, '_blank', 'noopener,noreferrer');
     } else {
-      this.showErrorToast(
-        this.translateService.instant('widgets.action.navigationError', {navigateTo})
-      );
+      window.open(navigateTo, '_blank', 'noopener,noreferrer');
     }
+  }
+
+  // Rejects other schemes such as javascript:, and urls with an unresolved ${...} placeholder
+  private isNavigable(navigateTo: string): boolean {
+    return /^(\/|https?:\/\/)/i.test(navigateTo) && !navigateTo.includes('${');
   }
 
   private resolveProperty(

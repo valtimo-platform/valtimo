@@ -350,13 +350,13 @@
             },
             {
                 "type": "interactive-table",
-                "key": "zaken-interactief",
+                "key": "lopende_zaken",
                 "title": "Zaken (interactief)",
                 "width": 4,
                 "highContrast": false,
                 "isCompact": null,
                 "properties": {
-                    "collection": "iko:/lopende_zaken?ikoViewKey=demo&id=999990755",
+                    "collection": "iko:/lopende_zaken?adp=demo&id=999990755",
                     "defaultPageSize": 5,
                     "columns": [
                         {

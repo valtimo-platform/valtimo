@@ -16,12 +16,14 @@
 
 package com.ritense.case_.widget.interactivetable
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.ritense.case_.domain.tab.CaseWidgetTabWidgetId
 import com.ritense.case_.widget.exception.InvalidCollectionException
 import com.ritense.case_.widget.exception.InvalidCollectionNodeTypeException
+import com.ritense.search.domain.DataType
+import com.ritense.search.domain.FieldType
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimo.contract.json.MapperSingleton
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.CASE_WIDGET_CONTEXT
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.NO_PAGE_SIZE
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.PAGEABLE
@@ -41,6 +43,7 @@ import org.mockito.kotlin.capture
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.data.domain.Pageable
+import tools.jackson.databind.JsonNode
 import java.util.UUID
 
 @ExtendWith(MockitoExtension::class)
@@ -126,8 +129,8 @@ class InteractiveTableCaseWidgetDataProviderTest(
     }
 
     @Test
-    fun `should forward request properties to value resolver`() {
-        val widget = testWidget()
+    fun `should forward declared filters and server properties to value resolver`() {
+        val widget = testWidget(filters = listOf(filter("status")))
         mockResolved(widget, emptyList<Any>())
         val pageable = Pageable.ofSize(2)
 
@@ -139,15 +142,37 @@ class InteractiveTableCaseWidgetDataProviderTest(
             mapOf("status" to "open", TAB_KEY to "tab", WIDGET_KEY to "widget", NO_PAGE_SIZE to false)
         )
 
-        @Suppress("UNCHECKED_CAST")
-        val captor = ArgumentCaptor.forClass(Map::class.java) as ArgumentCaptor<Map<String, Any>>
-        verify(valueResolverService).resolveValues(capture(captor), any<Collection<String>>())
-        assertThat(captor.value)
+        assertThat(capturedResolverProperties())
             .containsEntry("status", "open")
             .containsEntry(TAB_KEY, "tab")
             .containsEntry(WIDGET_KEY, "widget")
             .containsEntry(DOCUMENT_ID, documentId.toString())
             .containsEntry(PAGEABLE, pageable)
+            .containsEntry(CASE_WIDGET_CONTEXT, true)
+    }
+
+    @Test
+    fun `should not forward undeclared request properties to value resolver`() {
+        val widget = testWidget(filters = listOf(filter("status")))
+        mockResolved(widget, emptyList<Any>())
+
+        provider.getData(
+            documentId,
+            widget,
+            Pageable.ofSize(2),
+            caseDefinitionId,
+            mapOf(
+                "status" to "open",
+                "ikoServerUrl" to "https://attacker.example",
+                "ikoViewKey" to "other-view",
+                DOCUMENT_ID to UUID.randomUUID().toString()
+            )
+        )
+
+        assertThat(capturedResolverProperties())
+            .containsEntry("status", "open")
+            .containsEntry(DOCUMENT_ID, documentId.toString())
+            .doesNotContainKeys("ikoServerUrl", "ikoViewKey")
     }
 
     @Test
@@ -266,6 +291,20 @@ class InteractiveTableCaseWidgetDataProviderTest(
         assertThat(result.table.content.single().data).containsEntry("v", null)
     }
 
+    private fun capturedResolverProperties(): Map<String, Any> {
+        @Suppress("UNCHECKED_CAST")
+        val captor = ArgumentCaptor.forClass(Map::class.java) as ArgumentCaptor<Map<String, Any>>
+        verify(valueResolverService).resolveValues(capture(captor), any<Collection<String>>())
+        return captor.value
+    }
+
+    private fun filter(key: String) = InteractiveTableCaseWidgetProperties.FilterConfig(
+        key = key,
+        title = key,
+        dataType = DataType.TEXT,
+        fieldType = FieldType.SINGLE
+    )
+
     private fun column(key: String, value: String) = InteractiveTableCaseWidgetProperties.Column(key, key, value)
 
     private fun row(name: String, count: Int) = mapOf("name" to name, "count" to count)
@@ -286,7 +325,8 @@ class InteractiveTableCaseWidgetDataProviderTest(
         columns: List<InteractiveTableCaseWidgetProperties.Column> = listOf(
             InteractiveTableCaseWidgetProperties.Column("name", "Name", "$.name"),
             InteractiveTableCaseWidgetProperties.Column("count", "Count", "/count"),
-        )
+        ),
+        filters: List<InteractiveTableCaseWidgetProperties.FilterConfig> = emptyList()
     ) = InteractiveTableCaseWidget(
         id = CaseWidgetTabWidgetId("test"),
         title = "Test",
@@ -300,6 +340,7 @@ class InteractiveTableCaseWidgetDataProviderTest(
             collection = "test:someCollection",
             defaultPageSize = defaultPageSize,
             columns = columns,
+            filters = filters,
             rowClickAction = rowClickAction
         )
     )

@@ -270,6 +270,50 @@ For each column:
 </details>
 
 <details>
+<summary><strong>Interactive table</strong> — Display a table that users can search, sort and click through</summary>
+
+The Interactive table widget displays a collection as a table with filters, sortable columns and
+clickable rows. It is intended for showing IKO data on a case, with a link to the IKO view for the
+full details.
+
+**Use cases:**
+- Show data from an IKO aggregated data profile for the person or object the case is about
+- Let users open the matching IKO view by clicking a row
+
+**Content configuration:**
+- **Widget title** — Title displayed above the widget
+- **Default page size** — Number of rows shown per page
+- **Collection** — Path to the collection, see the example below
+- **Can start case** — Show a button to start a new case from the widget
+- **Row action** — URL that opens when a user clicks a row
+- **External links** — Links shown in a menu above the table
+- **Columns** — Same as the Table widget, plus whether the column is sortable and the default sort
+- **Filters** — Fields users can filter the table on
+
+**Example:** show the ongoing cases of the person whose BSN is stored in the case document.
+
+| Setting    | Value                                      |
+|------------|--------------------------------------------|
+| Widget key | `lopende_zaken`                            |
+| Collection | `iko:/lopende_zaken?adp=demo&id=doc:/bsn`  |
+| Row action | `/iko/demo/bsn/details/${doc:/bsn}`        |
+
+- `adp` is the name of the aggregated data profile in IKO, and `id` is the value to look up. The
+  `id` can be a fixed value or a value path such as `doc:/bsn`.
+- The widget key is generated from the title. Change it in the JSON editor when IKO needs another key.
+- Use `${...}` in the row action to insert a value: a value path such as `${doc:/bsn}`, or a
+  property of the clicked row such as `${$.id}`.
+
+{% hint style="warning" %}
+Sorting and filters are applied by the aggregated data profile in IKO. They only work when the
+collection path uses `adp`, and when the widget key is the name the profile uses for the collection.
+With any other source, such as `doc:/items` or an IKO path with `ikoViewKey`, the table can be paged,
+but sorting and filters have no effect.
+{% endhint %}
+
+</details>
+
+<details>
 <summary><strong>Collection</strong> — Display a list of items with configurable templates</summary>
 
 The Collection widget displays array data as a list of cards or items, with flexible templates

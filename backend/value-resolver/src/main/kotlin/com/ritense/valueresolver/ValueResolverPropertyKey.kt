@@ -23,6 +23,10 @@ class ValueResolverPropertyKey {
         const val PROCESS_INSTANCE_ID = "processInstanceId"
         const val VARIABLE_SCOPE = "variableScope"
 
+        // CASE
+        // Boolean true, set server-side only — request parameters arrive as strings, so a client cannot fake it
+        const val CASE_WIDGET_CONTEXT = "caseWidgetContext"
+
         // IKO
         const val IKO_VIEW_KEY = "ikoViewKey"
         const val IKO_ADP = "adp"

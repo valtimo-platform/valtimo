@@ -21,6 +21,7 @@ import {
   createConditionWidgetTestData,
   createDividerTestData,
   createJsonEditorDividerData,
+  createInteractiveTableTestData,
   createReorderTestData,
 } from './case-details-management-widgets';
 import {CaseDetailsManagementWidgetsPage} from './page';
@@ -46,6 +47,7 @@ test.describe('Case details management — Widgets', () => {
   const jsonDividerData = createJsonEditorDividerData();
   const reorderData = createReorderTestData();
   const conditionData = createConditionWidgetTestData();
+  const interactiveTableData = createInteractiveTableTestData();
 
   test.beforeAll(async ({browser, baseURL}) => {
     test.setTimeout(120_000);
@@ -68,6 +70,7 @@ test.describe('Case details management — Widgets', () => {
     await widgetsPage.removeTestWidgetsViaApi(CASE_IDENTIFIER, draftVersion, widgetTabKey, 'E2e JSON Divider');
     await widgetsPage.removeTestWidgetsViaApi(CASE_IDENTIFIER, draftVersion, widgetTabKey, 'E2e Reorder Widget');
     await widgetsPage.removeTestWidgetsViaApi(CASE_IDENTIFIER, draftVersion, widgetTabKey, 'E2e Condition Widget');
+    await widgetsPage.removeTestWidgetsViaApi(CASE_IDENTIFIER, draftVersion, widgetTabKey, 'E2e Interactive Table');
   });
 
   test.afterAll(async () => {
@@ -101,6 +104,12 @@ test.describe('Case details management — Widgets', () => {
       draftVersion,
       widgetTabKey,
       'E2e Condition Widget'
+    );
+    await widgetsPage.removeTestWidgetsViaApi(
+      CASE_IDENTIFIER,
+      draftVersion,
+      widgetTabKey,
+      'E2e Interactive Table'
     );
 
     if (context) await context.close();
@@ -168,6 +177,53 @@ test.describe('Case details management — Widgets', () => {
 
       // Verify the widget is no longer in the list
       await widgetsPage.assertWidgetNotVisible(testData.widgetTitle);
+    });
+  });
+
+  // ─── 6.89a Interactive table widget ───────────────────────────────
+
+  test.describe('6.89a — Interactive table widget', () => {
+    test('Add an interactive table via the wizard', async () => {
+      test.setTimeout(60_000);
+      await widgetsPage.addInteractiveTableWidget(interactiveTableData);
+
+      await widgetsPage.assertWidgetVisible(interactiveTableData.widgetTitle);
+      await widgetsPage.assertWidgetTypeTag(interactiveTableData.widgetTitle, 'Interactive table');
+    });
+
+    test('Configuration is prefilled when the widget is reopened', async () => {
+      test.setTimeout(60_000);
+      await widgetsPage.openWidgetEditWizard(interactiveTableData.widgetTitle);
+      await widgetsPage.goToContentStep();
+
+      await expect(widgetsPage.tableTitleInput).toHaveValue(interactiveTableData.widgetTitle);
+      await expect(widgetsPage.tablePageSizeInput).toHaveValue(
+        interactiveTableData.defaultPageSize
+      );
+      await expect(widgetsPage.tableRowLinkInput).toHaveValue(interactiveTableData.rowLink);
+      await expect(widgetsPage.columnTitleInput).toHaveValue(interactiveTableData.columnTitle);
+      await expect(await widgetsPage.collectionPathInput()).toHaveValue(
+        interactiveTableData.collection
+      );
+
+      await widgetsPage.wizardCancelButton.click();
+      await widgetsPage.waitForWizardClosed();
+    });
+
+    test('Delete the interactive table via overflow menu', async () => {
+      await widgetsPage.deleteWidgetViaOverflowMenu(interactiveTableData.widgetTitle);
+      await widgetsPage.assertWidgetNotVisible(interactiveTableData.widgetTitle);
+    });
+
+    test('Next is disabled while the content is incomplete', async () => {
+      await widgetsPage.startInteractiveTableWidget();
+      await widgetsPage.tableTitleInput.fill(`${interactiveTableData.widgetTitle} Invalid`);
+
+      await expect(widgetsPage.wizardNextButton).toBeDisabled();
+
+      await widgetsPage.wizardCancelButton.click();
+      await widgetsPage.waitForWizardClosed();
+      await widgetsPage.assertWidgetNotVisible(`${interactiveTableData.widgetTitle} Invalid`);
     });
   });
 

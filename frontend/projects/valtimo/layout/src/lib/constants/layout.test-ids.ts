@@ -84,6 +84,13 @@ export const WIDGET_CONTENT_FIELDS_TEST_IDS = {
   valuePathSelector: 'widgetContentFieldsValuePath',
 } as const;
 
+export const WIDGET_CONTENT_TABLE_TEST_IDS = {
+  widgetTitleInput: 'widgetContentTableWidgetTitle',
+  defaultPageSizeInput: 'widgetContentTableDefaultPageSize',
+  collectionSelector: 'widgetContentTableCollection',
+  rowClickActionInput: 'widgetContentTableRowClickAction',
+} as const;
+
 export const WIDGET_CONTENT_PERSON_CARD_TEST_IDS = {
   widgetTitleInput: 'widgetContentPersonCardWidgetTitle',
   fullNameInput: 'widgetContentPersonCardFullName',

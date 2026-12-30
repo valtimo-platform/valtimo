@@ -114,6 +114,30 @@ describe('WidgetActionService', () => {
     );
   });
 
+  it('should show a toast when a placeholder in the url could not be resolved', () => {
+    service.handleAction({navigateTo: '/iko/demo/${$.id}'}, {resolved: {}});
+
+    expect(routerSpy.navigateByUrl).not.toHaveBeenCalled();
+    expect(globalNotificationServiceSpy.showToast).toHaveBeenCalledWith(
+      jasmine.objectContaining({type: 'error'})
+    );
+  });
+
+  [true, false].forEach(openInNewTab => {
+    it(`should not open a url with another scheme (openInNewTab: ${openInNewTab})`, () => {
+      service.handleAction(
+        {navigateTo: 'link', openInNewTab},
+        {resolved: {link: 'javascript:alert(1)'}}
+      );
+
+      expect(windowOpenSpy).not.toHaveBeenCalled();
+      expect(routerSpy.navigateByUrl).not.toHaveBeenCalled();
+      expect(globalNotificationServiceSpy.showToast).toHaveBeenCalledWith(
+        jasmine.objectContaining({type: 'error'})
+      );
+    });
+  });
+
   it('should show a toast for an action that is not supported', () => {
     service.handleAction({processDefinitionKey: 'some-process'});
 

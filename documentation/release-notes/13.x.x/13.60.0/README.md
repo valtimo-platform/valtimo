@@ -6,9 +6,11 @@ Release date: 30-12-2026
 
 ## New Features
 
-### New feature title
+### Interactive table on the case detail page
 
-New feature explanation.
+The interactive table is now available as a widget on case detail tabs. It shows IKO data on a case with
+filters, sortable columns and paging. Clicking a row can open the matching IKO view.
+See [Tabs](../../../configuration-guides/cases/case-details/tabs.md) for how to configure it.
 
 ---
 

@@ -42,6 +42,7 @@ import {
   WidgetContentProperties,
   WidgetInteractiveTableContent,
 } from '../../../../models';
+import {WIDGET_CONTENT_TABLE_TEST_IDS} from '../../../../constants';
 import {WidgetWizardService} from '../../../../services';
 
 @Component({
@@ -86,6 +87,8 @@ export class WidgetManagementInteractiveTableComponent implements OnInit, OnDest
   public get actionsControl(): FormArray {
     return this.formGroup.get('actions') as FormArray;
   }
+
+  protected readonly testIds = WIDGET_CONTENT_TABLE_TEST_IDS;
 
   private readonly _subscriptions = new Subscription();
 
@@ -144,20 +147,19 @@ export class WidgetManagementInteractiveTableComponent implements OnInit, OnDest
 
   private openDetailsSubscription(): void {
     this._subscriptions.add(
-      this.formGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
+      this.formGroup.valueChanges.subscribe(() => {
         const {canStartCase, rowClickAction} = this.formGroup.getRawValue();
 
-        this.widgetWizardService.$widgetContent.update((content: WidgetContentProperties | null) =>
-          !content
-            ? null
-            : ({
-                ...content,
-                canStartCase,
-                rowClickAction: {
-                  name: '',
-                  navigateTo: rowClickAction,
-                },
-              } as WidgetInteractiveTableContent)
+        this.widgetWizardService.$widgetContent.update(
+          (content: WidgetContentProperties | null) =>
+            ({
+              ...content,
+              canStartCase,
+              rowClickAction: {
+                name: '',
+                navigateTo: rowClickAction,
+              },
+            }) as WidgetInteractiveTableContent
         );
       })
     );

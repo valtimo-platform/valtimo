@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 import {CommonModule} from '@angular/common';
 import {HttpParams} from '@angular/common/http';
 import {
@@ -26,6 +27,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {CarbonListItem, CarbonListModule} from '@valtimo/components';
 import {CaseDefinition} from '@valtimo/document';
 import {
+  catchWidgetDataError,
   InteractiveTableWidget,
   WidgetAction,
   WidgetActionData,
@@ -37,12 +39,10 @@ import {Page} from '@valtimo/shared';
 import {ButtonModule, ModalModule} from 'carbon-components-angular';
 import {
   BehaviorSubject,
-  catchError,
   combineLatest,
   distinctUntilChanged,
   filter,
   Observable,
-  of,
   startWith,
   switchMap,
   tap,
@@ -90,6 +90,11 @@ export class CaseWidgetInteractiveTableComponent {
 
   private readonly _refresh$ = this.widgetsService.refreshWidgets$.pipe(startWith(null));
 
+  private readonly _reloadWidgetData$ = this.widgetLayoutService.widgetDataReload$.pipe(
+    filter(uuid => uuid === this.widgetUuid),
+    startWith(null)
+  );
+
   public readonly widgetData$: Observable<Page<CarbonListItem> | null> = combineLatest([
     this.widgetConfiguration$.pipe(filter(widget => !!widget)),
     this._documentId$.pipe(filter(documentId => !!documentId)),
@@ -100,11 +105,12 @@ export class CaseWidgetInteractiveTableComponent {
       )
     ),
     this._refresh$,
+    this._reloadWidgetData$,
   ]).pipe(
     switchMap(([widget, documentId, tabKey, queryParams]) =>
       this.caseWidgetsApiService
         .getWidgetData(documentId, tabKey, widget.key, queryParams.toString())
-        .pipe(catchError(() => of(null)))
+        .pipe(catchWidgetDataError(this.widgetLayoutService, () => this.widgetUuid))
     ),
     tap(() => this.widgetLayoutService.setWidgetDataLoaded(this.widgetUuid))
   );

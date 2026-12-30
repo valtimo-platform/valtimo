@@ -16,7 +16,6 @@
 
 package com.ritense.case_.widget.interactivetable
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.BaseIntegrationTest
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.case.domain.CaseTabType
@@ -56,6 +55,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.context.WebApplicationContext
+import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 import java.util.function.Function
 
@@ -120,6 +120,7 @@ class InteractiveTableWidgetIntTest @Autowired constructor(
                 .param("page", "1")
                 .param("size", "2")
                 .param("status", "open")
+                .param("ikoServerUrl", "https://attacker.example")
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
         )
             .andExpect(status().isOk)
@@ -132,7 +133,7 @@ class InteractiveTableWidgetIntTest @Autowired constructor(
             .andExpect(jsonPath("$.table.content[1].resolved['/iko/demo/\${\$.id}']").value("/iko/demo/2"))
 
         verify(testValueResolverFactory, atLeastOnce()).createResolver(argThat<Map<String, Any>> {
-            this["status"] == "open" && this[TAB_KEY] == TAB_KEY_VALUE && this[WIDGET_KEY] == WIDGET_KEY_VALUE
+            this["status"] == "open" && !containsKey("ikoServerUrl") && this[TAB_KEY] == TAB_KEY_VALUE && this[WIDGET_KEY] == WIDGET_KEY_VALUE
         })
     }
 
@@ -366,6 +367,12 @@ class InteractiveTableWidgetIntTest @Autowired constructor(
                                     title = "Status",
                                     dataType = DataType.TEXT,
                                     fieldType = FieldType.SINGLE
+                                ),
+                                InteractiveTableCaseWidgetProperties.FilterConfig(
+                                    key = "created",
+                                    title = "Created",
+                                    dataType = DataType.DATE,
+                                    fieldType = FieldType.RANGE
                                 )
                             ),
                             rowClickAction = NavigateToWidgetAction(

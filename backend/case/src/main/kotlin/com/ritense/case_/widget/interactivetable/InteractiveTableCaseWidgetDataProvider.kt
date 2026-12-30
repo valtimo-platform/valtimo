@@ -16,10 +16,6 @@
 
 package com.ritense.case_.widget.interactivetable
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.module.kotlin.treeToValue
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
@@ -27,14 +23,22 @@ import com.ritense.case_.widget.CaseWidgetDataProvider
 import com.ritense.case_.widget.exception.InvalidCollectionException
 import com.ritense.case_.widget.exception.InvalidCollectionNodeTypeException
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
+import com.ritense.valtimo.contract.json.longValueLenient
 import com.ritense.valtimo.contract.pageable.PageableHelper.withSize
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.CASE_WIDGET_CONTEXT
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.DOCUMENT_ID
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.NO_PAGE_SIZE
 import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.PAGEABLE
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.TAB_KEY
+import com.ritense.valueresolver.ValueResolverPropertyKey.Companion.WIDGET_KEY
 import com.ritense.valueresolver.ValueResolverService
 import java.util.UUID
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.module.kotlin.treeToValue
 
 class InteractiveTableCaseWidgetDataProvider(
     private val objectMapper: ObjectMapper,
@@ -64,7 +68,11 @@ class InteractiveTableCaseWidgetDataProvider(
         val effectivePageable = pageable.withSize(pageSize)
 
         val resolvedValues = valueResolverService.resolveValues(
-            properties + mapOf(DOCUMENT_ID to documentId.toString(), PAGEABLE to effectivePageable),
+            resolverProperties(widget, properties) + mapOf(
+                DOCUMENT_ID to documentId.toString(),
+                PAGEABLE to effectivePageable,
+                CASE_WIDGET_CONTEXT to true
+            ),
             widget.getUnresolvedValues()
         )
 
@@ -94,7 +102,7 @@ class InteractiveTableCaseWidgetDataProvider(
 
         val content = collectionNode["content"]
         if (content is ArrayNode) {
-            val total = collectionNode["totalElements"]?.longValue() ?: content.size().toLong()
+            val total = collectionNode["totalElements"]?.longValueLenient() ?: content.size().toLong()
             return InteractiveTableCaseWidgetDataResult(
                 table = PageImpl(toPageContent(widget, resolvedValues, content), effectivePageable, total),
                 resolved = exposedValues
@@ -104,13 +112,22 @@ class InteractiveTableCaseWidgetDataProvider(
         throw InvalidCollectionException()
     }
 
+    // Request parameters end up here — undeclared ones could override resolver settings like 'ikoServerUrl'
+    private fun resolverProperties(
+        widget: InteractiveTableCaseWidget,
+        properties: Map<String, Any>
+    ): Map<String, Any> {
+        val allowedKeys = widget.properties.filters.map { it.key } + SERVER_PROPERTY_KEYS
+        return properties.filterKeys { it in allowedKeys }
+    }
+
     private fun toPageContent(
         widget: InteractiveTableCaseWidget,
         resolvedValues: Map<String, Any?>,
         content: Iterable<JsonNode>
     ): List<InteractiveTableCaseResult> {
         return content.onEachIndexed { index, node ->
-            if (!node.isContainerNode) {
+            if (!node.isContainer) {
                 throw InvalidCollectionNodeTypeException(index)
             }
         }.map { child ->
@@ -141,6 +158,7 @@ class InteractiveTableCaseWidgetDataProvider(
     }
 
     private companion object {
+        val SERVER_PROPERTY_KEYS = listOf(TAB_KEY, WIDGET_KEY, NO_PAGE_SIZE)
         val JSONPATH_CONTEXT =
             JsonPath.using(Configuration.defaultConfiguration().addOptions(Option.SUPPRESS_EXCEPTIONS))
     }
