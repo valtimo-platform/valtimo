@@ -904,6 +904,26 @@ the host's boot-time
 [pre-install directory](../operations/plugin-host-deployment.md#shipping-plugins-with-the-host),
 or a deployment descriptor ([Auto-deployment](./auto-deployment.md)).
 
+**Signing for the GZAC Exchange.** The Exchange accepts an external plugin only when its zip is
+signed with a key of your organisation that an Exchange admin has approved. Request the key on the
+Exchange under **Profile ▸ Signing keys**; it downloads as a PEM file. Keep it out of version
+control. Then sign while packing:
+
+```bash
+npm run build && npm run pack -- --key ~/keys/exchange-signing-key.pem
+# or, for example in CI, through the environment:
+VALTIMO_PLUGIN_SIGNING_KEY=~/keys/exchange-signing-key.pem npm run build:pack
+```
+
+or sign a zip you already packed with
+`npx valtimo-plugin-sign dist/<id>-<version>.zip --key <pem>`. (`npm run build:pack -- --key …`
+does not work: npm takes `--key` for itself on the inner `npm run pack`.) Signing adds one file,
+`signature.json`, at the zip root; it is the only extra root file. The plugin host extracts it with
+the other root files but never reads it (see `safeExtractPluginZip` in
+[`plugin-package-install.ts`](../../plugin-host/app/src/plugin-package-install.ts)), so a signed
+zip uploads to a plugin host exactly like an unsigned one. Format and details:
+[`valtimo-plugin-sign`](../../plugin-host/plugin-sdk/README.md#valtimo-plugin-sign).
+
 **Versioning is immutable.** A published `pluginId@version` means exactly those bytes: uploading
 different content under an existing version is refused, and replacing it takes an explicit
 admin-confirmed overwrite that re-reviews your requested permissions. Ship changes as a new

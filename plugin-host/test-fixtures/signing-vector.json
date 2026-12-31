@@ -1,0 +1,37 @@
+{
+  "description": "Shared test vector for signed Exchange plugins. contents holds each file as UTF-8 text; files maps each ZIP path to sha256 + lowercase hex of its bytes; canonical is RFC 8785 JCS of files; signature is base64 Ed25519 over the UTF-8 bytes of canonical; signatureJson is the signature.json that goes into the ZIP. The key is RFC 8032 TEST 1, not a real key.",
+  "contents": {
+    "manifest.json": "{\"pluginId\":\"case-summary\",\"version\":\"1.0.0\",\"translations\":{\"en\":{\"name\":\"Case summary\",\"description\":\"Summarises a case\"}}}\n",
+    "plugin.wasm": "stub",
+    "frontend/main.js": "export default {}\n",
+    "frontend/Über.js": "export const ü = \"ü\"\n",
+    "README.md": "# Case summary\n",
+    "logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>"
+  },
+  "files": {
+    "README.md": "sha256:c0dbc3c21a2138c9dbf085292f9d02f34597f7e7e7cf2a5bf1b2b67be74f8cbb",
+    "frontend/main.js": "sha256:fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc",
+    "frontend/Über.js": "sha256:254b1846685843b2034ce01e3f1e9d397d4efc26f6f118cc8be705906280ecfc",
+    "logo.svg": "sha256:900fbe934249ad120004bd24adf66aad8817d89586273c0cc50e187bddebb601",
+    "manifest.json": "sha256:14a884f1603e8139db8e3b8101a071e87cfac1c57647a680913efa84b60d4200",
+    "plugin.wasm": "sha256:725c546b990dd1b41f3d5791b37c3c0edcb1f08cf150bdae32a73dfd166e02d7"
+  },
+  "canonical": "{\"README.md\":\"sha256:c0dbc3c21a2138c9dbf085292f9d02f34597f7e7e7cf2a5bf1b2b67be74f8cbb\",\"frontend/main.js\":\"sha256:fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc\",\"frontend/Über.js\":\"sha256:254b1846685843b2034ce01e3f1e9d397d4efc26f6f118cc8be705906280ecfc\",\"logo.svg\":\"sha256:900fbe934249ad120004bd24adf66aad8817d89586273c0cc50e187bddebb601\",\"manifest.json\":\"sha256:14a884f1603e8139db8e3b8101a071e87cfac1c57647a680913efa84b60d4200\",\"plugin.wasm\":\"sha256:725c546b990dd1b41f3d5791b37c3c0edcb1f08cf150bdae32a73dfd166e02d7\"}",
+  "privateKeyPem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIJ1hsZ3v/VpguoRK9JLsLMREScVpezJpGXA7rAMcrn9g\n-----END PRIVATE KEY-----\n",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+  "keyFingerprint": "SHA256:BuP9j9opu2CrWVV95h7bCuzbIxE0vjDnW0Vfjht5L6k=",
+  "signature": "1WJSBy9ixXd+W7GGpepMSZJHzWKwsJwVjuTeJUZuk4JUzy9TqSEjKFEOMrPlQvuFyN+wKjeoUh2+arKsNopFAQ==",
+  "signatureJson": {
+    "algorithm": "Ed25519",
+    "keyFingerprint": "SHA256:BuP9j9opu2CrWVV95h7bCuzbIxE0vjDnW0Vfjht5L6k=",
+    "files": {
+      "README.md": "sha256:c0dbc3c21a2138c9dbf085292f9d02f34597f7e7e7cf2a5bf1b2b67be74f8cbb",
+      "frontend/main.js": "sha256:fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc",
+      "frontend/Über.js": "sha256:254b1846685843b2034ce01e3f1e9d397d4efc26f6f118cc8be705906280ecfc",
+      "logo.svg": "sha256:900fbe934249ad120004bd24adf66aad8817d89586273c0cc50e187bddebb601",
+      "manifest.json": "sha256:14a884f1603e8139db8e3b8101a071e87cfac1c57647a680913efa84b60d4200",
+      "plugin.wasm": "sha256:725c546b990dd1b41f3d5791b37c3c0edcb1f08cf150bdae32a73dfd166e02d7"
+    },
+    "signature": "1WJSBy9ixXd+W7GGpepMSZJHzWKwsJwVjuTeJUZuk4JUzy9TqSEjKFEOMrPlQvuFyN+wKjeoUh2+arKsNopFAQ=="
+  }
+}

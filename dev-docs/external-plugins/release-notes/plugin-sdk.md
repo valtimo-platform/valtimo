@@ -8,6 +8,12 @@
 
 Release notes for the [`@valtimo/plugin-sdk`](https://www.npmjs.com/package/@valtimo/plugin-sdk) npm package. Pick the version that matches your Valtimo version and plugin host from [Version compatibility](../README.md#version-compatibility).
 
+## Unreleased
+
+### New
+
+- **Signing for the GZAC Exchange.** The Exchange only accepts external plugins whose zip is signed with an approved key of your organisation. Sign the packed zip with the new `valtimo-plugin-sign` command, or while packing with `valtimo-plugin-pack --key <pem>` (or the `VALTIMO_PLUGIN_SIGNING_KEY` environment variable). Signing is optional: unsigned zips still pack and install on a plugin host as before. See [`valtimo-plugin-sign`](../../../plugin-host/plugin-sdk/README.md#valtimo-plugin-sign).
+
 ## 1.1.0
 
 Use with Valtimo 13.56.0 and up and plugin host 1.1.0.

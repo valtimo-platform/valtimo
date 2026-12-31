@@ -18,6 +18,7 @@ NPM package (`@valtimo/plugin-sdk`) for building Valtimo external plugins that c
 5. **`valtimo-plugin-init` CLI** — Scaffolds a complete, buildable plugin project in one command
 6. **`valtimo-plugin-build` CLI** — Compiles TypeScript plugin source to `.wasm` (via esbuild + extism-js)
 7. **`valtimo-plugin-pack` CLI** — Assembles a `.zip` package (manifest, wasm, frontend bundles, logo) ready for upload
+8. **`valtimo-plugin-sign` CLI** — Signs a packed `.zip` for the GZAC Exchange (also available as `valtimo-plugin-pack --key`)
 
 ## Project Structure
 
@@ -33,6 +34,7 @@ src/
   host-functions.ts # log facade                 egress.ts    # egress-origin grammar
   contracts.ts      # contract handler registries + pluginCall/pluginRequest/completeJob
   manifest-validation.ts  # shared validator (pack time + host upload)
+  signing.ts        # signature.json for the GZAC Exchange (Node-only, @valtimo/plugin-sdk/signing)
   runtime.ts        # Wasm dispatcher for every export (action/event/request/submit/contract call/contract reply)
   frontend/         # ValtimoPluginSDK (@valtimo/plugin-sdk/frontend)
   scaffold/         # The plugin generator behind valtimo-plugin-init (@valtimo/plugin-sdk/scaffold)
@@ -42,6 +44,8 @@ bin/
   valtimo-plugin-init.mjs   # templates/ + src/scaffold/ → a new plugin project
   valtimo-plugin-build.mjs  # TS → JS (esbuild) → .wasm (extism-js)
   valtimo-plugin-pack.mjs   # manifest + wasm + frontend/ + logo → .zip
+  valtimo-plugin-sign.mjs   # .zip → .zip with signature.json (GZAC Exchange)
+  sign-zip.mjs              # signing step shared by valtimo-plugin-sign and valtimo-plugin-pack --key
 ```
 
 ## Prerequisites
@@ -221,7 +225,7 @@ The CLI locates `extism-js` in this order (see [Prerequisites](#prerequisites)):
 Assembles a plugin `.zip` ready for upload to the Plugin Host.
 
 ```bash
-valtimo-plugin-pack [--wasm plugin.wasm] [--manifest manifest.json] [--output .]
+valtimo-plugin-pack [--wasm plugin.wasm] [--manifest manifest.json] [--output .] [--key private-key.pem]
 ```
 
 Reads `pluginId` and `version` from `manifest.json` and produces `{pluginId}-{version}.zip` containing:
@@ -235,6 +239,57 @@ Reads `pluginId` and `version` from `manifest.json` and produces `{pluginId}-{ve
 - `frontend/` (if the directory exists) — `*.bundle.js` scripts referenced by its HTML are
   compiled from their `.tsx`/`.ts`/`.jsx`/`.js` sources first and included
 - `logo.svg` / `logo.png` / `logo.jpg` (if present at the project root)
+
+With `--key <file>`, the finished zip is signed for the GZAC Exchange, exactly as
+[`valtimo-plugin-sign`](#valtimo-plugin-sign) does. In CI, set `VALTIMO_PLUGIN_SIGNING_KEY` to the
+key's path instead; `--key` wins when both are given. The key file is checked before anything is
+built, so a wrong path fails fast.
+
+### `valtimo-plugin-sign`
+
+Signs a plugin `.zip` so the GZAC Exchange accepts it. The Exchange
+rejects an external plugin unless its zip holds a valid `signature.json`, made with a signing key of
+the uploader's organisation that an Exchange admin has approved.
+
+```bash
+valtimo-plugin-sign <plugin.zip> --key <private-key.pem> [--output signed.zip]
+# [valtimo-plugin-sign] Signed 34 files with SHA256:BuP9j9opu2CrWVV95h7bCuzbIxE0vjDnW0Vfjht5L6k=
+```
+
+Without `--output` the zip is signed in place. Re-signing replaces an existing `signature.json`.
+
+**The key.** Request one on the Exchange under **Profile ▸ Signing keys**. The dialog downloads an
+Ed25519 private key as a PKCS#8 PEM (`-----BEGIN PRIVATE KEY-----`); the Exchange keeps only the
+public half. Uploads are accepted once an Exchange admin has approved the key. Keep the PEM out of
+version control; other key types are refused.
+
+**Sign after packing.** `valtimo-plugin-pack` rewrites `manifest.json` while zipping, so the
+signature covers the zip's entries, not your source tree. Either sign the finished zip, or let
+pack do it with `--key`.
+
+**Format.** `signature.json` sits at the zip root:
+
+```json
+{
+  "algorithm": "Ed25519",
+  "keyFingerprint": "SHA256:<base64>",
+  "files": { "frontend/main.js": "sha256:<lowercase hex>", "manifest.json": "sha256:…" },
+  "signature": "<base64>"
+}
+```
+
+- `files` lists every entry in the zip except `signature.json` itself, by its `/`-separated path,
+  with the SHA-256 of its bytes. The Exchange requires the set to match exactly: no extra entries,
+  none missing.
+- `signature` is an Ed25519 signature over the UTF-8 bytes of the
+  [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical JSON of `files`.
+- `keyFingerprint` is `SHA256:` + base64 of the SHA-256 of the public key's X.509 SPKI DER, the
+  fingerprint the Exchange shows next to the key.
+
+The implementation is importable as `@valtimo/plugin-sdk/signing` (Node only). The shared test
+vector in [`test-fixtures/signing-vector.json`](../test-fixtures/signing-vector.json) pins the
+format; the Exchange tests against the same file. The plugin host extracts `signature.json` along
+with the other root files but does not read it, so a signed zip installs as before.
 
 ## SDK API (for plugin authors)
 
