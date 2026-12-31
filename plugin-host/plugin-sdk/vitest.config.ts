@@ -14,9 +14,17 @@
  * limitations under the License.
  */
 
+import {fileURLToPath} from "node:url";
 import {defineConfig} from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      // bin/sign-zip.mjs imports the SDK by its package name, which resolves to dist/. Point it at
+      // the source so its test runs without a prior build.
+      "@valtimo/plugin-sdk/signing": fileURLToPath(new URL("./src/signing.ts", import.meta.url)),
+    },
+  },
   test: {
     // Default node environment; the frontend SDK spec opts into happy-dom via a per-file
     // `// @vitest-environment happy-dom` docblock and picks up the URL below.

@@ -34,6 +34,10 @@
       "types": "./dist/version.d.ts",
       "default": "./dist/version.js"
     },
+    "./signing": {
+      "types": "./dist/signing.d.ts",
+      "default": "./dist/signing.js"
+    },
     "./scaffold": {
       "types": "./dist/scaffold/index.d.ts",
       "default": "./dist/scaffold/index.js"
@@ -43,6 +47,7 @@
   "bin": {
     "valtimo-plugin-build": "./bin/valtimo-plugin-build.mjs",
     "valtimo-plugin-pack": "./bin/valtimo-plugin-pack.mjs",
+    "valtimo-plugin-sign": "./bin/valtimo-plugin-sign.mjs",
     "valtimo-plugin-init": "./bin/valtimo-plugin-init.mjs"
   },
   "files": [

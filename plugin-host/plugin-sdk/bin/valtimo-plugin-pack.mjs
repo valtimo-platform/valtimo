@@ -31,7 +31,11 @@
  *
  * Output: {pluginId}-{version}.zip
  *
+ * With --key (or the VALTIMO_PLUGIN_SIGNING_KEY environment variable, a path), the zip is signed
+ * for the GZAC Exchange afterwards, exactly as valtimo-plugin-sign does.
+ *
  * Usage: valtimo-plugin-pack [--wasm plugin.wasm] [--manifest manifest.json] [--output .]
+ *                            [--key private-key.pem]
  */
 
 import { existsSync, readFileSync, readdirSync, mkdirSync, unlinkSync } from "node:fs";
@@ -41,6 +45,7 @@ import { pathToFileURL } from "node:url";
 import { validatePluginManifest } from "@valtimo/plugin-sdk/manifest-validation";
 import { SDK_VERSION as PACK_TOOL_SDK_VERSION } from "@valtimo/plugin-sdk/version";
 import { runEsbuild } from "./toolchain.mjs";
+import { signZipFile } from "./sign-zip.mjs";
 
 const require = createRequire(import.meta.url);
 const AdmZip = require("adm-zip");
@@ -56,6 +61,14 @@ const cwd = process.cwd();
 const manifestPath = resolve(cwd, getArg("manifest") || "manifest.json");
 const wasmPath = resolve(cwd, getArg("wasm") || "plugin.wasm");
 const outputDir = resolve(cwd, getArg("output") || ".");
+const keyArg = getArg("key") || process.env.VALTIMO_PLUGIN_SIGNING_KEY;
+const keyPath = keyArg ? resolve(cwd, keyArg) : undefined;
+
+// Check the signing key before building, so a typo fails fast.
+if (keyPath && !existsSync(keyPath)) {
+  console.error(`Error: signing key not found at: ${keyPath}`);
+  process.exit(1);
+}
 
 if (!existsSync(manifestPath)) {
   console.error(`Error: manifest.json not found at: ${manifestPath}`);
@@ -235,6 +248,13 @@ try {
   }
 
   console.log(`[valtimo-plugin-pack] Created: ${zipName}`);
+
+  if (keyPath) {
+    const signature = signZipFile(zipPath, keyPath);
+    console.log(
+      `[valtimo-plugin-pack] Signed ${Object.keys(signature.files).length} files with ${signature.keyFingerprint}`
+    );
+  }
 } catch (err) {
   // Clean up generated frontend bundles on error too
   for (const built of builtBundles) {
