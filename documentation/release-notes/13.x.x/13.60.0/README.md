@@ -12,6 +12,12 @@ The new **Document preview** form component shows a document, such as a generate
 
 More information: [Document preview component](https://ritense-1.gitbook.io/valtimo-dev-docs/configuration-guides/cases/forms/document-preview-component).
 
+### Interactive table on the case detail page
+
+The interactive table is now available as a widget on case detail tabs. It shows IKO data on a case with
+filters, sortable columns and paging. Clicking a row can open the matching IKO view.
+See [Tabs](../../../configuration-guides/cases/case-details/tabs.md) for how to configure it.
+
 ---
 
 ## Enhancements

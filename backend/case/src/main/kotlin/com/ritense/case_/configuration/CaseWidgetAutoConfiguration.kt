@@ -65,6 +65,8 @@ import com.ritense.case_.widget.highlight.HighlightCaseWidgetDataProvider
 import com.ritense.case_.widget.highlight.HighlightCaseWidgetMapper
 import com.ritense.case_.widget.image.ImageCaseWidgetDataProvider
 import com.ritense.case_.widget.image.ImageCaseWidgetMapper
+import com.ritense.case_.widget.interactivetable.InteractiveTableCaseWidgetDataProvider
+import com.ritense.case_.widget.interactivetable.InteractiveTableCaseWidgetMapper
 import com.ritense.case_.widget.map.MapCaseWidgetDataProvider
 import com.ritense.case_.widget.map.MapCaseWidgetMapper
 import com.ritense.case_.widget.metroline.MetrolineCaseWidgetDataProvider
@@ -259,6 +261,17 @@ class CaseWidgetAutoConfiguration {
         objectMapper: ObjectMapper,
         valueResolverService: ValueResolverService
     ) = TableCaseWidgetDataProvider(objectMapper, valueResolverService)
+
+    @ConditionalOnMissingBean(InteractiveTableCaseWidgetMapper::class)
+    @Bean
+    fun interactiveTableCaseWidgetMapper() = InteractiveTableCaseWidgetMapper()
+
+    @ConditionalOnMissingBean(InteractiveTableCaseWidgetDataProvider::class)
+    @Bean
+    fun interactiveTableCaseWidgetDataProvider(
+        objectMapper: ObjectMapper,
+        valueResolverService: ValueResolverService
+    ) = InteractiveTableCaseWidgetDataProvider(objectMapper, valueResolverService)
 
     @ConditionalOnMissingBean(CollectionCaseWidgetMapper::class)
     @Bean

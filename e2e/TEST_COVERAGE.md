@@ -5,10 +5,10 @@
 | Category                    | Features | Functions | ✅ Covered | ❌ Not Covered | ⏳ In Progress | `N/A` |
 |-----------------------------|----------|-----------|------------|----------------|----------------|-------|
 | User Features (ROLE_USER)   | 5        | 38        | 33         | 4              | 0              | 1     |
-| Admin Features (ROLE_ADMIN) | 15       | 390       | 377        | 7              | 1              | 5     |
-| **Total**                   | **20**   | **428**   | **410**    | **11**         | **1**          | **6** |
+| Admin Features (ROLE_ADMIN) | 15       | 391       | 378        | 7              | 1              | 5     |
+| **Total**                   | **20**   | **429**   | **411**    | **11**         | **1**          | **6** |
 
-**Coverage:** `410 / 428` — `95.8%`
+**Coverage:** `411 / 429` — `95.8%`
 
 > Counts are one per numbered row (lettered sub-rows such as `4.2a` count as their own row). Functions = ✅ + ❌ + ⏳ + `N/A`.
 
@@ -275,6 +275,7 @@
 | 6.87 | View widgets list        | View widgets list                                                         |    ✅    | case-details-management-widgets.spec.ts         |
 | 6.88 | Add widget               | Add widget via 6-step wizard                                              |    ✅    | case-details-management-widgets.spec.ts         |
 | 6.89 | Select widget type       | Select widget type (Fields / Custom / Form.io / Table / Collection / Map) |    ✅    | case-details-management-widgets.spec.ts         |
+| 6.89a | Add interactive table widget | Add via the wizard · Configuration round-trips when reopened · Delete · Next disabled while content is incomplete | ✅ | case-details-management-widgets.spec.ts (saving only; no IKO server needed) |
 | 6.90 | Set widget width         | Set widget width                                                          |    ✅    | case-details-management-widgets.spec.ts         |
 | 6.91 | Set widget density       | Set widget density                                                        |    ✅    | case-details-management-widgets.spec.ts         |
 | 6.92 | Set widget style         | Set widget style                                                          |    ✅    | case-details-management-widgets.spec.ts         |
@@ -817,8 +818,8 @@ Covers the standalone `/processes` admin page (the *independent* process context
 | Metric                   |  Count  |
 |:-------------------------|:-------:|
 | Total Features           |   20    |
-| Total Functions          |   428   |
-| ✅ Covered by Playwright |   410   |
+| Total Functions          |   429   |
+| ✅ Covered by Playwright |   411   |
 | ❌ Not covered           |   11    |
 | ⏳ In progress           |    1    |
 | `N/A` Not applicable     |    6    |

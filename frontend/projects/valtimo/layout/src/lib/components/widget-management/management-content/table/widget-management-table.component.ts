@@ -42,7 +42,7 @@ import {
 } from '@valtimo/components';
 import {ButtonModule, InputModule, LayerModule, ToggleModule} from 'carbon-components-angular';
 import {BehaviorSubject, debounceTime, map, Observable, Subscription, switchMap} from 'rxjs';
-import {WIDGET_MANAGEMENT_SERVICE} from '../../../../constants';
+import {WIDGET_CONTENT_TABLE_TEST_IDS, WIDGET_MANAGEMENT_SERVICE} from '../../../../constants';
 import {IWidgetManagementService} from '../../../../interfaces';
 import {FieldsWidgetValue, WidgetContentProperties, WidgetTableContent} from '../../../../models';
 import {WidgetWizardService} from '../../../../services';
@@ -122,6 +122,8 @@ export class WidgetManagementTableComponent implements OnInit, OnDestroy {
       )
     )
   );
+
+  protected readonly testIds = WIDGET_CONTENT_TABLE_TEST_IDS;
 
   private readonly _$contentValid = signal<boolean>(this.widgetWizardService.$editMode());
   private readonly _subscriptions = new Subscription();
